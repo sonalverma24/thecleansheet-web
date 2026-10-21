@@ -21,6 +21,7 @@ const O = "src/lib/claim-ontology.ts";
 const A = "src/lib/at-a-glance.ts";
 const CE = "src/lib/capture-evidence.ts";
 const IC = "src/lib/inci-cells.ts";
+const RA = "src/lib/reviewer-audit.ts";
 const R = "src/lib/inci-reanchor.ts";
 const F = "src/lib/inci-fetch.ts";
 const P = "src/lib/inci-from-page.ts";
@@ -67,16 +68,13 @@ const MUTATIONS: Mutation[] = [
   { id: "I7 formula-threshold-50", file: I, find: "const DEFAULTS: IdentityThresholds = { name: 0.6, inci: 0.75 };", replace: "const DEFAULTS: IdentityThresholds = { name: 0.6, inci: 0.5 };" },
   // ontology
   { id: "O1 provenance-source-check-off", file: O, find: 'if (!isAuthoritativeSource(e.source)) out.push(', replace: "if (false) out.push(" },
-  { id: "O2 provenance-reviewer-check-off", file: O, find: 'if (!isReviewerName(e.reviewedBy)) out.push(', replace: "if (false) out.push(" },
+  { id: "O2 provenance-reviewer-check-off", file: O, find: 'if (!isReviewRef(e.reviewRef)) out.push(', replace: "if (false) out.push(" },
   { id: "O3 provenance-date-check-off", file: O, find: 'if (!isReviewDate(e.reviewedAt, now)) out.push(', replace: "if (false) out.push(" },
   { id: "O11 declared-strength-ignored", file: O, find: 'return e.strength === "definitive" && provenanceProblems(e, now).length === 0 ? "definitive" : "qualified";', replace: 'return provenanceProblems(e, now).length === 0 ? "definitive" : "qualified";' },
   { id: "O12 cas-checksum-ignored", file: O, find: "return sum % 10 === Number(m[3]);", replace: "return true;" },
   { id: "O13 cas-digit-run-allowed", file: O, find: "(?<![\\d-])(\\d{2,7})", replace: "(\\d{2,7})" },
   { id: "O14 https-not-required", file: O, find: 'if (u.protocol !== "https:") return false;', replace: "" },
   { id: "O15 host-substring-match", file: O, find: "hosts.some((h) => host === h || host.endsWith(`.${h}`))", replace: "hosts.some((h) => host.includes(h))" },
-  { id: "O16 placeholder-reviewer-allowed", file: O, find: "if (PLACEHOLDER_RE.test(t)) return false;", replace: "" },
-  { id: "O17 single-word-reviewer-allowed", file: O, find: "|| t.split(\" \").length < 2", replace: "" },
-  { id: "O18 owner-allowed-as-reviewer", file: O, find: "return !owners.some((o) => o.trim() && key.includes(o.trim().toLowerCase()));", replace: "return true;" },
   { id: "O19 future-date-allowed", file: O, find: "d.getTime() <= now.getTime()", replace: "true" },
   { id: "O20 impossible-date-allowed", file: O, find: "d.toISOString().slice(0, 10) === t", replace: "true" },
   { id: "O21 hazard-source-not-required", file: O, find: "isAuthoritativeSource(e.hazard.source) ? e.hazard : undefined", replace: "e.hazard" },
@@ -184,12 +182,24 @@ const MUTATIONS: Mutation[] = [
   { id: "V19 slash-lead-demoted", file: V, find: 'if (cell?.kind === "two_ingredients") {', replace: "if (false) {" },
   { id: "V20 disclaimer-dropped", file: V, find: "const context = hits.length\n      ?", replace: "const context = false\n      ?" },
   { id: "V21 hazard-text-without-source", file: V, find: "const hazards = [...new Map(hits.filter((h) => h.hazard)", replace: "const hazards = [...new Map(hits.filter((h) => !h.hazard)" },
+  { id: "O23 ref-pattern-unanchored", file: O, find: "/^TCS-P-\\d{3,6}$/", replace: "/TCS-P-\\d{3,6}/" },
+  { id: "O24 ref-min-digits-relaxed", file: O, find: "TCS-P-\\d{3,6}", replace: "TCS-P-\\d{1,6}" },
+  { id: "O25 attribution-ungated", file: O, find: 'return effectiveStrength(e, now) === "definitive" ? PANEL_ATTRIBUTION : null;', replace: "return PANEL_ATTRIBUTION;" },
+  // reviewer register audit
+  { id: "RA1 bad-ref-not-flagged", file: RA, find: "if (!isReviewRef(ref)) {", replace: "if (false) {" },
+  { id: "RA2 missing-register-ignored", file: RA, find: "if (register === null) {", replace: "if (false) {" },
+  { id: "RA3 unknown-ref-ignored", file: RA, find: "if (records.length === 0) {", replace: "if (false) {" },
+  { id: "RA4 duplicate-ref-ignored", file: RA, find: "if (records.length > 1) {", replace: "if (false) {" },
+  { id: "RA5 inactive-ignored", file: RA, find: "if (!rec.active)", replace: "if (false)" },
+  { id: "RA6 owner-ignored", file: RA, find: "if (rec.isSiteOwner)", replace: "if (false)" },
+  { id: "RA7 credential-ignored", file: RA, find: "if (!rec.credential?.trim())", replace: "if (false)" },
+  { id: "RA8 qualified-entries-audited", file: RA, find: 'entry.strength === "definitive" && (entry.reviewRef', replace: "(entry.reviewRef" },
 ];
 
 const TESTS = [
   "src/lib/inci-normalise.test.ts", "src/lib/review-verifier.test.ts", "src/lib/identity-resolution.test.ts",
   "src/lib/claim-ontology.test.ts", "src/lib/verdict-parity.test.ts",
-  "src/lib/inci-reanchor.test.ts", "src/lib/inci-from-page.test.ts", "src/lib/capture-evidence.test.ts",
+  "src/lib/inci-reanchor.test.ts", "src/lib/inci-from-page.test.ts", "src/lib/capture-evidence.test.ts", "src/lib/reviewer-audit.test.ts",
 ];
 
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : "";

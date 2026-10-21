@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  classForTick, claimKey, DEFAULT_ONTOLOGY, effectiveStrength, isAuthoritativeSource, isReviewDate, isReviewerName, isValidCas,
+  classForTick, claimKey, DEFAULT_ONTOLOGY, effectiveStrength, isAuthoritativeSource, isReviewDate, isReviewRef, isValidCas, PANEL_ATTRIBUTION, publicAttribution,
   ontologyTick, provenanceProblems, relationHits,
 } from "@/lib/claim-ontology";
 import { FIXTURE_PROVENANCE, reviewedForTest as reviewed } from "@/lib/ontology.fixtures";
@@ -52,10 +52,10 @@ describe("provenance: a string that merely exists is not a review", () => {
     expect(isAuthoritativeSource(undefined)).toBe(false);
   });
 
-  it("rejects a placeholder, a single word and the site owner as a reviewer", () => {
-    expect(isReviewerName("Dr Meera Iyer")).toBe(true);
-    for (const bad of ["qualified reviewer TBD", "TBD", "reviewer", "Example Reviewer", "Test Chemist", "N/A", "Unknown Person", "Ravi", "", undefined, "Sonal Verma", "sonal verma (owner)", "Site Owner"]) {
-      expect(isReviewerName(bad), String(bad)).toBe(false);
+  it("accepts only an opaque panel reference as the reviewer, never a name", () => {
+    for (const ok of ["TCS-P-014", "TCS-P-900", " TCS-P-0001 "]) expect(isReviewRef(ok), ok).toBe(true);
+    for (const bad of ["qualified reviewer TBD", "TBD", "Dr Meera Iyer", "Sonal Verma", "Site Owner", "TCS-P-1", "TCS-P-", "tcs-p-014", "TCS-X-014", "TCS-P-014 Meera", "", undefined]) {
+      expect(isReviewRef(bad), String(bad)).toBe(false);
     }
   });
 
@@ -80,8 +80,9 @@ describe("effectiveStrength", () => {
     ["placeholder source", { source: "CosIng record (example)" }],
     ["bad CAS check digit", { source: "64-17-6" }],
     ["non-authoritative URL", { source: "https://example.com/x" }],
-    ["placeholder reviewer", { reviewedBy: "qualified reviewer TBD" }],
-    ["the site owner as reviewer", { reviewedBy: "Sonal Verma" }],
+    ["no reviewer reference", { reviewRef: undefined }],
+    ["placeholder reviewer", { reviewRef: "qualified reviewer TBD" }],
+    ["a person's name instead of a reference", { reviewRef: "Sonal Verma" }],
     ["blank date", { reviewedAt: " " }],
     ["impossible date", { reviewedAt: "2026-13-40" }],
     ["future date", { reviewedAt: "2027-01-01" }],
@@ -93,6 +94,23 @@ describe("effectiveStrength", () => {
 
   it("a declared-qualified entry stays qualified however good its provenance", () => {
     expect(effectiveStrength({ ...good, strength: "qualified" }, NOW)).toBe("qualified");
+  });
+
+  it("the public line is fixed text that names no one and carries no reference", () => {
+    expect(PANEL_ATTRIBUTION).toBe("Reviewed by an expert on the TCS Panel.");
+    expect(PANEL_ATTRIBUTION).not.toMatch(/TCS-P|\d/);
+  });
+
+  it("the public line appears only for an alias that is definitive in code", () => {
+    expect(publicAttribution(good, NOW)).toBe(PANEL_ATTRIBUTION);
+    expect(publicAttribution({ ...good, reviewRef: "Sonal Verma" }, NOW)).toBeNull();      // a name, not a reference
+    expect(publicAttribution({ ...good, reviewedAt: undefined }, NOW)).toBeNull();
+    expect(publicAttribution({ ...good, strength: "qualified" }, NOW)).toBeNull();
+    for (const cls of DEFAULT_ONTOLOGY.classes) for (const e of cls.entries) expect(publicAttribution(e), `${cls.id}: ${e.form}`).toBeNull();
+  });
+
+  it("the attribution never leaks the reference, however the entry is set up", () => {
+    expect(publicAttribution(good, NOW)).not.toContain(good.reviewRef!);
   });
 
   it("no shipped entry is definitive until a qualified reviewer signs it", () => {

@@ -14,8 +14,11 @@
    treated as `qualified`:
      - `source` is a valid CAS Registry Number (check digit verified) or an https URL on
        a host in AUTHORITATIVE_SOURCE_HOSTS below;
-     - `reviewedBy` is a real person's name: not a placeholder (tbd, example, test, ...),
-       not "qualified reviewer", and not a site owner listed in SITE_OWNER_NAMES;
+     - `reviewRef` is an opaque reference of the form TCS-P-014 to a reviewer on the TCS
+       Panel. The reviewer's NAME is never stored here or shown anywhere on the site: it
+       lives in a private register outside this repository, and the public line is the
+       fixed text PANEL_ATTRIBUTION. scripts/audit-reviewer-register.mts checks each
+       reference against that register (it exists, is active, is not the site owner);
      - `reviewedAt` is a real calendar date, not in the future.
    A string that merely exists does not pass. The owner's approval sets which classes are
    tracked and what free-from means for the site; it does not validate chemical
@@ -44,10 +47,6 @@ export const AUTHORITATIVE_SOURCE_HOSTS: readonly string[] = [
   "fda.gov",
 ];
 
-/** People who must not appear as a reviewer: the reviewer is a qualified third party,
-    never the person who owns the policy. Compared as a case-insensitive substring. */
-export const SITE_OWNER_NAMES: readonly string[] = ["Sonal Verma"];
-
 /** Hazard context for an ingredient. Shown only when it carries its own authoritative
     source, and always followed by the fixed hazard-versus-risk disclaimer. */
 export interface HazardNote { text: string; source: string }
@@ -60,7 +59,8 @@ export interface OntologyEntry {
   match?: "word" | "exact";
   strength: DeclaredStrength;
   source?: string;
-  reviewedBy?: string;
+  /** Opaque reference to a TCS Panel reviewer (TCS-P-014). Never a name. */
+  reviewRef?: string;
   reviewedAt?: string;
   hazard?: HazardNote;
   note?: string;

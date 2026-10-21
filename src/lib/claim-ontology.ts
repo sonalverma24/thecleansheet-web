@@ -9,7 +9,7 @@
 
 import { norm } from "@/lib/ingredient-intel";
 import {
-  AUTHORITATIVE_SOURCE_HOSTS, CLAIM_CLASSES, SITE_OWNER_NAMES,
+  AUTHORITATIVE_SOURCE_HOSTS, CLAIM_CLASSES,
   type ClaimClass, type HazardNote, type OntologyEntry,
 } from "@/data/ingredients/claim-ontology";
 
@@ -45,17 +45,16 @@ export function isAuthoritativeSource(source?: string, hosts: readonly string[] 
   }
 }
 
-const PLACEHOLDER_RE = /\b(tbd|todo|test|example|placeholder|unknown|none|anonymous|n\/?a|owner)\b|qualified reviewer/i;
+/** The only form a reviewer takes in this repository: an opaque panel reference. A name,
+    a role or a placeholder ("qualified reviewer TBD") does not match. Matching the shape
+    proves nothing about the person: scripts/audit-reviewer-register.mts checks the
+    reference against the private register. */
+export const REVIEW_REF_RE = /^TCS-P-\d{3,6}$/;
+export const isReviewRef = (ref?: string): boolean => REVIEW_REF_RE.test((ref ?? "").trim());
 
-/** Looks like a real person's name: two or more words, no placeholder wording, and not
-    a site owner. It cannot prove the person is qualified; that is the owner's to attest. */
-export function isReviewerName(name?: string, owners: readonly string[] = SITE_OWNER_NAMES): boolean {
-  const t = (name ?? "").replace(/\s+/g, " ").trim();
-  if (t.length < 5 || !/[a-z]/i.test(t) || t.split(" ").length < 2) return false;
-  if (PLACEHOLDER_RE.test(t)) return false;
-  const key = t.toLowerCase();
-  return !owners.some((o) => o.trim() && key.includes(o.trim().toLowerCase()));
-}
+/** The only public statement about who reviewed an alias. It names no one and carries no
+    reference. It is shown only for an alias that is definitive in code (publicAttribution). */
+export const PANEL_ATTRIBUTION = "Reviewed by an expert on the TCS Panel.";
 
 /** YYYY-MM-DD, a real calendar date, not after `now`. */
 export function isReviewDate(date?: string, now: Date = new Date()): boolean {
@@ -69,7 +68,7 @@ export function isReviewDate(date?: string, now: Date = new Date()): boolean {
 export function provenanceProblems(e: OntologyEntry, now: Date = new Date()): string[] {
   const out: string[] = [];
   if (!isAuthoritativeSource(e.source)) out.push("source is not a verified CAS number or an authoritative https URL");
-  if (!isReviewerName(e.reviewedBy)) out.push("reviewedBy is not a named reviewer (placeholder, single word, or the site owner)");
+  if (!isReviewRef(e.reviewRef)) out.push("reviewRef is not a panel reference of the form TCS-P-014");
   if (!isReviewDate(e.reviewedAt, now)) out.push("reviewedAt is not a real past or present date (YYYY-MM-DD)");
   return out;
 }
@@ -77,6 +76,13 @@ export function provenanceProblems(e: OntologyEntry, now: Date = new Date()): st
 /** Declared definitive AND every provenance field checks out; anything less is qualified. */
 export function effectiveStrength(e: OntologyEntry, now: Date = new Date()): RelationStrength {
   return e.strength === "definitive" && provenanceProblems(e, now).length === 0 ? "definitive" : "qualified";
+}
+
+/** What the public may be told about an alias's review. Null unless the alias is definitive
+    in code, so the line cannot be shown for an unreviewed entry. Never includes the
+    reference or any name. */
+export function publicAttribution(e: OntologyEntry, now: Date = new Date()): string | null {
+  return effectiveStrength(e, now) === "definitive" ? PANEL_ATTRIBUTION : null;
 }
 
 /** Presence in a recorded list is a hazard-classification matter, not an exposure-risk

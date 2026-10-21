@@ -42,6 +42,7 @@ never an auto-applied correction and never a statement that a product or brand i
 | `src/lib/inci-from-page.ts` | Brand-page list extractor. `extractInciWithQuote` returns the accepted list and the raw text span it came from; `extractInciFromText` is a wrapper with unchanged behaviour. |
 | `src/lib/gemini.ts` | `generateResilientWithMeta` returns the text plus the grounding record; `generateResilient` is a thin wrapper with the same signature and behaviour. |
 | `scripts/verifier-census.mts` | Read-only census of stored reviews. |
+| `src/lib/reviewer-audit.ts`, `scripts/audit-reviewer-register.mts` | Checks reviewer references against the private register. Prints references, never names. |
 | `scripts/mutation-check.mts` | Targeted mutation sweep over the rules. |
 | `scripts/reanchor-incidecoder.mts` | Re-fetches source pages and anchors exact matches. Dry run by default. |
 
@@ -59,10 +60,21 @@ never an auto-applied correction and never a statement that a product or brand i
 - **No substring chemistry.** Forms match as whole words or whole items, with British
   "sulphate" folded to "sulfate" on both sides. An alias is `definitive` only when its
   `source` is a verified CAS number (check digit) or an https URL on a host in
-  `AUTHORITATIVE_SOURCE_HOSTS`, its `reviewedBy` is a real name (not a placeholder, one
-  word, "qualified reviewer", or anyone in `SITE_OWNER_NAMES`) and its `reviewedAt` is a real
-  past date. Owner approval sets policy; it does not validate chemical equivalence, and the
-  host list is itself a policy a qualified reviewer should confirm.
+  `AUTHORITATIVE_SOURCE_HOSTS`, its `reviewRef` is a TCS Panel reference of the form
+  `TCS-P-014`, and its `reviewedAt` is a real past date. Owner approval sets policy; it does
+  not validate chemical equivalence, and the host list is itself a policy a qualified
+  reviewer should confirm.
+- **The reviewer is never named.** The code and the site hold only the opaque `reviewRef`.
+  The map from reference to person lives in a private register OUTSIDE this repository
+  (`reviewer-register*.json` is gitignored as a safety net). The only public statement is
+  the fixed line `PANEL_ATTRIBUTION`, "Reviewed by an expert on the TCS Panel.", which
+  `publicAttribution` returns only for an alias that is definitive in code. Nothing may
+  show that line until a panel expert has actually reviewed the alias. The shape of a
+  reference proves nothing about the person, so run
+  `scripts/audit-reviewer-register.mts` with the private register: it checks that each
+  reference exists, is active, has a recorded credential and is not the site owner, and it
+  prints references only, never names. Keep the credential on file: a public "reviewed by
+  an expert" line is an advertising claim that must be substantiated.
 - **Not checked is not clear.** `ontologyTick` returns null for a label nobody modelled.
   Nothing may read null as "claim satisfied".
 - **A later capture is evaluated against the record, never in place of it.** Same identity,
