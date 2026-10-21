@@ -49,6 +49,20 @@ export async function POST(req: Request) {
       console.error("[review] search-log insert failed", logErr);
     }
 
+    // Stamp the first requester on the stored review. The null guard keeps the
+    // original requester when the same product is searched again later.
+    try {
+      if (result.type === "product-review" && user.email) {
+        await createAdminClient()
+          .from("product_reviews")
+          .update({ requested_by_user_id: user.id, requested_by_email: user.email })
+          .eq("product_slug", result.review.productSlug)
+          .is("requested_by_email", null);
+      }
+    } catch (stampErr) {
+      console.error("[review] requester stamp failed", stampErr);
+    }
+
     return Response.json(result);
   } catch (err: unknown) {
     console.error("[review]", err instanceof Error ? err.message : err);
