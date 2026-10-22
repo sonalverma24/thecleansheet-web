@@ -140,3 +140,47 @@ export function requesterDdl(migrationText: string): string {
 export function hasRequesterColumns(columns: readonly string[]): boolean {
   return REQUESTER_COLUMNS.every((c) => columns.includes(c));
 }
+
+/* ─── Local backup file (reports/backup-pre-anchor-incidecoder.json) ───
+   That file was written by scripts/reanchor-incidecoder.mts before it anchored 143 rows. Each entry
+   keeps only product_slug, result, tier and rubric_rev, so the other core columns are derived from
+   the stored review JSON. It was taken BEFORE anchoring, so these rows carry no inciEvidence, and it
+   has no requester columns at all. */
+
+export interface BackupEntry { product_slug: string; result: unknown; tier?: unknown; rubric_rev?: unknown }
+
+/** The entries of a backup file: a JSON array, or an object with a `rows` array. */
+export function parseBackup(json: unknown): BackupEntry[] {
+  const list = Array.isArray(json)
+    ? json
+    : json && typeof json === "object" && Array.isArray((json as { rows?: unknown }).rows)
+      ? (json as { rows: unknown[] }).rows
+      : null;
+  if (!list) throw new Error("the backup file is not an array of rows (or an object with a rows array)");
+  return list.map((e, i) => {
+    if (!e || typeof e !== "object" || Array.isArray(e)) throw new Error(`backup entry ${i} is not an object`);
+    return e as BackupEntry;
+  });
+}
+
+export interface DerivedRow { row: ReviewRow; omitted: string[] }
+
+const nonEmpty = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+
+/** A product_reviews row from a backup entry. product_name, brand, image_url and reviewed_at come
+    from the stored review JSON. A column that cannot be derived is left out (so the database default
+    applies) and named in `omitted`; nothing is invented. */
+export function rowFromBackupEntry(e: BackupEntry): DerivedRow {
+  const review = ((e.result && typeof e.result === "object" ? (e.result as { review?: unknown }).review : undefined) ?? {}) as Record<string, unknown>;
+  const row: ReviewRow = { product_slug: e.product_slug, result: e.result };
+  const omitted: string[] = [];
+  const put = (column: string, value: string | null) => { if (value === null) omitted.push(column); else row[column] = value; };
+  put("tier", nonEmpty(e.tier));
+  put("rubric_rev", nonEmpty(e.rubric_rev));
+  put("product_name", nonEmpty(review.productName));
+  put("brand", nonEmpty(review.brand));
+  row.image_url = nonEmpty(review.imageUrl); // nullable: a product with no photo is a legitimate null
+  const at = nonEmpty(review.reviewedAt);
+  put("reviewed_at", at !== null && Number.isFinite(Date.parse(at)) ? at : null);
+  return { row, omitted };
+}

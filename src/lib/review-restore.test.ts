@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   CORE_COLUMNS, REQUESTER_COLUMNS, RESTORE_COLUMNS,
   checkConfirmation, compareRows, dropUnknownUsers, hasRequesterColumns, planRestore,
-  projectLabel, requesterDdl, stableStringify, validateRows, type ReviewRow,
+  parseBackup, projectLabel, requesterDdl, rowFromBackupEntry, stableStringify, validateRows, type ReviewRow,
 } from "@/lib/review-restore";
 
 const row = (slug: string, over: ReviewRow = {}): ReviewRow => ({
@@ -123,5 +123,43 @@ describe("requesterDdl and column lists", () => {
   it("knows whether a column list carries the requester pair", () => {
     expect(hasRequesterColumns(RESTORE_COLUMNS)).toBe(true);
     expect(hasRequesterColumns(CORE_COLUMNS)).toBe(false);
+  });
+});
+
+describe("backup file helpers", () => {
+  const entry = {
+    product_slug: "a", tier: "approved", rubric_rev: "r7",
+    result: { type: "product-review", review: { productName: "Prod A", brand: "Brand A", imageUrl: "https://img.example/a.jpg", reviewedAt: "2026-09-01T10:00:00.000Z" } },
+  };
+  it("derives the missing core columns from the stored review", () => {
+    const { row, omitted } = rowFromBackupEntry(entry);
+    expect(row).toMatchObject({
+      product_slug: "a", tier: "approved", rubric_rev: "r7", product_name: "Prod A", brand: "Brand A",
+      image_url: "https://img.example/a.jpg", reviewed_at: "2026-09-01T10:00:00.000Z",
+    });
+    expect(row.result).toBe(entry.result);
+    expect(omitted).toEqual([]);
+    for (const c of REQUESTER_COLUMNS) expect(row).not.toHaveProperty(c);
+  });
+  it("leaves out, and names, any column it cannot derive instead of inventing one", () => {
+    const { row, omitted } = rowFromBackupEntry({ product_slug: "b", result: { type: "product-review", review: { brand: "  ", reviewedAt: "not a date" } } });
+    expect(omitted.sort()).toEqual(["brand", "product_name", "reviewed_at", "rubric_rev", "tier"]);
+    expect(Object.keys(row).sort()).toEqual(["image_url", "product_slug", "result"]);
+    expect(row.image_url).toBeNull();
+  });
+  it("tolerates a result with no review object", () => {
+    expect(rowFromBackupEntry({ product_slug: "c", result: null }).omitted).toContain("product_name");
+  });
+  it("accepts an array or an object with rows, and rejects anything else", () => {
+    expect(parseBackup([entry])).toHaveLength(1);
+    expect(parseBackup({ rows: [entry, entry] })).toHaveLength(2);
+    expect(() => parseBackup({ nope: 1 })).toThrow(/not an array/);
+    expect(() => parseBackup("x")).toThrow(/not an array/);
+    expect(() => parseBackup([entry, 5])).toThrow(/entry 1/);
+  });
+  it("produces rows that validateRows accepts", () => {
+    const v = validateRows([rowFromBackupEntry(entry).row]);
+    expect(v.problems).toEqual([]);
+    expect(v.valid).toHaveLength(1);
   });
 });

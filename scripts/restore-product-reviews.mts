@@ -26,12 +26,20 @@
         Production is read from .env.local (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
         SUPABASE_SERVICE_ROLE_KEY). Neither file is merged into process.env.
 
+   Local file mode (DRY RUN ONLY for now)
+     --source-file reports/backup-pre-anchor-incidecoder.json reads the 143 full reviews saved before
+     anchoring, with no restored project and no .env.restore-source. product_name, brand, image_url and
+     reviewed_at are derived from each stored review; a column that cannot be derived is left out and
+     counted. There are no requester columns in that file, and the rows carry no inciEvidence (the file
+     predates anchoring), so re-run scripts/reanchor-incidecoder.mts after any restore from it.
+     --apply is refused in this mode until someone enables it on purpose.
+
    Run (dry run first, then apply once the dry run reads right)
      npx tsx --tsconfig tsconfig.json scripts/restore-product-reviews.mts
      npx tsx --tsconfig tsconfig.json scripts/restore-product-reviews.mts --apply --confirm-project <production ref>
 
    Options: --source-env <file> (default .env.restore-source), --target-env <file> (default .env.local),
-            --overwrite-existing
+            --overwrite-existing, --source-file <backup.json> (dry run only)
    Exit code: 0 on success (a dry run exits 0 even when it reports a blocker), 1 when a guard refuses or any step fails. */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -41,7 +49,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { checkTarget, jwtClaims, pickColumns, projectRefFromUrl } from "@/lib/preview-seed";
 import {
   CORE_COLUMNS, REQUESTER_COLUMNS, RESTORE_COLUMNS,
-  checkConfirmation, compareRows, dropUnknownUsers, planRestore, projectLabel, requesterDdl, validateRows,
+  checkConfirmation, compareRows, dropUnknownUsers, parseBackup, planRestore, projectLabel, requesterDdl, rowFromBackupEntry, validateRows,
   type ReviewRow,
 } from "@/lib/review-restore";
 
@@ -49,11 +57,14 @@ const MIGRATION = "supabase/migrations/20261011000000_product_reviews_requester.
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const overwrite = args.includes("--overwrite-existing");
+const sourceFile = args.includes("--source-file") ? args[args.indexOf("--source-file") + 1] : undefined;
 const flag = (name: string, fallback?: string) => {
   const i = args.indexOf(name);
   return i > -1 && args[i + 1] ? args[i + 1] : fallback;
 };
 const fail = (msg: string): never => { console.error(msg); process.exit(1); };
+if (args.includes("--source-file") && !sourceFile) fail("--source-file needs a path to the backup JSON file.");
+if (sourceFile && apply) fail("REFUSING: --apply from a local file (--source-file) is not enabled. This mode is a dry run only. Nothing was read or written.");
 
 function loadEnv(path: string, what: string): Record<string, string | undefined> {
   const full = resolve(path);
@@ -65,7 +76,7 @@ function loadEnv(path: string, what: string): Record<string, string | undefined>
   return parseEnv(readFileSync(full, "utf8")) as Record<string, string | undefined>;
 }
 
-const restoreEnv = loadEnv(flag("--source-env", ".env.restore-source")!, "Restored-project");
+const restoreEnv: Record<string, string | undefined> = sourceFile ? {} : loadEnv(flag("--source-env", ".env.restore-source")!, "Restored-project");
 const prodEnv = loadEnv(flag("--target-env", ".env.local")!, "Production");
 const restore = { url: restoreEnv.RESTORE_SUPABASE_URL ?? "", key: restoreEnv.RESTORE_SUPABASE_SERVICE_ROLE_KEY ?? "" };
 const prod = {
@@ -75,7 +86,9 @@ const prod = {
 };
 
 // 1. The restored project must provably not be production, and production's own key must be its own.
-const problems = checkTarget({ url: prod.url, anonKey: prod.anon }, { url: restore.url, serviceKey: restore.key }, "restored");
+const problems = sourceFile
+  ? (prod.url.trim() ? [] : ["the production URL (NEXT_PUBLIC_SUPABASE_URL) is missing from the target env file"])
+  : checkTarget({ url: prod.url, anonKey: prod.anon }, { url: restore.url, serviceKey: restore.key }, "restored");
 if (!prod.key.trim()) problems.push("the production service-role key (SUPABASE_SERVICE_ROLE_KEY) is missing from the target env file");
 else {
   const claims = jwtClaims(prod.key);
@@ -89,7 +102,8 @@ if (problems.length) {
   process.exit(1);
 }
 const prodLabel = projectLabel(prod.url);
-console.log(`${apply ? "APPLY" : "DRY RUN"}: restored project ${projectLabel(restore.url)} (read-only here) -> PRODUCTION ${prodLabel}`);
+const sourceLabel = sourceFile ? `local file ${sourceFile}` : `restored project ${projectLabel(restore.url)} (read-only here)`;
+console.log(`${apply ? "APPLY" : "DRY RUN"}: ${sourceLabel} -> PRODUCTION ${prodLabel}`);
 if (overwrite) console.log("--overwrite-existing is ON: rows production already has will be replaced.");
 
 const auth = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -107,18 +121,36 @@ async function readAll(db: SupabaseClient, columns: readonly string[], page: num
   return { rows, error: null };
 }
 
-// 2. Read the restored copy. A backup that predates the requester columns is read without them.
-const restoredDb = createClient(restore.url, restore.key, auth);
+// 2. Read the restored copy (or the local backup file). A copy that predates the requester columns is read without them.
 let columnsRead: readonly string[] = RESTORE_COLUMNS;
-let read = await readAll(restoredDb, RESTORE_COLUMNS, 100);
-if (read.error?.code === "42703") {
+let read: ReadResult;
+let derivedOmissions: Record<string, number> = {};
+if (sourceFile) {
   columnsRead = CORE_COLUMNS;
-  read = await readAll(restoredDb, CORE_COLUMNS, 100);
-  console.log("NOTE: the restored copy has no requester columns (it predates them). Only the core columns will be restored.");
+  if (!existsSync(resolve(sourceFile))) fail(`backup file not found at ${resolve(sourceFile)}`);
+  let entries;
+  try { entries = parseBackup(JSON.parse(readFileSync(resolve(sourceFile), "utf8"))); }
+  catch (e) { fail(`could not read the backup file: ${(e as Error).message}`); }
+  const rowsOut: ReviewRow[] = [];
+  for (const entry of entries!) {
+    const d = rowFromBackupEntry(entry);
+    for (const c of d.omitted) derivedOmissions[c] = (derivedOmissions[c] ?? 0) + 1;
+    rowsOut.push(d.row);
+  }
+  read = { rows: rowsOut, error: null };
+  console.log("NOTE: this backup was taken before anchoring (rows carry no inciEvidence) and has no requester columns. Only the core columns are restored.");
+} else {
+  const restoredDb = createClient(restore.url, restore.key, auth);
+  read = await readAll(restoredDb, RESTORE_COLUMNS, 100);
+  if (read.error?.code === "42703") {
+    columnsRead = CORE_COLUMNS;
+    read = await readAll(restoredDb, CORE_COLUMNS, 100);
+    console.log("NOTE: the restored copy has no requester columns (it predates them). Only the core columns will be restored.");
+  }
 }
 if (read.error) fail(`read of the restored project failed: ${read.error.message}`);
 const validated = validateRows(read.rows.map((r) => pickColumns(r, columnsRead)));
-if (validated.valid.length === 0) fail("the restored project has no usable product_reviews rows. Refusing to continue: an empty read usually means the wrong project or key.");
+if (validated.valid.length === 0) fail(sourceFile ? "the backup file has no usable rows." : "the restored project has no usable product_reviews rows. Refusing to continue: an empty read usually means the wrong project or key.");
 
 // 3. Production: table, requester columns, privacy lock, current rows.
 const prodDb = createClient(prod.url, prod.key, auth);
@@ -176,7 +208,8 @@ for (const r of rows) {
   revs[String(r.rubric_rev)] = (revs[String(r.rubric_rev)] ?? 0) + 1;
 }
 const withEmail = rows.filter((r) => typeof r.requested_by_email === "string" && r.requested_by_email).length;
-console.log(`\nrestored copy: ${read.rows.length} rows read, ${rows.length} usable, ${validated.problems.length} unusable`);
+console.log(`\n${sourceFile ? "backup file" : "restored copy"}: ${read.rows.length} rows read, ${rows.length} usable, ${validated.problems.length} unusable`);
+if (sourceFile) console.log(`  columns derived from the stored review JSON; left to the database default (counts): ${Object.keys(derivedOmissions).length ? JSON.stringify(derivedOmissions) : "none"}`);
 for (const p of validated.problems.slice(0, 10)) console.log(`  unusable: ${p.slug}: ${p.problem}`);
 if (validated.notReviews.length) console.log(`  ${validated.notReviews.length} usable row(s) are not type "product-review" (kept): ${validated.notReviews.slice(0, 5).join(", ")}${validated.notReviews.length > 5 ? ", ..." : ""}`);
 console.log(`  tiers: ${JSON.stringify(tiers)}`);
@@ -189,7 +222,11 @@ if (nulledUsers) console.log(`  ${nulledUsers} requested_by_user_id value(s) set
 
 // 5. Blockers. A dry run reports them; --apply refuses.
 const blockers: string[] = [];
-if (!prodHasRequester) {
+const restoringRequester = columnsRead.includes("requested_by_email");
+if (!restoringRequester && (!prodHasRequester || exposure?.exposed)) {
+  // Nothing in this source touches the requester columns, so they cannot block it; they still need fixing for the app.
+  console.log(`\nNOTE (not a blocker for this source): ${!prodHasRequester ? `production is missing ${missingColumns.join(", ")}` : exposure?.detail}. Fix it before restoring any source that has requester data.`);
+} else if (!prodHasRequester) {
   blockers.push(`production is missing column(s): ${missingColumns.join(", ")}`);
   let ddl = "(see " + MIGRATION + ")";
   try { ddl = requesterDdl(readFileSync(MIGRATION, "utf8")); } catch { /* keep the pointer */ }
@@ -206,7 +243,8 @@ if (!prodHasRequester) {
 
 if (!apply) {
   console.log(blockers.length ? "\nDry run only. --apply would be REFUSED until the blocker above is fixed." : "\nDry run only. Nothing was written.");
-  if (!blockers.length) console.log(`To write, run again with: --apply --confirm-project ${prodLabel}`);
+  if (sourceFile) console.log("Applying from a local file is not enabled yet; this mode only shows the plan.");
+  else if (!blockers.length) console.log(`To write, run again with: --apply --confirm-project ${prodLabel}`);
   process.exit(0);
 }
 
