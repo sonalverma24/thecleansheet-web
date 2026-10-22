@@ -63,14 +63,16 @@ export interface SourceEndpoint { url: string; anonKey: string }
 export interface TargetEndpoint { url: string; serviceKey: string }
 
 /** Reasons the target must NOT be written to. Empty means it is safe to proceed. */
-export function checkTarget(source: SourceEndpoint, target: TargetEndpoint): string[] {
+/** `label` names the project being checked in messages ("preview" for the seed script, "restored"
+    for the restore script); the rules are the same: it must provably not be the other project. */
+export function checkTarget(source: SourceEndpoint, target: TargetEndpoint, label = "preview"): string[] {
   const problems: string[] = [];
   const t = parseUrl(target.url ?? "");
   const s = parseUrl(source.url ?? "");
 
-  if (!target.url?.trim()) problems.push("the preview project's URL is missing");
-  else if (!t) problems.push("the preview project's URL is not a valid URL");
-  if (!target.serviceKey?.trim()) problems.push("the preview project's service-role key is missing");
+  if (!target.url?.trim()) problems.push(`the ${label} project's URL is missing`);
+  else if (!t) problems.push(`the ${label} project's URL is not a valid URL`);
+  if (!target.serviceKey?.trim()) problems.push(`the ${label} project's service-role key is missing`);
   if (!s) problems.push("the source (production) URL is missing or invalid, so the target cannot be compared with it");
   if (!source.anonKey?.trim()) problems.push("the source (production) anon key is missing; it is used so the read is read-only by construction");
   if (problems.length) return problems;
@@ -79,12 +81,12 @@ export function checkTarget(source: SourceEndpoint, target: TargetEndpoint): str
   const su = s as URL;
 
   const local = isLocalHost(tu.hostname);
-  if (!local && tu.protocol !== "https:") problems.push("the preview URL must be https");
+  if (!local && tu.protocol !== "https:") problems.push(`the ${label} URL must be https`);
   if (!local && !/\.supabase\.co$/i.test(tu.hostname)) {
-    problems.push("the preview URL is not a *.supabase.co host (or localhost); a custom domain cannot be checked against production, so use the project's supabase.co URL");
+    problems.push(`the ${label} URL is not a *.supabase.co host (or localhost); a custom domain cannot be checked against production, so use the project's supabase.co URL`);
   }
 
-  if (tu.host.toLowerCase() === su.host.toLowerCase()) problems.push("the preview URL is the same host as production");
+  if (tu.host.toLowerCase() === su.host.toLowerCase()) problems.push(`the ${label} URL is the same host as production`);
 
   const targetClaims = jwtClaims(target.serviceKey);
   const sourceClaims = jwtClaims(source.anonKey);
@@ -95,16 +97,16 @@ export function checkTarget(source: SourceEndpoint, target: TargetEndpoint): str
     .filter((x): x is string => !!x).map((x) => x.toLowerCase());
 
   for (const ref of targetRefs) {
-    if (sourceRefs.has(ref)) problems.push("the preview URL or key belongs to the production project");
+    if (sourceRefs.has(ref)) problems.push(`the ${label} URL or key belongs to the production project`);
   }
   const urlRef = projectRefFromUrl(target.url);
   if (urlRef && targetClaims?.ref && urlRef !== targetClaims.ref.toLowerCase()) {
-    problems.push("the service-role key belongs to a different project than the preview URL");
+    problems.push(`the service-role key belongs to a different project than the ${label} URL`);
   }
   if (targetClaims?.role && targetClaims.role !== "service_role") {
-    problems.push(`the preview key has the role "${targetClaims.role}", not service_role`);
+    problems.push(`the ${label} key has the role "${targetClaims.role}", not service_role`);
   }
-  if (target.serviceKey.trim() === source.anonKey.trim()) problems.push("the preview key is the production anon key");
+  if (target.serviceKey.trim() === source.anonKey.trim()) problems.push(`the ${label} key is the production anon key`);
 
   return [...new Set(problems)];
 }
