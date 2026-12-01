@@ -491,7 +491,11 @@ export async function findBrandInci(query: string, brand: string, suppliedUrl?: 
     // product now, while another source can be an older formula or another version (INKEE Decoder's list for Be Minimalist's SPF 50 has Retinol that the brand's page does not).
     // Among the brand's own pages, and when there is none among all the sources, the most complete list wins; a tie goes to the better-captured source, then to the page the shopper pasted...
     const own = reads.filter((r) => r.page.origin === "brand-page");
-    const pool = own.length ? own : reads;
+    // Without a brand page, a list we have reason to doubt (another INKEE entry for the product disagrees with it, or the brand says the product is free of
+    // something it lists) loses to any list that is not doubted: the 2020 INKEE list for Simple Hydrating Light Moisturizer, with parabens the other entries do not
+    // have, was the longest list and so won (2026-12-01).
+    const settled = reads.filter((r) => !r.page.contested);
+    const pool = own.length ? own : settled.length ? settled : reads;
     const top = [...pool].sort((a, b) => listCount(b.page) - listCount(a.page) || (b.page.trust ?? 3) - (a.page.trust ?? 3) || Number(b.supplied) - Number(a.supplied))[0];
     // ...but lists that are the same formula written two ways are one candidate, and length does not choose between them: a source that splits a premix, or a parser that cuts a name
     // into pieces, would win on count alone. Capture decides, then the pasted page (INKEE Decoder's 24 entries for Aqualogica include "*xylitylglucoside" and a stray "Crosspolymer";

@@ -39,6 +39,9 @@ function claimToCheckItem(c: ClaimAnalysis, review: ProductReview, ingredients: 
     const aromatic = ingredients.find((name) => /\b(?:lavender|lavandula|rose|rosa|jasmine|jasminum|geranium|pelargonium|ylang|citrus|bergamot|rosemary|rosmarinus|peppermint|mentha|eucalyptus|eugenia|clove|cinnamon|cananga)\b/i.test(name) && /\b(?:extract|water|distillate|hydrosol|oil|essence)\b/i.test(name));
     const sourceUrl = evidence.sourceUrl || undefined;
     if (!fullList) return { claim: c.text, decision: "Needs proof", evidenceStatus: "Missing", note: "Fragrance status cannot be derived because a complete, source-backed ingredient list is unavailable.", sourceUrl };
+    // A fragrance the source lists but we hold back as not confirmed (src/lib/list-doubts.ts) settles nothing either way.
+    const heldFragrance = review.inciEvidence?.unconfirmed?.find((d) => /\b(?:parfum|perfume|fragrance|aroma)\b/i.test(d.ingredient));
+    if (heldFragrance) return { claim: c.text, decision: "Needs proof", evidenceStatus: "Missing", note: heldFragrance.detail, sourceUrl };
     if (explicit || essentialOil) return { claim: c.text, decision: "Not publicly supported", evidenceStatus: "Evidence visible", note: `The complete ingredient list names ${explicit ?? essentialOil}.`, sourceUrl };
     if (aromatic) return { claim: c.text, decision: "Needs proof", evidenceStatus: "Missing", note: `Fragrance status remains unknown because the complete ingredient list includes the aromatic extract ${aromatic}.`, sourceUrl };
     return { claim: c.text, decision: "Publicly supported", evidenceStatus: "Evidence visible", note: "Derived from the complete, source-backed ingredient list; no explicit fragrance declaration or essential oil was found.", sourceUrl };
@@ -322,6 +325,7 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
     ingredients,
     globalScreen,
     inciCompleteness: { status: completeInciStatus, flags: [] },
+    ...(review.inciEvidence?.unconfirmed?.length ? { unconfirmedIngredients: review.inciEvidence.unconfirmed.map((d) => ({ name: d.ingredient, detail: d.detail })) } : {}),
     pregnancyScreen,
     veganScreen,
     ...(disputedTicks.length ? { disputedTicks } : {}),

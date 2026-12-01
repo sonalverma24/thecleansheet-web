@@ -9,6 +9,8 @@ export function applyClaimEvidenceDisplay(item: ClaimsCheckItem, product: Produc
   if (FRAGRANCE_FREE_CLAIM.test(item.claim)) {
     const complete = (product.inciCompleteness?.status === "Full INCI on brand PDP" || product.inciCompleteness?.status === "Full INCI in reference database") && product.ingredients.length >= 3;
     if (!complete) return { ...item, decision: "Needs proof", evidenceStatus: "Missing", note: "Fragrance status cannot be derived because a complete ingredient list is not available." };
+    const heldFragrance = product.unconfirmedIngredients?.find(({ name }) => /\b(?:parfum|perfume|fragrance|aroma)\b/i.test(name));
+    if (heldFragrance) return { ...item, decision: "Needs proof", evidenceStatus: "Missing", note: heldFragrance.detail };
     const explicit = product.ingredients.find(({ name }) => /\b(?:parfum|perfume|fragrance|aroma)\b/i.test(name));
     const essentialOil = product.ingredients.find(({ name }) => /\bessential\s+oil\b|\b(?:lavender|lavandula|rose|rosa|bergamot|citrus|rosemary|peppermint|eucalyptus|ylang ylang)\b.{0,35}\boil\b/i.test(name));
     const aromatic = product.ingredients.find(({ name }) => AROMATIC_BOTANICAL.test(name) && /\b(?:extract|water|distillate|hydrosol|oil|essence)\b/i.test(name));

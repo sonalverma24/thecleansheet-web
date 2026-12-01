@@ -10,7 +10,8 @@ import { createHash } from "node:crypto";
 import { stripCiteTags } from "@/lib/strip-cite-tags";
 import { reconcileMissingIngredients } from "@/lib/review-ingredient-state";
 import { unwrapAdRedirect } from "@/lib/retailer-pages";
-import { withBrandWebsiteClaimsOnly } from "@/lib/claim-source";
+import { citesAcceptedSource, withBrandWebsiteClaimsOnly } from "@/lib/claim-source";
+import { brandSaysFree, entriesDisagree, freeFromSubjects, isThirdPartyOrigin, mergeDoubts, withoutDoubted, type ListDoubt } from "@/lib/list-doubts";
 import { evaluateEvidence, validateProposal, type Capture } from "@/lib/neurosymbolic/harness";
 import { PRODUCT_REVIEW_SYSTEM_PROMPT } from "@/lib/product-review-context";
 import { generateResilientWithMeta, researchLogFrom, type GroundingRecord } from "@/lib/gemini";
@@ -1223,8 +1224,32 @@ async function getReusableStored(slug: string): Promise<ProductReviewResult | nu
 }
 
 /** A Decoder page resolved by name, as a candidate list that competes with the brand's page and Nykaa's. A quote cut short cannot anchor a list, so it does not compete. */
-function decoderAsPage(inci: INCIResult): import("@/lib/inci-from-page").PageINCI {
-  return { ingredients: inci.ingredients, source: inci.source, quote: inci.sourceQuoteTruncated ? undefined : inci.sourceQuote, pageTitles: [inci.pageTitle ?? inci.productName], siteName: "INKEE Decoder", trust: 3, origin: "decoder" };
+function decoderAsPage(inci: INCIResult, statements: string[] = []): import("@/lib/inci-from-page").PageINCI {
+  const contested = entriesDisagree(inci.ingredients, inci.siblings ?? []).length > 0 || brandSaysFree(inci.ingredients, statements).length > 0;
+  return { ingredients: inci.ingredients, source: inci.source, quote: inci.sourceQuoteTruncated ? undefined : inci.sourceQuote, pageTitles: [inci.pageTitle ?? inci.productName], siteName: "INKEE Decoder", trust: 3, origin: "decoder", ...(contested ? { contested } : {}) };
+}
+
+/** A free-from claim whose subject is a held-back ingredient is not shown to be false: the list that named it may be another formula. A red flag the model raised on
+    it becomes "needs proof" (medium), with no ASCI concern. Other claims are unchanged. Exported for tests. */
+export function withDoubtedClaimsSettled(review: ProductReview, doubts: ListDoubt[]): ProductReview {
+  if (!doubts.length || !Array.isArray(review.claimMap)) return review;
+  const claimMap = review.claimMap.map((c) => {
+    if (!isFreeFromClaim(c.text)) return c;
+    const subjects = freeFromSubjects(c.text);
+    const hit = doubts.find((d) => subjects.some((s) => s.covers.test(d.ingredient.trim())));
+    if (!hit) return c;
+    const flagged = c.riskLevel === "red-flag" || c.riskLevel === "very-high" || c.riskLevel === "high" || c.asciConcern;
+    if (!flagged) return c;
+    return { ...c, riskLevel: "medium" as const, asciConcern: false, asciNote: null, inciFlagVoided: true, evidenceNote: hit.detail };
+  });
+  return { ...review, claimMap };
+}
+
+/** Why a third-party list's ingredient cannot be taken as stated (src/lib/list-doubts.ts): other INKEE entries for the product do not list it, or the brand's
+    own words (`statements`: the product's name, its free-from claims) say the product is free of it. Empty for the brand's own page and the owner's typed list. */
+function listDoubtsFor(ingredients: string[], origin: string | undefined, siblings: INCIResult["siblings"], statements: string[]): ListDoubt[] {
+  if (!ingredients.length || !isThirdPartyOrigin(origin)) return [];
+  return mergeDoubts(entriesDisagree(ingredients, siblings ?? []), brandSaysFree(ingredients, statements));
 }
 
 /** How an admin re-analyses one stored product (/api/admin/reanalyse): `fresh` ignores the stored analysis and the brand-only ask, `ownerList` is an ingredient
@@ -1351,6 +1376,8 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
     if (!resolved.ambiguous) inci = resolved.chosen;
   }
   const brandHint = ingredientQuery.split(/\s+/)[0] ?? "";
+  // What the product is called where the brand or the shopper named it, read for a free-from promise ("Oxybenzone & OMC Free") a third-party list breaks.
+  const nameStatements = [...(isURL(q) ? [] : [q]), ...(pageName ? [pageName] : [])];
   // A name search can only guess the brand from its first word, which can reject the brand's own page ("Juicy" vs juicychemistry.com).
   // Remember what this lookup was shown so the second lookup, once the brand is known, can judge those pages again.
   const firstLookup = recordCandidates(defaultBrandInciDeps);
@@ -1358,7 +1385,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   // (owner decision, 2026-10-30). The Decoder page resolved by name competes as one of them.
   let inciAlternatives: InciAlternative[] | undefined;
   // A Nykaa page is rendered in a browser, which takes 15 to 40 s: the whole lookup is bounded so it can never eat the analysis's time (a lookup that overruns finds nothing, as one that fails does).
-  pageInci = await withinMs(findBrandInci(ingredientQuery, brandHint, isURL(q) ? q : undefined, firstLookup.deps, inci ? [decoderAsPage(inci)] : []), PEER_LOOKUP_MS);
+  pageInci = await withinMs(findBrandInci(ingredientQuery, brandHint, isURL(q) ? q : undefined, firstLookup.deps, inci ? [decoderAsPage(inci, nameStatements)] : []), PEER_LOOKUP_MS);
   if (pageInci && inci && pageInci.source === inci.source) { inciAlternatives = pageInci.alternatives; pageInci = null; } // the Decoder list won: `inci` stays the answer
 
   // Ground the model in whichever real INCI we retrieved: INCIDecoder first, else
@@ -1366,7 +1393,10 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   const groundTruth: INCIResult | null = pageInci
     ? { productName: inci?.productName ?? pageName ?? q, slug: inci?.slug ?? "", ingredients: pageInci.ingredients, tags: inci?.tags ?? [], source: pageInci.source, imageUrl: inci?.imageUrl ?? null, sourceQuote: pageInci.quote }
     : inci;
-  const inciBlock = inciGroundTruthBlock(groundTruth);
+  const originOf = (page: typeof pageInci): string | undefined => (page ? page.origin : inci ? "decoder" : undefined);
+  const siblingsOf = (page: typeof pageInci) => (!page && inci ? inci.siblings : undefined);
+  const firstDoubts = groundTruth ? listDoubtsFor(groundTruth.ingredients, originOf(pageInci), siblingsOf(pageInci), nameStatements) : [];
+  const inciBlock = inciGroundTruthBlock(groundTruth, { thirdParty: isThirdPartyOrigin(originOf(pageInci)), doubts: firstDoubts });
   // Anchor the review identity to the resolved product so its name never drifts from
   // the ingredient list we actually used.
   const anchor = inci
@@ -1394,7 +1424,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   let parsed: Record<string, unknown> | null = null;
   let grounding: GroundingRecord | null = null; // the research behind the attempt kept below
   for (const p of prompts) {
-    const primaryBlock = pageInci ? inciGroundTruthBlock({ productName: pageName ?? ingredientQuery, slug: "", ingredients: pageInci.ingredients, tags: [], source: pageInci.source, imageUrl: null, sourceQuote: pageInci.quote }) : "";
+    const primaryBlock = pageInci ? inciGroundTruthBlock({ productName: pageName ?? ingredientQuery, slug: "", ingredients: pageInci.ingredients, tags: [], source: pageInci.source, imageUrl: null, sourceQuote: pageInci.quote }, { thirdParty: isThirdPartyOrigin(pageInci.origin), doubts: listDoubtsFor(pageInci.ingredients, pageInci.origin, undefined, nameStatements) }) : "";
     let suffix = primaryBlock;
     let gen = await generateResilientWithMeta(PRODUCT_REVIEW_SYSTEM_PROMPT, `${p}${suffix}`);
     parsed = parseJSON(gen.text);
@@ -1405,7 +1435,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
     // It runs unless the first lookup already ended on the brand's own page: with the first word of a URL slug as the brand ("dynasty" for Beauty of Joseon's
     // /products/dynasty-cream) the brand's own page was refused as not the brand's, so a Decoder list (found by name, or by the search) won without ever meeting it.
     // Whatever list the first lookup took competes again here, with the right brand.
-    const taken = pageInci ?? (inci ? decoderAsPage(inci) : null);
+    const taken = pageInci ?? (inci ? decoderAsPage(inci, nameStatements) : null);
     let listChanged = false;
     // For a pasted address it also runs when the brand's first word matches: the name the first lookup searched with was worked out from the address, which says nothing about whether the
     // page is titled that way (Lakme's old address and the page's new title, "Peach Milk 2% Pro-Ceramide + Peptide Creme", share almost nothing), while the model's name comes from the page.
@@ -1427,7 +1457,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
       if (owned) { pageInci = owned; listChanged = true; }
     }
     if (listChanged && pageInci && isValidProductReview(parsed)) {
-      const block = inciGroundTruthBlock({ productName: parsed.productName, slug: "", ingredients: pageInci.ingredients, tags: [], source: pageInci.source, imageUrl: null, sourceQuote: pageInci.quote });
+      const block = inciGroundTruthBlock({ productName: parsed.productName, slug: "", ingredients: pageInci.ingredients, tags: [], source: pageInci.source, imageUrl: null, sourceQuote: pageInci.quote }, { thirdParty: isThirdPartyOrigin(pageInci.origin), doubts: listDoubtsFor(pageInci.ingredients, pageInci.origin, undefined, [...nameStatements, parsed.productName]) });
       suffix = block;
       gen = await generateResilientWithMeta(PRODUCT_REVIEW_SYSTEM_PROMPT, `${p}${suffix}`);
       parsed = parseJSON(gen.text);
@@ -1459,6 +1489,14 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   /* The brand's own catalogue identified the page the list came from, under a name of the brand's own (owner rule, 2026-11-12: take the brand's name). The product is
      called what the brand calls it, so its name and its list come from the same page. */
   if (pageInci?.identity === "brand-catalogue") review.productName = brandsOwnName(pageInci.pageTitles, review.brand) ?? review.productName;
+
+  /* A third-party list is not taken as stated where something says it may be another formula (src/lib/list-doubts.ts, 2026-12-01): an ingredient we would flag that
+     other INKEE entries for the product do not list, or one the brand says the product is free of (in its name, or in a free-from claim on its own pages). Those are
+     held back as "not confirmed": left out of the list the screens read below, and a free-from claim they seemed to break needs proof instead of reading false. */
+  const finalList = pageInci?.ingredients ?? inci?.ingredients ?? [];
+  const brandFreeFromClaims = (review.claimMap ?? []).filter((c) => isFreeFromClaim(c.text) && citesAcceptedSource(c.source, review.brand ?? "")).map((c) => c.text);
+  const listDoubts = listDoubtsFor(finalList, originOf(pageInci), siblingsOf(pageInci), [...nameStatements, review.productName, ...brandFreeFromClaims]);
+  if (listDoubts.length) review = withDoubtedClaimsSettled(review, listDoubts);
 
   /* Only the claims on the brand's own website are checked (owner rule, 2026-11-02). The prompt asks for that; this is the backstop for a label that cites only a
      retailer, a reseller or a reviewer. The counts go into the research log so a product whose brand page gave no claims reads "claims not examined", not "no claims". */
@@ -1580,10 +1618,10 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   // Publish ingredients only from Decoder, the matched brand product page, a Nykaa page, or (last resort) another retailer's product page.
   // The exact captured quotation below anchors the ingredient-dependent tags.
   if (pageInci) {
-    review.inciIngredients = pageInci.ingredients;
+    review.inciIngredients = withoutDoubted(pageInci.ingredients, listDoubts);
     review.inciSourceUrl = pageInci.source;
   } else if (inci) {
-    review.inciIngredients = inci.ingredients;
+    review.inciIngredients = withoutDoubted(inci.ingredients, listDoubts);
     review.inciSourceUrl = inci.source;
   } else {
     // A model-reported list is not primary-source ingredient data. Keep the
@@ -1601,6 +1639,9 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
     review.inciEvidence = pageInci
       ? makeInciEvidence(pageInci.source, pageInci.quote, review.reviewedAt ?? new Date().toISOString(), pageInci.pageTitles?.[0] ?? pageName ?? undefined, false, { trust: pageInci.trust, origin: pageInci.origin, alternatives: pageInci.alternatives, identity: pageInci.identity })
       : makeInciEvidence(inci?.source, inci?.sourceQuote, review.reviewedAt ?? new Date().toISOString(), inci?.productName, inci?.sourceQuoteTruncated === true, { origin: "decoder", alternatives: inciAlternatives });
+    if (listDoubts.length && review.inciEvidence) review.inciEvidence = { ...review.inciEvidence, unconfirmed: listDoubts };
+    // The model's per-ingredient notes follow the list: a held-back ingredient gets no row of its own.
+    if (listDoubts.length && review.ingredientReads?.length) review.ingredientReads = review.ingredientReads.filter((r) => withoutDoubted([r.name], listDoubts).length > 0);
   }
 
   review = reconcileMissingIngredients(review);

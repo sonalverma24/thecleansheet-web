@@ -45,6 +45,9 @@ export interface PageINCI {
       and several retailers' titles for this product carry those words (`findDecoderByRetailerWords` in brand-inci.ts); the product keeps its own name.
       Absent when the page's title names the product. */
   identity?: "brand-catalogue" | "retailer-titles";
+  /** Set on a third-party list that something gives us reason to doubt (src/lib/list-doubts.ts): another entry for the same product does not list an ingredient we
+      would flag, or the brand says the product is free of something it lists. A contested list loses to any other list that passes (findBrandInci). */
+  contested?: boolean;
 }
 
 export type InciOrigin = "decoder" | "brand-page" | "nykaa" | "database" | "retailer" | "owner-supplied";

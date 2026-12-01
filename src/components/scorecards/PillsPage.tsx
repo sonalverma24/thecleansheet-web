@@ -228,6 +228,18 @@ function IngredientsBody({ product, keyActives, concerns }: { product: ProductSc
           );
         })}
       </ul>
+      {product.unconfirmedIngredients?.length ? (
+        <div data-list="unconfirmed" className="border-t border-[#f1ece3] pt-2 mt-1">
+          <p className="text-[13px] font-medium leading-[1.45] text-[#3f3b39]">Not confirmed</p>
+          <ul>
+            {product.unconfirmedIngredients.map((u) => (
+              <li key={u.name} className="py-1.5 text-[13px] leading-[1.45] text-[#55504d]">
+                <span className="text-[#282828]">{u.name}</span>: {u.detail}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </>
   );
 }

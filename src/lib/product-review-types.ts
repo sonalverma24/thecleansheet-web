@@ -192,6 +192,9 @@ export interface InciEvidence {
   /** Set when the source page's title alone did not show it to be this product. "brand-catalogue": the brand's own catalogue did, and the product then carries the
       brand's name for it. "retailer-titles": several retailers' titles for the product carry the words the Decoder page's name has and ours lacks (src/lib/brand-inci.ts). */
   identity?: "brand-catalogue" | "retailer-titles";
+  /** Ingredients the source lists that were held back as not confirmed, and why (src/lib/list-doubts.ts): left out of `inciIngredients`, so no screen flags them.
+      Absent when nothing was held back, and on analyses made before 2026-12-01. */
+  unconfirmed?: { ingredient: string; reason: "entries-disagree" | "brand-says-free"; detail: string }[];
 }
 
 /** What the model searched and cited while producing a review (Google Search grounding).
