@@ -72,6 +72,18 @@ function claimToCheckItem(c: ClaimAnalysis, review: ProductReview, ingredients: 
   };
 }
 
+/** A source list can name the same ingredient more than once (the Yuderma tinted sunscreen's INKEE Decoder list, 2026-11-25). The ingredient
+    table already shows each name once; the screens must too, or the pregnancy chip and FAQ repeat a flag for every copy. First spelling wins. */
+function uniqueNames(names: string[]): string[] {
+  const seen = new Set<string>();
+  return names.filter((n) => {
+    const key = n.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function buildPregnancyScreen(review: ProductReview, ingredients: string[]): PregnancyScreen {
   const evidence = evidenceForReview(review);
   const anchoredFullList = isSourceBackedInci(review, ingredients);
@@ -84,7 +96,7 @@ function buildPregnancyScreen(review: ProductReview, ingredients: string[]): Pre
   }
   const flags: PregnancyScreen["flags"] = [];
   const unknownIngredients: string[] = [];
-  for (const ingredient of ingredients) {
+  for (const ingredient of uniqueNames(ingredients)) {
     const safety = ingredientSafety(ingredient);
     const confidence = safety.confidence.toLowerCase();
     const sourced = safety.valid && !!safety.source && (confidence === "high" || confidence === "medium");
@@ -129,7 +141,7 @@ export function buildVeganScreen(ingredients: string[], reliableList: boolean): 
   const originToConfirm: string[] = [];
   const unknownIngredients: string[] = [];
   const sources: VeganScreen["sources"] = [];
-  for (const name of ingredients) {
+  for (const name of uniqueNames(ingredients)) {
     const row = lookupIngredient(name);
     if (!row || !rowLooksValid(row) || !row.Source_Reference.trim()) {
       unknownIngredients.push(name);
