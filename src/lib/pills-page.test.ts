@@ -782,3 +782,20 @@ describe("a list the owner typed in from the pack says so (src/data/inci/owner-s
     expect(m.highlights.map((h) => h.label)).toEqual(expect.arrayContaining(["Fragrance free", "Paraben free"]));
   });
 });
+
+describe("an ingredient named twice in the source list is flagged once (Yuderma tinted sunscreen, 2026-12-01)", () => {
+  const review = rv({ productName: "Twice Sunscreen", category: "Sunscreen", inciIngredients: [...BASE, "Ethylhexyl Methoxycinnamate", "Benzophenone-3", "ethylhexyl methoxycinnamate", "Benzophenone-3", "Ethylhexyl  Methoxycinnamate"] });
+  const twice = page(review);
+
+  it("the pregnancy screen names each flagged ingredient once, first spelling kept", () => {
+    expect(twice.product.pregnancyScreen?.flags.map((f) => f.ingredient)).toEqual(["Ethylhexyl Methoxycinnamate", "Benzophenone-3"]);
+  });
+
+  it("the glance chip and the pregnancy FAQ do not repeat a name", () => {
+    const chip = verifiedChecks(twice.product, reviewInciList(review), twice.product.pregnancyScreen).find((h) => h.label.startsWith("Pregnancy ingredient flag"));
+    expect(chip?.label).toBe("Pregnancy ingredient flags: Ethylhexyl Methoxycinnamate and Benzophenone-3");
+    const faq = twice.model.faq.find((f) => f.q === "Can I use it during pregnancy?")?.a ?? "";
+    expect(faq.match(/Ethylhexyl Methoxycinnamate:/g)?.length).toBe(1);
+    expect(faq.match(/Benzophenone-3:/g)?.length).toBe(1);
+  });
+});

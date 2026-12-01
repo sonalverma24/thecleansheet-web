@@ -1503,7 +1503,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
 | `src/lib/review-ingredient-state.ts` | `caac6babd4bcfef1f4a205115ea42f0050cb628d6c00efe09d0cb16a26810f9c` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
-| `src/lib/review-to-scorecard.ts` | `422fc86d48918f2f601002cc591b0de25feec53fce9cfa212c5ef86c85d8089c` |
+| `src/lib/review-to-scorecard.ts` | `a9e9bfdd62fc82a47af0418aaa45232cdac4a9f61cc82987a34e2631461729e3` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |
 | `src/lib/review.fixtures.ts` | `b859d8feed2c4320cd50142a50b2e2d6fb646e8d8c07e1ed2796e830ca78fd12` |
