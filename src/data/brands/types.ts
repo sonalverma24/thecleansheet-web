@@ -94,6 +94,8 @@ export type ProductScorecard = {
   ingredients: IngredientEntry[];
   globalScreen?: GlobalScreen;
   inciCompleteness?: InciCompleteness;
+  /** Ingredients the source lists that we hold back as not confirmed (src/lib/list-doubts.ts): not in `ingredients`, named apart on the page. */
+  unconfirmedIngredients?: { name: string; detail: string }[];
   /** Source-backed screen of the disclosed INCI, never a product safety assurance. */
   pregnancyScreen?: PregnancyScreen;
   veganScreen?: VeganScreen;

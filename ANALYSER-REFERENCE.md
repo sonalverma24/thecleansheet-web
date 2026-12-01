@@ -1396,7 +1396,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
 | `src/components/scorecards/PillsHero.tsx` | `c83a3d11a7a2a23131a28a6b3c659d1109b72d5b77c0883a6a5c67ff14486d82` |
-| `src/components/scorecards/PillsPage.tsx` | `05c16a0f857d0ce8a4b08699d56f92d0833d9a8f6a554231f0451e24969aefad` |
+| `src/components/scorecards/PillsPage.tsx` | `52427d4250bbdcc5ce3eec52955ba21e124abdb42f11970a9aecbd664e7bf87c` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
 | `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
@@ -1452,9 +1452,9 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analysis-engine.ts` | `e424ed7b7ccd7f85afdaeca5be7fa497212524434e8831a8e853f1d5f7e62519` |
 | `src/lib/analysis-types.ts` | `68b9913ed3febf24d683c43b7c1d7ab7c2474ca136edd437cc36171514db2b17` |
 | `src/lib/analysis-wording.ts` | `e0212e3450a750e3be7852c351ca8de2f1ec677dbf9bdac7b477a7803f7d1324` |
-| `src/lib/brand-inci.ts` | `5807abc06edf50ebf4d5fce0f7575707508a452c4722719d0ac9044ae74d1180` |
+| `src/lib/brand-inci.ts` | `089e31e4235fd5dc780d1dc6301e499506ce2691b68f6abd90662d2afa4d3a92` |
 | `src/lib/capture-evidence.ts` | `8257e6d83e6469a1528151042d196d402cf166713abc827a432d8fa332b949d1` |
-| `src/lib/claim-evidence-display.ts` | `53f82f27429f2f993170b0105f9ad5fdc5cff95eea8f8027443c32ba286633ef` |
+| `src/lib/claim-evidence-display.ts` | `332e01cbda652ac4f815bdde5d0248a341764a2f25280ceab85578f949d9b900` |
 | `src/lib/claim-ontology.ts` | `3106538b8631e6ce7b26e88a8a6acae539edebb6f9e1b9c705333ed15ed193bd` |
 | `src/lib/claim-source.ts` | `bdc78ae4b380f9095ee0bc6b61ee1b97c180ab34ce28fae7405f2d1572a6cd37` |
 | `src/lib/claims-context.ts` | `9fe1aa10c247220a8fba83c2458f421444b8d233708cc06d4a4ef2696add6b6f` |
@@ -1467,8 +1467,8 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/inci-catchall.ts` | `c83855004cb4603bb90c1ba15e195352ff073742968998d444802778fb8e7254` |
 | `src/lib/inci-cells.ts` | `8ff68b721a09998826d65a0ff2a0bcddd84f5f5897c7cb85d046ae394f9e4bae` |
 | `src/lib/inci-enrich.ts` | `8c7f92cb0e365ccf12329b017603eee36eb3ddda8128b1fe214a9df37451e37c` |
-| `src/lib/inci-fetch.ts` | `a628bbbecde02183b2538f75f3c0041f626f1602411667197b1b0e6dc59a10fd` |
-| `src/lib/inci-from-page.ts` | `76ff1fdc056a791d105201ea26ee99ee598e5d6539a6e7155493ef00867f6e64` |
+| `src/lib/inci-fetch.ts` | `1adbe3427e3bb1b137f00b205cfca3eefaab4835109f4fb5e7e2c6f6d0fb4aa3` |
+| `src/lib/inci-from-page.ts` | `85fb05d160ca3fd76133e6d6cad6caf4811e569eadd3ede5afa3b79add1307dd` |
 | `src/lib/inci-normalise.ts` | `fedca1cdfd008456cab57d9b0ad63401fe784a75fb98c1ed2f472f1b7f59014b` |
 | `src/lib/inci-paste.ts` | `572f93f5cecdf44110e7ea5c7d925f6ebbcf310140c316025e9c7026274fd3ac` |
 | `src/lib/inci-plausibility.ts` | `7f9962f2f2e1bc1d7e467bed5d8ac51f2f91e809c29f968059d2af8d4918e95e` |
@@ -1494,8 +1494,8 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-image.ts` | `14d91af7c6f23ef05e38d0f36a4f4c68529e69b15cd3df3a718f4718f029e6a0` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `3d2415a072ba44cf3417f1bb4713a1a61d729dba61150837056bb7bedcd93ae1` |
-| `src/lib/product-review-engine.ts` | `951c8cf6e4f8f383e99a6d2af37cfcad694d4f8940676d1199c8a3a36c464f07` |
-| `src/lib/product-review-types.ts` | `8bd9fd9cb350e9d7b88fed06d821e39440f32e4aca8c70abc9099ebe28aad74a` |
+| `src/lib/product-review-engine.ts` | `82362aa3f65ab2b8be33df19235a310c18b924173e9fac2fe5b6a8ea117f4b87` |
+| `src/lib/product-review-types.ts` | `88d8b169a2df78a970f2b8dd272573f921d80a0c3e29a25cc8d1c65c8838630f` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
 | `src/lib/review-checks.ts` | `dc8d50b1e72f9ab98cd7001ca0dfb2f688d8175d4871a902b6cb24b2a265db8a` |
@@ -1503,7 +1503,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
 | `src/lib/review-ingredient-state.ts` | `caac6babd4bcfef1f4a205115ea42f0050cb628d6c00efe09d0cb16a26810f9c` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
-| `src/lib/review-to-scorecard.ts` | `a9e9bfdd62fc82a47af0418aaa45232cdac4a9f61cc82987a34e2631461729e3` |
+| `src/lib/review-to-scorecard.ts` | `eda6ccd9861de72dbf5d11750d857ccc5ba8f15f029e3766fb172add694d194c` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |
 | `src/lib/review.fixtures.ts` | `b859d8feed2c4320cd50142a50b2e2d6fb646e8d8c07e1ed2796e830ca78fd12` |
