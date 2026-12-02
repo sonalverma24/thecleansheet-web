@@ -198,7 +198,10 @@ function sortList(list: { p: ProductScorecard; rel: number }[], sort: SortKey): 
     case "name": arr.sort((a, b) => `${a.p.brand} ${a.p.productName}`.localeCompare(`${b.p.brand} ${b.p.productName}`)); break;
     default: arr.sort((a, b) => newest(a.p, b.p));
   }
-  return arr.map((x) => x.p);
+  // Not-yet-assessed (Grey) products never lead the list: whatever the order, they sit after every rated product (owner rule 2026-12-02).
+  const rated = arr.filter((x) => standingOf(x.p) !== "Grey");
+  const grey = arr.filter((x) => standingOf(x.p) === "Grey");
+  return [...rated, ...grey].map((x) => x.p);
 }
 
 export function defaultSort(query: string): SortKey {
