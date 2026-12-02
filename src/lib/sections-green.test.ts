@@ -20,7 +20,9 @@ import { buildPillsPage } from "./pills-page";
 const hero = claimOf({ text: "Brightens skin", types: ["appearance"], primaryType: "appearance", evidenceLevel: 6 });
 const weak = claimOf({ text: "Repairs dull skin in 4 weeks", types: ["concern"], primaryType: "concern", evidenceLevel: 2 });
 const veganNoProof = claimOf({ text: "cruelty-free and vegan", types: ["safety"], primaryType: "safety", evidenceLevel: 1 });
-const MANY_WEAK = [hero, weak, veganNoProof];
+// A second backed claim keeps the Claims evidence row Strong (3 of 4 points = 75%) now that the row is the claim verdicts (claim-verdict.ts, 2026-12-02).
+const hydrates = claimOf({ text: "Hydrates for 24 hours", types: ["functional"], primaryType: "functional", evidenceLevel: 6 });
+const MANY_WEAK = [hero, hydrates, weak, veganNoProof];
 
 const page = (review: ProductReview) => {
   const { product } = reviewToScorecard(review, deriveVerdict(review));
@@ -98,9 +100,9 @@ describe("it only applies when all five sections are green", () => {
     const cases: Partial<ProductReview>[] = [
       { scores: { ...base, formulaLogic: 10 } },        // Formula logic 67%: yellow
       { scores: { ...base, claimClarity: 9 } },         // Consumer clarity 60%: yellow
-      { scores: { ...base, claimEvidence: 13 } },       // Claims evidence 65%: yellow (Strong is from 70%)
+      { claimMap: [hero, weak, veganNoProof] },          // Claims evidence 67% of the claim verdicts: yellow (Strong is from 70%)
     ];
-    for (const over of cases) expect(decideReview(rv({ claimMap: MANY_WEAK, ...over }), NOW).decision.key, JSON.stringify(over.scores)).toBe("buy-with-caution");
+    for (const over of cases) expect(decideReview(rv({ claimMap: MANY_WEAK, ...over }), NOW).decision.key, JSON.stringify(over)).toBe("buy-with-caution");
     // Test transparency: Fair is enough (2026-11-04), so a best test at level 4 no longer holds a product back; no proof at all (level 1) is weak and does.
     const noLab = [claimOf({ ...hero, evidenceLevel: 4 }), weak];
     expect(decideReview(rv({ claimMap: noLab }), NOW).decision.key).toBe("good-choice");
