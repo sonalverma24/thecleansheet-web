@@ -17,6 +17,7 @@ import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
 import { keepOutOfSearch, layoutFor, pillsFor } from "@/lib/pills-for-review";
 import { TIER_STYLES, tierToRating } from "@/components/scorecards/pillar-ui";
 import { clipDescription } from "@/lib/seo";
+import { renderEditorialPage } from "@/components/editorial";
 
 export const revalidate = 300;
 
@@ -79,6 +80,9 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
   // page must not be in it). The page without the flag keeps today's rating.
   const rating = pillsOn ? null : tierToRating(result.verdict.tier);
 
+  // A hand-written analysis (src/components/editorial) replaces the page built from the stored review; the title, description and structured data stay.
+  const editorial = renderEditorialPage(slug);
+
   const url = `https://thecleansheet.in/analysis/${slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -116,7 +120,9 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      {model ? (
+      {editorial ? (
+        editorial
+      ) : model ? (
         <PillsPage product={product} brand={brand} model={model} />
       ) : (
         <ProductScorecardView product={product} brand={brand} brandSlug={brandSlug} brandPageExists={!!getBrandBySlug(brandSlug)} analysis={runAnalysis(result.review)} />
