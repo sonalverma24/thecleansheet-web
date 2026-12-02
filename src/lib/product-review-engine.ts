@@ -964,6 +964,19 @@ async function retryStoredReviewImage(
 }
 
 /** Public lookup for pages that overlay tiers (e.g. /brands). */
+/** Whether a stored review is served at this slug: an accepted-rubric row that is not retracted. Unlike the other readers this does
+    NOT swallow a database error: it throws, so a failed lookup renders a 500 (not cached) instead of a 404 that would tell Google
+    the page is gone. Used by /analysis/[slug]/layout.tsx to answer a missing review with a real HTTP 404 before the page streams. */
+export async function storedReviewExists(slug: string): Promise<boolean> {
+  if (RETRACTED_SLUGS.has(slug)) return false;
+  const mem = REVIEW_CACHE.get(slug);
+  if (mem && Date.now() - mem.at < REVIEW_CACHE_TTL_MS) return true;
+  const { data, error } = await createAdminClient()
+    .from("product_reviews").select("rubric_rev").eq("product_slug", slug).maybeSingle();
+  if (error) throw error;
+  return !!data && isAcceptedRubricRev(data.rubric_rev);
+}
+
 export async function getStoredReviewTier(slug: string): Promise<string | null> {
   if (RETRACTED_SLUGS.has(slug)) return null;
   try {
