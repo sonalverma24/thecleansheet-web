@@ -172,6 +172,16 @@ export const INGREDIENT_CONCEPTS: IngredientConcept[] = [
   C("essential-oils", "Essential oils", "family",
     ["essential oil", "peppermint oil", "lavender oil", "tea tree oil", "eucalyptus oil", "citrus oil"],
     ["essential oil", "essential oils", "essential-oil"]),
+  // The UV filters a sunscreen says it is "free from" (2026-12-02: Qurez "Oxybenzone & OMC Free" lists Ethylhexyl Methoxycinnamate, and no concept knew OMC).
+  C("octinoxate", "Octinoxate", "family",
+    ["ethylhexyl methoxycinnamate", "octyl methoxycinnamate", "octinoxate"],
+    ["octinoxate", "omc", "octyl methoxycinnamate", "ethylhexyl methoxycinnamate"]),
+  C("oxybenzone", "Oxybenzone", "family",
+    ["benzophenone-3", "oxybenzone"],
+    ["oxybenzone", "benzophenone-3", "benzophenone 3", "bp-3"]),
+  C("avobenzone", "Avobenzone", "family",
+    ["butyl methoxydibenzoylmethane", "avobenzone"],
+    ["avobenzone", "butyl methoxydibenzoylmethane"]),
 ];
 
 /* De-dupe the couple of alias-hook concepts that share an id space (panthenol). */

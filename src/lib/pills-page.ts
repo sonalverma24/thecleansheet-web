@@ -26,6 +26,7 @@ import { buildAtAGlance, isDisputedTick } from "@/lib/at-a-glance";
 import { reviewInciList } from "@/lib/review-inci";
 import { ingredientConcerns, type IngredientConcern } from "@/lib/ingredient-concerns";
 import { withoutUnsupportedFitLines } from "@/lib/fit-claims";
+import { claimEvidencePct, claimVerdicts, tallyOf, type ClaimTally } from "@/lib/claim-verdict";
 
 import { cheatCodeFor } from "@/data/analysis/cheat-codes";
 import { COMEDOGENIC, inciHas } from "@/data/analysis/ingredient-risk";
@@ -385,12 +386,13 @@ export function highlightsOf(product: ProductScorecard, inci: string[], preg?: P
 /* ── blocks 6 and 7: the one-liners ──────────────────────────── */
 
 export function claimLine(product: ProductScorecard): string {
-  const cs = product.claimsCheck ?? [];
-  if (!cs.length) return "We found no marketing claims to check.";
-  const supported = cs.filter((c) => c.decision === "Publicly supported").length;
-  const unsupported = cs.filter((c) => c.decision === "Not publicly supported").length;
-  const needProof = cs.length - supported - unsupported;
-  const parts = [`${supported} of ${cs.length} ${cs.length === 1 ? "claim" : "claims"} ${supported === 1 ? "is" : "are"} publicly supported`];
+  return tallyLine(tallyOf(product.claimsCheck ?? []));
+}
+
+/** The claims tally in one line. The Claims evidence row passes every claim's verdict (claimVerdicts), so its line counts what its colour counts. */
+export function tallyLine({ total, supported, needProof, unsupported }: ClaimTally): string {
+  if (!total) return "We found no marketing claims to check.";
+  const parts = [`${supported} of ${total} ${total === 1 ? "claim" : "claims"} ${supported === 1 ? "is" : "are"} publicly supported`];
   if (needProof) parts.push(`${needProof} ${needProof === 1 ? "needs" : "need"} proof`);
   if (unsupported) parts.push(`${unsupported} ${unsupported === 1 ? "is" : "are"} not publicly supported`);
   return `${cap(parts.join("; "))}.`;
@@ -493,7 +495,7 @@ function detailsOf(d: Decision, settled: Set<string>, review: ProductReview, pro
 
   // Formula logic, Claims evidence, Test transparency and Consumer clarity take their colours from the same function the decision reads
   // (analyser-x/sections.ts), so a row on the page and the check the decision makes about it cannot disagree.
-  const sec = reviewSections(review);
+  const sec = reviewSections(review, claimEvidencePct(review));
   const colour = (m: typeof sec.formula) => markerRow((m ?? "red") as MarkerName);
 
   // 3. Claims evidence: its colour is sec.claims.
@@ -510,7 +512,7 @@ function detailsOf(d: Decision, settled: Set<string>, review: ProductReview, pro
   return [
     { n: "01", title: "Ingredient safety", oneLiner: safetyLine, rating: safety, body: [...flagged.map((i) => `${i.name}: ${i.note}`), ...safetyTexts.slice(1).map((r) => r.text)].filter(Boolean), ...(concerns.length ? { named: concerns } : {}) },
     { n: "02", title: "Formula logic", oneLiner: hasList ? formulaLine : "We could not assess the formula without a verified ingredient list.", rating: hasList ? colour(sec.formula) : NOT_RATED, body: !hasList ? [] : [f?.note ?? "", f?.claimOverreachNote ?? "", f?.irritancyConcerns?.length ? `Worth knowing: ${joinAnd(f.irritancyConcerns)}.` : ""].filter(Boolean) },
-    { n: "03", title: "Claims evidence", oneLiner: claimLine(product), rating: colour(sec.claims), body: [pillar(/claim support|claim/i)].filter(Boolean) },
+    { n: "03", title: "Claims evidence", oneLiner: tallyLine(tallyOf(claimVerdicts(review))), rating: colour(sec.claims), body: [pillar(/claim support|claim/i)].filter(Boolean) },
     { n: "04", title: "Test transparency", oneLiner: LADDER_PLAIN[Math.min(7, Math.max(1, level))], rating: colour(sec.tests), body: evidenceNotes },
     { n: "05", title: "Consumer clarity", oneLiner: gaps.length ? `Clear overall, with ${plural(gaps.length, "gap", "gaps")} in guidance: ${joinAnd(gaps)}.` : "Clear claims, ingredients and instructions.", rating: colour(sec.clarity), body: [pillar(/clarity/i), ...(it?.issues ?? [])].filter(Boolean) },
   ];

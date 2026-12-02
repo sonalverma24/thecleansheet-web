@@ -59,15 +59,17 @@ export function safetyMarker(input: { key: DecisionKey; settled: ReadonlySet<str
 /** The four sections that come from the stored analysis itself (the fifth, Ingredient safety, comes from the findings). */
 export interface ReviewSections { formula: SectionMarker; claims: SectionMarker; tests: SectionMarker; clarity: SectionMarker }
 
+/** `claimsPct` is the Claims evidence row worked out from the claim verdicts the page shows (claim-verdict.ts: claimEvidencePct). Since 2026-12-02 every
+    caller passes it: the model's own scores.claimEvidence could disagree with the claims listed beside it. It is used only when null (no claims to rate). */
 export function reviewSections(review: {
   scores?: { formulaLogic?: number; claimEvidence?: number; claimClarity?: number } | null;
   claimMap?: readonly { primaryType: string; evidenceLevel: number }[] | null;
-}): ReviewSections {
+}, claimsPct: number | null = null): ReviewSections {
   const s = review.scores;
   const pct = (points: number | undefined, outOf: number) => Math.round(((points ?? 0) / outOf) * 100);
   return {
     formula: markerOfPct(pct(s?.formulaLogic, 15)),
-    claims: markerOfPct(pct(s?.claimEvidence, 20), CLAIMS_GREEN_FROM),
+    claims: markerOfPct(claimsPct ?? pct(s?.claimEvidence, 20), CLAIMS_GREEN_FROM),
     tests: testMarker(testLevelOfClaims(review.claimMap ?? [])),
     clarity: markerOfPct(pct(s?.claimClarity, 15)),
   };

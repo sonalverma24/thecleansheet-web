@@ -1421,14 +1421,14 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/data/ingredient-aliases.ts` | `d428faa6ba2be4f561581c0348566a158e605efb9476681d975a5c20e4f445b8` |
 | `src/data/ingredients.json` | `5dec79f6d4d5a350ad11ef41d5fa6deb166a428caa3a1eefb45af9b1338bfbd1` |
 | `src/data/ingredients/claim-ontology.ts` | `c26f56943006af4a4daef5a1d2793d9fc425fbed86bbb38d35e15d977d08763f` |
-| `src/data/ingredients/concepts.ts` | `2c709afb7b734c259f84b0e663020d79df00645264d35758f4960a7e227fa9a5` |
+| `src/data/ingredients/concepts.ts` | `fb6c9cb7b021f47897185f68f77afd08ccc55715acafc0e075823d41178b0d78` |
 | `src/data/taxonomy/index.ts` | `c74f427f9b8fdb9dad017a24324fa6c7d0947f0f908ab6eeb7aff02bb296a602` |
 | `src/data/taxonomy/schema.ts` | `fb804439e53cbe98a42070e409a5ea60d6e09f646b111bbe435de8c98c3cfd61` |
 | `src/data/taxonomy/seed.ts` | `40164d44c39883af34ef462f46a0c54ee81e7e946c4747c17d14c2b0be69f3b0` |
 | `src/lib/admin-analysis-edits.ts` | `93549f033715794c628336a4e3739e15f6407661b4835c432327c97f3fde7fa0` |
 | `src/lib/analyser-flags.ts` | `91c8023cbf84911f4dbd79e1d9e40cf66a56fa7b3b094b8e7aca2761b8ffbe98` |
 | `src/lib/analyser-reference.ts` | `3ba8343ccb37917a78040e734b206518b07db59671941e30f0ff9fc3c1b29b77` |
-| `src/lib/analyser-x/adapter.ts` | `885d308754b74d25655e67214229001827dd814710f997f6e36120ca35394d94` |
+| `src/lib/analyser-x/adapter.ts` | `07ff7964ab603c7291f2d66b5c10a274bf24b6ea4728ca278c7871c99dd8fa0c` |
 | `src/lib/analyser-x/claimflags.ts` | `536713ad6e3fd041f93e046162470d9c4146a06cca8459329cdfda6e60e11aae` |
 | `src/lib/analyser-x/context.ts` | `72274e85c69bacd7b1c4b594de3e78c050c3c04ed2c77fff07ccd396a093e35d` |
 | `src/lib/analyser-x/copy.ts` | `9ef911f7cd7922498f433d6ed6a3dae47cde2638d0e3336fa06acea1af4b7df9` |
@@ -1443,9 +1443,9 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-x/regulatory.ts` | `fb0ac5ba051ea18a81cd9444ffe201c89152d157c8efec1f2d68f8c202a198cf` |
 | `src/lib/analyser-x/rules.ts` | `f1d36fa77bcfae3b772c6d63673302aee89bec8cfc1046f1971234f2e30dfffa` |
 | `src/lib/analyser-x/screen.ts` | `f1b38f1fb3471f7f24c9f7b2a2683e84f8f01f25d190b32e1c46b10e25f1b1c0` |
-| `src/lib/analyser-x/sections.ts` | `9d2d9c6fe399e54ef4f33083ebcb7d2d83826500632ee46fa7220e9dd73836fa` |
+| `src/lib/analyser-x/sections.ts` | `a2f77911478d4d84f3998f5d455c9a3d7835bbdc727f95862813458c4596e966` |
 | `src/lib/analyser-x/tags.ts` | `5b0e0699e2ff150bca0eeac9644e4e53a1d8905920954c4186c650d2b20edf96` |
-| `src/lib/analyser-x/test-helpers.ts` | `17da8d36981283a224627f933602aa341d14e77510b9440f6134067bd40f011a` |
+| `src/lib/analyser-x/test-helpers.ts` | `65d7fe7fbf1425e5db6802bef226dfd9a330b1edfcf4c7998081d6ad3e348b7c` |
 | `src/lib/analyser-x/types.ts` | `16753986af9231b18fe0037a18b9444be733149606dbc9e2db3b4aa4e160ab7a` |
 | `src/lib/analyser-x/verifier.ts` | `2aba0b3ec3b2b08f3ca4990e77c895802a63166bd2c8c84251c4ede6cd989c7c` |
 | `src/lib/analyser-x/version.ts` | `f5420b59fae65a7f27e0a4156721f8b60f2b4ef46d3c2fd4ceb478d5a09072d2` |
@@ -1457,6 +1457,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/claim-evidence-display.ts` | `332e01cbda652ac4f815bdde5d0248a341764a2f25280ceab85578f949d9b900` |
 | `src/lib/claim-ontology.ts` | `3106538b8631e6ce7b26e88a8a6acae539edebb6f9e1b9c705333ed15ed193bd` |
 | `src/lib/claim-source.ts` | `bdc78ae4b380f9095ee0bc6b61ee1b97c180ab34ce28fae7405f2d1572a6cd37` |
+| `src/lib/claim-verdict.ts` | `f84d4bb5076e74929c93e2a38202b8c2b1ca9e19bebcc8419d01deab0a4569a9` |
 | `src/lib/claims-context.ts` | `9fe1aa10c247220a8fba83c2458f421444b8d233708cc06d4a4ef2696add6b6f` |
 | `src/lib/compliance-pillar.ts` | `c7a2c2a575d1e19548175e53bc716998a1e94135649bce8fd6e008134cc6b8a6` |
 | `src/lib/database-inci.ts` | `ad210f7c1c796367b8a4cda64ff5f04343c7c332e7cba2b7f6a8b2dd052166f8` |
@@ -1488,7 +1489,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `325302da48391317224ab95f85ae90aad7f4e5a7f0036b7bbc3a6a1b2a51c71e` |
+| `src/lib/pills-page.ts` | `1c46aeb29970939fc8cc4b88fc01ec238bd718fcfaa6bfe605c46f1d4aaec70d` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `14d91af7c6f23ef05e38d0f36a4f4c68529e69b15cd3df3a718f4718f029e6a0` |
@@ -1503,7 +1504,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
 | `src/lib/review-ingredient-state.ts` | `caac6babd4bcfef1f4a205115ea42f0050cb628d6c00efe09d0cb16a26810f9c` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
-| `src/lib/review-to-scorecard.ts` | `eda6ccd9861de72dbf5d11750d857ccc5ba8f15f029e3766fb172add694d194c` |
+| `src/lib/review-to-scorecard.ts` | `a2739c8764d3c6133ddadc62a002835bdc38ea66339d30f25154428d9419e654` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |
 | `src/lib/review.fixtures.ts` | `b859d8feed2c4320cd50142a50b2e2d6fb646e8d8c07e1ed2796e830ca78fd12` |
