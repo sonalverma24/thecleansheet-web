@@ -5,7 +5,7 @@ import { getBrandDirectory } from "@/lib/brand-directory";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Browse Beauty Brands · The Clean Sheet",
+  title: "Beauty Brands in India: Independent Product Analyses",
   description: "Explore independent product analyses by beauty brand. See the distribution of product standings and published brand facts, manufacturing disclosures and community sentiment.",
   alternates: { canonical: "https://thecleansheet.in/brands" },
   openGraph: {

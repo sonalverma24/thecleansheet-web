@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { clipDescription } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight, Building2, MessageSquareText } from "lucide-react";
 import BrandLogo from "@/components/brands/BrandLogo";
 import BrandProductGrid from "@/components/brands/BrandProductGrid";
-import { getBrandDirectory, type StandingColor, type PortfolioStanding } from "@/lib/brand-directory";
+import { getBrandDirectoryCached, type StandingColor, type PortfolioStanding } from "@/lib/brand-directory";
 
 export const revalidate = 300;
 
@@ -18,18 +19,19 @@ const STANDING_LABELS: Record<PortfolioStanding, string> = {
 
 export async function generateMetadata({ params }: { params: Promise<{ brand: string }> }): Promise<Metadata> {
   const { brand: slug } = await params;
-  const brand = (await getBrandDirectory()).find((item) => item.slug === slug);
+  const brand = (await getBrandDirectoryCached()).find((item) => item.slug === slug);
   if (!brand) return {};
   return {
-    title: brand.name + " Brand Profile · The Clean Sheet",
-    description: "See all " + brand.products.length + " analysed products from " + brand.name + ", their ratings, published company information, manufacturer disclosures and Reddit discussion analysis.",
+    // The root template appends "| The Clean Sheet™", so the brand name is not repeated here.
+    title: `${brand.name} Products: Ingredient & Claim Analysis`,
+    description: clipDescription(`Is ${brand.name} safe and are its claims true? See ${brand.products.length === 1 ? "our independent analysis" : `independent analyses of ${brand.products.length} ${brand.name} products`}: ingredient safety, claim evidence, manufacturer and company details.`),
     alternates: { canonical: "https://thecleansheet.in/brands/" + brand.slug },
   };
 }
 
 export default async function BrandPage({ params }: { params: Promise<{ brand: string }> }) {
   const { brand: slug } = await params;
-  const brand = (await getBrandDirectory()).find((item) => item.slug === slug);
+  const brand = (await getBrandDirectoryCached()).find((item) => item.slug === slug);
   if (!brand) notFound();
 
   const total = brand.products.length;

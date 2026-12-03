@@ -19,6 +19,7 @@ import { getAllGuideSlugs } from "@/lib/skin-guides";
 import { toSlug } from "@/lib/ingredient-utils";
 import { getDirectoryIngredients, isPlaceholderIngredient } from "@/lib/ingredient-directory";
 import { getAllBrandSummaries, getBrandBySlug } from "@/data/brands";
+import { getBrandDirectory } from "@/lib/brand-directory";
 import { listReviewIndex } from "@/lib/product-review-engine";
 import { cataloguePathFor } from "@/lib/catalogue-dedupe";
 import { PACKAGING_CATALOGUE } from "@/data/packaging";
@@ -66,13 +67,16 @@ export async function getSitemapEntries(section: SitemapSection): Promise<Sitema
       ];
 
     case "brands": {
+      // Brand pages are built from analysed products (getBrandDirectory), the same set /brands lists and
+      // /brands/[brand] serves. The old hand-written catalogue (getAllBrandSummaries) is empty, which left this
+      // section with no URLs. Catalogue product pages are still listed while that catalogue has any.
       const entries: SitemapEntry[] = [];
+      for (const b of await getBrandDirectory()) {
+        entries.push({ url: absoluteUrl(`/brands/${b.slug}`), lastModified: newest(b.products.map((p) => validDate(p.analyzedAt))) });
+      }
       for (const b of getAllBrandSummaries()) {
-        const products = getBrandBySlug(b.slug)?.products ?? [];
-        const productDates = products.map((p) => validDate(p.analyzedAt));
-        entries.push({ url: absoluteUrl(`/brands/${b.slug}`), lastModified: newest(productDates) });
-        for (const [i, p] of products.entries()) {
-          entries.push({ url: absoluteUrl(`/brands/${b.slug}/${p.slug}`), lastModified: productDates[i] });
+        for (const p of getBrandBySlug(b.slug)?.products ?? []) {
+          entries.push({ url: absoluteUrl(`/brands/${b.slug}/${p.slug}`), lastModified: validDate(p.analyzedAt) });
         }
       }
       return entries;

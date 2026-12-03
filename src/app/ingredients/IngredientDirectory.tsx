@@ -9,13 +9,14 @@ function toSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
 }
 
+/* Only the fields this directory shows. The page passes exactly these (see DIRECTORY_FIELDS in page.tsx): every ingredient
+   row is serialised into the HTML, so each unused field costs about 2,600 copies of its key and value. */
 export interface Ingredient {
   INCI_Name: string;
   CAS_Number: string;
   EC_Number: string;
   Chemical_Name: string;
   Function: string;
-  Category_Code: string;
   Category_Name: string;
   Ingredient_Origin: string;
   Concern_Level_TCS: string;
@@ -24,28 +25,17 @@ export interface Ingredient {
   India_Status: string;
   US_FDA_Status: string;
   Korea_Status: string;
-  Australia_TGA_Status?: string;
-  Canada_NHPID_Status?: string;
   Vegan: string;
   Natural_ISO16128: string;
   SVHC_Flag: string;
   CMR_Flag: string;
-  IARC_Group?: string;
   Allergen_Flag: string;
   Endocrine_Flag: string;
   Max_Concentration_EU: string;
   Max_Concentration_India: string;
-  Max_Concentration_US?: string;
-  Max_Concentration_Korea?: string;
-  Format_Restriction: string;
   Baby_Restriction: string;
-  Pregnancy_Restriction?: string;
-  IFRA_Restriction?: string;
   Common_Products: string;
   Key_Safety_Notes: string;
-  TCS_Evaluator_Flag: string;
-  Data_Confidence?: string;
-  Verification_Notes?: string;
   Source_Reference: string;
   Last_Updated: string;
 }

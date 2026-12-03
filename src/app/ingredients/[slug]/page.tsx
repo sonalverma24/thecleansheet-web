@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { INGREDIENT_ALIASES, isSignedOff } from "@/data/ingredient-aliases";
 import { ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, XCircle, FlaskConical, Shield, Globe } from "lucide-react";
 import {
   getAllIngredientSlugs, toSlug,
@@ -21,16 +22,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ing = await getDirectoryIngredientBySlug(slug, { strict: true });
   if (!ing) return {};
 
-  const concern = ing.Concern_Level_TCS?.toLowerCase();
+  // The stored level is free text ("Low", "Low-Medium", "Low (at correct pH)", "N/A", or empty for discovered rows). Only a
+  // level that actually says high is called high: unknown levels used to fall through to "High concern" in the search snippet.
+  const concern = (ing.Concern_Level_TCS ?? "").trim().toLowerCase();
   const safetyLine =
-    concern === "low"
-      ? "Generally considered safe for cosmetic use."
-      : concern === "medium"
-      ? "Use with caution, some restrictions apply."
-      : "High concern, flagged for safety assessment.";
+    /^high/.test(concern)
+      ? "High concern: flagged for a closer safety look."
+      : /medium/.test(concern)
+      ? "Use with some caution: restrictions apply."
+      : /^low/.test(concern)
+      ? "Generally considered safe in cosmetics."
+      : "";
+  // What it does, in the words searchers use ("what is X used for"). Function is a "/" or ";" separated list.
+  const roles = (ing.Function ?? "").split(/[\/;,]/).map((s) => s.trim().split(/\s+/).map((w) => (/^[A-Z]{2,}/.test(w) ? w : w.toLowerCase())).join(" ")).filter(Boolean).slice(0, 2);
+  const roleLine = roles.length ? `Used as ${roles.length === 2 ? `${roles[0]} and ${roles[1]}` : roles[0]}. ` : "";
 
-  const title = `${ing.INCI_Name}, Safety, Uses & Regulatory Status`;
-  const description = clipDescription(`Is ${ing.INCI_Name} safe? ${safetyLine} See TCS concern level, India/EU/US regulatory status, allergen flags, concentration limits, and safety notes, backed by science.`);
+  // Searchers ask "is X safe / bad for skin / side effects"; the title answers that shape. The root template adds the site name.
+  const title = `${ing.INCI_Name}: Is It Safe? Uses & Side Effects`;
+  const description = clipDescription(`Is ${ing.INCI_Name} safe for skin? ${safetyLine ? `${safetyLine} ` : ""}${roleLine}India, EU & US rules, allergens and limits.`);
 
   return {
     title,
@@ -84,7 +93,14 @@ function FlagBadge({ value, label }: { value: string; label: string }) {
 export default async function IngredientDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ing = await getDirectoryIngredientBySlug(slug, { strict: true });
-  if (!ing) notFound();
+  if (!ing) {
+    // A reviewed synonym ("ci-77891" for Titanium Dioxide) gets a 308 to its row's page instead of a 404: people search the
+    // colour-index and systematic names. Only signed-off aliases whose target page exists.
+    const alias = INGREDIENT_ALIASES.find((a) => isSignedOff(a) && toSlug(a.alias) === slug);
+    const target = alias ? toSlug(alias.target) : null;
+    if (target && target !== slug && (await getDirectoryIngredientBySlug(target))) permanentRedirect(`/ingredients/${target}`);
+    notFound();
+  }
 
   const concern = concernColor(ing.Concern_Level_TCS);
   const concernLow = ing.Concern_Level_TCS?.toLowerCase();

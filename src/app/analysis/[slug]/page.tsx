@@ -21,6 +21,12 @@ import { renderEditorialPage } from "@/components/editorial";
 
 export const revalidate = 300;
 
+/** "Pilgrim" + "Pilgrim Korean Rice Water ..." must not read "Pilgrim Pilgrim Korean ..." in the search snippet. */
+function withBrand(brand: string | undefined, name: string): string {
+  const b = (brand ?? "").trim();
+  return !b || name.toLowerCase().startsWith(b.toLowerCase()) ? name : `${b} ${name}`;
+}
+
 // Empty on purpose: no review is pre-rendered at build time (the set lives in the
 // database and grows), but declaring generateStaticParams turns this route from
 // fully dynamic (private, no-store, a Supabase render on EVERY request, including
@@ -45,8 +51,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const tierLabel = TIER_STYLES[verdict.tier].label;
   return {
     ...(pills && keepOutOfSearch(pills.pill.key) ? { robots: { index: false, follow: true } } : {}),
-    title: pills ? `${review.productName} Analysis` : `${review.productName} Analysis · ${tierLabel}`,
-    description: clipDescription(`${review.brand} ${review.productName}: ${pills ? "" : `${tierLabel}. `}${review.verdict?.cleanSheetTakeaway ?? "Every marketing claim checked against real evidence."}`),
+    // Search Console, Nov 2026: these pages sat at positions 3 to 5 with a 0.3 to 0.5% CTR. The title now says what the page
+    // gives (its ingredients and claims checked), and the snippet opens with the takeaway instead of repeating the title's name.
+    title: pills ? `${withBrand(review.brand, review.productName)}: Ingredients & Claims Analysed` : `${review.productName} Analysis · ${tierLabel}`,
+    description: clipDescription(`${pills ? "" : `${tierLabel}. `}${review.verdict?.cleanSheetTakeaway ?? `${withBrand(review.brand, review.productName)}: every marketing claim checked against real evidence.`} Ingredient safety and claim evidence, independently analysed.`),
     alternates: { canonical: `https://thecleansheet.in${cataloguePathFor(review.brand, review.productName) ?? `/analysis/${slug}`}` },
     openGraph: {
       title: pills ? `${review.productName} | The Clean Sheet` : `${review.productName} · ${tierLabel} | The Clean Sheet`,
