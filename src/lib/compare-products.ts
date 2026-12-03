@@ -163,14 +163,14 @@ export function priceFacts(input: { lowestPrice?: string; priceRange?: string; q
 
 /* ── the checks ──────────────────────────────────────────────── */
 
-/* A check's label changes with its answer ("SPF: supported" or "SPF: not supported"; "Pregnancy ingredient flags: X" when there are flags), so the grid files
+/* A check's label changes with its answer ("SPF: supported" or "SPF: not supported"; "Flagged ingredients: X" when the pregnancy screen flags some), so the grid files
    each by one name that reads as a yes/no question. The colon and what follows it become the cell's detail. */
 export function canonicalCheck(label: string, state: "yes" | "no"): CompareCheck {
   const [head, ...rest] = label.split(":");
   const detail = rest.join(":").trim() || undefined;
   const h = head.trim();
   let name = h;
-  if (/^pregnancy ingredient flags?$/i.test(h)) name = "No pregnancy ingredient flags";
+  if (/^(?:flagged ingredients?|pregnancy ingredient flags?)$/i.test(h)) name = "No flagged ingredients";
   else if (/^(vegan ingredient origin screened|animal-origin ingredient)$/i.test(h)) name = "Vegan ingredient origin";
   else if (/^dermatologist-tested$/i.test(h)) name = "Dermatologist-tested claim supported";
   else if (/^(spf|non-comedogenic|vegan claim|cruelty-free claim)$/i.test(h)) name = /claim$/i.test(h) ? `${h}${/supported$/i.test(h) ? "" : " supported"}` : `${h} claim supported`;
