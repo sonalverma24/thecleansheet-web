@@ -14,6 +14,7 @@
 
 import { AnalysisProductImage } from "./AnalysisProductImage";
 import Link from "next/link";
+import { brandSlug } from "@/lib/brand-directory";
 import { Check, MapPin, Minus, ShieldCheck, X } from "lucide-react";
 import type { Brand, ProductScorecard } from "@/data/brands/types";
 import { hasIngredientPage, toSlug } from "@/lib/ingredient-utils";
@@ -108,7 +109,8 @@ export function PillsHero({ product, brand, model }: { product: ProductScorecard
 
   return (
     <>
-      {/* Breadcrumb. The brand crumb is plain text: there is no brand page for a live analysis. The product's own name is left off on a phone. */}
+      {/* Breadcrumb. The brand crumb opens the brand's page (/brands/<slug>, built from every analysed product of that brand; brandSlug merges name variants
+          such as "Dot and Key"). The product's own name is left off on a phone. */}
       <Band>
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap gap-x-2 pt-3 text-[12.5px] leading-[1.6] text-[#55504d]">
@@ -116,7 +118,7 @@ export function PillsHero({ product, brand, model }: { product: ProductScorecard
             <li aria-hidden>/</li>
             <li><Link href="/brands" className="hover:underline">Brands</Link></li>
             <li aria-hidden>/</li>
-            <li>{brand.name}</li>
+            <li><Link href={`/brands/${brandSlug(brand.name)}`} className="hover:underline">{brand.name}</Link></li>
             <li aria-hidden className="hidden sm:block">/</li>
             <li aria-current="page" className="hidden sm:block text-[#282828]">{product.productName}</li>
           </ol>

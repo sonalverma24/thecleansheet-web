@@ -10,6 +10,7 @@ import { cataloguePathFor } from "@/lib/catalogue-dedupe";
 import { reviewToScorecard } from "@/lib/review-to-scorecard";
 import { runAnalysis } from "@/lib/analysis-engine";
 import { ProductScorecardView } from "@/components/scorecards/ProductScorecardView";
+import { brandSlug as directoryBrandSlug } from "@/lib/brand-directory";
 import { PillsPage } from "@/components/scorecards/PillsPage";
 import { UnratedProductPage } from "@/components/scorecards/UnratedProductPage";
 import { unratedInputOf, unratedKindOf } from "@/lib/unrated-kind";
@@ -99,8 +100,9 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://thecleansheet.in" },
-          { "@type": "ListItem", position: 2, name: "Product Analyses", item: "https://thecleansheet.in/products" },
-          { "@type": "ListItem", position: 3, name: product.productName, item: url },
+          { "@type": "ListItem", position: 2, name: "Brands", item: "https://thecleansheet.in/brands" },
+          { "@type": "ListItem", position: 3, name: brand.name, item: `https://thecleansheet.in/brands/${directoryBrandSlug(brand.name)}` },
+          { "@type": "ListItem", position: 4, name: product.productName, item: url },
         ],
       },
       {

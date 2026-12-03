@@ -9,6 +9,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { brandSlug as directoryBrandSlug } from "@/lib/brand-directory";
 import type { ProductScorecard, Brand } from "@/data/brands/types";
 import { resolveBadges } from "@/data/badges/resolver";
 import type { BadgeDefinition } from "@/data/badges/taxonomy";
@@ -800,12 +801,12 @@ export function ProductHero({ product, brand, brandSlug }: ProductHeroProps) {
     <div className="bg-white relative overflow-hidden">
       <div className="max-w-5xl mx-auto px-5 sm:px-8 pt-8 pb-0 relative z-10">
 
-        {/* Breadcrumb - brand crumb is plain text (no brand page for live reviews). */}
+        {/* Breadcrumb - the brand crumb opens the brand's page (brandSlug from the brand directory, not the brandSlug prop, which is "analyzed" on /analyzed). */}
         <nav className="flex items-center gap-1.5 text-[11px] text-[#b0a8a4] mb-6 flex-wrap">
           {[
             { label: "Home", href: "/" as string | null },
             { label: "Brands", href: "/brands" as string | null },
-            { label: brand.name, href: null },
+            { label: brand.name, href: `/brands/${directoryBrandSlug(brand.name)}` as string | null },
           ].map(({ label, href }) => (
             <span key={label} className="flex items-center gap-1.5">
               {href ? (

@@ -49,6 +49,11 @@ const between = (html: string, from: string, ...to: string[]): string => {
 describe.each(FIXTURES)("the pills page, %s", (_name, review) => {
   const { model, html } = page(review);
 
+  it("the brand crumb opens the brand's page", () => {
+    const crumbs = between(html, 'aria-label="Breadcrumb"', "</nav>");
+    expect(crumbs).toMatch(/href="\/brands\/[a-z0-9-]+"/);
+  });
+
   it("the summary line is today's logic, unchanged: not a sentence written for the pills page", () => {
     const sentence = [model.take.summary, model.take.recommendation].filter(Boolean).join(" ");
     expect(sentence.length).toBeGreaterThan(20);
@@ -127,6 +132,10 @@ describe("today's hero is untouched by the pills page", () => {
   it("the file knows nothing of the pills page: it is exactly the page flag-off visitors see", () => {
     const source = readFileSync(fileURLToPath(new URL("./ProductHero.tsx", import.meta.url)), "utf8");
     expect(source).not.toMatch(/pills/i);
+  });
+
+  it("the brand crumb opens the brand's page", () => {
+    expect(html).toMatch(/href="\/brands\/[a-z0-9-]+"/);
   });
 
   it("has no caption under the title: the date is only in the price line, once", () => {
