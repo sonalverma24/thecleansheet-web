@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import BrandDirectoryClient from "@/components/brands/BrandDirectoryClient";
 import { getBrandDirectory } from "@/lib/brand-directory";
+import { collageImages } from "@/components/brands/BrandCollage";
 
 export const revalidate = 300;
 
@@ -31,6 +32,7 @@ export default async function BrandsPage() {
     ratedCount: brand.ratedCount,
     standing: brand.standing,
     leadingColor: brand.leadingColor,
+    images: collageImages(brand.products),
   }));
 
   return (
