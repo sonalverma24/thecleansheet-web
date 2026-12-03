@@ -739,17 +739,31 @@ describe("when sources disagree on the ingredient list, the page says so (owner 
 
   it("names the source the list came from, and each source that listed something different with its count", () => {
     const m = page(fromNykaa([{ source: "https://inkeedecoder.com/products/gel-cream", origin: "decoder", count: 29 }])).model;
-    expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. INKEE Decoder (29 ingredients) lists a different ingredient list; this analysis used the most complete one. We re-check analyses older than six months.");
+    expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. INKEE Decoder (29 ingredients) lists a different version of this formula. We used the most complete list we could read, from Nykaa. We re-check analyses older than six months.");
+  });
+
+  it("puts the same sentence in the ingredients card, not only in the questions (TCS v2 rule, owner 2026-12-03)", () => {
+    const m = page(fromNykaa([{ source: "https://inkeedecoder.com/products/gel-cream", origin: "decoder", count: 29 }])).model;
+    expect(m.otherLists).toBe("INKEE Decoder (29 ingredients) lists a different version of this formula. We used the most complete list we could read, from Nykaa.");
+  });
+
+  it("says the brand's own list was used, and why, when the brand's page won", () => {
+    const brand = makeInciEvidence("https://testbrand.com/products/gel-cream", BASE.join(", "), "2026-10-20T00:00:00.000Z", "Gel Cream", false, {
+      trust: 4, origin: "brand-page", alternatives: [{ source: "https://inkeedecoder.com/products/gel-cream", origin: "decoder", count: 31 }],
+    });
+    const m = page(rv({ productName: "Gel Cream", category: "Moisturizer" }, brand)).model;
+    expect(m.otherLists).toBe("INKEE Decoder (31 ingredients) lists a different version of this formula. We used the brand's own list, which comes first when there is one.");
   });
 
   it("says 'Another Nykaa page' when the other list is on a second Nykaa page, instead of repeating the name", () => {
     const m = page(fromNykaa([{ source: "https://www.nykaa.com/test-product-pack/p/456", origin: "nykaa", count: 18 }])).model;
-    expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. Another Nykaa page (18 ingredients) lists a different ingredient list; this analysis used the most complete one. We re-check analyses older than six months.");
+    expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. Another Nykaa page (18 ingredients) lists a different version of this formula. We used the most complete list we could read, from Nykaa. We re-check analyses older than six months.");
   });
 
   it("says nothing extra when the sources agreed, and keeps the Nykaa list source-backed (ticks are drawn)", () => {
     const m = page(fromNykaa()).model;
     expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. We re-check analyses older than six months.");
+    expect(m.otherLists).toBeNull();
     expect(m.highlights.map((h) => h.label)).toEqual(expect.arrayContaining(["Fragrance free", "Paraben free"]));
   });
 });

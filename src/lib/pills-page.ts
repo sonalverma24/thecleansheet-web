@@ -25,6 +25,7 @@ import { MARKER_OF_PILL, MARKER_WORD, type MarkerName } from "@/components/score
 import { buildAtAGlance, isDisputedTick } from "@/lib/at-a-glance";
 import { reviewInciList } from "@/lib/review-inci";
 import { ingredientConcerns, type IngredientConcern } from "@/lib/ingredient-concerns";
+import { nameChecksFor, type NameCheck } from "@/lib/inci-name-check";
 import { withoutUnsupportedFitLines } from "@/lib/fit-claims";
 import { claimEvidencePct, claimVerdicts, tallyOf, type ClaimTally } from "@/lib/claim-verdict";
 
@@ -87,6 +88,11 @@ export interface PillsPageModel {
   details: DetailRow[] | null;
   /** The rows of the ingredient list that the Ingredient safety findings name, each with the colour of its finding and a short label. Empty when none does. */
   ingredientConcerns: IngredientConcern[];
+  /** Entries of the ingredient list whose name itself may be off (a typing slip, an older or everyday name), by row. Shown beside the name as printed;
+      they change nothing else on the page (src/lib/inci-name-check.ts). */
+  ingredientNameChecks: NameCheck[];
+  /** One sentence when another source we read lists a different formula, naming the source we used and why; null when none did. */
+  otherLists: string | null;
   /** Block 9 */
   gaps: string[];
   /** Block 10 */
@@ -636,10 +642,9 @@ function faqOf(m: Omit<PillsPageModel, "faq">, review: ProductReview, product: P
   out.push({ q: "Does it do what it says?", a: m.claimCheck.oneLiner });
   if (m.fit.careful.length) out.push({ q: "Who should be careful with it?", a: `People to take care with: ${m.fit.careful.map((c) => c.replace(/[.\s]+$/, "")).join("; ")}.` });
   // When another source listed different ingredients, the page says so: the choice of list is never silent.
-  const others = review.inciEvidence?.alternatives ?? [];
   const usedName = sourceName(review.inciEvidence?.sourceUrl ?? "");
-  const otherName = (source: string): string => { const n = sourceName(source); return n === usedName ? `Another ${n} page` : n; };
-  const otherNote = others.length ? ` ${joinAnd(others.map((a) => `${otherName(a.source)} (${a.count} ingredients)`))} ${others.length === 1 ? "lists" : "list"} a different ingredient list; this analysis used the most complete one.` : "";
+  const others = otherListsLine(review);
+  const otherNote = others ? ` ${others}` : "";
   // A list the owner typed in from the pack says so, and names the page that shows the product, instead of claiming the brand's page printed it.
   const listFrom = review.inciEvidence?.origin === "owner-supplied"
     ? `the ingredient list printed on the product's pack, typed in by The Clean Sheet (${usedName} shows the product)`
@@ -648,6 +653,23 @@ function faqOf(m: Omit<PillsPageModel, "faq">, review: ProductReview, product: P
   const fromText = reviewInciList(review).length && listFrom && !/^not verified$/i.test(listFrom) ? ` from ${listFrom}` : ", without a verified ingredient list";
   out.push({ q: "How recent is this analysis?", a: `Analysed on ${dayText(m.analysedAt)}${fromText}.${otherNote} We re-check analyses older than six months${m.stale ? "; this one is due a re-check" : ""}.` });
   return out;
+}
+
+/** One sentence when another source we read lists a different formula (stored as `alternatives` by brand-inci.ts), else null. It names the list used and
+    the rule that chose it: the brand's own page whenever one passes, otherwise the most complete list. Taken from the TCS Product Intelligence v2 skill's
+    rule (owner, 2026-12-03): compare the declarations you can read and never merge them or choose between them silently. */
+export function otherListsLine(review: ProductReview): string | null {
+  const others = review.inciEvidence?.alternatives ?? [];
+  if (!others.length) return null;
+  const usedName = sourceName(review.inciEvidence?.sourceUrl ?? "");
+  const otherName = (source: string): string => { const n = sourceName(source); return n === usedName ? `Another ${n} page` : n; };
+  const origin = review.inciEvidence?.origin;
+  const why = origin === "brand-page"
+    ? "We used the brand's own list, which comes first when there is one."
+    : origin === "owner-supplied"
+      ? "We used the list printed on the pack."
+      : `We used the most complete list we could read, from ${usedName}.`;
+  return `${joinAnd(others.map((a) => `${otherName(a.source)} (${a.count} ingredients)`))} ${others.length === 1 ? "lists" : "list"} a different version of this formula. ${why}`;
 }
 
 /* ── the model ───────────────────────────────────────────────── */
@@ -692,6 +714,8 @@ export function buildPillsPage(review: ProductReview, product: ProductScorecard,
     regulatoryCheck: { oneLiner: regulatoryLine(d, panel, medicine), panel: medicine ? null : regulatoryPanel(panel) },
     details: detailsOf(d, settled, review, product, medicine, concerns),
     ingredientConcerns: concerns,
+    ingredientNameChecks: nameChecksFor(product.ingredients.map((i) => i.name)),
+    otherLists: otherListsLine(review),
     gaps: gapsOf(d, product, review, medicine),
     cheatCode: medicine ? null : (() => { const c = cheatCodeFor(product.productType, inci); return c ? { title: c.title, text: c.text } : null; })(),
     howToUse: medicine ? null : howToUseOf(review),

@@ -869,6 +869,14 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Fixed in the same change (live bugs):** the old FAQ said "High concern rating" for every level that was not exactly Low or Medium: 56 rows, including Petrolatum ("Low (highly refined)"), Lanolin ("Low-Medium") and the 16 "N/A" rows. 97 pages showed an empty red "Safety Flags" box (a stored "No" counted as a flag) and 40 showed a red "Allergen: None identified" badge. The old FAQ's invented fallbacks ("generally considered safe for cosmetic use at typical concentrations", "We recommend avoiding...") are gone.
 - **Undo:** revert the PR. To hide the automated text again only, drop the `Profile_Origin` block in `discoveredToIngredient`.
 
+### 2026-12-03: The ingredients card questions a name that may be off, and says when another source lists a different formula (from the TCS Product Intelligence v2 skill)
+- **Decided by:** the owner, 2026-12-03, in chat: "Let's only pick the logic of how to pick ingredients correctly from here and use it there", then "Yes, build both" to the two rules proposed from the v2 skill (`tcs_product_intelligence_v2/SKILL.md`, research step 1 and the `ambiguous_inci` hook: keep unclear names exactly as declared, never correct or split them silently; compare the declarations you can read and never merge them).
+- **Reason:** the v2 skill's own list-finding (the model searches and writes the list) was not taken: the analyser's code readers are stricter. Two of its rules were missing here. A name the reference does not recognise because the name itself is off (Plum's page prints "Argania Spinsosa") read only as not in our reference. A different formula found on another source was mentioned only inside the answer to "How recent is this analysis?", with the inaccurate reason "used the most complete one" (the brand's own list wins even when shorter).
+- **What it touched:** new `src/lib/inci-name-check.ts` (display only: never changes the list, the lookup, the screens, the checks or the colour): a typing slip (a letter added, dropped or swapped, never a replaced letter), an older ceramide name, an everyday or reversed name, a common label mistake (Tocopherol Acetate), or a name made of two names the reference holds with no separator. `src/lib/pills-page.ts`: `ingredientNameChecks` and `otherLists` on the page model; `otherListsLine` names the list used and the rule that chose it, and the FAQ answer uses the same sentence. `src/components/scorecards/PillsPage.tsx`: the ingredients card shows "Name check" and the sentence beside the name as printed, and the different-formula sentence above the list. Tests: `inci-name-check.test.ts`, `name-checks.test.tsx`, two FAQ wordings in `pills-page.test.ts`.
+- **Measured:** run over the 379 stored lists in the 2026-12-01 and 2026-10-30 exports (9,631 entries): 21 distinct names on 44 products are questioned, all read by hand as right (for example Sodium Beznoate, Phenoxythanol, Lavandula Agustifolia, Sodium Lauryl Sarcosinate, Ceramide 3, Vitamin E). A wider first version questioned real substances one letter from a reference name (Linolenic Acid, Magnesium Nitrate, PPG-12 Dimethicone, Citrus Limon, Ethylresorcinol); those are now left alone and listed in the tests. 36 of the 379 have a different formula recorded from another source.
+- **Not changed:** which list is used, how a list is found, every check that reads the list, every colour. No stored analysis is touched.
+- **Undo:** revert the PR. To keep one rule only, drop `ingredientNameChecks` or `otherLists` from `buildPillsPage`.
+
 ### 2026-11-12: When the brand's own catalogue identifies the product, it takes the brand's name; Purplle and Tira approved as sources but not built (they print no full lists)
 - **Decided by:** the owner, 2026-11-12, in chat ("We need to fix all these", then two answers): retailers that may supply a list: "Purplle, Tira"; a brand page whose title names the product differently: "Take brand's name".
 - **What it touched:** `src/lib/brand-inci.ts`: a brand page the catalogue confirms is marked `identity: "brand-catalogue"`, and the catalogue can now also find the product's page from any page of the brand's site (`catalogueProductUrl` in `brand-catalogue.ts`); the engine then names the product with `brandsOwnName` (the page title without the shop's name, brand in front); the re-run policy does not hold that rename as `product-identity-changed`. Also: a brand page with no list in its plain read is opened in a browser with its Ingredients tab clicked (`fetchInciFromRenderedPage`, at most two a lookup, only while 14 s of a 36 s budget are left); a Decoder or Nykaa page must name the brand in its title (`titleNamesBrand`).
@@ -1403,7 +1411,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
 | `src/components/scorecards/PillsHero.tsx` | `c83a3d11a7a2a23131a28a6b3c659d1109b72d5b77c0883a6a5c67ff14486d82` |
-| `src/components/scorecards/PillsPage.tsx` | `52427d4250bbdcc5ce3eec52955ba21e124abdb42f11970a9aecbd664e7bf87c` |
+| `src/components/scorecards/PillsPage.tsx` | `7b3eab9458f18be9a5a85de735288f2faa36790f841cb2e3f992068ed6e21a12` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
 | `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
@@ -1477,6 +1485,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/inci-enrich.ts` | `8c7f92cb0e365ccf12329b017603eee36eb3ddda8128b1fe214a9df37451e37c` |
 | `src/lib/inci-fetch.ts` | `1adbe3427e3bb1b137f00b205cfca3eefaab4835109f4fb5e7e2c6f6d0fb4aa3` |
 | `src/lib/inci-from-page.ts` | `85fb05d160ca3fd76133e6d6cad6caf4811e569eadd3ede5afa3b79add1307dd` |
+| `src/lib/inci-name-check.ts` | `2b690afc7a340315cba84f5a1d2bb6f41809a1eb1761363d9d66fb82d8b993ef` |
 | `src/lib/inci-normalise.ts` | `fedca1cdfd008456cab57d9b0ad63401fe784a75fb98c1ed2f472f1b7f59014b` |
 | `src/lib/inci-paste.ts` | `572f93f5cecdf44110e7ea5c7d925f6ebbcf310140c316025e9c7026274fd3ac` |
 | `src/lib/inci-plausibility.ts` | `7f9962f2f2e1bc1d7e467bed5d8ac51f2f91e809c29f968059d2af8d4918e95e` |
@@ -1497,7 +1506,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `1c46aeb29970939fc8cc4b88fc01ec238bd718fcfaa6bfe605c46f1d4aaec70d` |
+| `src/lib/pills-page.ts` | `2f62d6ded685a46420bdf4a71ed438682c7f1f880a6feb73434083d62e17db23` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `14d91af7c6f23ef05e38d0f36a4f4c68529e69b15cd3df3a718f4718f029e6a0` |
