@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-03: A skipped web search is not an unread page
+- **Decided by:** the owner: "Yes, build the fix", after being shown why the newest Grey pages were Grey.
+- **Reason:** since 2 December, gemini-2.5-flash with our prompt mostly answers without running a Google search (reproduced 7 of 7 calls; no error, no quota limit; the same key searches for a short question). Each such analysis was stored with `researchLog.grounded: false`, and `gap.acquisition` read that alone as "We could not read the product page", so pages with a full list read from the brand's page, INKEE or Nykaa went Grey. Nothing re-checks them.
+- **What changed:** `analyser-x/adapter.ts` sets `pageFetched: true` when a list was read by code from a real page (trust 3 and up: brand page, INKEE, a Nykaa or database read with its quote, the pack). A retailer address alone or the model's own transcription (trust 2 and below) proves nothing, so those stay as before. Replay of the 134 live rows: 9 move from Grey (Not enough info) to a colour (2 Good choice, 7 Buy with caution); nothing else moves. Stored rows need no re-run.
+- **Not changed:** a page that failed to load is still Grey; the zero-claims rule is untouched (the L'Oréal Collagen Lifter shampoo stays Grey for that).
+- **Undo:** revert the adapter line.
+
 ### 2026-12-03: The ingredients card questions a name that may be off, and says when another source lists a different formula (from the TCS Product Intelligence v2 skill)
 - **Decided by:** the owner, 2026-12-03, in chat: "Let's only pick the logic of how to pick ingredients correctly from here and use it there", then "Yes, build both" to the two rules proposed from the v2 skill (`tcs_product_intelligence_v2/SKILL.md`, research step 1 and the `ambiguous_inci` hook: keep unclear names exactly as declared, never correct or split them silently; compare the declarations you can read and never merge them).
 - **Reason:** the v2 skill's own list-finding (the model searches and writes the list) was not taken: the analyser's code readers are stricter. Two of its rules were missing here. A name the reference does not recognise because the name itself is off (Plum's page prints "Argania Spinsosa") read only as not in our reference. A different formula found on another source was mentioned only inside the answer to "How recent is this analysis?", with the inaccurate reason "used the most complete one" (the brand's own list wins even when shorter).
