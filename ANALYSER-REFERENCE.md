@@ -862,6 +862,13 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-03: Ingredient profile pages answer the searched questions from stored fields only; discovered rows show their automated text, labelled
+- **Decided by:** the owner, 2026-12-03, answering two questions in chat: the proposed page structure ("Yes, build it") and whether discovered rows show their model-written description ("Show, labelled").
+- **Reason:** no reason was given in words. Context: Search Console lists ingredient pages such as /ingredients/glycerin, /lanolin and /petrolatum as "Crawled - currently not indexed"; they carried ~350 words, mostly template text, while searches are question-shaped ("is lanolin alcohol bad for skin", "polysorbate 20 cause cancer", "what is polysorbate 20 made from").
+- **What it touched:** `src/lib/ingredient-profile.ts` (new) builds the page sections (what it is, is it safe, who should take care, rules by market, products we analysed, sources) and the FAQ from the row's own fields; it adds connecting words only and drops a sentence whose field is empty. `src/app/ingredients/[slug]/page.tsx` renders them, with FAQPage JSON-LD from the same FAQ. `src/lib/ingredient-product-index.ts` records each ingredient's place in each analysed list (for "first five ingredients" counts). `src/lib/ingredient-directory.ts` passes a discovered row's stored description, why-used and regulatory note through, marked `Profile_Origin: "automated"`; the page shows them under "Written by our automated ingredient search; not yet checked against a primary source." and never lists the regulatory note as a source. `concernColor` in `src/lib/ingredient-utils.ts` colours free-text levels ("Low-Medium" amber, "Low (highly refined)" green).
+- **Fixed in the same change (live bugs):** the old FAQ said "High concern rating" for every level that was not exactly Low or Medium: 56 rows, including Petrolatum ("Low (highly refined)"), Lanolin ("Low-Medium") and the 16 "N/A" rows. 97 pages showed an empty red "Safety Flags" box (a stored "No" counted as a flag) and 40 showed a red "Allergen: None identified" badge. The old FAQ's invented fallbacks ("generally considered safe for cosmetic use at typical concentrations", "We recommend avoiding...") are gone.
+- **Undo:** revert the PR. To hide the automated text again only, drop the `Profile_Origin` block in `discoveredToIngredient`.
+
 ### 2026-11-12: When the brand's own catalogue identifies the product, it takes the brand's name; Purplle and Tira approved as sources but not built (they print no full lists)
 - **Decided by:** the owner, 2026-11-12, in chat ("We need to fix all these", then two answers): retailers that may supply a list: "Purplle, Tira"; a brand page whose title names the product differently: "Take brand's name".
 - **What it touched:** `src/lib/brand-inci.ts`: a brand page the catalogue confirms is marked `identity: "brand-catalogue"`, and the catalogue can now also find the product's page from any page of the brand's site (`catalogueProductUrl` in `brand-catalogue.ts`); the engine then names the product with `brandsOwnName` (the page title without the shop's name, brand in front); the re-run policy does not hold that rename as `product-identity-changed`. Also: a brand page with no list in its plain read is opened in a browser with its Ingredients tab clicked (`fetchInciFromRenderedPage`, at most two a lookup, only while 14 s of a 36 s budget are left); a Decoder or Nykaa page must name the brand in its title (`titleNamesBrand`).
@@ -1478,10 +1485,11 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-canonical.ts` | `41ebe06c48c4c7e6c141019247acf2f45abd4060d4ea8c3fd030f9824b8404e9` |
 | `src/lib/ingredient-concerns.ts` | `90e9d1ba0a11ca7f45d323da56d013aae0f5051bf2a0c7aecacc20c9c8eb8986` |
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
-| `src/lib/ingredient-directory.ts` | `0c13119e0ecd730600e9112409dc86acf5f4140e73ac2a5bd5e9084aba28578a` |
+| `src/lib/ingredient-directory.ts` | `d76478c79b60a3fc41c975639df2fc7a40098e8e3d9d78ba79b5d2b425094804` |
 | `src/lib/ingredient-intel.ts` | `e326d79922b4ff2d4e8133a4e1154c38208905a3ed68ed3b3b79b8826aa24598` |
-| `src/lib/ingredient-product-index.ts` | `7edef7cea639ac4b9463092dd351b97dce5247ad5e0240be99834a12edfd0613` |
-| `src/lib/ingredient-utils.ts` | `6e741947b8cc4a5f0e5bd58b0a471eb23356c38e11147ce6e70ecece8c3bd343` |
+| `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
+| `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |
+| `src/lib/ingredient-utils.ts` | `21cbd5b85fbae39279498e9eadc5dbe3d9ba1c9f6d1ac166297d2c7bdb79675d` |
 | `src/lib/listing-pill.ts` | `c996f63bf601fc20b37e88f84463e952cb6bcc6e6a011ff0472aed07fc410818` |
 | `src/lib/nykaa-inci.ts` | `25b27eac885d53df8cce6c5b422d58d6b5883743f0189bf409e4bcf0e40d286a` |
 | `src/lib/owner-supplied-inci.ts` | `27904ab93e5cda3564c149eab948533249e2df9d288b8eacf9c7be7795bb62b3` |

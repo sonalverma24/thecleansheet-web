@@ -68,6 +68,14 @@ export function discoveredToIngredient(r: DiscoveredRow): Ingredient {
     TCS_Evaluator_Flag: "",
     Source_Reference: r.regulatory_note ?? "Discovered from a scanned product",
     Last_Updated: "",
+    // Shown on the page under a note that the automated search wrote them and no primary source has checked them
+    // (owner decision 2026-12-03).
+    ...(pending ? {} : {
+      Description: r.description ?? "",
+      Why_Used: r.why_used ?? "",
+      Regulatory_Note: r.regulatory_note ?? "",
+      Profile_Origin: "automated" as const,
+    }),
   } as Ingredient;
 }
 
