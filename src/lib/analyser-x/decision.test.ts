@@ -59,7 +59,8 @@ describe("the five pills: worked examples", () => {
     const r = decideReview(rv({ inciIngredients: [], ingredientReads: [] }, evidence.model()), NOW, { acquisition: { pageFetched: false, errors: ["page_failed"] } });
     expect(r.decision.key).toBe("not-enough-info");
     expect(r.decision.gapKind).toBe("acquisition");
-    expect(r.decision.reasons.map((x) => x.text).join(" ")).toMatch(/checking again/);
+    expect(r.decision.reasons.map((x) => x.text).join(" ")).toMatch(/could not read the product page/);
+    expect(r.decision.reasons.map((x) => x.text).join(" ")).not.toMatch(/checking again|will update|still verifying/);
   });
 
   it("an unread page is said once: the missing list and the unjudged claims follow from it, but stay in the record", () => {
