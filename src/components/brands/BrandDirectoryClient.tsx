@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { PortfolioStanding, StandingColor, StandingCounts } from "@/lib/brand-directory";
 import BrandLogo from "./BrandLogo";
+import BrandCollage from "./BrandCollage";
 
 export interface BrandCardData {
   slug: string;
@@ -18,6 +19,8 @@ export interface BrandCardData {
   ratedCount: number;
   standing: PortfolioStanding;
   leadingColor: StandingColor | null;
+  /** Up to four product pictures for the card's collage (collageImages); empty shows the logo instead. */
+  images: string[];
 }
 
 const COLOR: Record<StandingColor, string> = {
@@ -129,6 +132,7 @@ export default function BrandDirectoryClient({ brands }: { brands: BrandCardData
           {shown.map((brand) => (
             <Link key={brand.slug} href={"/brands/" + brand.slug}
               className="group flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-[#e5dfd6] bg-white p-5 hover:border-[#248179] hover:shadow-lg hover:shadow-[#248179]/5 md:hover:-translate-y-0.5 active:translate-y-0 active:bg-[#f7faf9] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#248179]">
+              <BrandCollage images={brand.images} name={brand.name} logoUrl={brand.logoUrl} />
               <div className="flex items-start gap-3">
                 <BrandLogo name={brand.name} logoUrl={brand.logoUrl} size={52} />
                 <div className="min-w-0 flex-1">
