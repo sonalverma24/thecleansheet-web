@@ -20,6 +20,8 @@ export type BlogPost = {
   imageEffect?: "blur-caution";
   content: BlogBlock[];
   faq?: { q: string; a: string }[];
+  /** Optional search-tuned page title for search and social; falls back to `title`. */
+  seoTitle?: string;
   /** Optional search-tuned meta description; falls back to `subtitle`. */
   metaDescription?: string;
 };
@@ -47,6 +49,158 @@ export type BlogBlock =
   | { type: "steps"; items: { title: string; text: string[] }[] };
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "oregon-toxic-free-cosmetics-act-2027",
+    category: "Regulation",
+    readTime: "6 min read",
+    date: "December 3, 2026",
+    title: "Oregon's Toxic Free Cosmetics Act: What Changes on 1 January 2027 and Why India Should Pay Attention",
+    seoTitle: "Oregon Toxic Free Cosmetics Act 2027: Ingredients, Bans and India",
+    subtitle: "A new regulatory milestone for cosmetic safety, ingredient transparency and manufacturer accountability.",
+    metaDescription: "Learn which cosmetic ingredients Oregon will prohibit from January 2027, the new chemical disclosure requirements and what they mean for Indian beauty brands and consumers.",
+    excerpt: "From 1 January 2027, Oregon will prohibit eight chemical groups in cosmetics, limit lead and require online notices for other chemicals of concern. What the law covers, which label names to recognise, and what it means for Indian brands and shoppers.",
+    author: "The Clean Sheet Research Desk",
+    image: "/images/blog/oregon-toxic-free-cosmetics-act/hero.webp",
+    content: [
+      { type: "paragraph", text: "From 1 January 2027, the US state of Oregon will implement significant restrictions on chemicals used in cosmetics and personal care products under its Toxic-Free Cosmetics Act (Senate Bill 546)." },
+      { type: "paragraph", text: "Originally passed in 2023, the legislation is now approaching implementation. On 18 November 2026, the United States notified the World Trade Organization of Oregon's proposed implementation rules under notification G/TBT/N/USA/2330." },
+      { type: "paragraph", text: "The legislation introduces two important changes: restrictions on specific chemicals in cosmetic formulations and mandatory online disclosures for certain other chemicals of concern." },
+      { type: "paragraph", text: "For the global beauty industry, this represents a move towards greater accountability for what goes into products and what consumers are entitled to know." },
+
+      { type: "numbered-heading", n: "01", text: "What is the Oregon Toxic Free Cosmetics Act?" },
+      { type: "paragraph", text: "The Act is designed to reduce exposure to chemicals associated with concerns including developmental toxicity, reproductive harm, carcinogenicity, endocrine disruption and environmental persistence." },
+      { type: "paragraph", text: ["Administered by the ", { text: "Oregon Health Authority (OHA)", href: "https://www.oregon.gov/oha/ph/healthyenvironments/healthyneighborhoods/toxicsubstances/pages/toxic-free-cosmetic-act.aspx" }, ", the legislation covers a broad range of beauty and personal care products, including products marketed to salon professionals."] },
+      { type: "table", headers: ["At a glance", ""], rows: [
+        ["Legislation", "Senate Bill 546"],
+        ["Jurisdiction", "Oregon, United States"],
+        ["Year enacted", "2023"],
+        ["Implementation date", "1 January 2027"],
+        ["Product categories affected", "Skincare, makeup, haircare, nail care, sunscreens, deodorants, salon products, baby cosmetics, body care"],
+      ] },
+      { type: "paragraph", text: "The legislation is particularly relevant to manufacturers selling products across multiple US states, as state requirements can extend beyond existing federal cosmetic regulations." },
+
+      { type: "numbered-heading", n: "02", text: "Which cosmetic ingredients will Oregon prohibit?" },
+      { type: "paragraph", text: ["Under ", { text: "ORS 431A.345", href: "https://www.oregonlegislature.gov/bills_laws/ors/ors431a.html" }, ", the following eight chemical categories are prohibited when intentionally added above the applicable practical quantification limits. Lead and its compounds are subject to a separate concentration restriction."] },
+      { type: "table", stackOnMobile: true, headers: ["Ingredient or chemical group", "Common applications in beauty", "Primary concern"], rows: [
+        ["Ortho-phthalates", "Fragrances, plasticisers, solvents", "Reproductive and endocrine effects for certain members"],
+        ["PFAS", "Long wear makeup, waterproof formulations", "Environmental persistence and potential systemic effects"],
+        ["Formaldehyde and formaldehyde releasers", "Preservatives, hair treatments", "Carcinogenicity and sensitisation"],
+        ["Methylene glycol", "Hair straightening treatments", "Formaldehyde exposure"],
+        ["Mercury and its compounds", "Certain skin lightening products", "Neurological and kidney toxicity"],
+        ["Triclosan", "Antimicrobial formulations", "Environmental and endocrine concerns"],
+        ["m-Phenylenediamine and its salts", "Hair colouring chemicals", "Toxicological concerns"],
+        ["o-Phenylenediamine and its salts", "Dye chemistry", "Toxicological concerns"],
+        ["Lead and its compounds", "Potential contamination of pigments and mineral ingredients", "Neurotoxicity and developmental effects"],
+      ] },
+      { type: "paragraph", text: [{ bold: "Lead is prohibited at concentrations of 10 parts per million (ppm) or higher," }, " unless Oregon establishes a different limit through its administrative rules."] },
+      { type: "paragraph", text: "Importantly, these chemical groups are not identical in their toxicological profiles. The level of concern associated with an individual substance depends on its properties, concentration and exposure." },
+
+      { type: "numbered-heading", n: "03", text: "Ingredient names consumers should recognise" },
+      { type: "paragraph", text: "One of the challenges with cosmetic ingredient restrictions is that consumers may not recognise the chemical category from the ingredient list printed on their products." },
+      { type: "paragraph", text: "Oregon's proposed implementation rules identify several specific ingredients within the broader prohibited chemical groups." },
+      { type: "bullets", items: [
+        [{ bold: "Formaldehyde releasing preservatives: " }, "DMDM Hydantoin, Diazolidinyl Urea, Imidazolidinyl Urea, Quaternium-15, Bronopol and Sodium Hydroxymethylglycinate. Used in certain water based formulations to control microbial growth."],
+        [{ bold: "PFAS: " }, "PTFE, Perfluorononyl Dimethicone, Perfluorohexylethyl Triethoxysilane and certain other fluorinated ingredients. May be used to improve texture, film formation or product performance."],
+        [{ bold: "Formaldehyde related hair treatment ingredients: " }, "Formaldehyde, Formalin and Methylene Glycol. Particularly relevant to professional hair smoothing treatments involving heat."],
+      ] },
+      { type: "paragraph", text: "These examples are not exhaustive. Manufacturers must assess the complete chemical identity of their raw materials against the applicable rules, rather than relying exclusively on familiar ingredient names." },
+
+      { type: "numbered-heading", n: "04", text: "The bigger change: mandatory digital ingredient disclosure" },
+      { type: "paragraph", text: "While ingredient prohibitions are attracting attention, the disclosure requirement may be equally significant." },
+      { type: "paragraph", text: "Under ORS 431A.335 and ORS 431A.340, Oregon will maintain a list of High Priority Chemicals of Concern used in cosmetic products." },
+      { type: "paragraph", text: "Manufacturers selling cosmetics containing listed substances at or above specified thresholds must provide a notice on their websites for Oregon consumers." },
+      { type: "table", stackOnMobile: true, headers: ["Obligation", "What it covers", "What the manufacturer must do"], rows: [
+        ["Prohibition", "The eight chemical groups above when intentionally added, and lead at 10 ppm or more", "Keep them out of products sold in Oregon"],
+        ["Disclosure", "Chemicals on Oregon's High Priority Chemicals of Concern list at or above the set thresholds", "Publish an online notice for Oregon consumers"],
+      ] },
+      { type: "paragraph", text: "These are two distinct regulatory obligations under Oregon's legislation. A substance may trigger both requirements." },
+      { type: "paragraph", text: "The proposed rules distinguish between deliberately added chemicals and contaminants. For listed contaminants, the proposed general disclosure threshold is 100 ppm. Intentionally added chemicals have substance specific quantification limits." },
+      { type: "paragraph", text: "This disclosure threshold must not be confused with a universal safety limit or the separate prohibition threshold for lead." },
+      { type: "paragraph", text: "The law also requires Oregon to review and revise its high priority chemical list every three years. This creates a regulatory system that can evolve as scientific evidence develops." },
+
+      { type: "numbered-heading", n: "05", text: "Why ingredient labels alone are not enough" },
+      { type: "paragraph", text: "An ingredient list can tell consumers what has been declared in a formulation. It cannot necessarily establish the presence or absence of manufacturing impurities, chemical residues or certain contaminants." },
+      { type: "paragraph", text: "Consider lead in a lipstick. A manufacturer may not deliberately add lead, but trace contamination can originate from pigments or other raw materials." },
+      { type: "paragraph", text: "Similarly, formaldehyde may be released by a preservative even when the word formaldehyde does not appear on the packaging." },
+      { type: "callout", text: "An ingredient list is a disclosure. It is not a laboratory report." },
+      { type: "paragraph", text: "Establishing product safety requires understanding the complete formulation, raw material purity, concentration, exposure, manufacturing controls and relevant analytical testing. This distinction is central to meaningful cosmetic safety assessment." },
+
+      { type: "numbered-heading", n: "06", text: "What does this mean for the Indian beauty industry?" },
+      { type: "paragraph", text: ["India regulates cosmetics through the Drugs and Cosmetics Act, 1940, the ", { text: "Cosmetics Rules, 2020", href: "https://www.cdsco.gov.in/opencms/en/Cosmetics/cosmetics/" }, ", and applicable Bureau of Indian Standards (BIS) specifications, including IS 4707."] },
+      { type: "paragraph", text: "India already maintains ingredient prohibitions, restrictions and product quality requirements. Oregon's legislation does not automatically change these Indian requirements." },
+      { type: "paragraph", text: "However, the Oregon model offers an important opportunity to examine how cosmetic regulation could evolve." },
+      { type: "table", stackOnMobile: true, headers: ["Regulatory dimension", "Oregon's new framework", "Indian framework"], rows: [
+        ["Ingredient restrictions", "Specific additional chemical prohibitions", "Cosmetics Rules and applicable BIS ingredient standards"],
+        ["PFAS", "Broad restriction on intentionally added PFAS", "Applicable substance specific requirements need to be checked"],
+        ["Chemical disclosure", "Dedicated online notices for listed chemicals", "Existing labelling and disclosure requirements"],
+        ["Regulatory updates", "High priority list reviewed every three years", "Updates through regulatory amendments and revised standards"],
+        ["Consumer access", "Dedicated digital notices for qualifying products", "Primarily existing statutory product information and labelling requirements"],
+      ] },
+      { type: "paragraph", text: "The important question is not whether India regulates cosmetics. It does." },
+      { type: "paragraph", text: "The question is whether consumers have sufficient access to the information required to independently understand and evaluate product safety." },
+      { type: "paragraph", text: "Three areas deserve particular attention in India: digital chemical disclosures, accessible contaminant testing summaries and greater transparency around formulations used in professional salon services." },
+
+      { type: "numbered-heading", n: "07", text: "What Indian beauty brands should do now" },
+      { type: "paragraph", text: "Brands exporting to the United States, planning international expansion or manufacturing for global beauty companies should consider the following actions:" },
+      { type: "bullets", items: [
+        "Audit complete formulations against Oregon's statutory prohibitions and implementation rules.",
+        "Obtain detailed chemical composition and impurity information from raw material suppliers.",
+        "Conduct targeted analytical testing for relevant restricted substances and contaminants.",
+        "Review preservatives, fragrances, pigments and long wear formulation technologies.",
+        "Assess professional hair treatment products for formaldehyde release and inhalation exposure.",
+        "Build digital product disclosure systems that can be updated when regulations change.",
+        "Maintain documented regulatory assessments for each market in which a product is sold.",
+      ] },
+      { type: "paragraph", text: "Reformulation must also be supported by stability, microbiological safety and preservative efficacy testing where applicable. Removing a controversial ingredient without adequately evaluating its replacement can introduce new formulation risks." },
+
+      { type: "numbered-heading", n: "08", text: "What should consumers do?" },
+      { type: "paragraph", text: "There is no need to discard every product containing an ingredient associated with an emerging regulatory concern." },
+      { type: "paragraph", text: "Instead, consumers should distinguish between a legally prohibited substance, a restricted ingredient, a substance under scientific review and a contaminant that requires analytical testing." },
+      { type: "paragraph", text: "When evaluating beauty products, ask:" },
+      { type: "bullets", items: [
+        "Does the brand publish a complete and current ingredient list?",
+        "Are claims such as PFAS free, lead free or formaldehyde free supported by appropriate evidence?",
+        "Has the finished product undergone relevant safety and contaminant testing?",
+        "Does the brand disclose information about formulation changes?",
+        "For salon treatments, can the professional provide the product name, ingredient list and relevant safety documentation?",
+      ] },
+      { type: "paragraph", text: "The objective should be informed purchasing, not ingredient fear." },
+
+      { type: "numbered-heading", n: "09", text: "Does this law mean cosmetics will become completely toxic free?" },
+      { type: "paragraph", text: "No." },
+      { type: "paragraph", text: "Despite the official name of the legislation, no regulatory framework can guarantee that a cosmetic product is free from every potential health risk." },
+      { type: "paragraph", text: "Toxicological risk depends on multiple factors, including concentration, frequency of application, exposure route, duration of use, individual susceptibility and the properties of the complete formulation." },
+      { type: "paragraph", text: "A legally compliant product can still cause irritation or an allergic reaction in some individuals. Equally, the presence of a chemical on a disclosure list does not automatically establish that the finished product is harmful." },
+      { type: "paragraph", text: ["Scientific assessment must distinguish ", { bold: "hazard from actual risk." }] },
+
+      { type: "numbered-heading", n: "10", text: "The Clean Sheet perspective" },
+      { type: "paragraph", text: "Oregon's Toxic Free Cosmetics Act highlights three principles that should increasingly underpin the global beauty industry." },
+      { type: "steps", items: [
+        { title: "Safety must be demonstrated.", text: ["Regulatory compliance should be supported by formulation assessment, exposure analysis and appropriate testing."] },
+        { title: "Transparency must extend beyond packaging.", text: ["Consumers should have access to meaningful, updated product information before making a purchase."] },
+        { title: "Accountability must be continuous.", text: ["A product assessment should evolve when scientific evidence, formulations, suppliers or regulatory requirements change."] },
+      ] },
+      { type: "paragraph", text: "At The Clean Sheet, these principles form part of our approach to cosmetic product evaluation through ingredient intelligence, global regulatory screening, formulation safety, testing evidence and claims substantiation." },
+      { type: "paragraph", text: "We believe that a product should not be considered safer simply because it carries a clean beauty label, nor should it be considered harmful solely because it contains an ingredient with a controversial reputation." },
+      { type: "paragraph", text: "What matters is the quality of evidence supporting the finished product." },
+      { type: "callout", text: "The future of beauty is not about how many ingredients a brand can claim to be free from. It is about how much it can prove about the ingredients it chooses to use." },
+      { type: "cta", text: "Explore cosmetic ingredients, product claims and their supporting evidence.", href: "/products", label: "Explore The Clean Sheet" },
+
+      { type: "divider" },
+      { type: "heading", level: 2, text: "Primary sources and regulatory references" },
+      { type: "sources", items: [
+        { text: "Oregon State Legislature: Oregon Revised Statutes, Chapter 431A", href: "https://www.oregonlegislature.gov/bills_laws/ors/ors431a.html" },
+        { text: "Oregon Health Authority: Toxic Free Cosmetics Act", href: "https://www.oregon.gov/oha/ph/healthyenvironments/healthyneighborhoods/toxicsubstances/pages/toxic-free-cosmetic-act.aspx" },
+        { text: "Oregon Health Authority: Rules and implementation", href: "https://www.oregon.gov/oha/PH/HEALTHYENVIRONMENTS/HEALTHYNEIGHBORHOODS/TOXICSUBSTANCES/Pages/ToxicFreeCosmeticsRules.aspx" },
+        { text: "World Trade Organization: Notification G/TBT/N/USA/2330", href: "https://eping.wto.org/en/Search/Index?freeText=USA%2F2330" },
+        { text: "US FDA: PFAS in cosmetic products", href: "https://www.fda.gov/cosmetics/cosmetic-ingredients/and-polyfluoroalkyl-substances-pfas-cosmetics" },
+        { text: "US FDA: Formaldehyde in hair smoothing products", href: "https://www.fda.gov/consumers/consumer-updates/formaldehyde-hair-smoothing-products-what-you-should-know" },
+        { text: "CDSCO: Indian cosmetic regulations", href: "https://www.cdsco.gov.in/opencms/en/Cosmetics/cosmetics/" },
+        { text: "Bureau of Indian Standards: Indian standards referenced in government regulations", href: "https://www.bis.gov.in/standards/indian-standards-referred-in-government-regulations/?lang=en" },
+      ] },
+      { type: "paragraph", text: "Regulatory status: checked against available legislation and proposed implementation documents as of 3 December 2026. Final administrative rules should be checked upon publication." },
+    ],
+  },
   {
     slug: "how-to-clean-makeup-brushes-and-beauty-blenders",
     category: "Health",
