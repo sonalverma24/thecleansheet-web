@@ -77,7 +77,7 @@ export default function Shelf({ cards, categories }: { cards: ShelfCard[]; categ
                     className="object-contain p-3"
                   />
                 )}
-                {p.category !== "Other" && (
+                {p.category && (
                   <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-56px)] truncate text-[9px] md:text-[10px] tracking-[0.12em] text-[#4a4a4a] border border-[#e5dfd6] rounded-[4px] px-1.5 md:px-[7px] py-[3px] bg-white">
                     {p.category}
                   </span>

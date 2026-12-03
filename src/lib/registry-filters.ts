@@ -182,7 +182,19 @@ export function matchesFilters(p: ProductScorecard, filters: RegistryFilters, sk
 function searched(products: ProductScorecard[], query: string): { p: ProductScorecard; rel: number }[] {
   const terms = query.trim() ? expandQuery(query.trim()) : [];
   if (!terms.length) return products.map((p) => ({ p, rel: 0 }));
-  return products.map((p) => ({ p, rel: searchScore(p, terms) })).filter((x) => x.rel > 0);
+  return products.map((p) => ({ p, rel: searchScore(p, terms) + brandBonus(p, query) })).filter((x) => x.rel > 0);
+}
+
+const compact = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/**
+ * A search that names the brand ranks that brand's products first, however the brand is spaced: "skin inspired" is
+ * the brand SkinInspired, not every product with "skin" in its name. Word-by-word scoring alone put SkinQ and
+ * Skin1004 above it.
+ */
+export function brandBonus(p: Pick<ProductScorecard, "brand">, query: string): number {
+  const brand = compact(p.brand);
+  return brand.length >= 4 && compact(query).includes(brand) ? 500 : 0;
 }
 
 const STANDING_RANK: Record<string, number> = { Green: 0, Yellow: 1, Red: 2, Grey: 3 };

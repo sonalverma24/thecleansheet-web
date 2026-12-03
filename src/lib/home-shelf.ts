@@ -2,7 +2,7 @@ import type { ProductScorecard } from "@/data/brands/types";
 import { resolveTier } from "@/components/scorecards/pillar-ui";
 import { MARKER_OF_TIER } from "@/components/scorecards/pill-palette";
 import { HOME_PICK_SLUGS, HOME_SHELF_MAX } from "@/data/home-picks";
-import { getDisplayPrice } from "@/lib/product-card-helpers";
+import { getDisplayPrice, getProductCategoryLabel } from "@/lib/product-card-helpers";
 import { productGroup } from "@/lib/registry-filters";
 
 /* ────────────────────────────────────────────────────────────────
@@ -151,9 +151,23 @@ export function buildShelf(tiles: ProductScorecard[], opts: { picks?: readonly s
   const unique = [...new Map(tiles.map((t) => [t.slug, t])).values()];
   const newest = (marker: "green" | "yellow", count: number) => unique.filter((t) => markerOf(t) === marker).slice(0, count);
   const chosen = (picked.length ? picked : [...newest("green", mix.green), ...newest("yellow", mix.yellow)]).slice(0, max);
-  // The card's type tag is the same one the /products card shows (productGroup), so lip balms, hair products and
-  // sunscreens get a tag too; categoryFor only knows the skincare filter groups and left those cards untagged.
-  return chosen.map((tile) => toCard(tile, seedKeyFor(tile), productGroup(tile), seedImageFor(tile) ?? (tile.image || null)));
+  return chosen.map((tile) => toCard(tile, seedKeyFor(tile), shelfTag(tile), seedImageFor(tile) ?? (tile.image || null)));
+}
+
+/** Last-resort tag, so a home card is never shown without one. */
+export const FALLBACK_TAG = "Beauty";
+
+/**
+ * The type tag on a home card. Every card gets one (owner rule 2026-12-03): the same group the /products card is filed
+ * under (productGroup), else the product's own stored category, else FALLBACK_TAG. categoryFor only knows the six
+ * skincare filter groups, so hair, lip, body and sun products used to come out untagged.
+ */
+export function shelfTag(tile: ProductScorecard): string {
+  const group = productGroup(tile);
+  if (group !== "Other") return group;
+  const label = getProductCategoryLabel(tile).replace(/\s+/g, " ").trim();
+  if (label && label !== "Category Pending" && label.toLowerCase() !== "other") return label.charAt(0).toUpperCase() + label.slice(1);
+  return FALLBACK_TAG;
 }
 
 /** Filter chips: only groups that actually have a card, in display order. */

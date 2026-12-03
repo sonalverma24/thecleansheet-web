@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ProductScorecard } from "@/data/brands/types";
 import { HOME_PICK_SLUGS } from "@/data/home-picks";
-import { buildShelf, categoryFor, matchSeed, popularChecks, SHELF_SEEDS, shelfCategories, shelfNote } from "./home-shelf";
+import { buildShelf, categoryFor, FALLBACK_TAG, matchSeed, popularChecks, SHELF_SEEDS, shelfCategories, shelfNote } from "./home-shelf";
 
 function tile(over: Partial<ProductScorecard> & { slug: string; brand: string; productName: string }): ProductScorecard {
   return { score: 70, image: "https://img.example/p.jpg", summary: "A clear one-line takeaway.", category: "Skincare", ...over } as ProductScorecard;
@@ -191,3 +191,13 @@ describe("the pills page: a shelf card of a stored review shows its circle", () 
   });
 });
 
+
+describe("home card tags", () => {
+  it("every card has a tag: the /products group, else its own category, else the fallback", () => {
+    const body = tile({ slug: "si", brand: "SkinInspired", productName: "Invi Shield 365 Body Moisturizer Spray", category: "Body Moisturizer" });
+    const odd = tile({ slug: "odd", brand: "X", productName: "Pro Thing", category: "nail polish remover" });
+    const none = tile({ slug: "none", brand: "X", productName: "Pro Thing", category: "Category Pending" });
+    const cards = buildShelf([body, odd, none], { picks: ["si", "odd", "none"] });
+    expect(cards.map((c) => c.category)).toEqual(["Body & bath", "Nail polish remover", FALLBACK_TAG]);
+  });
+});
