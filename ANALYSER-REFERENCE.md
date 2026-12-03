@@ -1478,6 +1478,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-canonical.ts` | `41ebe06c48c4c7e6c141019247acf2f45abd4060d4ea8c3fd030f9824b8404e9` |
 | `src/lib/ingredient-concerns.ts` | `90e9d1ba0a11ca7f45d323da56d013aae0f5051bf2a0c7aecacc20c9c8eb8986` |
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
+| `src/lib/ingredient-directory-rows.ts` | `4e1ec28b4104dd883d2a26791ae12f8dca483e457cdbb41f99509f1d46002744` |
 | `src/lib/ingredient-directory.ts` | `0c13119e0ecd730600e9112409dc86acf5f4140e73ac2a5bd5e9084aba28578a` |
 | `src/lib/ingredient-intel.ts` | `e326d79922b4ff2d4e8133a4e1154c38208905a3ed68ed3b3b79b8826aa24598` |
 | `src/lib/ingredient-product-index.ts` | `7edef7cea639ac4b9463092dd351b97dce5247ad5e0240be99834a12edfd0613` |

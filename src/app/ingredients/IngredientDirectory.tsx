@@ -1,43 +1,12 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { Search, X, ChevronDown, ChevronUp, ExternalLink, Filter } from "lucide-react";
-import { hasUnnegatedMatch } from "@/lib/text-negation";
+import { Search, X, ExternalLink, Filter } from "lucide-react";
+import { hasFlag, statusWord, type DirectoryIngredient, type DirectoryRow, type FlagName } from "@/lib/ingredient-directory-rows";
 
 function toSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
-}
-
-/* Only the fields this directory shows. The page passes exactly these (see DIRECTORY_FIELDS in page.tsx): every ingredient
-   row is serialised into the HTML, so each unused field costs about 2,600 copies of its key and value. */
-export interface Ingredient {
-  INCI_Name: string;
-  CAS_Number: string;
-  EC_Number: string;
-  Chemical_Name: string;
-  Function: string;
-  Category_Name: string;
-  Ingredient_Origin: string;
-  Concern_Level_TCS: string;
-  EU_Status: string;
-  EU_Annex: string;
-  India_Status: string;
-  US_FDA_Status: string;
-  Korea_Status: string;
-  Vegan: string;
-  Natural_ISO16128: string;
-  SVHC_Flag: string;
-  CMR_Flag: string;
-  Allergen_Flag: string;
-  Endocrine_Flag: string;
-  Max_Concentration_EU: string;
-  Max_Concentration_India: string;
-  Baby_Restriction: string;
-  Common_Products: string;
-  Key_Safety_Notes: string;
-  Source_Reference: string;
-  Last_Updated: string;
 }
 
 function concernStyle(level: string): { bg: string; text: string; dot: string } {
@@ -76,20 +45,41 @@ function FlagBadge({ label, active }: { label: string; active: boolean }) {
   );
 }
 
-/* Negation-aware: a status like "not restricted or prohibited" must read as
-   Permitted, not Banned, just because the word "prohibited" appears in it. */
-function StatusCell({ status }: { status: string }) {
-  if (!status || status === "Not evaluated") return <span className="text-slate-300 text-xs">-</span>;
-  if (hasUnnegatedMatch(status, /\b(banned|prohibited)\b/))
-    return <span className="text-red-600 text-xs font-medium">Banned</span>;
-  if (hasUnnegatedMatch(status, /\brestricted\b/))
-    return <span className="text-amber-600 text-xs font-normal">Restricted</span>;
-  if (status.toLowerCase().includes("permitted"))
-    return <span className="text-green-700 text-xs">Permitted</span>;
+/* The status arrives as a word (statusWord in ingredient-directory-rows, negation-aware: "not restricted or prohibited" is
+   Permitted), or as the stored text when it is none of the three. */
+function StatusCell({ status }: { status?: string }) {
+  if (!status) return <span className="text-slate-300 text-xs">-</span>;
+  if (status === "Banned") return <span className="text-red-600 text-xs font-medium">Banned</span>;
+  if (status === "Restricted") return <span className="text-amber-600 text-xs font-normal">Restricted</span>;
+  if (status === "Permitted") return <span className="text-green-700 text-xs">Permitted</span>;
   return <span className="text-slate-500 text-xs">{status}</span>;
 }
 
-function DetailPanel({ ing, onClose }: { ing: Ingredient; onClose: () => void }) {
+/* The detail panel's own status line reads the full stored text, so it classifies it the same way. */
+function DetailStatus({ status }: { status: string }) {
+  return <StatusCell status={statusWord(status)} />;
+}
+
+function FlagBadges({ flags, names }: { flags: number; names: FlagName[] }) {
+  return <>{names.map((n) => <FlagBadge key={n} label={n} active={hasFlag(flags, n)} />)}</>;
+}
+
+type Detail = { state: "loading" } | { state: "ready"; ing: DirectoryIngredient } | { state: "failed" };
+
+function DetailPanel({ row, onClose }: { row: DirectoryRow; onClose: () => void }) {
+  const slug = toSlug(row.n);
+  const [detail, setDetail] = useState<Detail>({ state: "loading" });
+  useEffect(() => {
+    let live = true;
+    setDetail({ state: "loading" });
+    fetch(`/api/ingredients/${slug}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((ing: DirectoryIngredient) => { if (live) setDetail({ state: "ready", ing }); })
+      .catch(() => { if (live) setDetail({ state: "failed" }); });
+    return () => { live = false; };
+  }, [slug]);
+  const ing = detail.state === "ready" ? detail.ing : null;
+
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-ink-950/40 backdrop-blur-sm p-4 sm:p-6"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -97,12 +87,10 @@ function DetailPanel({ ing, onClose }: { ing: Ingredient; onClose: () => void })
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-5 flex items-start justify-between gap-4 rounded-t-3xl z-10">
           <div>
-            <h2 className="text-xl font-medium text-slate-900 leading-tight">{ing.INCI_Name}</h2>
-            {ing.Chemical_Name && ing.Chemical_Name !== ing.INCI_Name && (
-              <p className="text-slate-400 text-sm mt-0.5 font-mono">{ing.Chemical_Name}</p>
-            )}
+            <h2 className="text-xl font-medium text-slate-900 leading-tight">{row.n}</h2>
+            {row.c && <p className="text-slate-400 text-sm mt-0.5 font-mono">{row.c}</p>}
             <Link
-              href={`/ingredients/${toSlug(ing.INCI_Name)}`}
+              href={`/ingredients/${slug}`}
               className="inline-flex items-center gap-1 text-teal-600 hover:text-teal-800 text-xs mt-2 transition-colors"
               onClick={(e) => e.stopPropagation()}
             >
@@ -114,6 +102,26 @@ function DetailPanel({ ing, onClose }: { ing: Ingredient; onClose: () => void })
           </button>
         </div>
 
+        {!ing ? (
+          <div className="px-6 py-8 space-y-4">
+            <div className="flex flex-wrap gap-2 items-center">
+              <ConcernBadge level={row.lvl} />
+              <FlagBadges flags={row.fl} names={["SVHC", "CMR", "Allergen", "Endocrine", "Baby Caution"]} />
+            </div>
+            {detail.state === "loading" ? (
+              <div className="space-y-3 animate-pulse" aria-label="Loading ingredient details">
+                <div className="h-4 bg-slate-100 rounded w-3/4" />
+                <div className="h-4 bg-slate-100 rounded w-1/2" />
+                <div className="h-20 bg-slate-50 rounded-2xl" />
+              </div>
+            ) : (
+              <p className="text-slate-600 text-sm">
+                The full safety profile, regulatory status and limits are on the{" "}
+                <Link href={`/ingredients/${slug}`} className="text-teal-700 underline">{row.n} page</Link>.
+              </p>
+            )}
+          </div>
+        ) : (
         <div className="px-6 py-5 space-y-6">
           {/* Concern + flags */}
           <div className="flex flex-wrap gap-2 items-center">
@@ -166,7 +174,7 @@ function DetailPanel({ ing, onClose }: { ing: Ingredient; onClose: () => void })
                 <div key={market as string} className="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
                   <span className="text-slate-600 text-sm">{market}</span>
                   <div className="text-right">
-                    <StatusCell status={status as string} />
+                    <DetailStatus status={status as string} />
                     {annex && <div className="text-slate-400 text-[10px] mt-0.5">{annex}</div>}
                   </div>
                 </div>
@@ -216,6 +224,7 @@ function DetailPanel({ ing, onClose }: { ing: Ingredient; onClose: () => void })
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );
@@ -242,30 +251,23 @@ const CATEGORY_MAP: Record<string, string> = {
 
 const PAGE_SIZE = 60;
 
-export default function IngredientDirectory({ ingredients }: { ingredients: Ingredient[] }) {
+export default function IngredientDirectory({ ingredients }: { ingredients: DirectoryRow[] }) {
   const [query, setQuery] = useState("");
   const [concern, setConcern] = useState("All");
   const [flagFilter, setFlagFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<Ingredient | null>(null);
+  const [selected, setSelected] = useState<DirectoryRow | null>(null);
 
   const filtered = useMemo(() => {
+    const q = query.toLowerCase();
     return ingredients.filter(ing => {
-      const q = query.toLowerCase();
       const matchQuery = !q ||
-        ing.INCI_Name.toLowerCase().includes(q) ||
-        ing.Chemical_Name?.toLowerCase().includes(q) ||
-        ing.CAS_Number?.includes(q) ||
-        ing.Function?.toLowerCase().includes(q);
-      const matchConcern = concern === "All" || ing.Concern_Level_TCS.toLowerCase().startsWith(concern.toLowerCase());
-      const matchFlag =
-        !flagFilter ||
-        (flagFilter === "SVHC" && ing.SVHC_Flag?.toLowerCase() === "yes") ||
-        (flagFilter === "CMR" && !["none", "no", ""].includes(ing.CMR_Flag?.toLowerCase())) ||
-        (flagFilter === "Allergen" && !["none", "no", ""].includes(ing.Allergen_Flag?.toLowerCase())) ||
-        (flagFilter === "Endocrine" && ing.Endocrine_Flag?.toLowerCase() === "yes") ||
-        (flagFilter === "Vegan" && ing.Vegan === "Yes") ||
-        (flagFilter === "Baby Caution" && !!ing.Baby_Restriction && !["none", "no", ""].includes(ing.Baby_Restriction.toLowerCase()));
+        ing.n.toLowerCase().includes(q) ||
+        !!ing.c?.toLowerCase().includes(q) ||
+        !!ing.cas?.includes(q) ||
+        !!ing.f?.toLowerCase().includes(q);
+      const matchConcern = concern === "All" || ing.lvl.toLowerCase().startsWith(concern.toLowerCase());
+      const matchFlag = !flagFilter || hasFlag(ing.fl, flagFilter as FlagName);
       return matchQuery && matchConcern && matchFlag;
     });
   }, [ingredients, query, concern, flagFilter]);
@@ -374,19 +376,17 @@ export default function IngredientDirectory({ ingredients }: { ingredients: Ingr
                 </thead>
                 <tbody className="divide-y divide-slate-50">
                   {pageItems.map((ing) => (
-                    <tr key={ing.INCI_Name}
+                    <tr key={ing.n}
                       onClick={() => setSelected(ing)}
                       className="hover:bg-slate-50 cursor-pointer transition-colors group">
                       <td className="py-3.5 pr-4">
                         <div className="flex items-start gap-2">
                           <div>
-                            <div className="font-normal text-slate-900 group-hover:text-teal-700 transition-colors">{ing.INCI_Name}</div>
-                            {ing.Chemical_Name && ing.Chemical_Name !== ing.INCI_Name && (
-                              <div className="text-slate-400 text-xs font-mono mt-0.5 truncate max-w-[200px]">{ing.Chemical_Name}</div>
-                            )}
+                            <div className="font-normal text-slate-900 group-hover:text-teal-700 transition-colors">{ing.n}</div>
+                            {ing.c && <div className="text-slate-400 text-xs font-mono mt-0.5 truncate max-w-[200px]">{ing.c}</div>}
                           </div>
                           <Link
-                            href={`/ingredients/${toSlug(ing.INCI_Name)}`}
+                            href={`/ingredients/${toSlug(ing.n)}`}
                             onClick={(e) => e.stopPropagation()}
                             className="opacity-0 group-hover:opacity-100 transition-opacity mt-0.5 text-teal-500 hover:text-teal-700 flex-shrink-0"
                             title="View full page"
@@ -396,29 +396,25 @@ export default function IngredientDirectory({ ingredients }: { ingredients: Ingr
                         </div>
                       </td>
                       <td className="py-3.5 pr-4 text-slate-500 text-xs leading-relaxed">
-                        {ing.Function?.split("/")[0]?.trim() || ""}
+                        {ing.f?.split("/")[0]?.trim() || ""}
                       </td>
                       <td className="py-3.5 pr-4">
-                        <ConcernBadge level={ing.Concern_Level_TCS} />
+                        <ConcernBadge level={ing.lvl} />
                       </td>
                       <td className="py-3.5 pr-4">
                         <div className="flex flex-wrap gap-1">
-                          <FlagBadge label="SVHC" active={ing.SVHC_Flag?.toLowerCase() === "yes"} />
-                          <FlagBadge label="CMR" active={!["none", "no", ""].includes(ing.CMR_Flag?.toLowerCase())} />
-                          <FlagBadge label="Allergen" active={!["none", "no", ""].includes(ing.Allergen_Flag?.toLowerCase())} />
-                          <FlagBadge label="Endocrine" active={ing.Endocrine_Flag?.toLowerCase() === "yes"} />
-                          {ing.Vegan === "Yes" && <FlagBadge label="Vegan" active={true} />}
+                          <FlagBadges flags={ing.fl} names={["SVHC", "CMR", "Allergen", "Endocrine", "Vegan"]} />
                         </div>
                       </td>
                       <td className="py-3.5">
                         <div className="flex flex-col gap-0.5">
                           <div className="flex items-center gap-1.5">
                             <span className="text-[10px] text-slate-400 w-5">EU</span>
-                            <StatusCell status={ing.EU_Status} />
+                            <StatusCell status={ing.eu} />
                           </div>
                           <div className="flex items-center gap-1.5">
                             <span className="text-[10px] text-slate-400 w-5">IN</span>
-                            <StatusCell status={ing.India_Status} />
+                            <StatusCell status={ing.in} />
                           </div>
                         </div>
                       </td>
@@ -431,19 +427,16 @@ export default function IngredientDirectory({ ingredients }: { ingredients: Ingr
             {/* Mobile cards */}
             <div className="md:hidden space-y-3">
               {pageItems.map((ing) => (
-                <div key={ing.INCI_Name}
+                <div key={ing.n}
                   onClick={() => setSelected(ing)}
                   className="bg-white border border-slate-100 rounded-2xl p-4 active:bg-slate-50 transition-colors cursor-pointer">
                   <div className="flex items-start justify-between gap-3 mb-2">
-                    <div className="font-normal text-slate-900 text-sm leading-snug">{ing.INCI_Name}</div>
-                    <ConcernBadge level={ing.Concern_Level_TCS} />
+                    <div className="font-normal text-slate-900 text-sm leading-snug">{ing.n}</div>
+                    <ConcernBadge level={ing.lvl} />
                   </div>
-                  <div className="text-slate-400 text-xs mb-2">{ing.Function?.split("/")[0]?.trim()}</div>
+                  <div className="text-slate-400 text-xs mb-2">{ing.f?.split("/")[0]?.trim()}</div>
                   <div className="flex flex-wrap gap-1">
-                    <FlagBadge label="SVHC" active={ing.SVHC_Flag?.toLowerCase() === "yes"} />
-                    <FlagBadge label="CMR" active={!["none", "no", ""].includes(ing.CMR_Flag?.toLowerCase())} />
-                    <FlagBadge label="Allergen" active={!["none", "no", ""].includes(ing.Allergen_Flag?.toLowerCase())} />
-                    <FlagBadge label="Endocrine" active={ing.Endocrine_Flag?.toLowerCase() === "yes"} />
+                    <FlagBadges flags={ing.fl} names={["SVHC", "CMR", "Allergen", "Endocrine"]} />
                   </div>
                 </div>
               ))}
@@ -488,7 +481,7 @@ export default function IngredientDirectory({ ingredients }: { ingredients: Ingr
       </div>
 
       {/* Detail panel */}
-      {selected && <DetailPanel ing={selected} onClose={() => setSelected(null)} />}
+      {selected && <DetailPanel row={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }
