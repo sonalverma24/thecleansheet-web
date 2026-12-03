@@ -108,6 +108,8 @@ function IngredientSearch({ entries }: { entries: HeroIndexEntry[] }) {
           aria-autocomplete="list"
           aria-activedescendant={showList && results[hi] ? `${listId}-${hi}` : undefined}
           autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="search"
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }}
           onFocus={() => setOpen(true)}
@@ -118,9 +120,11 @@ function IngredientSearch({ entries }: { entries: HeroIndexEntry[] }) {
         <button
           type="button"
           onClick={() => go(results[hi])}
-          className="rounded-xl px-4 py-2.5 text-[14px] text-white bg-[#248179] hover:bg-[#1D5550] transition-colors flex-shrink-0"
+          aria-label="Look up"
+          className="rounded-xl px-3.5 min-[360px]:px-4 py-2.5 text-[14px] text-white bg-[#248179] hover:bg-[#1D5550] transition-colors flex-shrink-0"
         >
-          Look up
+          <span aria-hidden className="hidden min-[360px]:inline">Look up</span>
+          <span aria-hidden className="min-[360px]:hidden">→</span>
         </button>
       </div>
 
@@ -318,6 +322,14 @@ function LibraryTabs({ tabs }: { tabs: HeroTab[] }) {
   const [touched, setTouched] = useState(false);
   const base = useId();
   const pick = (i: number) => { setActive(i); setTouched(true); };
+
+  /* On phones the tabs are a sideways-scrolling row: keep the chosen one in view. */
+  useEffect(() => {
+    const el = refs.current[active];
+    const row = el?.parentElement;
+    if (!el || !row || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: Math.max(0, el.offsetLeft - 8), behavior: "smooth" });
+  }, [active]);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
   function onKey(e: KeyboardEvent<HTMLDivElement>) {
@@ -366,7 +378,7 @@ function LibraryTabs({ tabs }: { tabs: HeroTab[] }) {
         aria-orientation="vertical"
         aria-label="Education library"
         onKeyDown={onKey}
-        className="order-1 md:order-2 flex md:flex-col overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-1 p-2 md:p-2.5 border-b md:border-b-0 md:border-l border-black/[0.07]"
+        className="relative order-1 md:order-2 flex md:flex-col overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-1 p-2 md:p-2.5 border-b md:border-b-0 md:border-l border-black/[0.07]"
         style={{ background: "#FAFAF8" }}
       >
         {tabs.map((t, i) => {
@@ -424,7 +436,7 @@ export default function LabelHero({ index, tabs }: { index: HeroIndexEntry[]; ta
         </p>
       </div>
 
-      <div className="relative max-w-[1200px] mx-auto px-4 md:px-16 pt-10 md:pt-14 pb-16 md:pb-20 grid xl:grid-cols-[1fr_560px] gap-12 xl:gap-14 items-center">
+      <div className="relative max-w-[1200px] mx-auto px-4 md:px-16 pt-10 md:pt-14 pb-16 md:pb-20 grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_560px] gap-12 xl:gap-14 items-center">
         <div>
           <p className="edu-rise inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] uppercase tracking-[0.14em] border border-white/15" style={{ color: "#80d5cc" }}>
             <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-[#80d5cc]" /> Education
@@ -436,13 +448,13 @@ export default function LabelHero({ index, tabs }: { index: HeroIndexEntry[]; ta
             The front of the pack sells a story. The back tells the truth. Learn to read it,
             ingredient by ingredient and claim by claim, with every source in the open.
           </p>
-          <div className="mt-9 edu-rise" style={{ animationDelay: "0.3s" }}>
+          <div className="relative z-30 mt-9 edu-rise" style={{ animationDelay: "0.3s" }}>
             <IngredientSearch entries={index} />
           </div>
         </div>
 
-        <div className="edu-rise" style={{ animationDelay: "0.35s" }}>
-          <div className="edu-float">
+        <div className="edu-rise min-w-0" style={{ animationDelay: "0.35s" }}>
+          <div className="edu-float min-w-0">
             <LibraryTabs tabs={tabs} />
           </div>
         </div>

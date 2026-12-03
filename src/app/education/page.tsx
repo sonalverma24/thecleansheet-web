@@ -71,7 +71,7 @@ function SectionHead({ n, s, intro }: { n: number; s: EducationSection; intro: s
         </div>
       </Reveal>
       {cover && (
-        <Cover src={cover.src} video={cover.video} alt={cover.alt} sizes="(max-width: 768px) 100vw, 280px" className="hidden md:block h-[180px]" />
+        <Cover src={cover.src} video={cover.video} alt={cover.alt} sizes="(max-width: 768px) 100vw, 280px" className="h-[170px] md:h-[180px]" />
       )}
     </div>
   );
@@ -179,9 +179,9 @@ function ClaimsPreview() {
           ))}
         </div>
       </Reveal>
-      <Stagger className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5" gap={0.07}>
+      <Stagger className="flex sm:grid sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-pl-4 sm:scroll-pl-0 -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" gap={0.07}>
         {shown.map((c) => (
-          <Item key={c.id}>
+          <Item key={c.id} className="snap-start shrink-0 w-[84%] sm:w-auto">
             <Link href="/standard/claims" className="group flex flex-col rounded-2xl p-6 h-full bg-white transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-teal-900/5" style={{ border: `1px solid ${HAIR}` }}>
               <p className="text-[11px] uppercase" style={{ letterSpacing: "0.08em", color: SOFT }}>{c.group}</p>
               <h3 className="font-display text-[24px] leading-tight mt-2" style={{ ...DISPLAY_LIGHT, color: INK }}>&ldquo;{c.claim}&rdquo;</h3>
@@ -268,15 +268,15 @@ function ReadsPreview() {
 
 function GuidesPreview() {
   return (
-    <Stagger className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4" gap={0.06}>
+    <Stagger className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4" gap={0.06}>
       {SKIN_TYPE_GUIDES.map((g) => (
         <Item key={g.slug}>
-          <Link href={`/learn/guides/${g.slug}`} className="group relative flex flex-col rounded-2xl p-6 h-full overflow-hidden bg-white transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-teal-900/5" style={{ border: `1px solid ${HAIR}` }}>
+          <Link href={`/learn/guides/${g.slug}`} className="group relative flex flex-col rounded-2xl p-4 sm:p-6 h-full overflow-hidden bg-white transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-teal-900/5" style={{ border: `1px solid ${HAIR}` }}>
             <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: g.accent }} />
             <p className="text-[11px] uppercase" style={{ letterSpacing: "0.08em", color: SOFT }}>Skin-type guide</p>
-            <h3 className="font-display text-[22px] leading-tight mt-2" style={{ ...DISPLAY_LIGHT, color: INK }}>{g.label}</h3>
+            <h3 className="font-display text-[19px] sm:text-[22px] leading-tight mt-2" style={{ ...DISPLAY_LIGHT, color: INK }}>{g.label}</h3>
             <p className="mt-2 text-[13.5px] leading-[1.6] flex-1" style={{ color: MUTED }}>{g.desc}</p>
-            <span className="mt-5 text-[13.5px]" style={{ color: TEAL }}>Read or download <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
+            <span className="mt-4 sm:mt-5 text-[13px] sm:text-[13.5px]" style={{ color: TEAL }}>Read or download <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
           </Link>
         </Item>
       ))}

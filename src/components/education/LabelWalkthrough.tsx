@@ -116,11 +116,42 @@ export default function LabelWalkthrough() {
               Illustrative list, not a real product.
             </p>
           </div>
+
+          {/* Phones and tablets: the tip sits right under the label it lights up */}
+          <div className="lg:hidden mt-4 rounded-2xl bg-white p-5 ring-1 ring-black/5">
+            <div className="flex items-center gap-2" role="group" aria-label="Label tips">
+              {NOTES.map((note) => {
+                const on = note.n === active;
+                return (
+                  <button
+                    key={note.n}
+                    type="button"
+                    onClick={() => choose(note.n)}
+                    aria-pressed={on}
+                    aria-label={`Tip ${note.n}: ${note.title}`}
+                    className="w-11 h-11 rounded-full flex items-center justify-center text-[14px] transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-[#248179] focus-visible:ring-offset-2"
+                    style={{ background: on ? TEAL : "transparent", color: on ? "#fff" : TEAL, boxShadow: on ? "none" : `inset 0 0 0 1.5px ${TEAL}` }}
+                  >
+                    {note.n}
+                  </button>
+                );
+              })}
+            </div>
+            <div key={active} className="mt-4 edu-tip" aria-live="polite">
+              <p className="text-[17px]" style={{ color: INK }}>{NOTES[active - 1].title}</p>
+              <p className="mt-1.5 text-[14.5px] leading-[1.65]" style={{ color: MUTED }}>{NOTES[active - 1].body}</p>
+            </div>
+            {!held && (
+              <span aria-hidden className="block mt-4 h-[2px] w-full rounded-full overflow-hidden bg-black/[0.06]">
+                <span key={active} className="block h-full edu-progress" style={{ background: TEAL }} />
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Tips */}
-      <ol className="flex flex-col">
+      <ol className="hidden lg:flex flex-col">
         {NOTES.map((note) => {
           const on = note.n === active;
           return (
@@ -153,7 +184,7 @@ export default function LabelWalkthrough() {
           );
         })}
       </ol>
-      <style>{`@keyframes edu-progress{from{width:0}to{width:100%}}.edu-progress{animation:edu-progress 4.2s linear forwards}@media (prefers-reduced-motion:reduce){.edu-progress{display:none}}`}</style>
+      <style>{`@keyframes edu-progress{from{width:0}to{width:100%}}.edu-progress{animation:edu-progress 4.2s linear forwards}@keyframes edu-tip{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}.edu-tip{animation:edu-tip .35s ease-out}@media (prefers-reduced-motion:reduce){.edu-progress{display:none}.edu-tip{animation:none}}`}</style>
     </div>
   );
 }
