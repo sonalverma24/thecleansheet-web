@@ -111,6 +111,14 @@ describe("search and sort", () => {
     expect(names(filterAndSort(ALL, { filters: EMPTY_FILTERS, query: "", sort: "name" }))[0]).toBe("Heartleaf Cleansing Oil");
   });
 
+  it("puts not-yet-assessed (Grey) products after every rated product, whatever the sort", () => {
+    const G = product({ brand: "Aaa", productName: "Unrated Newest", analyzedAt: "2026-12-01", price: 100, pill: { marker: null } as ProductScorecard["pill"] });
+    expect(standingOf(G)).toBe("Grey");
+    for (const sort of ["newest", "standing", "price_asc", "price_desc", "name"] as const) {
+      expect(names(filterAndSort([G, ...ALL], { filters: EMPTY_FILTERS, query: "", sort })).at(-1)).toBe("Unrated Newest");
+    }
+  });
+
   it("puts products with no price last in a price sort", () => {
     expect(names(filterAndSort(ALL, { filters: EMPTY_FILTERS, query: "", sort: "price_asc" })).at(-1)).toBe("Heartleaf Foam");
   });
