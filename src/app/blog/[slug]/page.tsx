@@ -23,12 +23,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // post provides one, otherwise the visible subtitle.
   const description = post.metaDescription ?? post.subtitle;
 
+  const seoTitle = post.seoTitle ?? post.title;
+
   return {
-    title: post.title,
+    title: seoTitle,
     description,
     alternates: { canonical: `https://thecleansheet.in/blog/${slug}` },
     openGraph: {
-      title: post.title,
+      title: seoTitle,
       description,
       url: `https://thecleansheet.in/blog/${slug}`,
       siteName: "The Clean Sheet",
