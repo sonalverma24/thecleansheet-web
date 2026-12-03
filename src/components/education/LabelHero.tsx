@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CountUp } from "@/components/education/EduMotion";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 /* ────────────────────────────────────────────────────────────────
@@ -393,7 +394,7 @@ function LibraryTabs({ tabs }: { tabs: HeroTab[] }) {
               )}
               <span className="block text-[14px] leading-tight whitespace-nowrap" style={{ color: on ? "#262525" : "#5F5D5D" }}>{t.label}</span>
               <span className="block text-[12px] mt-1 tabular-nums whitespace-nowrap" style={{ color: on ? "#248179" : "#A7A5A5" }}>
-                {t.count.toLocaleString("en-IN")} {t.unit}
+                <CountUp value={t.count} onLoad duration={1400} /> {t.unit}
               </span>
             </button>
           );
@@ -409,7 +410,7 @@ function LibraryTabs({ tabs }: { tabs: HeroTab[] }) {
 export default function LabelHero({ index, tabs }: { index: HeroIndexEntry[]; tabs: HeroTab[] }) {
   return (
     <section className="relative overflow-hidden" style={{ background: "#0B2422" }}>
-      <style>{`@keyframes edu-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.edu-fade{animation:edu-fade .35s ease-out}@keyframes edu-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}.edu-bob{animation:edu-bob 1.4s ease-in-out infinite}@keyframes edu-ping{75%,100%{transform:scale(2.2);opacity:0}}.edu-ping{animation:edu-ping 1.6s cubic-bezier(0,0,.2,1) infinite;opacity:.6}@media (prefers-reduced-motion:reduce){.edu-fade,.edu-bob,.edu-ping{animation:none}}`}</style>
+      <style>{`@keyframes edu-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.edu-fade{animation:edu-fade .35s ease-out}@keyframes edu-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}.edu-bob{animation:edu-bob 1.4s ease-in-out infinite}@keyframes edu-ping{75%,100%{transform:scale(2.2);opacity:0}}.edu-ping{animation:edu-ping 1.6s cubic-bezier(0,0,.2,1) infinite;opacity:.6}@keyframes edu-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}.edu-rise{animation:edu-rise .9s cubic-bezier(.22,1,.36,1) both}@keyframes edu-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.edu-float{animation:edu-float 7s ease-in-out 1.4s infinite}@media (prefers-reduced-motion:reduce){.edu-fade,.edu-bob,.edu-ping,.edu-rise,.edu-float{animation:none}}`}</style>
 
       {/* Atmosphere: two soft glows and a faint ingredient-list texture */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -425,22 +426,26 @@ export default function LabelHero({ index, tabs }: { index: HeroIndexEntry[]; ta
 
       <div className="relative max-w-[1200px] mx-auto px-4 md:px-16 pt-10 md:pt-14 pb-16 md:pb-20 grid xl:grid-cols-[1fr_560px] gap-12 xl:gap-14 items-center">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] uppercase tracking-[0.14em] border border-white/15" style={{ color: "#80d5cc" }}>
+          <p className="edu-rise inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] uppercase tracking-[0.14em] border border-white/15" style={{ color: "#80d5cc" }}>
             <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-[#80d5cc]" /> Education
           </p>
-          <h1 className="font-display text-white text-[44px] sm:text-[60px] xl:text-[64px] leading-[1] tracking-[-0.025em] mt-6" style={{ fontWeight: 300, color: "#fff" }}>
+          <h1 className="edu-rise font-display text-white text-[44px] sm:text-[60px] xl:text-[64px] leading-[1] tracking-[-0.025em] mt-6" style={{ fontWeight: 300, color: "#fff", animationDelay: "0.08s" }}>
             The answer is <br className="hidden sm:block xl:hidden" /><span className="italic" style={{ color: "#80d5cc" }}>on the label.</span>
           </h1>
-          <p className="text-white/75 text-[17px] md:text-[18px] leading-[1.65] mt-6 max-w-[480px]">
+          <p className="edu-rise text-white/75 text-[17px] md:text-[18px] leading-[1.65] mt-6 max-w-[480px]" style={{ animationDelay: "0.2s" }}>
             The front of the pack sells a story. The back tells the truth. Learn to read it,
             ingredient by ingredient and claim by claim, with every source in the open.
           </p>
-          <div className="mt-9">
+          <div className="mt-9 edu-rise" style={{ animationDelay: "0.3s" }}>
             <IngredientSearch entries={index} />
           </div>
         </div>
 
-        <LibraryTabs tabs={tabs} />
+        <div className="edu-rise" style={{ animationDelay: "0.35s" }}>
+          <div className="edu-float">
+            <LibraryTabs tabs={tabs} />
+          </div>
+        </div>
       </div>
     </section>
   );

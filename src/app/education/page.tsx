@@ -6,6 +6,8 @@ import LabelHero, { type HeroIndexEntry, type HeroSpotlight, type HeroTab } from
 import { getDirectoryIngredients } from "@/lib/ingredient-directory";
 import type { Ingredient } from "@/lib/ingredient-utils";
 import NewsletterForm from "@/components/NewsletterForm";
+import LabelWalkthrough from "@/components/education/LabelWalkthrough";
+import { CountUp, Cover, GrowBar } from "@/components/education/EduMotion";
 import EducationIndex from "@/components/education/EducationIndex";
 import { GraduationCap, CalendarDays } from "lucide-react";
 import { BLOG_POSTS } from "@/lib/blog-posts";
@@ -43,22 +45,35 @@ const DISPLAY_LIGHT = { fontWeight: 300 } as const;
 
 /* ═══ Section frame ═══ */
 
+type SectionCover = { src: string; video?: string; alt: string };
+
+const SECTION_COVER: Partial<Record<EducationSectionId, SectionCover>> = {
+  ingredients: { src: "/images/education/serum-drop-poster.jpg", video: "/Videos/serum-drop-web.mp4", alt: "" },
+  register: { src: "/images/cosmetic-regulations.jpg", alt: "A gloved hand holding a cosmetic sample in a testing lab" },
+  claims: { src: "/images/evidence-over-marketing.jpg", alt: "An unlabelled serum bottle on a dark background" },
+  guides: { src: "/images/poko-skincare-eHE5l7cJVRY-unsplash.jpg", alt: "Hands working cream into the skin over a basin" },
+};
+
 function SectionHead({ n, s, intro }: { n: number; s: EducationSection; intro: string }) {
+  const cover = SECTION_COVER[s.id];
   return (
-    <Reveal>
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+    <div className="grid md:grid-cols-[minmax(0,1fr)_280px] gap-6 md:gap-10 items-end mb-8">
+      <Reveal>
         <div className="max-w-xl">
           <p className="text-[11px] uppercase tabular-nums" style={{ letterSpacing: "0.14em", color: TEAL }}>
-            {String(n).padStart(2, "0")} · {s.count.toLocaleString("en-IN")} {s.unit}
+            {String(n).padStart(2, "0")} · <CountUp value={s.count} /> {s.unit}
           </p>
           <h2 className="font-display text-[30px] md:text-[40px] leading-[1.08] tracking-[-0.01em] mt-3" style={{ ...DISPLAY_LIGHT, color: INK }}>{s.label}</h2>
           <p className="mt-3 text-[15px] leading-[1.7]" style={{ color: MUTED }}>{intro}</p>
+          <Link href={s.href} className="group mt-4 inline-block text-[14px]" style={{ color: TEAL }}>
+            Open {s.label.toLowerCase()} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
+          </Link>
         </div>
-        <Link href={s.href} className="group text-[14px] flex-shrink-0 whitespace-nowrap" style={{ color: TEAL }}>
-          Open {s.label.toLowerCase()} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
-        </Link>
-      </div>
-    </Reveal>
+      </Reveal>
+      {cover && (
+        <Cover src={cover.src} video={cover.video} alt={cover.alt} sizes="(max-width: 768px) 100vw, 280px" className="hidden md:block h-[180px]" />
+      )}
+    </div>
   );
 }
 
@@ -110,11 +125,10 @@ function IngredientsPreview() {
           </div>
           <div className="mt-7">
             <p className="text-[13px]" style={{ color: MUTED }}>Our concern rating across the {total.toLocaleString("en-IN")} with full profiles</p>
-            <div className="mt-3 flex h-2.5 rounded-full overflow-hidden" role="img" aria-label={`${bands.low} low, ${bands.medium} medium, ${bands.high} high, ${bands.unrated} not rated`}>
-              {(["low", "medium", "high", "unrated"] as const).map((b) => (
-                <span key={b} style={{ width: `${(bands[b] / total) * 100}%`, background: BAND_COLOUR[b] }} />
-              ))}
-            </div>
+            <GrowBar
+              label={`${bands.low} low, ${bands.medium} medium, ${bands.high} high, ${bands.unrated} not rated`}
+              parts={(["low", "medium", "high", "unrated"] as const).map((b) => ({ pct: (bands[b] / total) * 100, colour: BAND_COLOUR[b] }))}
+            />
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px]" style={{ color: MUTED }}>
               {(["low", "medium", "high", "unrated"] as const).map((b) => (
                 <span key={b} className="inline-flex items-center gap-1.5">
@@ -295,22 +309,9 @@ const SECTION_BODY: Record<EducationSectionId, { intro: string; body: () => Reac
 
 /* ═══ How to read a label ═══ */
 
-const LABEL_NOTES = [
-  { n: 1, title: "Read from the top", body: "Ingredients are listed from most to least. The first few make up most of what's in the bottle, which is usually water and a humectant like glycerin." },
-  { n: 2, title: "Find the 1% line", body: "In the EU and many other markets, ingredients at 1% or less can be listed in any order. Phenoxyethanol is capped at 1% in the EU, so what comes after it is a rough guide to what's present in small amounts." },
-  { n: 3, title: "Parfum is one word for many", body: "“Parfum” or “Fragrance” can stand for dozens of materials that aren't named. If scent bothers your skin, this is the word to look for." },
-  { n: 4, title: "Hold the front to the back", body: "The star of the front label can sit below the 1% line on the back. And every claim on the front needs evidence behind it." },
-] as const;
-
-function Marker({ n }: { n: number }) {
-  return (
-    <sup aria-hidden className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full text-[10px] font-medium text-white ml-0.5 -translate-y-1" style={{ background: TEAL }}>{n}</sup>
-  );
-}
-
 function ReadTheLabel() {
   return (
-    <section id="read-the-label" className="scroll-mt-24" style={{ background: "#F7F7F5" }}>
+    <section id="read-the-label" className="scroll-mt-24 overflow-hidden" style={{ background: "#F7F7F5" }}>
       <div className="max-w-[1200px] mx-auto px-4 md:px-16 py-16 md:py-24">
         <Reveal>
           <p className="text-[11px] uppercase" style={{ letterSpacing: "0.14em", color: TEAL }}>Start here</p>
@@ -321,49 +322,7 @@ function ReadTheLabel() {
             An example pack, front and back. Four things to check before you trust the bottle.
           </p>
         </Reveal>
-
-        <div className="mt-10 grid lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-14 items-start">
-          <Reveal>
-            <div className="grid sm:grid-cols-[0.8fr_1.2fr] gap-4">
-              {/* Front of pack */}
-              <div className="rounded-2xl p-6 flex flex-col justify-between min-h-[240px] text-white" style={{ background: "linear-gradient(160deg, #1D5550 0%, #0F2C2A 100%)" }}>
-                <p className="text-[10px] uppercase" style={{ letterSpacing: "0.2em", color: "#A8E4DF" }}>Front</p>
-                <div>
-                  <p className="font-display text-[26px] leading-tight" style={DISPLAY_LIGHT}>Centella<br />Calming Serum</p>
-                  <p className="mt-3 text-[12.5px] text-white/80"><span className="whitespace-nowrap">Soothes in 7 days<Marker n={4} /></span></p>
-                </div>
-                <p className="text-[10.5px] text-white/50">Example product</p>
-              </div>
-              {/* Back of pack */}
-              <div className="rounded-2xl p-6 bg-white" style={{ border: `1px solid ${HAIR}` }}>
-                <p className="text-[10px] uppercase" style={{ letterSpacing: "0.2em", color: SOFT }}>Back · Ingredients</p>
-                <p className="mt-4 text-[14px] leading-[1.9]" style={{ color: INK }}>
-                  <span className="whitespace-nowrap"><span className="rounded px-1" style={{ background: "#D4F2EF" }}>Aqua, Glycerin</span><Marker n={1} /></span>, Niacinamide, Butylene Glycol, Sodium Hyaluronate, Panthenol,{" "}
-                  <span className="whitespace-nowrap"><span className="rounded px-1" style={{ background: "#D4F2EF" }}>Phenoxyethanol</span><Marker n={2} /></span>,{" "}
-                  <span className="whitespace-nowrap"><span className="rounded px-1" style={{ background: "#FEE3E1" }}>Parfum</span><Marker n={3} /></span>,{" "}
-                  <span className="rounded px-1" style={{ background: "#F4FFCC" }}>Centella Asiatica <span className="whitespace-nowrap">Extract</span></span><Marker n={4} />, Ethylhexylglycerin.
-                </p>
-                <div className="mt-5 pt-4 border-t border-dashed text-[11.5px]" style={{ borderColor: "#C2C0C0", color: SOFT }}>
-                  Illustrative list, not a real product.
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          <Stagger className="flex flex-col" gap={0.07}>
-            {LABEL_NOTES.map((note) => (
-              <Item key={note.n}>
-                <div className="grid grid-cols-[32px_1fr] gap-4 py-5 border-b last:border-b-0" style={{ borderColor: "rgba(40,40,40,0.12)" }}>
-                  <span className="w-8 h-8 rounded-full flex items-center justify-center text-[13px] text-white" style={{ background: TEAL }}>{note.n}</span>
-                  <div>
-                    <h3 className="text-[17px]" style={{ color: INK }}>{note.title}</h3>
-                    <p className="mt-1.5 text-[14.5px] leading-[1.65]" style={{ color: MUTED }}>{note.body}</p>
-                  </div>
-                </div>
-              </Item>
-            ))}
-          </Stagger>
-        </div>
+        <LabelWalkthrough />
       </div>
     </section>
   );
@@ -480,21 +439,33 @@ export default async function EducationPage() {
         </Reveal>
         <div className="grid md:grid-cols-2 gap-5">
           <Reveal>
-            <Link href="/courses" className="group relative block rounded-[1.75rem] overflow-hidden h-full p-8 md:p-10 min-h-[260px] transition-shadow hover:shadow-xl hover:shadow-teal-900/5" style={{ border: `1px solid ${HAIR}`, background: "linear-gradient(140deg, #EDF8F7 0%, #ffffff 62%)" }}>
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: "#24817918", color: TEAL }}><GraduationCap size={22} /></div>
-              <h3 className="font-display text-[28px] leading-tight mt-6" style={{ ...DISPLAY_LIGHT, color: INK }}>Courses</h3>
-              <p className="mt-3 text-[15px] leading-[1.7] max-w-sm" style={{ color: MUTED }}>Short, plain-language courses on your skin, your products and the evidence behind them.</p>
-              <span className="mt-6 inline-block text-[14.5px]" style={{ color: TEAL }}>Browse courses <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
+            <Link href="/courses" className="group relative flex flex-col rounded-[1.75rem] overflow-hidden h-full transition-shadow hover:shadow-xl hover:shadow-teal-900/5" style={{ border: `1px solid ${HAIR}`, background: "linear-gradient(140deg, #EDF8F7 0%, #ffffff 62%)" }}>
+              <div className="relative h-[200px] overflow-hidden">
+                <Image src="/images/toa-heftiba-GLl6_-L3fxM-unsplash.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 540px" className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]" />
+                <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 50%, rgba(237,248,247,0.9) 100%)" }} />
+              </div>
+              <div className="p-8 md:p-10 pt-2 md:pt-2">
+                <div className="w-12 h-12 -mt-10 relative rounded-2xl flex items-center justify-center bg-white shadow-md" style={{ color: TEAL }}><GraduationCap size={22} /></div>
+                <h3 className="font-display text-[28px] leading-tight mt-5" style={{ ...DISPLAY_LIGHT, color: INK }}>Courses</h3>
+                <p className="mt-3 text-[15px] leading-[1.7] max-w-sm" style={{ color: MUTED }}>Short, plain-language courses on your skin, your products and the evidence behind them.</p>
+                <span className="mt-6 inline-block text-[14.5px]" style={{ color: TEAL }}>Browse courses <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
+              </div>
             </Link>
           </Reveal>
           <Reveal delay={0.08}>
-            <div className="relative rounded-[1.75rem] overflow-hidden h-full p-8 md:p-10 min-h-[260px]" style={{ border: `1px solid ${HAIR}`, background: "linear-gradient(140deg, #FFF2F1 0%, #ffffff 62%)" }}>
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: "#fd615818", color: "#E84940" }}><CalendarDays size={22} /></div>
-              <div className="flex items-center gap-3 mt-6 flex-wrap">
-                <h3 className="font-display text-[28px] leading-tight" style={{ ...DISPLAY_LIGHT, color: INK }}>Events</h3>
-                <span className="text-[10px] uppercase px-2.5 py-1 rounded-full" style={{ letterSpacing: "0.08em", background: "#FEE3E1", color: "#B83028" }}>Coming soon</span>
+            <div className="relative flex flex-col rounded-[1.75rem] overflow-hidden h-full" style={{ border: `1px solid ${HAIR}`, background: "linear-gradient(140deg, #FFF2F1 0%, #ffffff 62%)" }}>
+              <div className="relative h-[200px] overflow-hidden">
+                <Image src="/images/mathilde-langevin-2ObVEZxUDlc-unsplash.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 540px" className="object-cover object-[50%_60%]" />
+                <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 50%, rgba(255,242,241,0.9) 100%)" }} />
               </div>
-              <p className="mt-3 text-[15px] leading-[1.7] max-w-sm" style={{ color: MUTED }}>Workshops and live sessions on reading labels, decoding claims and building an evidence-first routine.</p>
+              <div className="p-8 md:p-10 pt-2 md:pt-2">
+                <div className="w-12 h-12 -mt-10 relative rounded-2xl flex items-center justify-center bg-white shadow-md" style={{ color: "#E84940" }}><CalendarDays size={22} /></div>
+                <div className="flex items-center gap-3 mt-5 flex-wrap">
+                  <h3 className="font-display text-[28px] leading-tight" style={{ ...DISPLAY_LIGHT, color: INK }}>Events</h3>
+                  <span className="text-[10px] uppercase px-2.5 py-1 rounded-full" style={{ letterSpacing: "0.08em", background: "#FEE3E1", color: "#B83028" }}>Coming soon</span>
+                </div>
+                <p className="mt-3 text-[15px] leading-[1.7] max-w-sm" style={{ color: MUTED }}>Workshops and live sessions on reading labels, decoding claims and building an evidence-first routine.</p>
+              </div>
             </div>
           </Reveal>
         </div>
