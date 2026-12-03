@@ -19,7 +19,7 @@
    "whoItMaySuit": "Anyone seeking advanced, lightweight sun protection, especially those with sensitive, oily, or combination skin, and those living in humid climates.",
    "biggestConcern": "Ingredient list verification is incomplete.",
    "transparencyLevel": "strong",
-   "cleanSheetTakeaway": "We could not verify a complete ingredient list from the brand website, Nykaa or INKEE Decoder. Ingredient-based conclusions are pending verification.",
+   "cleanSheetTakeaway": "We couldn't verify a complete INCI.",
    "whoShouldBeCareful": "Individuals with very dry or easily irritated skin should patch-test due to the alcohol content."
   },
   "category": "Sunscreen",
@@ -595,7 +595,7 @@
    "label": "Basic label transparency",
    "score": 1,
    "issues": [
-    "We could not verify a complete ingredient list from the brand website, Nykaa or INKEE Decoder. Ingredient-based conclusions are pending verification."
+    "We couldn't verify a complete INCI."
    ],
    "inciSource": "Not verified",
    "inciOrderCorrect": false,
