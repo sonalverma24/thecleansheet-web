@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { ProductReview } from "@/lib/product-review-types";
 import { buildStanding } from "@/lib/review.fixtures";
 import { makeInciEvidence } from "@/lib/review-verifier";
 import { decideReview } from "./adapter";
@@ -66,6 +67,30 @@ describe("the five pills: worked examples", () => {
     expect(ids(r)).toEqual(["gap.acquisition"]);
     expect(r.findings.map((f) => f.ruleId)).toEqual(expect.arrayContaining(["gap.acquisition", "gap.no_list", "gap.claims_unreliable"]));
     expect(r.decision.gapKind).toBe("acquisition");
+  });
+
+  describe("a skipped web search is not an unread page (2026-12-03: gemini-2.5-flash mostly declines to search with our prompt)", () => {
+    const unsearched = { researchLog: { grounded: false, webSearchQueries: [], sourceUris: [], sourceTitles: [], recordedAt: REVIEWED } } as Partial<ProductReview>;
+    for (const [name, ev] of [["the brand's page", evidence.brandPage], ["INKEE Decoder", evidence.incidecoder], ["Nykaa, read by code with its quote (trust 3)", () => makeInciEvidence("https://www.nykaa.com/test/p/123", "Aqua, Glycerin, Niacinamide, Phenoxyethanol", REVIEWED, undefined, false, { trust: 3 })]] as const) {
+      it(`a list read from ${name} is rated, not Grey`, () => {
+        const r = decideReview(rv(unsearched, ev()), NOW);
+        expect(r.decision.key).not.toBe("not-enough-info");
+        expect(r.findings.map((f) => f.ruleId)).not.toContain("gap.acquisition");
+        expect(r.ctx.acquisition?.pageFetched).toBe(true);
+      });
+    }
+    it("a retailer address alone (trust 2) proves no page was read, so an unsearched analysis stays Grey", () => {
+      expect(decideReview(rv(unsearched, evidence.retailer()), NOW).decision.key).toBe("not-enough-info");
+    });
+    it("with no list read from a page, an unsearched analysis is still Grey for acquisition", () => {
+      const r = decideReview(rv({ ...unsearched, inciIngredients: [], ingredientReads: [] }, evidence.model()), NOW);
+      expect(r.decision.key).toBe("not-enough-info");
+      expect(r.decision.gapKind).toBe("acquisition");
+    });
+    it("a page that failed to load still wins over a list", () => {
+      const r = decideReview(rv(unsearched, evidence.brandPage()), NOW, { acquisition: { pageFetched: false, errors: ["page_failed"] } });
+      expect(r.decision.key).toBe("not-enough-info");
+    });
   });
 
   it("Not enough info (disclosure): no list exists and nothing failed", () => {

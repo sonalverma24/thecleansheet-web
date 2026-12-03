@@ -869,6 +869,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Fixed in the same change (live bugs):** the old FAQ said "High concern rating" for every level that was not exactly Low or Medium: 56 rows, including Petrolatum ("Low (highly refined)"), Lanolin ("Low-Medium") and the 16 "N/A" rows. 97 pages showed an empty red "Safety Flags" box (a stored "No" counted as a flag) and 40 showed a red "Allergen: None identified" badge. The old FAQ's invented fallbacks ("generally considered safe for cosmetic use at typical concentrations", "We recommend avoiding...") are gone.
 - **Undo:** revert the PR. To hide the automated text again only, drop the `Profile_Origin` block in `discoveredToIngredient`.
 
+### 2026-12-03: A skipped web search is not an unread page
+- **Decided by:** the owner: "Yes, build the fix", after being shown why the newest Grey pages were Grey.
+- **Reason:** since 2 December, gemini-2.5-flash with our prompt mostly answers without running a Google search (reproduced 7 of 7 calls; no error, no quota limit; the same key searches for a short question). Each such analysis was stored with `researchLog.grounded: false`, and `gap.acquisition` read that alone as "We could not read the product page", so pages with a full list read from the brand's page, INKEE or Nykaa went Grey. Nothing re-checks them.
+- **What changed:** `analyser-x/adapter.ts` sets `pageFetched: true` when a list was read by code from a real page (trust 3 and up: brand page, INKEE, a Nykaa or database read with its quote, the pack). A retailer address alone or the model's own transcription (trust 2 and below) proves nothing, so those stay as before. Replay of the 134 live rows: 9 move from Grey (Not enough info) to a colour (2 Good choice, 7 Buy with caution); nothing else moves. Stored rows need no re-run.
+- **Not changed:** a page that failed to load is still Grey; the zero-claims rule is untouched (the L'Oréal Collagen Lifter shampoo stays Grey for that).
+- **Undo:** revert the adapter line.
+
 ### 2026-12-03: The ingredients card questions a name that may be off, and says when another source lists a different formula (from the TCS Product Intelligence v2 skill)
 - **Decided by:** the owner, 2026-12-03, in chat: "Let's only pick the logic of how to pick ingredients correctly from here and use it there", then "Yes, build both" to the two rules proposed from the v2 skill (`tcs_product_intelligence_v2/SKILL.md`, research step 1 and the `ambiguous_inci` hook: keep unclear names exactly as declared, never correct or split them silently; compare the declarations you can read and never merge them).
 - **Reason:** the v2 skill's own list-finding (the model searches and writes the list) was not taken: the analyser's code readers are stricter. Two of its rules were missing here. A name the reference does not recognise because the name itself is off (Plum's page prints "Argania Spinsosa") read only as not in our reference. A different formula found on another source was mentioned only inside the answer to "How recent is this analysis?", with the inaccurate reason "used the most complete one" (the brand's own list wins even when shorter).
@@ -1443,7 +1450,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/admin-analysis-edits.ts` | `93549f033715794c628336a4e3739e15f6407661b4835c432327c97f3fde7fa0` |
 | `src/lib/analyser-flags.ts` | `91c8023cbf84911f4dbd79e1d9e40cf66a56fa7b3b094b8e7aca2761b8ffbe98` |
 | `src/lib/analyser-reference.ts` | `3ba8343ccb37917a78040e734b206518b07db59671941e30f0ff9fc3c1b29b77` |
-| `src/lib/analyser-x/adapter.ts` | `07ff7964ab603c7291f2d66b5c10a274bf24b6ea4728ca278c7871c99dd8fa0c` |
+| `src/lib/analyser-x/adapter.ts` | `2c8da80a03e20c769bec150ee7bbf92d31c13245f8dda5933a5334fed9b28da4` |
 | `src/lib/analyser-x/claimflags.ts` | `536713ad6e3fd041f93e046162470d9c4146a06cca8459329cdfda6e60e11aae` |
 | `src/lib/analyser-x/context.ts` | `72274e85c69bacd7b1c4b594de3e78c050c3c04ed2c77fff07ccd396a093e35d` |
 | `src/lib/analyser-x/copy.ts` | `9ef911f7cd7922498f433d6ed6a3dae47cde2638d0e3336fa06acea1af4b7df9` |
