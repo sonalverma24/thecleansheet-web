@@ -26,7 +26,6 @@ export function CrawlableIndex({
   groups: IndexGroup[];
   gateLinks?: boolean;
 }) {
-  const LinkComponent = gateLinks ? SignInGatedLink : Link;
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="max-w-6xl mx-auto px-4 sm:px-6 py-12 border-t border-[#efe9e0]">
       <h2 id={`${id}-h`} className="text-xl sm:text-2xl font-medium text-[#282828] mb-2">{heading}</h2>
@@ -37,12 +36,13 @@ export function CrawlableIndex({
             <h3 className="text-sm font-medium text-[#248179] mb-1.5">
               {g.href ? <Link href={g.href} className="hover:underline">{g.label}</Link> : g.label}
             </h3>
-            <ul className="space-y-1">
+            {/* The link style is set once on the list, not on each link: /ingredients lists ~2,500 links and each one's class
+                string was sent twice (in the HTML and in the page payload). Ungated links are plain anchors so a long index does
+                not prefetch every page it scrolls past. */}
+            <ul className="space-y-1 [&_a]:text-[13px] [&_a]:leading-snug [&_a]:text-[#4a4746] [&_a:hover]:text-[#248179] [&_a:hover]:underline">
               {g.links.map((l) => (
                 <li key={l.href}>
-                  <LinkComponent href={l.href} className="text-[13px] leading-snug text-[#4a4746] hover:text-[#248179] hover:underline">
-                    {l.text}
-                  </LinkComponent>
+                  {gateLinks ? <SignInGatedLink href={l.href}>{l.text}</SignInGatedLink> : <a href={l.href}>{l.text}</a>}
                 </li>
               ))}
             </ul>

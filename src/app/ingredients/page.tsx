@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import IngredientDirectory, { type Ingredient } from "./IngredientDirectory";
+import IngredientDirectory from "./IngredientDirectory";
+import { toDetail, toRow } from "@/lib/ingredient-directory-rows";
 import BackButton from "@/components/BackButton";
 import { getDirectoryIngredients, isPlaceholderIngredient } from "@/lib/ingredient-directory";
 import { toSlug } from "@/lib/ingredient-utils";
@@ -13,8 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
   // Quote the real directory size (core + discovered), never a fixed marketing figure.
   const n = (await getDirectoryIngredients()).length.toLocaleString("en-IN");
   return {
-    title: "Cosmetic Ingredient Directory",
-    description: `Browse ${n} cosmetic ingredients. Get safety ratings, regulatory status across India, EU, US and Korea where listed, allergen and CMR flags, all backed by science. Free to use.`,
+    // Search Console, Nov 2026: 5,960 impressions at position 6.7 but a 0.4% CTR. The visible queries are pasted ingredient lists
+    // and "are these ingredients safe"; the old title ("Cosmetic Ingredient Directory") did not answer that question.
+    title: "Skincare Ingredient Checker: Are These Ingredients Safe?",
+    description: `Check any of ${n} cosmetic ingredients: is it safe, what it does, and its status in India, the EU, US and Korea, with allergen, CMR and endocrine flags. Free and independent.`,
     keywords: [
       "cosmetic ingredient list", "INCI ingredient safety", "parabens in skincare India",
       "is niacinamide safe", "fragrance allergy ingredients", "CMR cosmetic ingredients",
@@ -22,27 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     alternates: { canonical: "https://thecleansheet.in/ingredients" },
     openGraph: {
-      title: "Cosmetic Ingredient Directory | The Clean Sheet™",
+      title: "Skincare Ingredient Checker | The Clean Sheet™",
       description: `Check safety, regulatory status, and allergen flags across ${n} cosmetic ingredients.`,
       url: "https://thecleansheet.in/ingredients",
       type: "website",
     },
   };
-}
-
-// The fields the client directory reads. Every row is serialised into the page, so sending the full record (regulatory notes
-// for other markets, verification notes, evaluator flags) made /ingredients about 4.5 MB of HTML.
-const DIRECTORY_FIELDS = [
-  "INCI_Name", "CAS_Number", "EC_Number", "Chemical_Name", "Function", "Category_Name", "Ingredient_Origin",
-  "Concern_Level_TCS", "EU_Status", "EU_Annex", "India_Status", "US_FDA_Status", "Korea_Status", "Vegan", "Natural_ISO16128",
-  "SVHC_Flag", "CMR_Flag", "Allergen_Flag", "Endocrine_Flag", "Max_Concentration_EU", "Max_Concentration_India",
-  "Baby_Restriction", "Common_Products", "Key_Safety_Notes", "Source_Reference", "Last_Updated",
-] as const satisfies readonly (keyof Ingredient)[];
-
-function forDirectory(row: Record<string, unknown>): Ingredient {
-  const out: Record<string, string> = {};
-  for (const k of DIRECTORY_FIELDS) out[k] = typeof row[k] === "string" ? (row[k] as string) : row[k] == null ? "" : String(row[k]);
-  return out as unknown as Ingredient;
 }
 
 const datasetJsonLd = {
@@ -123,7 +111,8 @@ export default async function IngredientsPage() {
         </div>
       </div>
 
-      <IngredientDirectory ingredients={ingredients.map((i) => forDirectory(i as unknown as Record<string, unknown>))} />
+      {/* One compact row per ingredient; the detail panel fetches the full record on open (src/lib/ingredient-directory-rows.ts). */}
+      <IngredientDirectory ingredients={ingredients.map((i) => toRow(toDetail(i)))} />
 
       <CrawlableIndex
         id="ingredient-index"
