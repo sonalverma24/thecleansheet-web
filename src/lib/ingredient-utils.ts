@@ -39,6 +39,12 @@ export type Ingredient = {
   Verification_Notes?: string;
   Source_Reference: string;
   Last_Updated: string;
+  /** Discovered rows only: the profile text the automated ingredient search wrote (no source cited). */
+  Description?: string;
+  Why_Used?: string;
+  Regulatory_Note?: string;
+  /** "automated" when the profile came from the model search, not the curated, sourced dataset. */
+  Profile_Origin?: "automated";
 };
 
 export const ALL_INGREDIENTS: Ingredient[] = ingredientsData as Ingredient[];
@@ -76,9 +82,15 @@ export function concernColor(level: string): { badge: string; dot: string; label
       return { badge: "bg-amber-100 text-amber-800 border-amber-200", dot: "bg-amber-500", label: "Medium Concern" };
     case "high":
       return { badge: "bg-red-100 text-red-800 border-red-200", dot: "bg-red-500", label: "High Concern" };
-    default:
-      return { badge: "bg-ink-100 text-ink-700 border-ink-200", dot: "bg-ink-400", label: level || "Unknown" };
   }
+  // Free-text levels ("Low-Medium", "Low to Medium", "Low (highly refined)") keep their stored words as the label
+  // and take the colour of the level they name; a level that names both low and high stays grey.
+  const s = (level ?? "").trim().toLowerCase();
+  const tone = /^high/.test(s) ? "high" : /medium/.test(s) ? "medium" : /^low/.test(s) && !/\bhigh\b/.test(s) ? "low" : null;
+  if (tone === "high") return { badge: "bg-red-100 text-red-800 border-red-200", dot: "bg-red-500", label: level };
+  if (tone === "medium") return { badge: "bg-amber-100 text-amber-800 border-amber-200", dot: "bg-amber-500", label: level };
+  if (tone === "low") return { badge: "bg-green-100 text-green-800 border-green-200", dot: "bg-green-500", label: level };
+  return { badge: "bg-ink-100 text-ink-700 border-ink-200", dot: "bg-ink-400", label: level || "Unknown" };
 }
 
 export function statusBadge(status: string): string {
