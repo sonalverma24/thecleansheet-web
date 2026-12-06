@@ -136,7 +136,7 @@ describe("at a glance", () => {
   it("names a pregnancy-flagged ingredient instead of ticking", () => {
     const { model: m } = page(rv({ productName: "Night Serum", category: "Serum", inciIngredients: [...BASE, "Retinyl Palmitate"] }));
     const h = m.highlights.find((x) => x.label.startsWith("Flagged ingredient"));
-    expect(h).toMatchObject({ label: "Flagged ingredient: Retinyl Palmitate", state: "no" });
+    expect(h).toMatchObject({ label: "Flagged ingredient: Retinyl Palmitate", state: "no", caution: true });
     const answer = m.faq.find((f) => f.q === "Can I use it during pregnancy?")?.a;
     expect(answer).toMatch(/^Ingredient-level flags from our reference data: Retinyl Palmitate: .*\(source: .+\)\./);
     expect(answer).toMatch(/This is not a product safety conclusion\. Ask a healthcare professional\.$/);
