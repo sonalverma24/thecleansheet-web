@@ -81,7 +81,7 @@ export default function ReviewPage() {
   const [stepIdx, setStepIdx] = useState(0);
   const [review, setReview] = useState<ProductReview | null>(null);
   const [verdict, setVerdict] = useState<DerivedVerdict | null>(null);
-  const [error, setError] = useState<null | "scope" | "busy" | "fail">(null);
+  const [error, setError] = useState<null | "scope" | "busy" | "fail" | "unidentified">(null);
   const [disambig, setDisambig] = useState<{ query: string; options: { name: string }[] } | null>(null);
   const [approvedProducts, setApprovedProducts] = useState<VerifiedProduct[]>([]);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -168,6 +168,8 @@ export default function ReviewPage() {
         setDisambig({ query: data.query ?? text, options: data.options });
       } else if (data?.type === "out_of_scope") {
         setError("scope");
+      } else if (data?.type === "unidentified") {
+        setError("unidentified");
       } else {
         setError("fail");
       }
@@ -297,6 +299,7 @@ export default function ReviewPage() {
           <p className="text-[16px]" style={{ color: INK }}>
             {error === "busy" ? "The engine is at capacity. Please try again in a minute."
               : error === "scope" ? "That doesn't look like a beauty or personal-care product."
+              : error === "unidentified" ? "I couldn't identify the product from this URL, so I haven't saved it. Try the direct product page link or enter the product name."
               : "Couldn't complete the review. Please try again, or paste the product page link for a more reliable read."}
           </p>
         </div>

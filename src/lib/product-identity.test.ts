@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isSameProduct, sanitizeInciList, titleIdentifiesProduct } from "@/lib/product-identity";
+import { entryMatchesBrand, isSameProduct, sanitizeInciList, titleIdentifiesProduct } from "@/lib/product-identity";
+import { incidecoderProductSlug } from "@/lib/inci-fetch";
 
 const B = "Conscious Chemist";
 const full = ["Aqua", "Zinc Oxide", "Glycerin", "Niacinamide", "Squalane", "Bisabolol", "Allantoin", "Phenoxyethanol", "Carnauba Wax", "Resveratrol"];
@@ -56,5 +57,41 @@ describe("sanitizeInciList", () => {
   it("rejects marketing sentences", () => {
     const r = sanitizeInciList(["Aqua", "Lightweight formula that absorbs instantly without any white cast on skin", "Free from parabens and sulphates and alcohol and fragrance"]);
     expect(r.ok).toBe(false);
+  });
+});
+
+describe("entryMatchesBrand", () => {
+  const boostLab = {
+    productName: "Boost Lab About Skin Advisor Blog Faq Best Seller 2d-hyaluronic Hydro Boost Serum",
+    slug: "boost-lab-about-skin-advisor-blog-faq-best-seller-2d-hyaluronic-hydro-boost-serum",
+  };
+
+  it("rejects another brand's entry (the Minimalist SPF 50 / Boost Lab serum mix-up)", () => {
+    expect(entryMatchesBrand(boostLab, "Be Minimalist")).toBe(false);
+    expect(entryMatchesBrand(boostLab, "Minimalist")).toBe(false);
+    expect(entryMatchesBrand(boostLab, "Boost Lab")).toBe(true);
+  });
+
+  it("matches across rebrands and punctuation", () => {
+    const mini = { productName: "Be Minimalist Multi-vitamin SPF 50", slug: "be-minimalist-multi-vitamin-spf-50" };
+    expect(entryMatchesBrand(mini, "Minimalist")).toBe(true);
+    expect(entryMatchesBrand({ productName: "Dr Sheth's Copper Peptide", slug: "dr-sheth-s-copper-peptide" }, "Dr Sheth's")).toBe(true);
+    expect(entryMatchesBrand({ productName: "Dot & Key Watermelon Cooling Sunscreen", slug: "dot-key-watermelon-cooling-sunscreen" }, "Dot & Key")).toBe(true);
+    expect(entryMatchesBrand({ productName: "Palmer's Cocoa Butter Formula", slug: "palmers-cocoa-butter-formula" }, "Palmer's")).toBe(true);
+  });
+
+  it("trusts the brand the database page names when the title omits it", () => {
+    const entry = { productName: "UV Doux Mineral Sunscreen", slug: "uv-doux-mineral-sunscreen", pageBrand: "Brinton" };
+    expect(entryMatchesBrand(entry, "Brinton")).toBe(true);
+    expect(entryMatchesBrand({ ...entry, pageBrand: null }, "Brinton")).toBe(false);
+    expect(entryMatchesBrand({ ...boostLab, pageBrand: "Boost Lab" }, "Be Minimalist")).toBe(false);
+  });
+});
+
+describe("incidecoderProductSlug", () => {
+  it("accepts the old and the renamed domain", () => {
+    expect(incidecoderProductSlug("https://incidecoder.com/products/cerave-serum")).toBe("cerave-serum");
+    expect(incidecoderProductSlug("https://inkeedecoder.com/products/cerave-serum")).toBe("cerave-serum");
+    expect(incidecoderProductSlug("https://example.com/products/cerave-serum")).toBe(null);
   });
 });

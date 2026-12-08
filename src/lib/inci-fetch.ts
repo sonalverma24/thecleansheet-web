@@ -103,7 +103,7 @@ export function parseProductPage(page: string, slug: string): INCIResult | null 
   const quoteFull = inciLine.replace(/\]\([^)]*\)/g, "]").replace(/\s+/g, " ");
   const sourceQuote = quoteFull.slice(0, QUOTE_CAP);
 
-  const brandMatch = page.match(/^#\s+\[([^\]]+)\]\(https?:\/\/(?:www\.)?incidecoder\.com\/brands\/[^)]*\)/m);
+  const brandMatch = page.match(/^#\s+\[([^\]]+)\]\(https?:\/\/(?:www\.)?(?:incidecoder|inkeedecoder)\.com\/brands\/[^)]*\)/m);
   const pageBrand = brandMatch ? brandMatch[1].replace(/\u200b/g, "").replace(/\s+/g, " ").trim() || null : null;
 
   return {
@@ -114,7 +114,9 @@ export function parseProductPage(page: string, slug: string): INCIResult | null 
   };
 }
 
-const PRODUCT_URL_RE = /^https?:\/\/(?:www\.)?incidecoder\.com\/products\/([a-z0-9-]+)\/?(?:[?#].*)?$/i;
+/* INCIDecoder renamed itself INKEEDecoder (inkeedecoder.com) in late 2026 and redirects
+   the old domain, so links on its pages now carry either host. Accept both. */
+const PRODUCT_URL_RE = /^https?:\/\/(?:www\.)?(?:incidecoder|inkeedecoder)\.com\/products\/([a-z0-9-]+)\/?(?:[?#].*)?$/i;
 
 /** The product slug of an INCIDecoder product URL, or null for any other URL. */
 export function incidecoderProductSlug(url: string): string | null {
@@ -171,7 +173,7 @@ export async function resolveINCI(query: string): Promise<INCIResolution> {
   if (!search) return empty;
 
   // Candidate products with their display names, from the search results.
-  const raw = [...search.matchAll(/\[([^\]]+)\]\((?:https:\/\/incidecoder\.com)?\/products\/([a-z0-9-]+)\)/gi)]
+  const raw = [...search.matchAll(/\[([^\]]+)\]\((?:https:\/\/(?:www\.)?(?:incidecoder|inkeedecoder)\.com)?\/products\/([a-z0-9-]+)\)/gi)]
     .map((m) => ({ name: m[1].replace(/\s+/g, " ").trim(), slug: m[2] }))
     .filter((c) => c.slug !== "create" && c.name && !/^more$/i.test(c.name));
   if (!raw.length) return empty;

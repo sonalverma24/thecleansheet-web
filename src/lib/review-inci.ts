@@ -48,3 +48,27 @@ export function reviewInciList(review: Pick<ProductReview, "inciIngredients" | "
   if (fromReads.length >= 3) return fromReads;
   return direct;
 }
+
+/* Brand values the model writes when it could not pin a real brand down
+   ("Unbranded / Various Marketplace Listing", "Unverified Brand", "Generic"). */
+const PLACEHOLDER_BRAND_RE =
+  /^\s*$|^\s*generic(?:\s+brand)?\s*$|\b(?:unbranded|unverified\s+brand|various|unknown|no\s+brand|not\s+(?:specified|identified|verified)|marketplace\s+listing|multiple\s+(?:brands|sellers))\b/i;
+
+/** True when a brand string is a stand-in rather than a real brand name. */
+export function isPlaceholderBrand(brand: string | null | undefined): boolean {
+  return PLACEHOLDER_BRAND_RE.test(brand ?? "");
+}
+
+/** Fewest ingredients a list needs before we treat it as a complete INCI. */
+export const MIN_LISTABLE_INCI = 3;
+
+/** Whether a review may appear in the public product listing (/brands grid,
+    crawlable index, sitemap, stats). A review with no verified ingredient list
+    or no real brand is still returned to the person who ran it, but it is not
+    a product page anyone else should browse to. */
+export function isListableReview(
+  review: Pick<ProductReview, "brand" | "inciIngredients" | "ingredientReads">,
+): boolean {
+  if (isPlaceholderBrand(review.brand)) return false;
+  return reviewInciList(review).length >= MIN_LISTABLE_INCI;
+}

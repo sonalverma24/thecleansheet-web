@@ -5,6 +5,8 @@
    the original 1–7 ladder.
 ──────────────────────────────────────────────────────────────── */
 
+import type { ProductPageCheck } from "@/lib/web-shopper-checks";
+
 export type ClaimType =
   | "functional" | "appearance" | "active" | "concern" | "time-bound"
   | "clinical" | "safety" | "free-from" | "emotional";
@@ -183,6 +185,8 @@ export interface InciEvidence {
   quote: string;
   retrievedAt: string;
   matchedTitle?: string;
+  /** True when the source reader cut the ingredient quote before the list ended. */
+  quoteTruncated?: boolean;
 }
 
 /** What the model searched and cited while producing a review (Google Search grounding).
@@ -262,6 +266,9 @@ export interface ProductReview {
   /** The searches the model ran and the sources it cited for this review. Set by the
       engine from the grounding metadata, never authored by the model. Absent on older reviews. */
   researchLog?: ResearchLog;
+  /** Code-derived shopper checks from an explicitly captured product page. These
+      are separate from certification and never change the three-dot outcome. */
+  productPageChecks?: ProductPageCheck[];
   /** India-specific read (climate, price positioning, ASCI/CDSCO posture). */
   indiaContext?: string;
   /** Canonical product key for the review repository. */
@@ -287,6 +294,14 @@ export type ReviewTier =
   | "not-recommended"
   | "not-assessed";
 
+/** One pillar's graded score and threshold status, used by the Version X1 screen. */
+export interface PillarOutcome {
+  pillar: string;
+  score: number;
+  status: "well" | "middle" | "failing";
+  hardFail: boolean;
+}
+
 export interface DerivedVerdict {
   /** Kept for registry back-compat; derived from tier. */
   status: "approved" | "not_approved";
@@ -299,4 +314,5 @@ export interface DerivedVerdict {
   isDrug?: boolean;
   /** The drug active(s) that make it a medicine (e.g. Ketoconazole). */
   drugActives?: string[];
+  pillars?: PillarOutcome[];
 }

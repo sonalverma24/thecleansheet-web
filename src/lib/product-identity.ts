@@ -8,7 +8,7 @@
    other. Pure functions only, so the same logic serves the engine and the merge
    script. */
 
-import { canonicalizeBrand } from "@/lib/verified-store";
+import { brandNameVariants, canonicalizeBrand } from "@/lib/verified-store";
 
 const FILLER = new Set(["the", "and", "with", "for", "by", "of", "a", "an", "new", "pa", "plus"]);
 
@@ -25,6 +25,30 @@ export function nameTokens(productName: string, brand: string): Set<string> {
 
 export function brandKey(brand: string): string {
   return words(canonicalizeBrand(brand)).join(" ");
+}
+
+const compact = (s: string) => s.toLowerCase().normalize("NFKD").replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+
+/** Does an ingredient-database entry belong to `brand`? The entry anchors a review's
+    name, slug, photo and ingredient list, so an entry from another brand turns the
+    review into a hybrid (e.g. Minimalist's SPF 50 review stored under a Boost Lab
+    serum's name, INCI and photo). Uses the brand the database's own page names when
+    there is one; otherwise the brand must appear in the entry's name or slug.
+    Spellings are compared without punctuation ("Dr Sheth's" = "dr-sheth-s") and across
+    known rebrands ("Minimalist" = "Be Minimalist"). Fails closed: an entry that names
+    no brand we can see is not treated as a match. */
+export function entryMatchesBrand(
+  entry: { productName: string; slug: string; pageBrand?: string | null },
+  brand: string,
+): boolean {
+  const variants = brandNameVariants(canonicalizeBrand(brand)).map(compact).filter((v) => v.length >= 2);
+  if (!variants.length) return false;
+  if (entry.pageBrand) {
+    const pb = compact(entry.pageBrand);
+    if (pb && variants.some((v) => pb === v || pb.includes(v) || v.includes(pb))) return true;
+  }
+  const hay = `${compact(entry.productName)} ${compact(entry.slug)}`;
+  return variants.some((v) => hay.includes(v));
 }
 
 const normInci = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, "");
