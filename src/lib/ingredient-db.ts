@@ -13,8 +13,11 @@
 ──────────────────────────────────────────────────────────────── */
 
 import { ALL_INGREDIENTS, type Ingredient } from "@/lib/ingredient-utils";
-import { hasUnnegatedMatch } from "@/lib/text-negation";
-export { hasUnnegatedMatch };
+import { hasUnnegatedMatch, readsAsBan } from "@/lib/text-negation";
+import { statusAppliesTo, type ProductScope } from "@/lib/product-scope";
+import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
+import { INGREDIENT_ALIASES, aliasKey, isSignedOff, type IngredientAlias } from "@/data/ingredient-aliases";
+export { hasUnnegatedMatch, readsAsBan };
 
 /* Case/format-insensitive key. Handles "Aqua/Water", "Aqua (Water)",
    zero-width chars, punctuation. */
@@ -29,12 +32,17 @@ export function normIngredient(s: string): string {
 }
 
 /* Some rows suffer column drift (a Function of "2", a Concern level that is
-   actually a function word). Never trust such a row's safety flags. */
+   actually a function word). Never trust such a row's safety flags.
+
+   A concern level may be QUALIFIED without being drifted: "Low-Medium", "Low to Medium",
+   "Low (highly refined)". It must still BEGIN with a level word, so a function word in the
+   concern column ("Humectant") is still rejected. The SVHC check stays strict on purpose
+   (see the Polyacrylamide test). Keep this identical to rowLooksValid in inci-enrich.ts. */
 export function rowLooksValid(r: Ingredient): boolean {
   const concern = (r.Concern_Level_TCS || "").toLowerCase().trim();
   const svhc = (r.SVHC_Flag || "").toLowerCase().trim();
   const func = (r.Function || "").trim();
-  const concernOk = concern === "" || /^(low|medium|moderate|high|very high|none|n\/?a)$/.test(concern);
+  const concernOk = concern === "" || /^(low|medium|moderate|high|very high|none|n\/?a)(?![a-z])/.test(concern);
   const svhcOk = svhc === "" || /^(yes|no|none|n\/?a|0|0\.0+)$/.test(svhc);
   const funcOk = func === "" || /[a-z]{3}/i.test(func);
   return concernOk && svhcOk && funcOk;
@@ -60,9 +68,43 @@ const INDEX: Map<string, Ingredient> = (() => {
   return m;
 })();
 
+/* A colour-index code written beside the INCI name it stands for: "CI 77891/Titanium Dioxide". */
+const COLOUR_INDEX_CODE = /^c ?i \d{4,5}$/;
+
+/** The aliases that may apply: only entries the owner has signed off. Maps an alias's comparison key to the index key of its target row. */
+export function activeAliasKeys(entries: readonly IngredientAlias[]): ReadonlyMap<string, string> {
+  const m = new Map<string, string>();
+  for (const e of entries) if (isSignedOff(e)) m.set(aliasKey(e.alias), normIngredient(e.target));
+  return m;
+}
+const ACTIVE_ALIASES = activeAliasKeys(INGREDIENT_ALIASES);
+
+/** The index keys to try, in order, for one declared name. Always the part before a "/" first, so "Aqua/Water" still finds Aqua.
+    The parts after the slash follow ONLY when that first part is a colour-index code: then the name after the slash is the
+    ingredient, and the code just names a pigment row we may not hold. Nothing else falls through, because a wrong match would
+    mislabel an ingredient's safety, which is worse than an honest "not in database". Last of all, and only when the alias flag is on
+    and the owner has signed the pair off, the target of an alias entry (src/data/ingredient-aliases.ts): it is tried after every exact
+    key, so an alias can never override a name that resolves on its own. An alias matches the label as a whole ("Purified Water") or
+    its FIRST part before a "/" ("Water/Aqua" is read as "Water", "Glycerine/Glycerin" as "Glycerine"), the same way the exact lookup
+    reads a slash label by its first part. Never a later part. Shared with inci-enrich.ts so the two lookups cannot drift apart. */
+export function lookupKeys(name: string, aliases: ReadonlyMap<string, string> = ACTIVE_ALIASES): string[] {
+  const parts = (name || "").replace(/\u200b/g, "").replace(/\([^)]*\)/g, "").split("/").map(normIngredient);
+  const [first, ...rest] = parts;
+  const keys = COLOUR_INDEX_CODE.test(first) ? [first, ...rest.filter(Boolean)] : [first];
+  if (aliases.size > 0 && isFlagOn(ANALYSER_FLAGS.ingredientAliases)) {
+    const target = aliases.get(aliasKey(name)) ?? aliases.get(first);
+    if (target && !keys.includes(target)) keys.push(target);
+  }
+  return keys;
+}
+
 /** Exact normalised lookup. Returns the canonical DB row or undefined. */
 export function lookupIngredient(name: string): Ingredient | undefined {
-  return INDEX.get(normIngredient(name));
+  for (const key of lookupKeys(name)) {
+    const hit = INDEX.get(key);
+    if (hit) return hit;
+  }
+  return undefined;
 }
 
 /* ─── Field parsers ─── */
@@ -81,14 +123,17 @@ export function parseMaxPct(s?: string): number | null {
 /* Prohibition detection: EU Annex II (prohibited list) or an explicit
    prohibited status, via the shared negation-aware scan (see
    text-negation.ts for why a naive keyword search is wrong here). */
-function statusProhibited(s?: string): boolean {
-  return hasUnnegatedMatch(s, /\b(prohibited|banned)\b/);
+function statusProhibited(s?: string, scope?: ProductScope): boolean {
+  // A ban that names a kind of product ("EU BANNED in rinse-off products") speaks only to that kind (src/lib/product-scope.ts).
+  return readsAsBan(s) && statusAppliesTo(s, scope);
 }
-export function isProhibited(r: Ingredient): boolean {
+export function isProhibited(r: Ingredient, scope?: ProductScope): boolean {
   if (!rowLooksValid(r)) return false;
   const annex = (r.EU_Annex || "").trim();
-  if (/\bII\b/.test(annex)) return true;                 // EU Annex II = prohibited
-  return statusProhibited(r.EU_Status) || statusProhibited(r.India_Status);
+  // EU Annex II = prohibited. Read with the negation-aware scan: the Annex field of Madecassoside says "Not listed in Annex II to VI in source
+  // checked", which names Annex II in order to say it is NOT on it.
+  if (hasUnnegatedMatch(annex, /\bii\b/)) return true;
+  return statusProhibited(r.EU_Status, scope) || statusProhibited(r.India_Status, scope);
 }
 
 export interface IngredientSafety {
@@ -156,12 +201,12 @@ const BACKSTOP_BANNED: { stem: string; note: string }[] = [
   { stem: "lead acetate", note: "Lead acetate is prohibited in cosmetics (EU Annex II)." },
 ];
 
-export function bannedIngredientsInInci(inci: string[]): { name: string; note: string }[] {
+export function bannedIngredientsInInci(inci: string[], scope?: ProductScope): { name: string; note: string }[] {
   const out: { name: string; note: string }[] = [];
   const seen = new Set<string>();
   for (const name of inci) {
     const r = lookupIngredient(name);
-    if (r && isProhibited(r)) {
+    if (r && isProhibited(r, scope)) {
       const key = normIngredient(name);
       if (!seen.has(key)) { seen.add(key); out.push({ name: r.INCI_Name || name, note: (r.Key_Safety_Notes || "Prohibited in cosmetics.").split(/;|\./)[0].trim() }); }
     }

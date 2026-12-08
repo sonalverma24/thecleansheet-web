@@ -12,6 +12,7 @@ type Row = {
   image_source: string | null;
   image_confidence: string | null;
   image_locked: string | null;
+  first_ingredient?: string | null;
 };
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -52,6 +53,7 @@ export function RepositoryAdminClient() {
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [onlyMissing, setOnlyMissing] = useState(false);
+  const [onlyNoInci, setOnlyNoInci] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
@@ -71,6 +73,7 @@ export function RepositoryAdminClient() {
     const t = q.trim().toLowerCase();
     return rows.filter((r) => {
       if (onlyMissing && r.image_url) return false;
+      if (onlyNoInci && r.first_ingredient) return false;
       if (!t) return true;
       return (
         (r.product_name ?? "").toLowerCase().includes(t) ||
@@ -78,9 +81,10 @@ export function RepositoryAdminClient() {
         r.product_slug.toLowerCase().includes(t)
       );
     });
-  }, [rows, q, onlyMissing]);
+  }, [rows, q, onlyMissing, onlyNoInci]);
 
   const missingCount = rows.filter((r) => !r.image_url).length;
+  const noInciCount = rows.filter((r) => !r.first_ingredient).length;
 
   async function saveImage(slug: string) {
     const imageUrl = (drafts[slug] ?? "").trim();
@@ -105,6 +109,32 @@ export function RepositoryAdminClient() {
       setFlash(`Image pinned for ${slug}. It will survive re-reviews until unlocked.`);
     } catch (e) {
       setFlash(`Failed: ${String(e instanceof Error ? e.message : e)}`);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function retryImage(slug: string) {
+    setBusy(slug);
+    setFlash(null);
+    try {
+      const res = await fetch("/api/admin/repository", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "retry-image", slug }),
+      });
+      const d = await res.json();
+      if (!res.ok || d.error) throw new Error(d.error ?? `HTTP ${res.status}`);
+      if (d.found && d.imageUrl) {
+        setRows((prev) => prev.map((r) => (r.product_slug === slug
+          ? { ...r, image_url: d.imageUrl, image_source: d.imageSource, image_confidence: d.imageConfidence == null ? null : String(d.imageConfidence), image_locked: "false" }
+          : r)));
+        setFlash(`Image found for ${slug}.`);
+      } else {
+        setFlash(`No matching image source found for ${slug}. You can still pin an image URL manually.`);
+      }
+    } catch (e) {
+      setFlash(`Retry failed: ${String(e instanceof Error ? e.message : e)}`);
     } finally {
       setBusy(null);
     }
@@ -167,6 +197,10 @@ export function RepositoryAdminClient() {
           <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
           Missing image only ({missingCount})
         </label>
+        <label className="flex items-center gap-2 text-xs text-[#282828]">
+          <input type="checkbox" checked={onlyNoInci} onChange={(e) => setOnlyNoInci(e.target.checked)} />
+          No ingredients only ({noInciCount})
+        </label>
         <span className="text-xs text-[#b0a8a4]">{filtered.length} shown</span>
       </div>
 
@@ -191,6 +225,10 @@ export function RepositoryAdminClient() {
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm text-[#282828] truncate">{r.product_name ?? "(untitled)"}</span>
                 <ProvenanceBadge row={r} />
+                {!r.first_ingredient && (
+                  <a href={`/admin/repository/${encodeURIComponent(r.product_slug)}#ingredients`}
+                    className="flex-none rounded-full bg-[#fd6158]/10 text-[#c23d35] text-[10px] font-bold px-2 py-0.5">NO INGREDIENTS · add</a>
+                )}
               </div>
               <div className="text-[11px] text-[#b0a8a4] font-mono truncate">{r.brand ?? "—"} · {r.product_slug}</div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -207,6 +245,15 @@ export function RepositoryAdminClient() {
                 >
                   {busy === r.product_slug ? "…" : "Pin image"}
                 </button>
+                {!r.image_url && (
+                  <button
+                    onClick={() => retryImage(r.product_slug)}
+                    disabled={busy === r.product_slug}
+                    className="rounded-lg border border-[#248179]/40 text-[#248179] text-xs px-3 py-1.5 disabled:opacity-50"
+                  >
+                    {busy === r.product_slug ? "Searching…" : "Retry search"}
+                  </button>
+                )}
                 {r.image_locked === "true" && (
                   <button
                     onClick={() => unlockImage(r.product_slug)}
@@ -217,7 +264,13 @@ export function RepositoryAdminClient() {
                   </button>
                 )}
                 <a
-                  href={`/reviews/${r.product_slug}`}
+                  href={`/admin/repository/${encodeURIComponent(r.product_slug)}`}
+                  className="rounded-lg bg-[#248179] text-white text-xs px-3 py-1.5"
+                >
+                  Edit text &amp; colour
+                </a>
+                <a
+                  href={`/analysis/${r.product_slug}`}
                   target="_blank"
                   rel="noreferrer"
                   className="rounded-lg border border-[#b0a8a4]/30 text-[#282828] text-xs px-3 py-1.5"

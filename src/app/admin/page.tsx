@@ -6,7 +6,7 @@ import Link from "next/link";
 import {
   Package, Star, Users, BarChart3, Plus, Upload,
   Database, Shield, ChevronRight, CheckCircle,
-  AlertTriangle, Clock, Eye, EyeOff, Loader2,
+  AlertTriangle, Clock, Eye, EyeOff, Loader2, Edit3,
 } from "lucide-react";
 
 type Stats = {
@@ -93,11 +93,8 @@ export default function AdminDashboard() {
     setSeeding(true);
     setSeedResult(null);
     try {
-      const res = await fetch("/api/admin/seed", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: "tcs-bootstrap-2026" }),
-      });
+      // No secret is sent: the server checks the signed-in session against its admin allowlist.
+      const res = await fetch("/api/admin/seed", { method: "POST" });
       const data = await res.json();
       const logLines = data.log?.length ? `\n${data.log.slice(0, 3).join("\n")}` : "";
       setSeedResult(
@@ -120,12 +117,9 @@ export default function AdminDashboard() {
     setSettingAdmin(true);
     setAdminMsg(null);
     try {
-      const res = await fetch("/api/admin/set-admin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: "tcs-bootstrap-2026" }),
-      });
+      const res = await fetch("/api/admin/set-admin", { method: "POST" });
       const data = await res.json();
+      if (!res.ok) { setAdminMsg(data.error ?? "Failed"); return; }
       const msg  = data.results?.map((r: { email: string; status: string }) => `${r.email}: ${r.status}`).join(" · ");
       setAdminMsg(msg ?? "Done");
     } catch {
@@ -212,9 +206,12 @@ export default function AdminDashboard() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[
+              { href: "/admin/repository",   icon: Database, label: "Analyses",             sub: "Edit text and colour, fix images, remove" },
+              { href: "/admin/copy",         icon: Edit3,    label: "Site wording",         sub: "Edit any line on the site, or reset it" },
               { href: "/admin/products/new", icon: Plus,     label: "Add product",         sub: "Create a new product manually"       },
               { href: "/admin/products",     icon: Package,  label: "Manage products",      sub: "Edit, approve, publish or unpublish" },
               { href: "/admin/reviews",      icon: Star,     label: "Moderate reviews",     sub: "Approve or reject user reviews"      },
+              { href: "/admin/acquisition", icon: BarChart3, label: "User acquisition",     sub: "See signup sources and landing pages" },
               { href: "/admin/brands",       icon: Users,    label: "Manage brands",        sub: "Add or edit brand profiles"          },
               { href: "/admin/articles",     icon: BarChart3, label: "Manage articles",     sub: "Write and publish learn content"     },
               { href: "/admin/csv-upload",   icon: Upload,   label: "Bulk CSV upload",      sub: "Upload products from a CSV file"     },

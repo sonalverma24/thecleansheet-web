@@ -38,7 +38,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   INGREDIENT_COLUMNS, PRIVATE_COLUMNS, PRODUCT_REVIEW_COLUMNS,
   checkTarget, findPrivateKeys, pickColumns,
-} from "@/lib/preview-seed";
+} from "./preview-seed";
 
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");

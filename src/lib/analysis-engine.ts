@@ -13,6 +13,7 @@
 
 import type { ProductReview } from "@/lib/product-review-types";
 import { reviewInciList } from "@/lib/review-inci";
+import { isSourceBackedInci } from "@/lib/inci-source-backing";
 import type { AnalysisReport, CheckResult, CheckState, AuditPillar, CheckAxis, Obtainability } from "@/lib/analysis-types";
 import { categorise, categoryLabel } from "@/lib/product-categorise";
 import type { ProductCategory } from "@/data/analysis/categories";
@@ -85,7 +86,7 @@ interface Ctx {
   db: DbFindings;
 }
 
-type Eval = { state: CheckState; detail: string; source?: string; penalty?: number; forceShow?: boolean };
+type Eval = { state: CheckState; detail: string; source?: string; penalty?: number; forceShow?: boolean; ingredients?: string[] };
 
 interface CheckDef {
   id: string;
@@ -135,9 +136,17 @@ function inciSourceLabel(sourceUrl?: string): string {
 const CHECKS: CheckDef[] = [
   // ── Ingredient Safety & Toxicity ──
   { id: "inci_verified", pillar: "Ingredient Safety & Toxicity", subCategory: "Identity & Purity", label: "INCI verification", axis: "safety", obtainability: "public",
-    evaluate: (c) => c.hasInci
-      ? { state: "verified", detail: `Full ingredient list retrieved and verified against ${inciSourceLabel(c.review.inciSourceUrl)}.`, source: c.review.inciSourceUrl }
-      : { state: "not-disclosed", detail: "A verified INCI list could not be retrieved from a public source." } },
+    evaluate: (c) => {
+      if (!c.hasInci) return { state: "not-disclosed", detail: "A verified INCI list could not be retrieved from a public source." };
+      // "Verified" needs a captured source quote, the same test the badges and the pregnancy screen use. Without one the list was
+      // read but not independently verified, so the page makes no claim about it (a not-disclosed row is not drawn).
+      if (isSourceBackedInci(c.review, reviewInciList(c.review))) {
+        return { state: "verified", detail: `Full ingredient list retrieved and verified against ${inciSourceLabel(c.review.inciSourceUrl)}.`, source: c.review.inciSourceUrl };
+      }
+      return { state: "not-disclosed", detail: c.review.inciSourceUrl
+        ? `The ingredient list was read from ${inciSourceLabel(c.review.inciSourceUrl)}, but no source quote was captured, so it is not independently verified.`
+        : "The ingredient list has no recorded source, so it is not independently verified.", source: c.review.inciSourceUrl };
+    } },
   { id: "cas_synonyms", pillar: "Ingredient Safety & Toxicity", subCategory: "Identity & Purity", label: "CAS numbers & synonyms", axis: "proof", obtainability: "private",
     evaluate: () => ({ state: "not-disclosed", detail: "Per-ingredient CAS identity is not published on the product page (available in a full dossier)." }) },
   { id: "source_type", pillar: "Ingredient Safety & Toxicity", subCategory: "Identity & Purity", label: "Ingredient source (synthetic / natural / biotech)", axis: "proof", obtainability: "brand",
@@ -157,7 +166,7 @@ const CHECKS: CheckDef[] = [
       if (!c.hasInci) return { state: "not-disclosed", detail: "No INCI to screen." };
       const hits = c.db.endocrine;
       return hits.length
-        ? { state: "adverse", detail: hits.map((h) => `${h.name}: ${h.note}`).join(" "), penalty: 15 }
+        ? { state: "adverse", detail: hits.map((h) => `${h.name}: ${h.note}`).join(" "), penalty: 15, ingredients: hits.map((h) => h.name) }
         : { state: "verified", detail: "No ingredient with a recognised endocrine-activity concern found in the database." };
     } },
   { id: "carcinogenicity", pillar: "Ingredient Safety & Toxicity", subCategory: "Toxicology", label: "Carcinogenicity / formaldehyde-releaser screen", axis: "safety", obtainability: "public",
@@ -169,7 +178,7 @@ const CHECKS: CheckDef[] = [
         ...formaldehyde.map((f) => `Formaldehyde-releaser: ${f.stem}`),
       ];
       return hits.length
-        ? { state: "adverse", detail: hits.join(" "), penalty: 12 }
+        ? { state: "adverse", detail: hits.join(" "), penalty: 12, ingredients: [...c.db.cmr.map((h) => h.name), ...formaldehyde.map((f) => f.stem)] }
         : { state: "verified", detail: "No IARC-classified or formaldehyde-releasing ingredient found in the database screen." };
     } },
   { id: "bioaccumulation", pillar: "Ingredient Safety & Toxicity", subCategory: "Toxicology", label: "Bioaccumulation potential", axis: "safety", obtainability: "private",
@@ -180,7 +189,7 @@ const CHECKS: CheckDef[] = [
       const hits = inciHas(c.inciJoined, COMEDOGENIC);
       if (!c.hasInci) return { state: "not-disclosed", detail: "No INCI to assess comedogenicity." };
       return hits.length
-        ? { state: "adverse", detail: `Contains ingredient(s) commonly rated comedogenic: ${hits.join(", ")}. May not suit very acne-prone skin.`, penalty: 8 }
+        ? { state: "adverse", detail: `Contains ingredient(s) commonly rated comedogenic: ${hits.join(", ")}. May not suit very acne-prone skin.`, penalty: 8, ingredients: hits }
         : { state: "verified", detail: "No commonly-comedogenic ingredient found - a reasonable fit for acne-prone skin." };
     } },
   { id: "mutagenicity", pillar: "Ingredient Safety & Toxicity", subCategory: "Functional Safety", label: "Mutagenicity / genotoxicity report", axis: "safety", obtainability: "private",
@@ -202,7 +211,7 @@ const CHECKS: CheckDef[] = [
       const hits = SENSITISING_PRESERVATIVES.filter((p) => inciHas(c.inciJoined, [p.stem]).length > 0);
       if (!hits.length) return { state: "verified", detail: "No high-sensitisation preservative (MI/MCI/formaldehyde-releaser) from our screen was found." };
       const leaveOnMI = !c.isRinseOff && hits.some((h) => /isothiazolinone/i.test(h.stem));
-      return { state: "adverse", detail: hits.map((h) => h.note).join(" ") + (leaveOnMI ? " Notable in a leave-on product." : ""), penalty: leaveOnMI ? 12 : 6 };
+      return { state: "adverse", detail: hits.map((h) => h.note).join(" ") + (leaveOnMI ? " Notable in a leave-on product." : ""), penalty: leaveOnMI ? 12 : 6, ingredients: hits.map((h) => h.stem) };
     } },
   { id: "extract_allergens", pillar: "Irritation & Allergen Risk", subCategory: "Ingredient Level", label: "Essential-oil / extract allergen breakdown", axis: "proof", obtainability: "brand",
     applies: (c) => c.isFragranced || /oil|extract|essential/i.test(c.inciJoined),
@@ -213,7 +222,7 @@ const CHECKS: CheckDef[] = [
       const hits = inciHas(c.inciJoined, SULPHATE_SURFACTANTS);
       if (!c.hasInci) return { state: "not-disclosed", detail: "No INCI to assess the surfactant system." };
       return hits.length
-        ? { state: "adverse", detail: `Built on a stronger sulphate surfactant (${hits.join(", ")}) - effective, but can feel stripping on sensitive skin or in hard water.`, penalty: 8 }
+        ? { state: "adverse", detail: `Built on a stronger sulphate surfactant (${hits.join(", ")}) - effective, but can feel stripping on sensitive skin or in hard water.`, penalty: 8, ingredients: hits }
         : { state: "verified", detail: "Uses milder (non-sulphate) surfactants." };
     } },
   { id: "hript", pillar: "Irritation & Allergen Risk", subCategory: "Product Level", label: "HRIPT patch test", axis: "proof", obtainability: "brand",
@@ -268,13 +277,16 @@ const CHECKS: CheckDef[] = [
       if (filters.length) return { state: "not-disclosed", detail: `UV filters are present (${filters.slice(0, 3).join(", ")}), which supports the SPF claim, but no ISO 24444 test evidence is published.` };
       return { state: "not-disclosed", detail: "No SPF (ISO 24444) test evidence is published." };
     } },
-  { id: "pregnancy_safe", pillar: "Standards & Compliance", subCategory: "Special Categories", label: "Pregnancy-safe review", axis: "safety", obtainability: "public",
+  // This checks retinoids only. It never says "clear": the pregnancy ingredient screen on the page (src/lib/review-to-scorecard.ts)
+  // is the one place that reports what was and was not screened, so a no-retinoid result here is a not-disclosed row, which is not drawn.
+  { id: "pregnancy_safe", pillar: "Standards & Compliance", subCategory: "Special Categories", label: "Pregnancy ingredient check", axis: "safety", obtainability: "public",
     applies: (c) => !c.isRinseOff && (c.isFacial || /serum|treatment|anti-aging|moisturizer/i.test(c.category.type)),
     evaluate: (c) => {
       const hits = inciHas(c.inciJoined, RETINOIDS);
-      return hits.length
-        ? { state: "adverse", detail: `Contains a retinoid (${hits.join(", ")}) - generally advised against during pregnancy. Not a general-safety issue.`, penalty: 6 }
-        : { state: "verified", detail: "No retinoid or other pregnancy-cautioned active found in the screen." };
+      if (hits.length) return { state: "adverse", detail: `Contains a retinoid (${hits.join(", ")}) - generally advised against during pregnancy. Not a general-safety issue.`, penalty: 6 };
+      return { state: "not-disclosed", detail: isSourceBackedInci(c.review, reviewInciList(c.review))
+        ? "No retinoid was found among the listed ingredients. This check covers retinoids only and is not a pregnancy-safety assessment; see the pregnancy ingredient screen."
+        : "Not screened: a complete, source-backed ingredient list is needed first." };
     } },
   { id: "baby_safe", pillar: "Standards & Compliance", subCategory: "Special Categories", label: "Baby-safe toxicology thresholds", axis: "safety", obtainability: "brand",
     applies: (c) => c.isBaby,
@@ -337,7 +349,7 @@ export function runAnalysis(review: ProductReview): AnalysisReport {
       return { result: { ...base, state: "not-applicable" as CheckState, detail: "Not applicable to this product type." }, penalty: 0 };
     }
     const ev = def.evaluate(ctx);
-    const result: CheckResult = { ...base, state: ev.state, detail: ev.detail, source: ev.source, forceShow: ev.forceShow };
+    const result: CheckResult = { ...base, state: ev.state, detail: ev.detail, source: ev.source, forceShow: ev.forceShow, ...(ev.ingredients?.length ? { ingredients: ev.ingredients } : {}) };
     const penalty = ev.state === "adverse" && def.axis === "safety" && def.obtainability !== "private" ? (ev.penalty ?? 15) : 0;
     return { result, penalty };
   });

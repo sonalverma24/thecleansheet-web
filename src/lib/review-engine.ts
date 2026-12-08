@@ -18,6 +18,10 @@ import { CLEAN_SHEET_SYSTEM_PROMPT, COMPARISON_SYSTEM_PROMPT, EXPERT_ANSWER_SYST
 import { generateResilient } from "@/lib/gemini";
 import { validateScorecard, computeVerdict, computeClaimIntegrity, METHODOLOGY_VERSION } from "@/lib/verdict-engine";
 import { upsertVerifiedProduct, slugify } from "@/lib/verified-store";
+import { IDENTITY_PLACEHOLDER } from "@/lib/product-identity";
+import { looksLikeInciList } from "@/lib/inci-paste";
+import { getBrandCatalogue, knownBrandNames } from "@/lib/analysed-catalogue";
+import { brandTyped, namesStoredProduct, queryNamesNoProduct, resultNamesNoProduct, type NeedsProductResult, type NoSpecificProduct } from "@/lib/specific-product";
 import { resolveProductImage, imageFromMarkdown, searchProductImage } from "@/lib/product-image";
 import type {
   CheckedClaim, ClaimCheckResult, Scorecard, ComparisonResult, ExpertAnswer, FinalVerdict,
@@ -35,11 +39,12 @@ export type ReviewResult =
     }
   | { kind: "comparison"; comparison: ComparisonResult }
   | { kind: "answer"; answer: ExpertAnswer }
+  | { kind: "unidentified" }
   | { kind: "out_of_scope" };
 
 /* ═══════════════ One cache, one key, full results only ═══════════════ */
 
-const CACHE_VERSION = "v5"; // v5: unified single-pipeline engine
+const CACHE_VERSION = "v6"; // v6: fail closed when a URL does not establish product identity
 const REVIEW_CACHE = new Map<string, ReviewResult>();
 
 function cacheKey(input: string): string {
@@ -69,16 +74,6 @@ function isURL(text: string): boolean {
   } catch {
     return false;
   }
-}
-
-/* A bare INCI paste (an ingredient list on its own) identifies no product - only
-   its formula, with no brand or product name - so its review is never registered
-   in the directory. Heuristic: not a URL, and five or more comma / newline /
-   semicolon-separated tokens; a typed product name has none. */
-function looksLikeInciList(text: string): boolean {
-  if (isURL(text)) return false;
-  const parts = text.split(/[,\n;]+/).map((s) => s.trim()).filter(Boolean);
-  return parts.length >= 5;
 }
 
 function isComparisonQuery(query: string): boolean {
@@ -185,6 +180,25 @@ function productNameFromURL(url: string): string {
   } catch {
     return "";
   }
+}
+
+function identityPlaceholder(value: unknown): boolean {
+  if (typeof value !== "string" || !value.trim()) return true;
+  const t = value.trim().replace(/[.!?]+$/, "");
+  return /^(?:unknown(?:\s+brand|\s+product)?|n\s*\/\s*a|not available)$/i.test(t) || IDENTITY_PLACEHOLDER.test(value);
+}
+
+function pageIdentityHint(content: string): string {
+  const title = content.match(/^Title:\s*(.+)$/im)?.[1]?.trim();
+  const heading = title ?? content.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? "";
+  return /^(?:amazon(?:\.(?:in|com))?|shop|home(?:page)?|product page)$/i.test(heading) ? "" : heading;
+}
+
+function hasDescriptiveProductPath(url: string): boolean {
+  const hint = productNameFromURL(url);
+  if (identityPlaceholder(hint)) return false;
+  const words = hint.toLowerCase().match(/[a-z]{2,}/g) ?? [];
+  return words.length >= 2;
 }
 
 function parseJSON(text: string) {
@@ -345,21 +359,41 @@ export type DeepScanResult =
   | { type: "single"; scorecard: Scorecard; verdict: FinalVerdict }
   | { type: "comparison"; comparison: ComparisonResult }
   | { type: "answer"; answer: ExpertAnswer }
+  | { type: "unidentified" }
+  /** A search that is only a brand, or a kind of product: the person is asked which product. Nothing is scored or registered (see specific-product.ts). */
+  | NeedsProductResult
   | { type: "out_of_scope" };
+
+/** The search, when it is only `brand` (or `brand` and a kind of product). The "kind of product only" reading was decided before the model was asked and is not decided again here. */
+const brandOnlyQuery = (q: string, brand: string): NoSpecificProduct | null => {
+  const names = queryNamesNoProduct(q, [brand]);
+  return names?.reason === "brand-only" ? names : null;
+};
+
+/** The question that stands in for a scorecard when the search named no product. Nothing here is saved or registered; this older engine has no repository of analyses to suggest from. */
+function needsProduct(no: NoSpecificProduct, q: string): NeedsProductResult {
+  return { type: "needs-product", query: q, brand: brandTyped(no, q), suggestions: [] };
+}
 
 /** Runs Layer 2 (or comparison/expert path). Throws TransientModelError when the model is unavailable. */
 export async function runDeepScan(query: string, claimFindings: Compact): Promise<DeepScanResult> {
   let q = query.trim();
   let scrapedContext = "";
   let urlInput = "";
+  let sourceIdentityHint = "";
 
   if (isURL(q)) {
     urlInput = q;
     const pageContent = await scrapeURL(q, 6000);
     if (pageContent) {
       scrapedContext = pageContent;
+      sourceIdentityHint = pageIdentityHint(pageContent);
+      if (identityPlaceholder(sourceIdentityHint) && !hasDescriptiveProductPath(urlInput)) {
+        return { type: "unidentified" };
+      }
       q = extractProductHint(pageContent) || productNameFromURL(q);
     } else {
+      if (!hasDescriptiveProductPath(urlInput)) return { type: "unidentified" };
       q = productNameFromURL(q);
       if (!q) return { type: "out_of_scope" };
     }
@@ -368,6 +402,14 @@ export async function runDeepScan(query: string, claimFindings: Compact): Promis
   const kind = classifyQuery(urlInput || q);
   const isExpert = !urlInput && kind === "question";
   const isComparison = !urlInput && !isExpert && kind === "comparison";
+
+  // A search that is only a brand ("Cetaphil") or a kind of product ("Sunscreen") asks which product, before the model is asked: left to it, it names a product of its own,
+  // and that was registered. A question or a comparison is not a search for one product, and a search that is exactly the name of a product we hold goes on.
+  if (!urlInput && kind === "product" && !looksLikeInciList(q)) {
+    const held = await getBrandCatalogue();
+    const names = queryNamesNoProduct(q, knownBrandNames(held));
+    if (names && !namesStoredProduct(q, held.rows)) return needsProduct(names, q);
+  }
 
   const systemInstruction = isComparison
     ? COMPARISON_SYSTEM_PROMPT
@@ -458,10 +500,22 @@ ${scrapedContext}`;
   if (!isValidScorecard(parsed as Record<string, unknown>)) return { type: "out_of_scope" };
 
   const scorecard = validateScorecard(parsed as Scorecard, claimFindings);
+  // The model may answer a search that names no product with one of its own making: the brand again as the product, or the brand and a kind of product, or (a brand we do
+  // not know) a search that is only the brand it returned. That names no product, so it is neither shown nor registered: the person is asked which product they mean.
+  if (urlInput || !looksLikeInciList(query)) {
+    const names = resultNamesNoProduct(scorecard.productName, scorecard.brand ?? "") ?? (urlInput ? null : brandOnlyQuery(q, scorecard.brand ?? ""));
+    if (names) return urlInput ? { type: "unidentified" } : needsProduct(names, q);
+  }
+  if (urlInput && ((identityPlaceholder(sourceIdentityHint) && !hasDescriptiveProductPath(urlInput)) ||
+    identityPlaceholder(scorecard.productName) || identityPlaceholder(scorecard.brand))) {
+    return { type: "unidentified" };
+  }
   const verdict = computeVerdict(scorecard, claimFindings);
   // A URL is a specific product page; anything else is identified only if it isn't
-  // a bare INCI-list paste. Unidentified scans are reviewed but not registered.
-  const identified = !!urlInput || !looksLikeInciList(query);
+  // a bare INCI-list paste. Either way the scorecard must carry a real product name
+  // and brand, not a placeholder. Unidentified scans are reviewed but not registered.
+  const identified = !identityPlaceholder(scorecard.productName) && !identityPlaceholder(scorecard.brand) &&
+    (urlInput ? !identityPlaceholder(sourceIdentityHint) || hasDescriptiveProductPath(urlInput) : !looksLikeInciList(query));
   await registerIfVerified(scorecard, verdict, claimFindings, identified);
   return { type: "single", scorecard, verdict };
 }
@@ -498,6 +552,9 @@ export async function runFullReview(query: string): Promise<ReviewResult> {
 
   const cf = compactClaimFindings(claimCheck);
   const deep = await runDeepScan(query, cf);
+
+  if (deep.type === "unidentified") return { kind: "unidentified" };
+  if (deep.type === "needs-product") return { kind: "out_of_scope" }; // nothing calls this pipeline; the search routes ask the person instead
 
   if (deep.type === "single") {
     const result: ReviewResult = { kind: "product", claimCheck, claimLayerDown, scorecard: deep.scorecard, verdict: deep.verdict };

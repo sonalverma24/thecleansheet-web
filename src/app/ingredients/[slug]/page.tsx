@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { INGREDIENT_ALIASES, isSignedOff } from "@/data/ingredient-aliases";
 import { ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, XCircle, FlaskConical, Shield, Globe } from "lucide-react";
 import {
   getAllIngredientSlugs, toSlug,
@@ -8,7 +9,7 @@ import {
 import { getDirectoryIngredientBySlug, isPlaceholderIngredient } from "@/lib/ingredient-directory";
 import { NOINDEX, clipDescription } from "@/lib/seo";
 import { getProductsWithIngredient } from "@/lib/ingredient-product-index";
-import { TIER_STYLES } from "@/components/scorecards/pillar-ui";
+import { RatingDot } from "@/components/scorecards/RatingDot";
 
 // Core ingredients prebuild; ingredients discovered from scans render on-demand.
 export const revalidate = 300;
@@ -21,16 +22,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ing = await getDirectoryIngredientBySlug(slug, { strict: true });
   if (!ing) return {};
 
-  const concern = ing.Concern_Level_TCS?.toLowerCase();
+  // The stored level is free text ("Low", "Low-Medium", "Low (at correct pH)", "N/A", or empty for discovered rows). Only a
+  // level that actually says high is called high: unknown levels used to fall through to "High concern" in the search snippet.
+  const concern = (ing.Concern_Level_TCS ?? "").trim().toLowerCase();
   const safetyLine =
-    concern === "low"
-      ? "Generally considered safe for cosmetic use."
-      : concern === "medium"
-      ? "Use with caution, some restrictions apply."
-      : "High concern, flagged for safety review.";
+    /^high/.test(concern)
+      ? "High concern: flagged for a closer safety look."
+      : /medium/.test(concern)
+      ? "Use with some caution: restrictions apply."
+      : /^low/.test(concern)
+      ? "Generally considered safe in cosmetics."
+      : "";
+  // What it does, in the words searchers use ("what is X used for"). Function is a "/" or ";" separated list.
+  const roles = (ing.Function ?? "").split(/[\/;,]/).map((s) => s.trim().split(/\s+/).map((w) => (/^[A-Z]{2,}/.test(w) ? w : w.toLowerCase())).join(" ")).filter(Boolean).slice(0, 2);
+  const roleLine = roles.length ? `Used as ${roles.length === 2 ? `${roles[0]} and ${roles[1]}` : roles[0]}. ` : "";
 
-  const title = `${ing.INCI_Name}, Safety, Uses & Regulatory Status`;
-  const description = clipDescription(`Is ${ing.INCI_Name} safe? ${safetyLine} See TCS concern level, India/EU/US regulatory status, allergen flags, concentration limits, and safety notes, backed by science.`);
+  // Searchers ask "is X safe / bad for skin / side effects"; the title answers that shape. The root template adds the site name.
+  const title = `${ing.INCI_Name}: Is It Safe? Uses & Side Effects`;
+  const description = clipDescription(`Is ${ing.INCI_Name} safe for skin? ${safetyLine ? `${safetyLine} ` : ""}${roleLine}India, EU & US rules, allergens and limits.`);
 
   return {
     title,
@@ -84,7 +93,14 @@ function FlagBadge({ value, label }: { value: string; label: string }) {
 export default async function IngredientDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ing = await getDirectoryIngredientBySlug(slug, { strict: true });
-  if (!ing) notFound();
+  if (!ing) {
+    // A reviewed synonym ("ci-77891" for Titanium Dioxide) gets a 308 to its row's page instead of a 404: people search the
+    // colour-index and systematic names. Only signed-off aliases whose target page exists.
+    const alias = INGREDIENT_ALIASES.find((a) => isSignedOff(a) && toSlug(a.alias) === slug);
+    const target = alias ? toSlug(alias.target) : null;
+    if (target && target !== slug && (await getDirectoryIngredientBySlug(target))) permanentRedirect(`/ingredients/${target}`);
+    notFound();
+  }
 
   const concern = concernColor(ing.Concern_Level_TCS);
   const concernLow = ing.Concern_Level_TCS?.toLowerCase();
@@ -95,7 +111,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
     .slice(0, 6);
 
   // Reviewed products whose INCI list contains this ingredient.
-  const productsWithIngredient = getProductsWithIngredient(slug);
+  const productsWithIngredient = await getProductsWithIngredient(slug);
 
   const faqs = [
     {
@@ -366,7 +382,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
                 </div>
               )}
               <div className="text-xs text-teal-400 mt-3">
-                Based on peer-reviewed safety data, regulatory status, and expert review by The Clean Sheet panel.
+                Based on peer-reviewed safety data, regulatory status, and expert assessment by The Clean Sheet panel.
               </div>
             </div>
 
@@ -443,7 +459,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
                 Want to check if your product contains {ing.INCI_Name}?
               </p>
               <Link
-                href="/review"
+                href="/products"
                 className="flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors w-full"
               >
                 Analyse a Product <ArrowRight size={14} />
@@ -459,15 +475,14 @@ export default async function IngredientDetailPage({ params }: { params: Promise
               Products containing {ing.INCI_Name}
             </h2>
             <p className="text-sm text-ink-500 mb-5">
-              Reviewed by The Clean Sheet, with our verdict.
+              Analysed by The Clean Sheet, with our verdict.
             </p>
             <div className="grid sm:grid-cols-2 gap-3">
               {productsWithIngredient.map((p) => {
-                const tier = TIER_STYLES[p.tier];
                 return (
                   <Link
-                    key={`${p.brandSlug}-${p.productSlug}`}
-                    href={`/brands/${p.brandSlug}/${p.productSlug}`}
+                    key={p.productSlug}
+                    href={`/analysis/${p.productSlug}`}
                     className="border border-ink-100 hover:border-teal-200 rounded-xl p-4 flex items-center justify-between group transition-all hover:shadow-md"
                   >
                     <div className="min-w-0">
@@ -476,12 +491,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
                       </div>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-xs text-ink-400">{p.brandName}</span>
-                        <span
-                          className="text-xs font-medium px-2 py-0.5 rounded-full border"
-                          style={{ background: tier.bg, color: tier.fg, borderColor: tier.border }}
-                        >
-                          {tier.label}
-                        </span>
+                        <RatingDot marker={p.marker} size={11} />
                       </div>
                     </div>
                     <ArrowRight size={14} className="text-ink-300 group-hover:text-teal-500 transition-colors flex-shrink-0 ml-2" />

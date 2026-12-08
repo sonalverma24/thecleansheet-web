@@ -4,6 +4,10 @@ import "./globals.css";
 import SiteChrome from "@/components/layout/SiteChrome";
 import AnalyticsScripts from "@/components/layout/AnalyticsScripts";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import AcquisitionTracker from "@/components/AcquisitionTracker";
+import { Analytics } from "@vercel/analytics/next";
+import { SiteCopyProvider } from "@/components/site-copy/SiteCopy";
+import { getSiteCopy } from "@/lib/site-copy";
 
 /* Playfair Display, fallback for Cooper BT if browser hasn't loaded
    the self-hosted font yet (flash prevention). Cooper BT woff2 files
@@ -24,7 +28,7 @@ const geistMono = Geist_Mono({
 });
 
 /* viewport-fit=cover populates the CSS env(safe-area-inset-*) values so the
-   fixed bottom nav and floating bubble clear the iPhone home indicator and
+   floating bubble and tray clear the iPhone home indicator and
    notch. maximumScale is left unset so users can still pinch-zoom (a11y). */
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -41,8 +45,8 @@ export const metadata: Metadata = {
     "India's first science-backed clean beauty platform. AI-powered ingredient analysis, a certified product directory, and a searchable ingredient database. Know what's in your skincare.",
   keywords: [
     "clean beauty India", "ingredient safety checker", "cosmetic ingredient analysis",
-    "skincare product review India", "INCI ingredient checker", "clean beauty certification",
-    "is this product safe", "beauty product ingredients India", "Ask Clean",
+    "skincare product analysis India", "INCI ingredient checker", "clean beauty certification",
+    "is this product safe", "beauty product ingredients India",
     "The Clean Sheet", "skincare certification India", "clean beauty tool",
   ],
   authors: [{ name: "The Clean Sheet", url: "https://thecleansheet.in" }],
@@ -80,9 +84,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const siteCopy = await getSiteCopy();
   return (
     <html lang="en-IN" className={`${playfair.variable} ${geistMono.variable} h-full`}>
       <body className="min-h-screen flex flex-col antialiased">
@@ -142,12 +147,12 @@ export default function RootLayout({
                 },
                 {
                   "@type": "SoftwareApplication",
-                  name: "The Clean Sheet Product Review",
+                  name: "The Clean Sheet Product Analyser",
                   applicationCategory: "HealthApplication",
                   operatingSystem: "Web",
                   url: "https://thecleansheet.in/review",
                   description:
-                    "Paste any product name or URL to check every marketing claim against real evidence and the actual ingredient list, and get one clear Clean Sheet standing.",
+                    "Paste any product name or URL to check every marketing claim against real evidence and the actual ingredient list, and get one clear Clean Sheet rating.",
                   publisher: { "@id": "https://thecleansheet.in/#organization" },
                   offers: {
                     "@type": "Offer",
@@ -161,9 +166,13 @@ export default function RootLayout({
             }),
           }}
         />
+        <AcquisitionTracker />
         <AuthProvider>
-          <SiteChrome>{children}</SiteChrome>
+          <SiteCopyProvider initial={siteCopy}>
+            <SiteChrome>{children}</SiteChrome>
+          </SiteCopyProvider>
         </AuthProvider>
+        <Analytics />
       </body>
     </html>
   );

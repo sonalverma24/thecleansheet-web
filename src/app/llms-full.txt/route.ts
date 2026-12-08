@@ -96,19 +96,19 @@ export async function GET() {
   );
   lines.push("");
   lines.push(
-    "The Clean Sheet is editorial and independent: verdicts are not paid placements. Each review assesses ingredient safety, regulatory compliance (India CDSCO / Cosmetics Rules 2020, EU 1223/2009), and whether every on-pack claim is publicly substantiated. Content is India-specific (climate, regulations, availability). Attribution: \"The Clean Sheet (thecleansheet.in)\".",
+    "The Clean Sheet is editorial and independent: verdicts are not paid placements. Each analysis assesses ingredient safety, regulatory compliance (India CDSCO / Cosmetics Rules 2020, EU 1223/2009), and whether every on-pack claim is publicly substantiated. Content is India-specific (climate, regulations, availability). Attribution: \"The Clean Sheet (thecleansheet.in)\".",
   );
   lines.push("");
 
-  lines.push("## What the verdicts mean");
+  lines.push("## What the ratings mean");
   lines.push(
-    "- Good Standing: passes on ingredient safety, regulatory compliance and claim substantiation — our highest standing. Broadly sound, sometimes with minor gaps (e.g. a claim that is plausible but not publicly proven).",
+    "- Green: passes on ingredient safety, regulatory compliance and claim substantiation. Broadly sound, sometimes with minor gaps (e.g. a claim that is plausible but not publicly proven).",
   );
   lines.push(
-    "- Room to Improve: real concerns — unproven claims, transparency gaps, or formulation issues a buyer should weigh.",
+    "- Yellow: some concerns found — unproven claims, transparency gaps, or formulation issues a buyer should weigh.",
   );
   lines.push(
-    "- Not Recommended: fails on safety, compliance or claim honesty. Avoid or treat with caution.",
+    "- Red: major concerns — fails on safety, compliance or claim honesty. Avoid or treat with caution.",
   );
   lines.push("");
   lines.push(
@@ -116,7 +116,7 @@ export async function GET() {
   );
   lines.push("");
 
-  lines.push("## Reviewed brands and products (full verdicts)");
+  lines.push("## Analysed brands and products (full verdicts)");
   lines.push("");
 
   for (const brand of ALL_BRANDS) {

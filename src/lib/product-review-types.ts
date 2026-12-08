@@ -5,8 +5,6 @@
    the original 1–7 ladder.
 ──────────────────────────────────────────────────────────────── */
 
-import type { ProductPageCheck } from "@/lib/web-shopper-checks";
-
 export type ClaimType =
   | "functional" | "appearance" | "active" | "concern" | "time-bound"
   | "clinical" | "safety" | "free-from" | "emotional";
@@ -185,8 +183,18 @@ export interface InciEvidence {
   quote: string;
   retrievedAt: string;
   matchedTitle?: string;
-  /** True when the source reader cut the ingredient quote before the list ended. */
   quoteTruncated?: boolean;
+  /** Which kind of source the list was read from: INKEE Decoder, the brand's own page, a Nykaa product page, another retailer's product page (a last resort), or a list the owner typed in from the product's pack
+      (src/data/inci/owner-supplied.ts), where `quote` is the text as printed and `sourceUrl` is the brand page that shows the product. Absent on older analyses. */
+  origin?: "decoder" | "brand-page" | "nykaa" | "database" | "retailer" | "owner-supplied";
+  /** Other sources read for this product whose list differs from the one used (the most complete list is used), so the choice is visible. */
+  alternatives?: { source: string; origin: "decoder" | "brand-page" | "nykaa" | "database" | "retailer" | "owner-supplied"; count: number }[];
+  /** Set when the source page's title alone did not show it to be this product. "brand-catalogue": the brand's own catalogue did, and the product then carries the
+      brand's name for it. "retailer-titles": several retailers' titles for the product carry the words the Decoder page's name has and ours lacks (src/lib/brand-inci.ts). */
+  identity?: "brand-catalogue" | "retailer-titles";
+  /** Ingredients the source lists that were held back as not confirmed, and why (src/lib/list-doubts.ts): left out of `inciIngredients`, so no screen flags them.
+      Absent when nothing was held back, and on analyses made before 2026-12-01. */
+  unconfirmed?: { ingredient: string; reason: "entries-disagree" | "brand-says-free"; detail: string }[];
 }
 
 /** What the model searched and cited while producing a review (Google Search grounding).
@@ -200,6 +208,10 @@ export interface ResearchLog {
   sourceUris: string[];
   sourceTitles: string[];
   recordedAt: string;
+  /** Claims kept because the brand's own website names them, and claims dropped because only retailers, resellers or reviewers did (claim-source.ts).
+      Absent on an analysis made before 2026-11-02. */
+  claimsKept?: number;
+  claimsDropped?: number;
 }
 
 /** Which strategy resolved a product image, best-trust first. "manual" = an
@@ -207,6 +219,10 @@ export interface ResearchLog {
 export type ProductImageSource = "inci" | "page" | "amazon" | "nykaa" | "cse" | "search" | "manual";
 
 export interface ProductReview {
+  /** An admin's colour and wording overrides (admin-analysis-edits.ts). A re-run replaces the stored review, and these with it. */
+  adminEdits?: import("./admin-analysis-edits").AdminAnalysisEdits;
+  /** Server-authored shadow audit, never evidence supplied by the model. */
+  evidenceAudit?: { decision: import("./neurosymbolic/harness").Assurance; captures: import("./neurosymbolic/harness").Capture[] };
   type: "product-review";
   productName: string;
   brand: string;
@@ -251,6 +267,10 @@ export interface ProductReview {
   imageConfidence?: number | null;
   /** True when an admin pinned the image: a fresh re-review must not overwrite it. */
   imageLocked?: boolean;
+  /** Explicit URL analyzed, retained so an image retry can revisit its product page. */
+  productPageUrl?: string;
+  /** Last automatic image retry attempt; admin-triggered retries ignore this cooldown. */
+  imageRetryAt?: string;
   methodologyVersion?: string;
   reviewedAt?: string;
   /** Resolved INCI (ground truth used for grading), for display. */
@@ -263,12 +283,11 @@ export interface ProductReview {
   /** Where the ingredient list came from, the source text it was read from, and when.
       Absent on reviews stored before evidence capture (see review-verifier.ts). */
   inciEvidence?: InciEvidence;
+  /** Independent page checks from the explicit product URL; never affect outcome dots. */
+  productPageChecks?: import("@/lib/web-shopper-checks").ProductPageCheck[];
   /** The searches the model ran and the sources it cited for this review. Set by the
       engine from the grounding metadata, never authored by the model. Absent on older reviews. */
   researchLog?: ResearchLog;
-  /** Code-derived shopper checks from an explicitly captured product page. These
-      are separate from certification and never change the three-dot outcome. */
-  productPageChecks?: ProductPageCheck[];
   /** India-specific read (climate, price positioning, ASCI/CDSCO posture). */
   indiaContext?: string;
   /** Canonical product key for the review repository. */
@@ -294,14 +313,6 @@ export type ReviewTier =
   | "not-recommended"
   | "not-assessed";
 
-/** One pillar's graded score and threshold status, used by the Version X1 screen. */
-export interface PillarOutcome {
-  pillar: string;
-  score: number;
-  status: "well" | "middle" | "failing";
-  hardFail: boolean;
-}
-
 export interface DerivedVerdict {
   /** Kept for registry back-compat; derived from tier. */
   status: "approved" | "not_approved";
@@ -314,5 +325,19 @@ export interface DerivedVerdict {
   isDrug?: boolean;
   /** The drug active(s) that make it a medicine (e.g. Ketoconazole). */
   drugActives?: string[];
+  /** The four pillar results behind the standing. Present only when the pillar standing flag is on. */
   pillars?: PillarOutcome[];
+  /** Claim evidence as a percentage (0 to 100) of the code-capped claim-evidence points. Present only with
+      `pillars`. Surfaces that used the total out of 100 to describe evidence read this instead, because the
+      standing no longer follows the total. */
+  claimEvidencePct?: number;
+}
+
+/** One pillar's result: its graded score (0 to 100) and where it sits against the thresholds. */
+export interface PillarOutcome {
+  pillar: string;
+  score: number;
+  /** "well" at or above the well cutoff; "failing" only when below the floor with an adverse finding (or a hard failure); otherwise "middle". */
+  status: "well" | "middle" | "failing";
+  hardFail: boolean;
 }

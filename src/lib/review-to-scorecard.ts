@@ -5,25 +5,116 @@
    product-page format (ProductScorecardView). Pure mapping, no I/O.
 ──────────────────────────────────────────────────────────────── */
 
-import type { ProductReview, DerivedVerdict, ClaimAnalysis } from "@/lib/product-review-types";
-import type { ProductScorecard, Brand, ClaimsCheckItem, ScorePillar } from "@/data/brands/types";
+import { reconcileMissingIngredients } from "@/lib/review-ingredient-state";
+import { withoutUnsupportedFitLines } from "@/lib/fit-claims";
+import type { ProductReview, DerivedVerdict } from "@/lib/product-review-types";
+import type { ProductScorecard, Brand, ScorePillar } from "@/data/brands/types";
+import { claimVerdict } from "@/lib/claim-verdict";
 import { slugify } from "@/lib/verified-store";
 import { reviewInciList } from "@/lib/review-inci";
-import { enrichIngredients, keyActivesFrom, buildGlobalScreen } from "@/lib/inci-enrich";
-import type { GlobalScreen, IngredientEntry, KeyActive } from "@/data/brands/types";
+import { evidenceForReview } from "@/lib/review-verifier";
+import { ingredientSafety, lookupIngredient, rowLooksValid } from "@/lib/ingredient-db";
+import { enrichIngredients, keyActivesFrom } from "@/lib/inci-enrich";
+import { globalScreenFor } from "@/lib/global-screen";
+import { analysisWording } from "@/lib/analysis-wording";
+import { RETINOID_RE } from "@/lib/pregnancy-screen";
+import { isListReadWithoutQuote, isSourceBackedInci } from "@/lib/inci-source-backing";
+import { disputedTicksOf } from "@/lib/disputed-ticks";
+import type { GlobalScreen, IngredientEntry, KeyActive, PregnancyIngredientFlag, PregnancyScreen, VeganScreen } from "@/data/brands/types";
 
 const FRAGRANCE_RE = /^(parfum|fragrance|parfum\/fragrance|aroma)$/i;
 const DRYING_ALCOHOL_RE = /^alcohol( denat\.?)?$|^sd alcohol/i;
 
-function claimToCheckItem(c: ClaimAnalysis): ClaimsCheckItem {
-  const supported = c.riskLevel === "low";
-  const contradicted = c.riskLevel === "red-flag" || c.drugBoundaryRisk;
-  return {
-    claim: c.text.length > 90 ? c.text.slice(0, 90).replace(/\s+\S*$/, "") + "…" : c.text,
-    decision: contradicted ? "Not publicly supported" : supported ? "Publicly supported" : "Needs proof",
-    evidenceStatus: c.evidenceLevel >= 4 ? "Evidence visible" : c.evidenceLevel >= 2 ? "Mentioned only" : "Missing",
-    note: c.evidenceNote || "",
-  };
+// A claim's verdict lives in claim-verdict.ts, which the Claims evidence row reads too, so the claims listed and the row's colour come from one place.
+export { restsOnFormula } from "@/lib/claim-verdict";
+
+/** A source list can name the same ingredient more than once (the Yuderma tinted sunscreen's INKEE Decoder list, 2026-11-25). The ingredient
+    table already shows each name once; the screens must too, or the pregnancy chip and FAQ repeat a flag for every copy. First spelling wins. */
+function uniqueNames(names: string[]): string[] {
+  const seen = new Set<string>();
+  return names.filter((n) => {
+    const key = n.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function buildPregnancyScreen(review: ProductReview, ingredients: string[]): PregnancyScreen {
+  const evidence = evidenceForReview(review);
+  const anchoredFullList = isSourceBackedInci(review, ingredients);
+  const category = (review.category ?? "").toLowerCase();
+  const exposure: PregnancyScreen["exposure"] = /cleanser|face wash|body wash|shampoo|soap|rinse[- ]off|conditioner|hair mask/.test(category)
+    ? "rinse-off"
+    : /serum|treatment|toner|lotion|cream|sunscreen|moisturi[sz]er|leave[- ]on/.test(category) ? "leave-on" : "unknown";
+  if (!anchoredFullList) {
+    return { status: "not-screened", exposure, flags: [], unknownIngredients: ingredients, reason: "A complete, source-backed ingredient list is not available." };
+  }
+  const flags: PregnancyScreen["flags"] = [];
+  const unknownIngredients: string[] = [];
+  for (const ingredient of uniqueNames(ingredients)) {
+    const safety = ingredientSafety(ingredient);
+    const confidence = safety.confidence.toLowerCase();
+    const sourced = safety.valid && !!safety.source && (confidence === "high" || confidence === "medium");
+    const restriction = sourced ? safety.pregnancyRestriction : null;
+    if (sourced && restriction && !/^(?:no|none|not)\b/i.test(restriction)) {
+      flags.push({ ingredient, restriction, source: safety.source, confidence: confidence as "high" | "medium" });
+      continue;
+    }
+    const retinoid = retinoidFlag(ingredient);
+    if (retinoid) { flags.push(retinoid); continue; }
+    if (!sourced) unknownIngredients.push(ingredient);
+  }
+  return { status: "screened", exposure, sourceUrl: evidence.sourceUrl || undefined, flags, unknownIngredients };
+}
+
+/** The database holds no row for plain Retinol (or the acid and aldehyde forms), so without this a retinol serum would read "not checked" and show no flag.
+    A retinoid is flagged on the vitamin A row's own source and confidence; if that row is ever missing or unsourced, nothing is flagged on its authority. */
+function retinoidFlag(ingredient: string): PregnancyIngredientFlag | null {
+  if (!RETINOID_RE.test(ingredient.replace(/\([^)]*\)/g, " "))) return null;
+  const vitaminA = ingredientSafety("Retinyl Palmitate");
+  const confidence = vitaminA.confidence.toLowerCase();
+  if (!vitaminA.valid || !vitaminA.source || (confidence !== "high" && confidence !== "medium")) return null;
+  return { ingredient, restriction: "A retinoid; generally advised against during pregnancy.", source: vitaminA.source, confidence: confidence as "high" | "medium" };
+}
+
+/** Origin text that names an animal source anywhere in it: the word "animal" ("Animal (honeybee)", "Synthetic / Animal-derived") or a named animal material.
+    "Milk thistle" is a plant, so "milk" does not count when it is followed by "thistle". */
+const ANIMAL_ROUTE_RE = /\banimal\b|shellfish|dairy|milk(?! thistle)|whey|beeswax|lanolin|carmine|shellac|silk|collagen|keratin|snail|fish|crustacean/;
+/** A route by which the same ingredient is also made without an animal: its origin depends on the supplier. */
+const OTHER_ROUTE_RE = /\b(?:plant|botanical|vegetable|synthetic|microbial|ferment(?:ation)?|biotech\w*|yeast|mineral|inorganic)\b/;
+
+/** The screen sorts every named ingredient into one of four places. Owner decision, 2026-11-01: "unless explicitly mentioned it's animal ingredient and verified, we shall never
+    show this under a pill ... it can go under gaps - to show whether it is animal or plant derived."
+      animalIngredients   the only ones drawn as a cross: the reference row is high-confidence, sourced, names an animal source and no other route, and its vegan column is not "Yes";
+      originToConfirm     may be animal and may not: the row names an animal route beside a plant, synthetic or biotech one ("Animal (lanolin) / Biotechnological" for Cholesterol),
+                          or names one at lower confidence, or its own vegan column is not a plain "Yes" ("No", "Depends on source", "Yes, if ..."). No chip, no tick: it is listed under Gaps;
+      resolved            a sourced, high-confidence non-animal origin and a vegan "Yes": counts toward the tick, listed nowhere;
+      unknownIngredients  no usable row, or nothing in it that raises the question: not drawn and not listed as a gap (the reference-coverage gap already says so). */
+export function buildVeganScreen(ingredients: string[], reliableList: boolean): VeganScreen {
+  if (!reliableList) return { status: "unknown", animalIngredients: [], originToConfirm: [], unknownIngredients: ingredients, sources: [] };
+  const animalIngredients: string[] = [];
+  const originToConfirm: string[] = [];
+  const unknownIngredients: string[] = [];
+  const sources: VeganScreen["sources"] = [];
+  for (const name of uniqueNames(ingredients)) {
+    const row = lookupIngredient(name);
+    if (!row || !rowLooksValid(row) || !row.Source_Reference.trim()) {
+      unknownIngredients.push(name);
+      continue;
+    }
+    const high = /^high$/i.test(row.Data_Confidence ?? "");
+    if (high) sources.push({ ingredient: name, source: row.Source_Reference });
+    const origin = row.Ingredient_Origin.toLowerCase();
+    const vegan = row.Vegan.trim();
+    const animalRoute = ANIMAL_ROUTE_RE.test(origin);
+    if (high && animalRoute && !OTHER_ROUTE_RE.test(origin) && !/^yes$/i.test(vegan)) { animalIngredients.push(name); continue; }
+    if (animalRoute || (vegan !== "" && !/^yes$/i.test(vegan))) { originToConfirm.push(name); continue; }
+    const nonAnimal = /\b(?:plant|botanical|vegetable|synthetic|microbial|ferment(?:ation)?|mineral|inorganic)\b/.test(origin);
+    if (!high || !nonAnimal || !/^yes$/i.test(vegan)) unknownIngredients.push(name);
+  }
+  const status = animalIngredients.length ? "conflict" : unknownIngredients.length || originToConfirm.length || !ingredients.length ? "unknown" : "screened";
+  return { status, animalIngredients, originToConfirm, unknownIngredients, sources };
 }
 
 function guessProductType(category: string): ProductScorecard["productType"] {
@@ -111,19 +202,14 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
 
   // Badges drive "At a glance" + proof fallbacks in the shared view.
   const pass_badges: string[] = [];
-  const lowClaims = claims.filter((c) => c.riskLevel === "low").map((c) => c.text.toLowerCase());
-  const hasLow = (kw: RegExp) => lowClaims.some((t) => kw.test(t));
-  if (hasLow(/fragrance[- ]?free/)) pass_badges.push("Fragrance-Free");
-  if (hasLow(/non[- ]?comedogenic/)) pass_badges.push("Non-Comedogenic");
-  if (hasLow(/dermatolog/)) pass_badges.push("Dermatologist Tested");
-  if (hasLow(/vegan/)) pass_badges.push("Vegan");
-  if (hasLow(/essential oil/)) pass_badges.push("No Essential Oils");
+  // Brand claim text alone does not create verification badges or positive ticks.
 
   const warn_badges: string[] = [...(review.formulaLogic?.irritancyConcerns ?? [])];
   const inci = reviewInciList(review);
   if (inci.some((i) => FRAGRANCE_RE.test(i.trim()))) warn_badges.push("Fragrance present (parfum)");
 
   // The 7 review dimensions as pillars (dots + label only in the view - no numerics shown).
+  review = withoutUnsupportedFitLines(reconcileMissingIngredients(review));
   const s = review.scores;
   const pillars: ScorePillar[] = [
     { name: "Public Claim Support", score: s.claimEvidence, max: 20, note: `Strongest public evidence: level ${review.claimSummary?.highestEvidenceLevel ?? 1} of 7. ${review.verdict?.bestThing ?? ""}` },
@@ -157,30 +243,21 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
       ? review.keyActivesRead.map((k) => ({ name: k.name, function: k.function, concentrationConfidence: k.concentrationConfidence }))
       : keyActivesFrom(inci);
 
-  const rs = review.regulatoryScreen;
-  // A regulatory screen the model authored WITHOUT an INCI is filled with "not
-  // applicable due to missing INCI" placeholders. Now that we've recovered the
-  // ingredient list (INCIDecoder → brand page → reads), rebuild that screen from
-  // the ingredient database instead of serving the stale "missing INCI" rows.
-  const rsStale =
-    !rs ||
-    Object.values(rs).some((v) => /missing inci|no inci\b|inci (?:not|un)available|not available.*inci/i.test(String(v)));
-  const globalScreen: GlobalScreen | undefined =
-    rs && !rsStale
-      ? {
-          eu_1223_2009: rs.eu_1223_2009, india_cr_2020: rs.india_cr_2020, us_fda_21cfr: rs.us_fda_21cfr,
-          korea_mfds: rs.korea_mfds, health_canada_hotlist: rs.health_canada_hotlist, canada_nhpid: rs.canada_nhpid,
-          tga_australia: rs.tga_australia, aicis_australia: rs.aicis_australia, echa_svhc: rs.echa_svhc, iarc: rs.iarc,
-        }
-      : inci.length >= 3
-        ? buildGlobalScreen(inci)
-        : rs
-          ? {
-              eu_1223_2009: rs.eu_1223_2009, india_cr_2020: rs.india_cr_2020, us_fda_21cfr: rs.us_fda_21cfr,
-              korea_mfds: rs.korea_mfds, health_canada_hotlist: rs.health_canada_hotlist, canada_nhpid: rs.canada_nhpid,
-              tga_australia: rs.tga_australia, aicis_australia: rs.aicis_australia, echa_svhc: rs.echa_svhc, iarc: rs.iarc,
-            }
-          : undefined;
+  // The displayed 10-authority screen: the model's, or rebuilt from the ingredient database when it was
+  // written without a list. One shared definition (src/lib/global-screen.ts).
+  const globalScreen: GlobalScreen | undefined = globalScreenFor(review, inci);
+  const inciEvidence = evidenceForReview(review);
+  const completeInci = isSourceBackedInci(review, inci);
+  // A list with no captured quote is not partial: it was read in full, and only the source quote is missing.
+  const completeInciStatus = !completeInci ? (isListReadWithoutQuote(review, inci) ? "List read, source quote not captured" as const : inci.length ? "Partial" as const : "Missing" as const) : inciEvidence.captureTrust === 4
+    ? "Full INCI on brand PDP" as const
+    : inciEvidence.captureTrust === 3
+      ? "Full INCI in reference database" as const
+      : "Marketplace only" as const;
+  const pregnancyScreen = buildPregnancyScreen(review, inci);
+  const veganScreen = buildVeganScreen(inci, completeInci);
+  // A tick the analysis's own text disputes is never drawn (src/lib/disputed-ticks.ts).
+  const disputedTicks = disputedTicksOf(review);
 
   const product: ProductScorecard = {
     productName: review.productName,
@@ -192,6 +269,7 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
     concern: review.category ?? "",
     summary: review.verdict?.cleanSheetTakeaway ?? "",
     score: s.total,
+    ...(typeof verdict.claimEvidencePct === "number" ? { claimEvidencePct: verdict.claimEvidencePct } : {}),
     scoreLabel: verdict.tier === "approved" ? "Excellent" : verdict.tier === "mostly-clean" ? "Good" : verdict.tier === "not-recommended" ? "Concern" : "Fair",
     targetUser: review.targetUser ?? "",
     image: review.imageUrl ?? "",
@@ -199,9 +277,14 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
     keyActives,
     ingredients,
     globalScreen,
-    claimsCheck: claims.slice(0, 10).map(claimToCheckItem),
+    inciCompleteness: { status: completeInciStatus, flags: [] },
+    ...(review.inciEvidence?.unconfirmed?.length ? { unconfirmedIngredients: review.inciEvidence.unconfirmed.map((d) => ({ name: d.ingredient, detail: d.detail })) } : {}),
+    pregnancyScreen,
+    veganScreen,
+    ...(disputedTicks.length ? { disputedTicks } : {}),
+    claimsCheck: claims.slice(0, 10).map((claim) => claimVerdict(claim, review, inci)),
     missingProof,
-    cleanSheetNote: review.cleanSheetNote,
+    cleanSheetNote: review.cleanSheetNote ? analysisWording(review.cleanSheetNote) : review.cleanSheetNote,
     pass_badges,
     warn_badges,
     info_badges: [],
@@ -224,6 +307,7 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
         claim: c.text.length > 110 ? c.text.slice(0, 110).replace(/\s+\S*$/, "") + "…" : c.text,
         note: c.drugBoundaryNote || c.asciNote || c.evidenceNote || "",
       })),
+    productPageChecks: review.productPageChecks?.slice(0, 8),
   };
 
   const brand: Brand = {

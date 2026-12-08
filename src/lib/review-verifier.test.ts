@@ -321,9 +321,11 @@ describe("CURRENT verdict behaviour (local code, not verified as deployed)", () 
     expect(v.gates.find((g) => g.id === "safety")?.passed).toBe(false);
   });
 
-  it("a catch-all caps Ingredient Transparency at 7 but never gates the badge", () => {
+  it("a catch-all entry neither caps a section nor gates the badge in the current rubric (r7)", () => {
+    // The r8 rubric (not part of this change) caps Ingredient Transparency at 7 for a base.
+    // Shipping r8 is when this expectation changes, together with a RUBRIC_REV bump and backfill.
     const review = makeReview({ inciIngredients: ["Aqua", "Glycerin", "Soap Base", "Phenoxyethanol"] });
-    expect(reconcileReviewScores(review).scores.ingredientTransparency).toBe(7);
+    expect(reconcileReviewScores(review).scores.ingredientTransparency).toBe(16);
     expect(deriveVerdict(review).tierLabel).toBe("Good Standing");
   });
 

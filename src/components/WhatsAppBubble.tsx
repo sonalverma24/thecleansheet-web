@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-const WA_LINK = "https://chat.whatsapp.com/BUvEDcUj9Dh14dwSVRVvu4";
+import { WHATSAPP_COMMUNITY_URL as WA_LINK } from "@/lib/site-links";
 
 export default function WhatsAppBubble() {
   const [expanded, setExpanded] = useState(false);
@@ -31,7 +30,7 @@ export default function WhatsAppBubble() {
 
   return (
     <div
-      className={`fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-2 transition-all duration-300 ${
+      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-2 transition-all duration-300 ${
         hidden ? "translate-y-24 opacity-0 pointer-events-none sm:translate-y-0 sm:opacity-100 sm:pointer-events-auto" : ""
       }`}
       style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}

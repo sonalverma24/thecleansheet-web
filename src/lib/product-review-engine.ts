@@ -6,34 +6,46 @@
    claim evidence, formula overreach). The LLM researches; code decides.
 ──────────────────────────────────────────────────────────────── */
 
+import { createHash } from "node:crypto";
+import { stripCiteTags } from "@/lib/strip-cite-tags";
+import { reconcileMissingIngredients } from "@/lib/review-ingredient-state";
+import { unwrapAdRedirect } from "@/lib/retailer-pages";
+import { citesAcceptedSource, withBrandWebsiteClaimsOnly } from "@/lib/claim-source";
+import { brandSaysFree, entriesDisagree, freeFromSubjects, isThirdPartyOrigin, mergeDoubts, withoutDoubted, type ListDoubt } from "@/lib/list-doubts";
+import { evaluateEvidence, validateProposal, type Capture } from "@/lib/neurosymbolic/harness";
 import { PRODUCT_REVIEW_SYSTEM_PROMPT } from "@/lib/product-review-context";
 import { generateResilientWithMeta, researchLogFrom, type GroundingRecord } from "@/lib/gemini";
-import { resolveProductImage, searchProductImage, findProductImageKeyless, isLiveImage } from "@/lib/product-image";
+import { findProductReviewImage, isLiveImage } from "@/lib/product-image";
 import { resolveINCI, inciGroundTruthBlock } from "@/lib/inci-fetch";
 import type { INCIResult } from "@/lib/inci-fetch";
 import { fetchPageMarkdown, titleFromMarkdown, productBodyExcerpt, evidenceLinksFromMarkdown } from "@/lib/scrape";
 import { imageEvidenceBlock } from "@/lib/evidence-images";
-import { fetchInciFromProductPage } from "@/lib/inci-from-page";
+import { brandsOwnName, defaultBrandInciDeps, findBrandInci, recordCandidates, withKnownCandidates } from "@/lib/brand-inci";
+import { findOwnerSupplied } from "@/lib/owner-supplied-inci";
+import type { InciAlternative } from "@/lib/inci-from-page";
 import { reviewInciList, isListableReview } from "@/lib/review-inci";
-import { applyCatchAllDisclosure, catchAllCeiling, findCatchAllIngredients } from "@/lib/inci-catchall";
 import { upsertVerifiedProduct, slugify, canonicalizeBrand, brandNameVariants } from "@/lib/verified-store";
-import { entryMatchesBrand, isSameProduct, sanitizeInciList, titleIdentifiesProduct } from "@/lib/product-identity";
+import { isSameProduct, titleIdentifiesProduct, IDENTITY_PLACEHOLDER } from "@/lib/product-identity";
+import { looksLikeInciList } from "@/lib/inci-paste";
+import { getBrandCatalogue, knownBrandNames, suggestionsFor, type BrandCatalogue } from "@/lib/analysed-catalogue";
+import { brandTyped, namesStoredProduct, queryNamesNoProduct, resultNamesNoProduct, type NeedsProductResult, type NoSpecificProduct } from "@/lib/specific-product";
 import { evidenceForReview, isAnchored, makeInciEvidence } from "@/lib/review-verifier";
 import { buildProductPageChecks } from "@/lib/web-shopper-checks";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveConcepts, inciContainsConcept } from "@/lib/ingredient-intel";
 import { bannedIngredientsInInci, endocrineFlaggedInInci } from "@/lib/ingredient-db";
+import { productScopeOf } from "@/lib/product-scope";
+import { unratedInputOf, unratedKindOf, type UnratedKind } from "@/lib/unrated-kind";
+import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
+import { pillarStanding } from "@/lib/pillar-standing";
 import { addDiscoveredNames } from "@/lib/ingredient-directory";
 import { findTaxonomyMatch, getTaxonomyItem, PRODUCT_TYPES, CONCERNS } from "@/data/taxonomy";
-import { revalidatePath } from "next/cache";
-import type { ProductReview, DerivedVerdict, ReviewGate, ProductReviewScores, ClaimAnalysis, ProductImageSource } from "@/lib/product-review-types";
-import type { ProductPageCheck } from "@/lib/web-shopper-checks";
+import { refreshAfterNewAnalysis } from "@/lib/site-refresh";
+import type { ProductReview, DerivedVerdict, ReviewGate, ProductReviewScores, ClaimAnalysis, ProductImageSource, PillarOutcome } from "@/lib/product-review-types";
 
 export const REVIEW_METHODOLOGY_VERSION = "TCS v3.0";
 
 const isURL = (t: string) => /^https?:\/\//i.test(t.trim());
-
-const IDENTITY_PLACEHOLDER = /\b(?:unknown product|product not identified|could not be identified|unable to identify|not identified from|page not found|not found|service unavailable|temporarily unavailable|product unavailable|not available|n\s*\/\s*a)\b|\b404\b/i;
 
 const SKIP_URL_SEGMENTS = new Set([
   "collections", "products", "pages", "categories", "category",
@@ -63,18 +75,6 @@ function hasDescriptiveProductPath(url: string): boolean {
   const hint = productNameHintFromURL(url);
   if (identityPlaceholder(hint)) return false;
   return (hint.toLowerCase().match(/[a-z]{2,}/g) ?? []).length >= 2;
-}
-
-/* A bare INCI paste (an ingredient list on its own) identifies no product: it
-   carries a formula but no brand or product name. Reviews of such scans are shown
-   to the user but never added to the public directory - the directory is for
-   identified products only. Heuristic: not a URL, and five or more comma / newline
-   / semicolon-separated tokens. A typed product name ("Cetaphil Gentle Skin
-   Cleanser") has none; a real ingredient list always does. */
-function looksLikeInciList(t: string): boolean {
-  if (isURL(t)) return false;
-  const parts = t.split(/[,\n;]+/).map((s) => s.trim()).filter(Boolean);
-  return parts.length >= 5;
 }
 
 /** Tolerant JSON extraction · handles a stray prose preamble or code fence. */
@@ -155,7 +155,7 @@ function isIngredientClaim(t: string): boolean {
    the review "not assessed as a cosmetic" rather than condemning it for claims it
    is actually licensed to make. Salicylic acid, niacinamide, zinc pyrithione,
    piroctone olamine, climbazole and the like are cosmetic actives and are NOT on
-   this list. */
+   this list. No entry is concentration-gated today; `minConcentration` is kept for the day one is. */
 const LICENSED_DRUG_ACTIVES: { re: RegExp; name: string; minConcentration?: number }[] = [
   { re: /ketoconazole/i, name: "Ketoconazole" },
   { re: /\bminoxidil\b/i, name: "Minoxidil" },
@@ -171,13 +171,9 @@ const LICENSED_DRUG_ACTIVES: { re: RegExp; name: string; minConcentration?: numb
   { re: /\bterbinafine\b/i, name: "Terbinafine" },
   { re: /\bfluconazole\b/i, name: "Fluconazole" },
   { re: /\bpermethrin\b/i, name: "Permethrin" },
-  // Azelaic acid is dual-use: at ~10% and below it is a widely sold cosmetic
-  // brightening/exfoliating serum active (Minimalist, Dot & Key, The Ordinary -
-  // see the Hyphen/Foxtale entries where it sits undisclosed/low-dose as a
-  // supporting active). At 15%+ it is the clinically studied prescription
-  // strength sold in India as a Schedule-H drug (Finacea 15%, Aziderm/Azelex
-  // 20%). Gate on concentration so it isn't a blanket drug flag.
-  { re: /azelaic\s+acid/i, name: "Azelaic acid", minConcentration: 15 },
+  // Azelaic acid is not here, at any strength: it is dual-use, and a product is a prescription
+  // drug only when it says so itself (a prescription notice, src/lib/drug-signals.ts), never
+  // because of an ingredient and a percentage.
 ];
 
 /** Best-effort concentration (%) for a given active, read from the product
@@ -396,19 +392,16 @@ export interface ReconciledScores {
     When `opts.evidenceCeiling` is given (from evidenceCeiling(claimMap)),
     claimEvidence is additionally capped to what the structured evidence supports
     before the total is summed - so the reward and the total both reflect the real
-    evidence, not the model's asserted number. `opts.disclosureCeiling` (from
-    catchAllCeiling) does the same for ingredientTransparency, so an unnamed
-    "Soap Base" or "Herbal Blend" in the INCI cannot score as a fully disclosed list. */
+    evidence, not the model's asserted number. */
 export function reconcileScores(
   raw: Partial<ProductReviewScores> | undefined,
-  opts?: { evidenceCeiling?: number; disclosureCeiling?: number },
+  opts?: { evidenceCeiling?: number },
 ): ReconciledScores {
   const priceFairness = clampSection(raw?.priceFairness, SECTION_MAX.priceFairness);
   const claimClarity = clampSection(raw?.claimClarity, SECTION_MAX.claimClarity);
   let claimEvidence = clampSection(raw?.claimEvidence, SECTION_MAX.claimEvidence);
   if (typeof opts?.evidenceCeiling === "number") claimEvidence = Math.min(claimEvidence, opts.evidenceCeiling);
-  let ingredientTransparency = clampSection(raw?.ingredientTransparency, SECTION_MAX.ingredientTransparency);
-  if (typeof opts?.disclosureCeiling === "number") ingredientTransparency = Math.min(ingredientTransparency, opts.disclosureCeiling);
+  const ingredientTransparency = clampSection(raw?.ingredientTransparency, SECTION_MAX.ingredientTransparency);
   const formulaLogic = clampSection(raw?.formulaLogic, SECTION_MAX.formulaLogic);
   const consumerSuitability = clampSection(raw?.consumerSuitability, SECTION_MAX.consumerSuitability);
   const platformConsistency = clampSection(raw?.platformConsistency, SECTION_MAX.platformConsistency);
@@ -435,15 +428,9 @@ export function reconcileScores(
 /** reconcileScores for a whole review: applies the code arithmetic AND the
     evidence ceiling derived from the review's own claimMap. This is the form the
     engine uses everywhere a full review is in hand; call reconcileScores directly
-    only when the claimMap is genuinely unavailable. The disclosure ceiling comes
-    from the review's own INCI, so it holds for stored rows with no re-research. */
-export function reconcileReviewScores(
-  review: Pick<ProductReview, "scores" | "claimMap"> & Partial<Pick<ProductReview, "inciIngredients" | "ingredientReads">>,
-): ReconciledScores {
-  return reconcileScores(review.scores, {
-    evidenceCeiling: evidenceCeiling(review.claimMap),
-    disclosureCeiling: catchAllCeiling(findCatchAllIngredients(reviewInciList(review))),
-  });
+    only when the claimMap is genuinely unavailable. */
+export function reconcileReviewScores(review: Pick<ProductReview, "scores" | "claimMap">): ReconciledScores {
+  return reconcileScores(review.scores, { evidenceCeiling: evidenceCeiling(review.claimMap) });
 }
 
 export function deriveVerdict(r: ProductReview): DerivedVerdict {
@@ -546,7 +533,8 @@ export function deriveVerdict(r: ProductReview): DerivedVerdict {
   // concentration-restricted) can never carry a Clean Sheet approval. This is
   // the one place ingredient safety reaches the stamp, so the badge and the
   // safety screen can no longer contradict each other.
-  const banned = bannedIngredientsInInci(inci);
+  // A ban that names a kind of product (Polyethylene: "banned in rinse-off products") counts only for that kind (src/lib/product-scope.ts).
+  const banned = bannedIngredientsInInci(inci, productScopeOf(r.productName, r.category ?? ""));
   const hasBannedIngredient = banned.length > 0;
 
   // Endocrine-activity flag: legal-but-flagged (e.g. certain chemical UV
@@ -639,7 +627,7 @@ export function deriveVerdict(r: ProductReview): DerivedVerdict {
        claims-overreach flag, not a condemnation. Missing proof is never
        "not-recommended". */
   const claimsHoldUp = evidencePts >= CLAIM_EVIDENCE_BAR;
-  const cosmeticTier: DerivedVerdict["tier"] =
+  const legacyCosmeticTier: DerivedVerdict["tier"] =
     (contradictionFlags > 0 || fairnessFlags > 0 || hasBannedIngredient)
       ? "not-recommended"
       : boundaryFlags > 0
@@ -649,6 +637,32 @@ export function deriveVerdict(r: ProductReview): DerivedVerdict {
           : total >= 65
             ? "mostly-clean"
             : "can-do-better";
+
+  /* Pillar standing (flag ANALYSER_PILLAR_STANDING, off by default). With the flag off, `legacyCosmeticTier`
+     above is used exactly as before. With it on, the standing follows the four pillars (src/lib/pillar-standing.ts,
+     STAMPS.md); the hard flags, the drug detection and the drug-boundary cap decided above still apply. Good
+     Standing keeps its internal split: `approved` only when the old strict bar also holds, so the headline
+     "Claims hold up to the evidence" and pitch-stamp eligibility are unchanged. */
+  let pillars: PillarOutcome[] | undefined;
+  let pillarReason: string | null = null;
+  let cosmeticTier: DerivedVerdict["tier"] = legacyCosmeticTier;
+  if (isFlagOn(ANALYSER_FLAGS.pillarStanding)) {
+    const hardOverride = contradictionFlags > 0 || fairnessFlags > 0 || hasBannedIngredient;
+    const result = pillarStanding({
+      review: r,
+      inci,
+      bannedCount: banned.length,
+      claimsOutcome: contradictionFlags > 0 || fairnessFlags > 0 ? "hard" : boundaryFlags > 0 ? "boundary" : "none",
+      hardOverride,
+      boundaryOnly: !hardOverride && boundaryFlags > 0,
+    });
+    pillars = result.pillars;
+    pillarReason = result.reason;
+    const strictBar = hardFlags === 0 && total >= APPROVAL_BAR && claimsHoldUp && safetyVerifiable && !hasEndocrineFlag;
+    cosmeticTier = result.standing === "Good Standing" ? (strictBar ? "approved" : "mostly-clean")
+      : result.standing === "Not Recommended" ? "not-recommended"
+      : "can-do-better";
+  }
 
   const tier: DerivedVerdict["tier"] = isDrug ? "not-assessed" : cosmeticTier;
 
@@ -666,7 +680,9 @@ export function deriveVerdict(r: ProductReview): DerivedVerdict {
       ? `Contains an ingredient prohibited in cosmetics${banned[0] ? ` (${banned[0].name})` : ""}.`
       : tier === "not-recommended" && fairnessFlags > 0 && contradictionFlags === 0
         ? "Makes a skin-whitening or fairness claim, a category India (ASCI) treats as misleading and harmful."
-        : tier === "mostly-clean" && hasEndocrineFlag && total >= APPROVAL_BAR
+        : tier === "not-recommended" && pillarReason
+          ? pillarReason
+          : tier === "mostly-clean" && hasEndocrineFlag && total >= APPROVAL_BAR
           ? `A well-made, transparent product, but it contains an ingredient flagged for endocrine activity${endocrineFlagged[0] ? ` (${endocrineFlagged[0].name})` : ""} - legal at its permitted concentration, which keeps it from meeting our strictest bar even though it still earns Good Standing.`
           : TIER_META[tier].headline;
 
@@ -676,8 +692,11 @@ export function deriveVerdict(r: ProductReview): DerivedVerdict {
     tierLabel: TIER_META[tier].label,
     headline,
     gates,
-    standard: `${REVIEW_METHODOLOGY_VERSION} · safety · claims · evidence · formula`,
+    standard: pillars
+      ? `${REVIEW_METHODOLOGY_VERSION} · four pillars · safety · irritation · transparency · compliance`
+      : `${REVIEW_METHODOLOGY_VERSION} · safety · claims · evidence · formula`,
     ...(isDrug ? { isDrug, drugActives } : {}),
+    ...(pillars ? { pillars, claimEvidencePct: Math.round((evidencePts / 20) * 100) } : {}),
   };
 }
 
@@ -685,7 +704,12 @@ export function deriveVerdict(r: ProductReview): DerivedVerdict {
 export type ProductReviewResult =
   | { type: "product-review"; review: ProductReview; verdict: DerivedVerdict }
   | { type: "disambiguation"; query: string; options: { name: string }[] }
+  /** A nutraceutical or a prescription drug: not a cosmetic, so there is no review. Never stored, never listed (see unrated-kind.ts). */
+  | { type: "unrated"; kind: UnratedKind; productName: string; brand: string }
+  /** A URL that did not establish which product it is (an error page, a bare store link). Never stored, never listed. */
   | { type: "unidentified" }
+  /** A search that is only a brand, or a kind of product ("Cetaphil", "Sunscreen"): the person is asked which product. Nothing is analysed, stored or listed (see specific-product.ts). */
+  | NeedsProductResult
   | { type: "out_of_scope" }
   | { type: "error" };
 
@@ -701,82 +725,149 @@ export type ProductReviewResult =
    invalidateReviewCache for an immediate refresh. */
 const REVIEW_CACHE = new Map<string, { result: ProductReviewResult; at: number }>();
 const REVIEW_CACHE_TTL_MS = 5 * 60 * 1000; // 5 min, matches the page's ISR revalidate
+
+/* Analyses that are returned but never saved (a pasted ingredient list; a result the model could only title with a
+   placeholder) are remembered here for the same five minutes, so the same paste is instant. They are deliberately NOT in
+   REVIEW_CACHE. That map is what getStored() reads, and getStored() backs the /analysis page, the de-dupe passes and
+   retryStoredReviewImage(), which writes whatever it is given into product_reviews. The name the model chose for a pasted
+   list is not a product's address: kept under it, the first person's analysis could be served to a second paste, or saved
+   by a later typed query. This map is keyed on the text the person pasted, and only runProductReview reads it, so an
+   unsaved analysis cannot be reached by any product slug. */
+const UNSAVED_CACHE = new Map<string, { result: ProductReviewResult; at: number }>();
+const UNSAVED_CACHE_MAX = 50; // the key is whatever a visitor pastes, so the map is bounded; the oldest entry goes first
+const unsavedKey = (q: string): string => createHash("sha256").update(q.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim()).digest("hex");
+
+function getUnsaved(q: string): ProductReviewResult | null {
+  const hit = UNSAVED_CACHE.get(unsavedKey(q));
+  return hit && Date.now() - hit.at < REVIEW_CACHE_TTL_MS ? hit.result : null;
+}
+
+function rememberUnsaved(q: string, result: ProductReviewResult): void {
+  const now = Date.now();
+  for (const [key, entry] of UNSAVED_CACHE) if (now - entry.at >= REVIEW_CACHE_TTL_MS) UNSAVED_CACHE.delete(key);
+  const key = unsavedKey(q);
+  UNSAVED_CACHE.delete(key); // re-insert so the map stays in order of when each entry was made
+  while (UNSAVED_CACHE.size >= UNSAVED_CACHE_MAX) UNSAVED_CACHE.delete(UNSAVED_CACHE.keys().next().value as string);
+  UNSAVED_CACHE.set(key, { result, at: now });
+}
+
 /* Bump when the rubric/verdict logic changes so stale stored reviews are not served. */
-export const RUBRIC_REV = "r8"; // r8: unnamed catch-all INCI entries ("Soap Base", blends, QS, generic terms) cap ingredientTransparency (7 for a base or 3+, 12 otherwise); r7: total code-summed from sections + claimEvidence capped to the finished-product evidence actually in claimMap + approval requires a retrieved INCI; r6: 4-tier stamp rename + code-verified hard-flag guardrails
+export const RUBRIC_REV = "r7"; // r7: total code-summed from sections + claimEvidence capped to the finished-product evidence actually in claimMap + approval requires a retrieved INCI; r6: 4-tier stamp rename + code-verified hard-flag guardrails
+/** Revisions a stored review may carry and still be served. A row is served when its `rubric_rev` is in
+    this list, not only when it equals the current RUBRIC_REV, so a revision change can be deployed first
+    and the rows re-stamped by `scripts/backfill-reviews.mts` afterwards without hiding any review in
+    between. Today it holds only the current revision, so nothing changes. */
+export const PILLAR_RUBRIC_REV = "r9"; // r9: standing from the four pillars (well 70, floor 50), see STAMPS.md
+export const ACCEPTED_RUBRIC_REVS: readonly string[] = [RUBRIC_REV, PILLAR_RUBRIC_REV];
+/** The revision to stamp on a row written now. It records which standing rule is in force: with the pillar
+    standing flag off a row is stamped exactly as before; with it on, r9. Both are served. */
+export const activeRubricRev = (): string => (isFlagOn(ANALYSER_FLAGS.pillarStanding) ? PILLAR_RUBRIC_REV : RUBRIC_REV);
+export const isAcceptedRubricRev = (rev: unknown): boolean => typeof rev === "string" && ACCEPTED_RUBRIC_REVS.includes(rev);
 
-/* TEMPORARY (r8 rollout): reads also accept the previous rev, so the r8 deploy and
-   scripts/backfill-reviews.mts can run in either order with no outage. Writes still
-   stamp RUBRIC_REV only. Verdicts and totals are re-derived on every serve, so an
-   r7 row reads correctly under r8 rules. Once every row is r8, drop "r7" here. */
-export const ACCEPTED_RUBRIC_REVS: readonly string[] = [RUBRIC_REV, "r7"];
+import { RETRACTED_SLUGS } from "@/lib/retracted-slugs";
+export { RETRACTED_SLUGS }; // the list itself is in retracted-slugs.ts
 
-interface CapturedProductPage {
-  text: string;
-  title: string;
-  sourceUrl: string;
-  capturedAt: string;
-  completeCapture: boolean;
+/** The "unrated" answer for a review that turns out to be a nutraceutical or a prescription drug, or null for a cosmetic. */
+function unratedResultOf(
+  review: Pick<ProductReview, "productName" | "brand" | "category" | "priceAcrossPlatforms">,
+  /** While a new analysis runs, what the product page and its label artwork say. A stored review keeps neither. */
+  read?: { pageText?: string; labelText?: string },
+): Extract<ProductReviewResult, { type: "unrated" }> | null {
+  const kind = unratedKindOf({ ...unratedInputOf(review), ...read });
+  return kind ? { type: "unrated", kind, productName: review.productName, brand: review.brand ?? "" } : null;
 }
 
-/** Attach source-backed page checks without changing scores, the verdict, or its three-dot display. */
-function applyProductPageChecks(review: ProductReview, page: CapturedProductPage | null): ProductPageCheck[] | null {
-  if (!page?.title || !titleIdentifiesProduct(page.title, review.brand, review.productName)) return null;
-  const listEvidence = evidenceForReview(review);
-  const ingredients = reviewInciList(review);
-  const reliableIngredientList = ingredients.length >= 3 && review.inciEvidence?.quoteTruncated !== true && listEvidence.captureTrust >= 3 && isAnchored(listEvidence);
-  const checks = buildProductPageChecks({
-    pageText: `${page.title}\n${page.text}`,
-    pageTitle: page.title,
-    productCategory: review.category ?? "",
-    sourceUrl: page.sourceUrl,
-    capturedAt: page.capturedAt,
-    completeCapture: page.completeCapture,
-    ingredients,
-    reliableIngredientList,
-  });
-  if (checks.length) review.productPageChecks = checks;
-  else delete review.productPageChecks;
-  return checks;
+/** A stored result as the API serves it: "unrated" when it is a nutraceutical or a prescription drug, else as stored. */
+const servedAsStored = (r: ProductReviewResult): ProductReviewResult => (r.type === "product-review" && unratedResultOf(r.review)) || r;
+
+/* Slugs of stored reviews that are not cosmetics. They get no review on their page and no place in a list, the sitemap or the stats. Read once for all of them from
+   the few fields the classifier needs (the rest of a row is large), and kept for five minutes like the review cache. A database error leaves the last answer (or none),
+   so a list shows everything rather than nothing. */
+let UNRATED_SLUGS: { at: number; kinds: Map<string, UnratedKind> } | null = null;
+export async function getUnratedSlugs(): Promise<Map<string, UnratedKind>> {
+  if (UNRATED_SLUGS && Date.now() - UNRATED_SLUGS.at < REVIEW_CACHE_TTL_MS) return UNRATED_SLUGS.kinds;
+  const PAGE = 1000;
+  const kinds = new Map<string, UnratedKind>();
+  try {
+    const db = createAdminClient();
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await db
+        .from("product_reviews")
+        .select("product_slug, product_name, category:result->review->>category, listing:result->review->priceAcrossPlatforms")
+        .order("product_slug", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error || !data) throw error ?? new Error("no data");
+      for (const r of data) {
+        const kind = unratedKindOf(unratedInputOf({ productName: r.product_name as string, category: r.category as string | null, priceAcrossPlatforms: Array.isArray(r.listing) ? (r.listing as { note?: string | null }[]) : null }));
+        if (kind) kinds.set(String(r.product_slug), kind);
+      }
+      if (data.length < PAGE) break;
+    }
+  } catch (e) {
+    console.error("[unrated] could not read the repository", e instanceof Error ? e.message : e);
+    return UNRATED_SLUGS?.kinds ?? kinds;
+  }
+  UNRATED_SLUGS = { at: Date.now(), kinds };
+  return kinds;
 }
 
-/* Reviews pulled from the site. Suppressed on every read path (getStored,
-   listings, catalogue); the stored row is left intact so it can be restored or
-   hard-deleted later. Used for known-wrong source data pending re-review, and for
-   removing duplicates (e.g. a second review of the same product created because
-   the product couldn't be resolved to a canonical slug - see runProductReview). */
-export const RETRACTED_SLUGS = new Set<string>([
-  "la-roche-posay-cicaplast-balm",
-  "moxie-curly-hair-shampoo", // duplicate Moxie shampoo review (AI-generated imagery); other Moxie review kept
-  // Duplicate of the same product under the old brand name "Minimalist" (the
-  // company rebranded to "Be Minimalist"). The brand-PDP scrape flagged two
-  // drug-boundary claims ("treats dandruff & itching", "eliminates ...fungus")
-  // so it derived Not Recommended, while the INCIDecoder-sourced "Be Minimalist"
-  // row never saw those claims and derived Approved. Same INCI, same product.
-  // The "be-minimalist-..." row (real image + INCI source) is the keeper.
-  "minimalist-cph-complex-oligopeptide-0-8-anti-dandruff-serum",
-  // Duplicate Kay Beauty Hydra Creme Lipstick (doubled brand prefix in the slug). The
-  // other row is the keeper: it cites its INCIDecoder source URL, a consistent
-  // Rs.799 brand/Nykaa price, and a rating not drawn from a single shade.
-  "kay-beauty-kay-beauty-hydra-creme-lipstick",
-  // Cetaphil Facial Cleanser: a composite of three different products. Ingredients
-  // are a user-uploaded INCIDecoder entry for a non-Indian formula (Parfum,
-  // Methylparaben, SLES); the claims are cetaphil.in Gentle Skin Cleanser copy; the
-  // "Fragrance-free" flag was "corroborated" by a Nykaa search page (see
-  // marketplaceListingCorpus). Cetaphil India lists no product by this name, so
-  // there is no verified formula to review. Not a duplicate of the Gentle Skin
-  // Cleanser review, so no redirect.
-  "cetaphil-facial-cleanser",
-  // Da Membrane Daily Brightening Face Toner: the brand page makes no "Fragrance Free"
-  // claim (its only "fragrance" is the ingredient in its own INCI), so the Not
-  // Recommended verdict rested on a claim the model invented and the corroboration
-  // check "found" in the ingredient list itself. Pending re-review.
-  "da-membrane-da-membrane-daily-brightening-face-toner-with-niacinamide-and-cica-1",
-  // Nat Habit Multi Nut Shea Omega3 Malai: the stored INCI (60+ botanicals plus Glycerin,
-  // Phenoxyethanol) is not the brand's list (raw milk, shea, walnut, almond, coconut,
-  // clove, Geogard/Nipaguard; no glycerin). It made the brand's own "glycerin-free"
-  // claim look false. Pending re-review.
-  "nat-habit-nat-habit-multi-nut-shea-omega3-malai-body-butter-for-dry-skin-body-ac",
-]);
+/* Slugs of stored reviews that may not be listed: no real brand ("Unbranded / Various…", "Unverified Brand") or no ingredient list of at
+   least 3 items (src/lib/review-inci.ts, isListableReview). Their review page still opens from a direct link, but they get no place in a
+   list, the sitemap, the stats or a suggestion. New analyses like this are no longer saved; this keeps the ones saved before out. Read and
+   cached like the unrated slugs; a database error leaves the last answer (or none), so a list shows everything rather than nothing. */
+let UNLISTABLE_SLUGS: { at: number; slugs: Set<string> } | null = null;
+export async function getUnlistableSlugs(): Promise<Set<string>> {
+  if (UNLISTABLE_SLUGS && Date.now() - UNLISTABLE_SLUGS.at < REVIEW_CACHE_TTL_MS) return UNLISTABLE_SLUGS.slugs;
+  const PAGE = 1000;
+  const slugs = new Set<string>();
+  try {
+    const db = createAdminClient();
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await db
+        .from("product_reviews")
+        .select("product_slug, brand, inci:result->review->inciIngredients, reads:result->review->ingredientReads")
+        .order("product_slug", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error || !data) throw error ?? new Error("no data");
+      for (const r of data) {
+        const listable = isListableReview({
+          brand: String(r.brand ?? ""),
+          inciIngredients: Array.isArray(r.inci) ? (r.inci as string[]) : [],
+          ingredientReads: Array.isArray(r.reads) ? (r.reads as unknown as ProductReview["ingredientReads"]) : [],
+        });
+        if (!listable) slugs.add(String(r.product_slug));
+      }
+      if (data.length < PAGE) break;
+    }
+  } catch (e) {
+    console.error("[unlistable] could not read the repository", e instanceof Error ? e.message : e);
+    return UNLISTABLE_SLUGS?.slugs ?? slugs;
+  }
+  UNLISTABLE_SLUGS = { at: Date.now(), slugs };
+  return slugs;
+}
+
+/** The search, when it is only `brand` (or `brand` and a kind of product). The "kind of product only" reading was decided before the model was asked and is not decided again here. */
+const brandOnlyQuery = (q: string, brand: string): NoSpecificProduct | null => {
+  const names = queryNamesNoProduct(q, [brand]);
+  return names?.reason === "brand-only" ? names : null;
+};
+
+/* A search that names no specific product (a brand alone, a kind of product: see specific-product.ts) is answered with a question, not an analysis: which product?
+   The brand is named in it only when the person typed it, never a brand the model chose. When we hold analyses of that brand they are offered, but only
+   those the product page would serve (current rubric, not retracted, a cosmetic). Nothing here writes anything. */
+async function needsProductResult(no: NoSpecificProduct, q: string, catalogue?: BrandCatalogue): Promise<NeedsProductResult> {
+  const held = catalogue ?? (await getBrandCatalogue());
+  const brand = brandTyped(no, q);
+  const unrated = brand ? await getUnratedSlugs() : null;
+  const unlistable = brand ? await getUnlistableSlugs() : null;
+  return {
+    type: "needs-product",
+    query: q,
+    brand,
+    suggestions: suggestionsFor(held, brand, (row) => isAcceptedRubricRev(row.rubricRev) && !RETRACTED_SLUGS.has(row.slug) && !unrated?.has(row.slug) && !unlistable?.has(row.slug)),
+  };
+}
 
 /* Verdict logic lives in code, so always re-derive it when serving a stored
    review - verdict rule changes then apply without re-running the model. The
@@ -785,7 +876,8 @@ export const RETRACTED_SLUGS = new Set<string>([
    total and the tier badge are both the current code sum, no backfill required. */
 function withFreshVerdict(r: ProductReviewResult): ProductReviewResult {
   if (r.type !== "product-review") return r;
-  const review = { ...r.review, scores: reconcileReviewScores(r.review).scores };
+  const clean = stripCiteTags(r.review);
+  const review = { ...clean, scores: reconcileReviewScores(clean).scores };
   return { ...r, review, verdict: deriveVerdict(review) };
 }
 
@@ -798,7 +890,7 @@ async function getStored(slug: string, strict = false): Promise<ProductReviewRes
       .from("product_reviews").select("result, rubric_rev")
       .eq("product_slug", slug).maybeSingle();
     if (error && strict) throw error;
-    if (data?.result && ACCEPTED_RUBRIC_REVS.includes(String(data.rubric_rev))) {
+    if (data?.result && isAcceptedRubricRev(data.rubric_rev)) {
       const r = data.result as ProductReviewResult;
       REVIEW_CACHE.set(slug, { result: r, at: Date.now() });
       return withFreshVerdict(r);
@@ -811,7 +903,7 @@ async function getStored(slug: string, strict = false): Promise<ProductReviewRes
 }
 
 /** Public: fetch a stored review by canonical slug WITHOUT re-running the engine.
-    Powers the permanent /reviews/[slug] product page for repository products.
+    Powers the permanent /analysis/[slug] product page for repository products.
     `strict` rethrows a database error instead of returning null: the ISR-cached
     review page uses it so a transient outage is never cached as a 404. */
 export async function getStoredReview(slug: string, opts?: { strict?: boolean }): Promise<ProductReviewResult | null> {
@@ -840,7 +932,8 @@ export function invalidateReviewCache(slug: string): void {
   REVIEW_CACHE.delete(slug);
 }
 
-async function store(slug: string, result: ProductReviewResult): Promise<void> {
+async function store(slug: string, raw: ProductReviewResult): Promise<void> {
+  const result = stripCiteTags(raw);
   REVIEW_CACHE.set(slug, { result, at: Date.now() });
   if (result.type !== "product-review") return;
   try {
@@ -852,7 +945,7 @@ async function store(slug: string, result: ProductReviewResult): Promise<void> {
         tier: result.verdict.tier,
         image_url: result.review.imageUrl ?? null,
         result,
-        rubric_rev: RUBRIC_REV,
+        rubric_rev: activeRubricRev(),
         reviewed_at: result.review.reviewedAt ?? new Date().toISOString(),
       },
       { onConflict: "product_slug" },
@@ -860,13 +953,73 @@ async function store(slug: string, result: ProductReviewResult): Promise<void> {
   } catch { /* repository unavailable */ }
 }
 
+/** Revisit image sources for an image-less stored review when a shopper runs it
+    again. A day cooldown prevents repeated failed scrapes on every page view. */
+async function retryStoredReviewImage(
+  slug: string,
+  stored: ProductReviewResult,
+  query: string,
+): Promise<ProductReviewResult> {
+  if (stored.type !== "product-review" || stored.review.imageUrl || stored.review.imageLocked) return stored;
+  const lastAttempt = Date.parse(stored.review.imageRetryAt ?? "");
+  if (Number.isFinite(lastAttempt) && Date.now() - lastAttempt < 24 * 60 * 60 * 1000) return stored;
+
+  const retryAt = new Date().toISOString();
+  const pick = await findProductReviewImage(
+    stored.review.brand,
+    stored.review.productName,
+    stored.review.productPageUrl ?? (isURL(query) ? query : undefined),
+  );
+  const review: ProductReview = { ...stored.review, imageRetryAt: retryAt };
+  if (pick) {
+    review.imageUrl = pick.url;
+    review.imageSource = pick.source;
+    review.imageConfidence = pick.confidence;
+    const refreshed = { ...stored, review };
+    await store(review.productSlug ?? slug, refreshed);
+    if (refreshed.verdict.status === "approved") {
+      await upsertVerifiedProduct({
+        slug: review.productSlug ?? slug,
+        productName: review.productName,
+        brand: review.brand,
+        score: review.scores.total,
+        scoreLabel: review.scores.label,
+        integrityScore: null,
+        imageUrl: pick.url,
+        summary: review.verdict?.cleanSheetTakeaway || review.priceInsight || "",
+        usageGuidance: null,
+        verifiedAt: review.reviewedAt || retryAt,
+        methodologyVersion: review.methodologyVersion ?? REVIEW_METHODOLOGY_VERSION,
+      });
+    }
+    return refreshed;
+  }
+
+  const refreshed = { ...stored, review };
+  await store(review.productSlug ?? slug, refreshed);
+  return refreshed;
+}
+
 /** Public lookup for pages that overlay tiers (e.g. /brands). */
+/** Whether a stored review is served at this slug: an accepted-rubric row that is not retracted. Unlike the other readers this does
+    NOT swallow a database error: it throws, so a failed lookup renders a 500 (not cached) instead of a 404 that would tell Google
+    the page is gone. Used by /analysis/[slug]/layout.tsx to answer a missing review with a real HTTP 404 before the page streams. */
+export async function storedReviewExists(slug: string): Promise<boolean> {
+  if (RETRACTED_SLUGS.has(slug)) return false;
+  const mem = REVIEW_CACHE.get(slug);
+  if (mem && Date.now() - mem.at < REVIEW_CACHE_TTL_MS) return true;
+  const { data, error } = await createAdminClient()
+    .from("product_reviews").select("rubric_rev").eq("product_slug", slug).maybeSingle();
+  if (error) throw error;
+  return !!data && isAcceptedRubricRev(data.rubric_rev);
+}
+
 export async function getStoredReviewTier(slug: string): Promise<string | null> {
   if (RETRACTED_SLUGS.has(slug)) return null;
   try {
     const { data } = await createAdminClient()
       .from("product_reviews").select("tier, rubric_rev").eq("product_slug", slug).maybeSingle();
-    return data && ACCEPTED_RUBRIC_REVS.includes(String(data.rubric_rev)) ? (data.tier as string) : null;
+    return isAcceptedRubricRev(data?.rubric_rev) ? (data!.tier as string) : null;
   } catch {
     return null;
   }
@@ -890,7 +1043,9 @@ export async function listStoredReviews(limit = 60): Promise<StoredReviewSummary
       .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS])
       .order("reviewed_at", { ascending: false })
       .limit(limit);
-    return (data ?? []).filter((r) => !RETRACTED_SLUGS.has(String(r.product_slug))).map((r) => ({
+    const unrated = await getUnratedSlugs();
+    const unlistable = await getUnlistableSlugs();
+    return (data ?? []).filter((r) => !RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug)) && !unlistable.has(String(r.product_slug))).map((r) => ({
       productSlug: String(r.product_slug),
       productName: String(r.product_name ?? ""),
       brand: String(r.brand ?? ""),
@@ -908,31 +1063,42 @@ export async function listStoredReviews(limit = 60): Promise<StoredReviewSummary
     the table because PostgREST silently caps one response at 1,000 rows, so a
     single `.limit(5000)` would quietly truncate the sitemap once the repository
     grows past that. Same gating as listStoredReviews (current rubric, not retracted). */
-export async function listReviewIndex(): Promise<{ slug: string; productName: string; brand: string; reviewedAt: string }[]> {
+export async function listReviewIndex(): Promise<{ slug: string; productName: string; brand: string; reviewedAt: string; outOfSearch?: boolean }[]> {
   const PAGE = 1000;
-  const out: { slug: string; productName: string; brand: string; reviewedAt: string }[] = [];
+  const out: { slug: string; productName: string; brand: string; reviewedAt: string; outOfSearch?: boolean }[] = [];
+  // With the pills page on, a page we could not rate is kept out of search (noindex), so the sitemap must not list it: a listed URL that says noindex is a
+  // contradiction search engines report as an error. Reading each review is only done then.
+  const pills = isFlagOn(ANALYSER_FLAGS.pillsPage);
+  const outOfSearch = pills ? (await import("@/lib/pills-for-review")).keepOutOfSearch : null;
+  const pillsFor = pills ? (await import("@/lib/pills-for-review")).pillsFor : null;
   try {
     const db = createAdminClient();
+    const unrated = await getUnratedSlugs();
+    const unlistable = await getUnlistableSlugs();
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await db
         .from("product_reviews")
-        .select("product_slug, product_name, brand, reviewed_at, inci:result->review->inciIngredients, reads:result->review->ingredientReads")
+        .select((pills ? "product_slug, product_name, brand, reviewed_at, result" : "product_slug, product_name, brand, reviewed_at") as "product_slug, product_name, brand, reviewed_at, result")
         .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS])
         .order("product_slug", { ascending: true })
         .range(from, from + PAGE - 1);
       if (error || !data) break;
       for (const r of data) {
-        const listable = isListableReview({
-          brand: String(r.brand ?? ""),
-          inciIngredients: Array.isArray(r.inci) ? (r.inci as string[]) : [],
-          ingredientReads: Array.isArray(r.reads) ? (r.reads as unknown as ProductReview["ingredientReads"]) : [],
-        });
-        if (listable && !RETRACTED_SLUGS.has(String(r.product_slug))) {
+        // Retracted reviews and nutraceuticals / prescription drugs are never listed; of the rest, a page we could not rate is listed but marked out of search.
+        if (!RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug)) && !unlistable.has(String(r.product_slug))) {
+          let hidden = false;
+          if (pillsFor && outOfSearch) {
+            const stored = r.result as ProductReviewResult | null | undefined;
+            try {
+              if (stored && stored.type === "product-review") hidden = outOfSearch(pillsFor(stored.review, deriveVerdict(stored.review)).model.pill.key);
+            } catch { /* a review we cannot read stays listed, as before */ }
+          }
           out.push({
             slug: String(r.product_slug),
             productName: String(r.product_name ?? ""),
             brand: String(r.brand ?? ""),
             reviewedAt: String(r.reviewed_at ?? ""),
+            ...(hidden ? { outOfSearch: true } : {}),
           });
         }
       }
@@ -954,7 +1120,9 @@ export async function getRepositoryStats(): Promise<{ productCount: number; bran
       .from("product_reviews")
       .select("product_slug, brand")
       .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS]);
-    const rows = (data ?? []).filter((r) => !RETRACTED_SLUGS.has(String(r.product_slug)));
+    const unrated = await getUnratedSlugs();
+    const unlistable = await getUnlistableSlugs();
+    const rows = (data ?? []).filter((r) => !RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug)) && !unlistable.has(String(r.product_slug)));
     const brandSlugs = new Set(rows.map((r) => slugify(String(r.brand ?? ""), "")));
     return { productCount: rows.length, brandSlugs: [...brandSlugs] };
   } catch {
@@ -967,46 +1135,16 @@ export async function getRepositoryStats(): Promise<{ productCount: number; bran
     can pick these products up. Returns the normalized category label plus a
     subCategory when the match happens to land on a specific product type
     rather than its parent category. */
-function normalizeReviewCategory(raw: string, productName = ""): { category: string; subCategory?: string } {
-  const text = `${raw} ${productName}`.toLowerCase();
-  const has = (re: RegExp) => re.test(text);
-
-  // 1. Most specific: a product-type label (or synonym) contained in the
-  //    free text, e.g. "Hair Oil", "Night Cream", "Body Wash".
-  const typeHit = PRODUCT_TYPES.filter((t) => t.is_filterable)
-    .flatMap((t) => [t.label, ...t.synonyms].map((k) => ({ t, k: k.toLowerCase() })))
-    .filter(({ k }) => k.length > 3 && text.includes(k))
-    .sort((x, y) => y.k.length - x.k.length)[0];
-  if (typeHit) {
-    const parent = typeHit.t.parent_id ? getTaxonomyItem(typeHit.t.parent_id) : undefined;
-    if (parent) return { category: parent.label, subCategory: typeHit.t.label };
-  }
-
-  // 2. Keyword rules for the usual free-text wording (checked in priority order;
-  //    hair/sun/lip words win over generic "serum"/"cream").
-  const rules: [RegExp, string][] = [
-    [/\b(sunscreen|sun ?block|spf|sunstick)\b/, "Sunscreens"],
-    [/\b(hair|scalp|shampoo|conditioner)\b/, "Hair Care"],
-    [/\b(baby|infant|diaper)\b/, "Baby Care"],
-    [/\b(lip ?balm|lip mask|lip treatment|lip care)\b/, "Lip Care"],
-    [/\b(lipstick|lip tint|lip stain|lip plumper|lip gloss|powder|blush|highlighter|makeup|mascara|kajal|eyeliner|foundation|concealer|primer|bb cream|cc cream|tint)\b/, "Makeup"],
-    [/\b(deodorant|perfume|parfum|body mist|fragrance|roll-?on)\b/, "Fragrance & Deodorant"],
-    [/\b(soap|bath soak|bath bar)\b/, "Bath & Soap"],
-    [/\b(toner|essence|face mist|facial mist)\b/, "Toners & Essences"],
-    [/\b(eye cream|under[- ]eye|eye serum|eye gel)\b/, "Eye Care"],
-    [/\b(peel|exfoliat\w*|aha|bha|pha)\b/, "Exfoliants"],
-    [/\b(mask|face pack|clay)\b/, "Masks"],
-    [/\b(cleanser|face ?wash|facial wash|cleansing|micellar|makeup remover)\b/, "Face Cleansers"],
-    [/\b(face oil|facial oil|carrier oil|essential oil|squalane)\b/, "Face Oils"],
-    [/\b(serum|ampoule|booster|elixir)\b/, "Serums"],
-    [/\b(body (lotion|wash|butter|oil|cream|yogurt|scrub)|hand cream|foot cream)\b/, "Body Care"],
-    [/\b(moisturi[sz]er|moisturi[sz]ing|face cream|night cream|day cream|gel cream|creme|lotion|balm|cream|gel)\b/, "Moisturizers"],
-  ];
-  for (const [re, label] of rules) if (has(re)) return { category: label };
-
-  // 3. Last resort: the taxonomy's own fuzzy matcher.
+function normalizeReviewCategory(raw: string): { category: string; subCategory?: string } {
   const matched = findTaxonomyMatch(raw);
-  if (matched?.family === "product_category") return { category: matched.label };
+  if (!matched) return { category: raw };
+  if (matched.family === "product_type") {
+    const parent = matched.parent_id ? getTaxonomyItem(matched.parent_id) : undefined;
+    return { category: parent?.label ?? raw, subCategory: matched.label };
+  }
+  if (matched.family === "product_category") {
+    return { category: matched.label };
+  }
   return { category: raw };
 }
 
@@ -1018,19 +1156,6 @@ function taxonomyLabelsForFamily(raw: string[], family: "suitability" | "caution
   for (const phrase of raw) {
     const matched = findTaxonomyMatch(phrase);
     if (matched?.family === family) out.add(matched.label);
-  }
-  return [...out];
-}
-
-/** Derive controlled concern labels from free text (claims, target user) by
-    whole-phrase match against each concern's label and synonyms. */
-function concernTagsFromText(text: string): string[] {
-  const t = text.toLowerCase();
-  const out = new Set<string>();
-  for (const c of CONCERNS) {
-    if (!c.is_filterable) continue;
-    const keys = [c.label, ...c.synonyms].map((k) => k.toLowerCase()).filter((k) => k.length > 3);
-    if (keys.some((k) => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(t))) out.add(c.label);
   }
   return [...out];
 }
@@ -1054,6 +1179,10 @@ export async function listRepositoryCatalogueProducts(limit = 60): Promise<impor
       return m ? parseFloat(m[1]) : undefined;
     };
 
+    // Pills page (flag): each tile also carries the pill and the At a glance ticks its page shows, built from the same decision. Loaded here, not at
+    // the top of the file, so the engine does not pull the page model in with it. With the flag off nothing is added and the tile is exactly today's.
+    const pillFor = isFlagOn(ANALYSER_FLAGS.pillsPage) ? (await import("@/lib/listing-pill")).listingPill : null;
+
     // Rows arrive newest-first: only the latest 5 arrivals (still within 30
     // days) wear the NEW badge.
     const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
@@ -1062,15 +1191,18 @@ export async function listRepositoryCatalogueProducts(limit = 60): Promise<impor
       const res = row.result as { review?: ProductReview; verdict?: DerivedVerdict } | null;
       const rv = res?.review;
       if (!rv?.productName) return [];
-      // Rows saved before the listing gate (no verified INCI, placeholder brand).
+      // Not a cosmetic (a nutraceutical, a prescription drug): no tile.
+      if (unratedKindOf(unratedInputOf(rv))) return [];
+      // No real brand or no ingredient list of at least 3 items: no tile (saved before the listing gate).
       if (!isListableReview(rv)) return [];
       // Re-derive the tier AND re-sum the score from current logic so scoring /
       // approval-rule changes apply to already-stored reviews without re-running
       // the batch (this read path bypasses withFreshVerdict).
       const codeScore = reconcileReviewScores(rv).scores.total;
-      const tier = deriveVerdict(rv).tier;
+      const verdict = deriveVerdict(rv);
+      const tier = verdict.tier;
       const newArrival = idx < 5 && Date.now() - new Date(String(row.reviewed_at ?? 0)).getTime() < THIRTY_DAYS;
-      const { category, subCategory } = normalizeReviewCategory(rv.category ?? "", rv.productName);
+      const { category, subCategory } = normalizeReviewCategory(rv.category ?? "");
       return [{
         productName: rv.productName,
         slug: String(row.product_slug),
@@ -1091,7 +1223,6 @@ export async function listRepositoryCatalogueProducts(limit = 60): Promise<impor
           concentrationConfidence: a.concentrationConfidence,
         })),
         ingredients: (rv.inciIngredients ?? []).map((name) => ({ name, note: "", flag: "ok" as const })),
-        concernTags: concernTagsFromText([rv.targetUser, rv.category, ...(rv.claimMap ?? []).map((c) => c.text)].join(" . ")),
         suitabilityTags: taxonomyLabelsForFamily(rv.consumerSuitability?.bestFor ?? [], "suitability"),
         cautionTags: taxonomyLabelsForFamily(rv.consumerSuitability?.avoidIf ?? [], "caution"),
         pass_badges: [],
@@ -1107,6 +1238,7 @@ export async function listRepositoryCatalogueProducts(limit = 60): Promise<impor
         claimsMade: (rv.claimMap ?? []).slice(0, 8).map((c) => c.text),
         freshReview: true,
         reviewTier: tier,
+        ...(pillFor ? pillFor(rv, verdict) ?? {} : {}),
         newArrival,
       }];
     });
@@ -1115,9 +1247,95 @@ export async function listRepositoryCatalogueProducts(limit = 60): Promise<impor
   }
 }
 
-export async function runProductReview(query: string): Promise<ProductReviewResult> {
-  const q = query.trim();
+/* A model call that came back without grounding (no web search behind it) is asked again, up to this many more times, as the re-runs do (they allow three
+   attempts in all). The shopper never sees this and never sees a failure for it: whatever the last try returns is kept, and an answer that is still without a
+   web search is stored and shown as before, with researchLog.grounded false (the re-runs can replace it later). /api/review is cut off at 180 s and a whole
+   analysis takes 80-106 s, so no retry starts once RETRY_STARTS_BEFORE_MS of the request has gone. */
+/** The longest the whole ingredient-source lookup (Decoder, brand page, Nykaa) may take; each read inside it is capped on its own (`READ_CAP_MS`). */
+const PEER_LOOKUP_MS = 40_000;
+const GROUNDING_RETRIES = 2;
+const RETRY_STARTS_BEFORE_MS = 75_000;
+/* A retry is only ever a bonus. It is abandoned, and the answer already in hand is kept, if it throws or is still running this long after the request began,
+   which leaves the rest of the 180 s for scoring and storing. A retry can therefore never turn a usable answer into an error or a timeout. */
+const RETRY_DEADLINE_MS = 140_000;
+
+/** `work`'s result, or null if it throws or has not finished within `ms`. */
+export async function withinMs<T>(work: Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work.catch(() => null),
+      new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), Math.max(ms, 0)); }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function getReusableStored(slug: string): Promise<ProductReviewResult | null> {
+  const result = await getStored(slug);
+  if (result?.type === "product-review" && result.review.inciIngredients?.length === 0 && !(result.review.ingredientReads?.length)) return null;
+  return result;
+}
+
+/** A Decoder page resolved by name, as a candidate list that competes with the brand's page and Nykaa's. A quote cut short cannot anchor a list, so it does not compete. */
+function decoderAsPage(inci: INCIResult, statements: string[] = []): import("@/lib/inci-from-page").PageINCI {
+  const contested = entriesDisagree(inci.ingredients, inci.siblings ?? []).length > 0 || brandSaysFree(inci.ingredients, statements).length > 0;
+  return { ingredients: inci.ingredients, source: inci.source, quote: inci.sourceQuoteTruncated ? undefined : inci.sourceQuote, pageTitles: [inci.pageTitle ?? inci.productName], siteName: "INKEE Decoder", trust: 3, origin: "decoder", ...(contested ? { contested } : {}) };
+}
+
+/** A free-from claim whose subject is a held-back ingredient is not shown to be false: the list that named it may be another formula. A red flag the model raised on
+    it becomes "needs proof" (medium), with no ASCI concern. Other claims are unchanged. Exported for tests. */
+export function withDoubtedClaimsSettled(review: ProductReview, doubts: ListDoubt[]): ProductReview {
+  if (!doubts.length || !Array.isArray(review.claimMap)) return review;
+  const claimMap = review.claimMap.map((c) => {
+    if (!isFreeFromClaim(c.text)) return c;
+    const subjects = freeFromSubjects(c.text);
+    const hit = doubts.find((d) => subjects.some((s) => s.covers.test(d.ingredient.trim())));
+    if (!hit) return c;
+    const flagged = c.riskLevel === "red-flag" || c.riskLevel === "very-high" || c.riskLevel === "high" || c.asciConcern;
+    if (!flagged) return c;
+    return { ...c, riskLevel: "medium" as const, asciConcern: false, asciNote: null, inciFlagVoided: true, evidenceNote: hit.detail };
+  });
+  return { ...review, claimMap };
+}
+
+/** Why a third-party list's ingredient cannot be taken as stated (src/lib/list-doubts.ts): other INKEE entries for the product do not list it, or the brand's
+    own words (`statements`: the product's name, its free-from claims) say the product is free of it. Empty for the brand's own page and the owner's typed list. */
+function listDoubtsFor(ingredients: string[], origin: string | undefined, siblings: INCIResult["siblings"], statements: string[]): ListDoubt[] {
+  if (!ingredients.length || !isThirdPartyOrigin(origin)) return [];
+  return mergeDoubts(entriesDisagree(ingredients, siblings ?? []), brandSaysFree(ingredients, statements));
+}
+
+/** How an admin re-analyses one stored product (/api/admin/reanalyse): `fresh` ignores the stored analysis and the brand-only ask, `ownerList` is an ingredient
+    list the admin typed from the pack (used, like an owner-supplied entry, only when no primary source gives one), and `save: false` returns the result without
+    writing or remembering anything, so the caller checks it and writes it to the product's own row. Shopper searches pass none of these. */
+export interface RunOptions {
+  fresh?: boolean;
+  ownerList?: import("@/lib/inci-from-page").PageINCI;
+  save?: boolean;
+}
+
+export async function runProductReview(query: string, opts: RunOptions = {}): Promise<ProductReviewResult> {
+  const startedAt = Date.now();
+  // A sponsored Amazon link is read as the product page it wraps, so the name, the slug and the ingredient search all come from the product (src/lib/retailer-pages.ts).
+  const q = unwrapAdRedirect(query.trim());
   if (!q) return { type: "error" };
+  const save = opts.save !== false;
+
+  // A search that is only a brand ("Cetaphil") or a kind of product ("Sunscreen") asks which product, before anything is looked up, analysed or saved: left to the model it
+  // names a product of its own ("M .Y Sunscreen"), and that was saved and listed. The exception is a search that is exactly the name of a product we hold.
+  if (!opts.fresh && !isURL(q) && !looksLikeInciList(q)) {
+    const held = await getBrandCatalogue();
+    const names = queryNamesNoProduct(q, knownBrandNames(held));
+    if (names && !namesStoredProduct(q, held.rows)) return needsProductResult(names, q, held);
+  }
+
+  // The same pasted list (or typed text) asked again within minutes: it was analysed but not saved, so it is not in the repository to be found there.
+  if (!opts.fresh && !isURL(q)) {
+    const unsaved = getUnsaved(q);
+    if (unsaved) return servedAsStored(withFreshVerdict(unsaved));
+  }
 
   // ── Resolve the product to ONE canonical identity ──
   // Name queries: resolve on INCIDecoder (ambiguous → ask, don't guess).
@@ -1129,10 +1347,14 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
   // against the real ingredients instead of reporting "INCI not available".
   let pageInci: import("@/lib/inci-from-page").PageINCI | null = null;
   let pageExcerpt = "";
-  let pageCheckText = "";
+  let capturedPageText = "";
+  let capturedPageTitle = "";
+  let capturedPageAt = "";
+  let completePageCapture = false;
   let evidenceBlock = "";
+  /** What the vision pass read off the page's label artwork (Drug Facts, Rx), filled in by imageEvidenceBlock. */
+  const labelRead: { labelText?: string } = {};
   let pageName: string | null = null;
-  let productPageCapture: CapturedProductPage | null = null;
 
   if (isURL(q)) {
     const page = await fetchPageMarkdown(q);
@@ -1145,18 +1367,13 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
     }
     if (page) {
       pageExcerpt = productBodyExcerpt(page);
-      pageCheckText = productBodyExcerpt(page, 60000);
-      productPageCapture = {
-        text: pageCheckText,
-        title: pageName ?? "",
-        sourceUrl: q,
-        capturedAt: new Date().toISOString(),
-        // Both capture limits are strict: a page that reaches either cap is treated as incomplete.
-        completeCapture: page.length < 60000 && pageCheckText.length < 60000,
-      };
+      capturedPageText = productBodyExcerpt(page, 60000);
+      capturedPageTitle = pageName ?? "";
+      capturedPageAt = new Date().toISOString();
+      completePageCapture = page.length < 60000 && capturedPageText.length < 60000;
       if (pageName) inci = (await resolveINCI(pageName)).chosen;
-      // INCIDecoder missed it → read the INCI straight off the product page.
-      if (!inci) pageInci = await fetchInciFromProductPage(q);
+      // A pasted retailer page is not read for its list here. Ingredient acquisition below looks at the brand site, Decoder and Nykaa first; another
+      // retailer's list (this page's included) is used only when none of them gives one (src/lib/brand-inci.ts, owner decision 2026-11-19).
 
       // Brand-published evidence: follow report/study/certificate links and read them.
       const links = evidenceLinksFromMarkdown(page, q);
@@ -1168,9 +1385,6 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
       if (docs.length) {
         evidenceBlock = `\n\nBRAND-PUBLISHED EVIDENCE (linked from the product page - read carefully; a real test report here counts as finished-product evidence, Level 4, or Level 5 if an independent lab is named; extract sample size, method, duration, endpoint):\n${docs.join("\n---\n")}`;
       }
-      // Reports published as GRAPHICS (no alt text, no text layer) are invisible to
-      // the text scrape; a vision pass transcribes them so they count as evidence.
-      evidenceBlock += await imageEvidenceBlock(q);
     }
   } else {
     const resolution = await resolveINCI(q);
@@ -1182,91 +1396,186 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
 
   // ── Repository: same product ⇒ same stored review ──
   const slug = inci?.slug ?? slugify(isURL(q) ? (pageName ?? q) : q, "");
-  const stored = await getStored(slug);
+  const stored = opts.fresh ? null : await getReusableStored(slug);
   if (stored) {
-    if (stored.type === "product-review" && productPageCapture) {
-      const review = { ...stored.review };
-      const checks = applyProductPageChecks(review, productPageCapture);
-      if (checks !== null && (checks.length > 0 || !!stored.review.productPageChecks?.length)) {
-        const refreshed = { ...stored, review };
-        await store(review.productSlug ?? slug, refreshed);
-        return refreshed;
-      }
+    // A nutraceutical or a prescription drug stored before we drew the line: answer "unrated" now, with no image retry and nothing written back.
+    const notACosmeticYet = stored.type === "product-review" ? unratedResultOf(stored.review) : null;
+    if (notACosmeticYet) return notACosmeticYet;
+    const retried = await retryStoredReviewImage(slug, stored, q);
+    if (retried.type === "product-review" && isURL(q) && capturedPageText && titleIdentifiesProduct(capturedPageTitle, retried.review.brand, retried.review.productName)) {
+      const review = { ...retried.review };
+      const evidence = evidenceForReview(review);
+      const ingredients = review.inciIngredients ?? [];
+      review.productPageChecks = buildProductPageChecks({
+        pageText: capturedPageText,
+        pageTitle: capturedPageTitle,
+        productCategory: review.category,
+        sourceUrl: q,
+        capturedAt: capturedPageAt,
+        completeCapture: completePageCapture,
+        ingredients,
+        reliableIngredientList: ingredients.length >= 3 && !review.inciEvidence?.quoteTruncated && isAnchored(evidence) && evidence.captureTrust >= 3,
+      });
+      const result = { ...retried, review, verdict: deriveVerdict(review) };
+      await store(slug, result);
+      return result;
     }
-    return stored;
+    return retried;
   }
+
+  // Always try a primary ingredient source before asking the model to analyse.
+  // Retailer URL slugs often carry a cleaner product identity than marketing-heavy titles.
+  const ingredientQuery = isURL(q) ? productNameHintFromURL(q) || pageName || q : q;
+  if (!inci && ingredientQuery !== pageName) {
+    const resolved = await resolveINCI(ingredientQuery);
+    if (!resolved.ambiguous) inci = resolved.chosen;
+  }
+  const brandHint = ingredientQuery.split(/\s+/)[0] ?? "";
+  // What the product is called where the brand or the shopper named it, read for a free-from promise ("Oxybenzone & OMC Free") a third-party list breaks.
+  const nameStatements = [...(isURL(q) ? [] : [q]), ...(pageName ? [pageName] : [])];
+  // A name search can only guess the brand from its first word, which can reject the brand's own page ("Juicy" vs juicychemistry.com).
+  // Remember what this lookup was shown so the second lookup, once the brand is known, can judge those pages again.
+  const firstLookup = recordCandidates(defaultBrandInciDeps);
+  // INKEE Decoder, the brand's own page and the Nykaa product page are searched together as equals; the most complete list wins and the lists that lost are recorded
+  // (owner decision, 2026-10-30). The Decoder page resolved by name competes as one of them.
+  let inciAlternatives: InciAlternative[] | undefined;
+  // A Nykaa page is rendered in a browser, which takes 15 to 40 s: the whole lookup is bounded so it can never eat the analysis's time (a lookup that overruns finds nothing, as one that fails does).
+  pageInci = await withinMs(findBrandInci(ingredientQuery, brandHint, isURL(q) ? q : undefined, firstLookup.deps, inci ? [decoderAsPage(inci, nameStatements)] : []), PEER_LOOKUP_MS);
+  if (pageInci && inci && pageInci.source === inci.source) { inciAlternatives = pageInci.alternatives; pageInci = null; } // the Decoder list won: `inci` stays the answer
 
   // Ground the model in whichever real INCI we retrieved: INCIDecoder first, else
-  // the list read off the brand's product page. Built per attempt: the identity
-  // check below can drop a wrong INCIDecoder entry and generate again without it.
-  const generateReview = async (): Promise<
-    { kind: "ok"; review: ProductReview; grounding: GroundingRecord | null } | { kind: "out_of_scope" } | { kind: "error" }
-  > => {
-    const groundTruth: INCIResult | null =
-      inci ??
-      (pageInci
-        ? { productName: pageName ?? q, slug: "", ingredients: pageInci.ingredients, tags: [], source: pageInci.source, imageUrl: null }
-        : null);
-    const inciBlock = inciGroundTruthBlock(groundTruth);
-    // Anchor the review identity to the resolved product so its name never drifts from
-    // the ingredient list we actually used.
-    const anchor = inci
-      ? `\nThe product under review is exactly: "${inci.productName}". Use this exact identity as productName/brand in your output. Do NOT substitute a different size or variant, and do NOT review a different product than this one.`
-      : "";
+  // the list read off the brand's product page.
+  const groundTruth: INCIResult | null = pageInci
+    ? { productName: inci?.productName ?? pageName ?? q, slug: inci?.slug ?? "", ingredients: pageInci.ingredients, tags: inci?.tags ?? [], source: pageInci.source, imageUrl: inci?.imageUrl ?? null, sourceQuote: pageInci.quote }
+    : inci;
+  const originOf = (page: typeof pageInci): string | undefined => (page ? page.origin : inci ? "decoder" : undefined);
+  const siblingsOf = (page: typeof pageInci) => (!page && inci ? inci.siblings : undefined);
+  const firstDoubts = groundTruth ? listDoubtsFor(groundTruth.ingredients, originOf(pageInci), siblingsOf(pageInci), nameStatements) : [];
+  const inciBlock = inciGroundTruthBlock(groundTruth, { thirdParty: isThirdPartyOrigin(originOf(pageInci)), doubts: firstDoubts });
+  // Anchor the review identity to the resolved product so its name never drifts from
+  // the ingredient list we actually used.
+  const anchor = inci
+    ? `\nThe product under review is exactly: "${inci.productName}". Use this exact identity as productName/brand in your output. Do NOT substitute a different size or variant, and do NOT review a different product than this one.`
+    : "";
 
-    const pageBlock = pageExcerpt
-      ? `\n\nPRODUCT PAGE CONTENT (scraped from the URL the user provided - treat as the primary source of the product's claims):\n${pageExcerpt}`
-      : "";
+  const pageBlock = pageExcerpt
+    ? `\n\nPRODUCT PAGE CONTENT (scraped from the URL the user provided - treat as the primary source of the product's claims):\n${pageExcerpt}`
+    : "";
 
-    const userPrompt = isURL(q)
-      ? `Produce a full Clean Sheet Product Review for the product at this URL: ${q}${anchor}\nAlso search Nykaa, Amazon.in, Flipkart and the brand site for its price, claims, and ingredient list.${pageBlock}${evidenceBlock}${inciBlock}`
-      : `Produce a full Clean Sheet Product Review for this product: ${q}${anchor}\nSearch its official page and Nykaa, Amazon.in, Flipkart and quick-commerce listings for price, claims, and the ingredient list.${inciBlock}`;
+  // Collected once, before the prompts are built. Reports published as GRAPHICS (no alt text, no text layer) are invisible to the text scrape; a vision pass transcribes
+  // them so they count as evidence. It used to run inside the retry loop, after the prompt was built, so the model never received what it read, and every retry
+  // appended the same text again to the checks below. It also fills `labelRead` (Drug Facts, Rx), which the non-cosmetic check reads.
+  evidenceBlock += await imageEvidenceBlock(q, labelRead);
+  const userPrompt = isURL(q)
+    ? `Produce a full Clean Sheet Product Review for the product at this URL: ${q}${anchor}\nAlso search Nykaa, Amazon.in, Flipkart and the brand site for its price, claims, and ingredient list.${pageBlock}${evidenceBlock}${inciBlock}`
+    : `Produce a full Clean Sheet Product Review for this product: ${q}${anchor}\nSearch its official page and Nykaa, Amazon.in, Flipkart and quick-commerce listings for price, claims, and the ingredient list.${evidenceBlock}${inciBlock}`;
 
-    // Up to 3 attempts: the model occasionally returns malformed or truncated JSON.
-    const prompts = [
-      userPrompt,
-      `${userPrompt}\n\nReturn ONLY the product-review JSON, starting directly with { and ending with }. No prose, no code fence, no trailing commas.`,
-      `${userPrompt}\n\nYour previous output was not valid JSON. Return ONLY the complete, valid product-review JSON object.`,
-    ];
-    let parsed: Record<string, unknown> | null = null;
-    let grounding: GroundingRecord | null = null; // the research behind the attempt kept below
-    for (const p of prompts) {
-      const gen = await generateResilientWithMeta(PRODUCT_REVIEW_SYSTEM_PROMPT, p);
+  // Up to 3 attempts: the model occasionally returns malformed or truncated JSON.
+  const prompts = [
+    userPrompt,
+    `${userPrompt}\n\nReturn ONLY the product-review JSON, starting directly with { and ending with }. No prose, no code fence, no trailing commas.`,
+    `${userPrompt}\n\nYour previous output was not valid JSON. Return ONLY the complete, valid product-review JSON object.`,
+  ];
+  let parsed: Record<string, unknown> | null = null;
+  let grounding: GroundingRecord | null = null; // the research behind the attempt kept below
+  for (const p of prompts) {
+    const primaryBlock = pageInci ? inciGroundTruthBlock({ productName: pageName ?? ingredientQuery, slug: "", ingredients: pageInci.ingredients, tags: [], source: pageInci.source, imageUrl: null, sourceQuote: pageInci.quote }, { thirdParty: isThirdPartyOrigin(pageInci.origin), doubts: listDoubtsFor(pageInci.ingredients, pageInci.origin, undefined, nameStatements) }) : "";
+    let suffix = primaryBlock;
+    let gen = await generateResilientWithMeta(PRODUCT_REVIEW_SYSTEM_PROMPT, `${p}${suffix}`);
+    parsed = parseJSON(gen.text);
+    grounding = gen.groundingMetadata;
+    if (parsed?.type === "out_of_scope") return { type: "out_of_scope" };
+    // A retailer/name hint may omit a multiword brand. Once the reader identifies
+    // it, make one lookup with that identity and reanalyse against the captured INCI.
+    // It runs unless the first lookup already ended on the brand's own page: with the first word of a URL slug as the brand ("dynasty" for Beauty of Joseon's
+    // /products/dynasty-cream) the brand's own page was refused as not the brand's, so a Decoder list (found by name, or by the search) won without ever meeting it.
+    // Whatever list the first lookup took competes again here, with the right brand.
+    const taken = pageInci ?? (inci ? decoderAsPage(inci, nameStatements) : null);
+    let listChanged = false;
+    // For a pasted address it also runs when the brand's first word matches: the name the first lookup searched with was worked out from the address, which says nothing about whether the
+    // page is titled that way (Lakme's old address and the page's new title, "Peach Milk 2% Pro-Ceramide + Peptide Creme", share almost nothing), while the model's name comes from the page.
+    // Without it the brand's own page failed the title check, and a Nykaa page for another product (the Ultra Light Gel) was taken for the Creme's list (2026-11-03).
+    if (isValidProductReview(parsed) && taken?.origin !== "brand-page" && (isURL(q) || parsed.brand.toLowerCase() !== brandHint.toLowerCase())) {
+      // The first lookup already searched and read Nykaa: this second one, for the corrected brand, is Decoder and the brand's pages only (no second render).
+      const second = await withinMs(findBrandInci(`${parsed.brand} ${parsed.productName}`, parsed.brand, isURL(q) ? q : undefined, withKnownCandidates({ ...defaultBrandInciDeps, askModel: undefined, searchNykaa: undefined, readNykaa: undefined, searchRetailers: undefined, searchDatabases: undefined }, firstLookup.seen), taken ? [taken] : []), PEER_LOOKUP_MS); // the model was already asked for this product
+      if (second && taken && second.source === taken.source) { // the first list won again: it stays the answer, with what lost recorded
+        if (pageInci) pageInci = second; else inciAlternatives = second.alternatives ?? inciAlternatives;
+      } else if (second) {
+        pageInci = second;
+        listChanged = true;
+      }
+    }
+    // Last resort, once the reader has named the product and no primary source gave a list (not Decoder, not a page, not the corrected-brand lookup above): a list the
+    // owner typed in from the product's own pack (src/data/inci/owner-supplied.ts). It is matched on the brand and the exact product name, and recorded as owner-supplied.
+    if (isValidProductReview(parsed) && !inci && !pageInci) {
+      const owned = opts.ownerList ?? findOwnerSupplied(parsed.brand, parsed.productName);
+      if (owned) { pageInci = owned; listChanged = true; }
+    }
+    if (listChanged && pageInci && isValidProductReview(parsed)) {
+      const block = inciGroundTruthBlock({ productName: parsed.productName, slug: "", ingredients: pageInci.ingredients, tags: [], source: pageInci.source, imageUrl: null, sourceQuote: pageInci.quote }, { thirdParty: isThirdPartyOrigin(pageInci.origin), doubts: listDoubtsFor(pageInci.ingredients, pageInci.origin, undefined, [...nameStatements, parsed.productName]) });
+      suffix = block;
+      gen = await generateResilientWithMeta(PRODUCT_REVIEW_SYSTEM_PROMPT, `${p}${suffix}`);
       parsed = parseJSON(gen.text);
       grounding = gen.groundingMetadata;
-      if (parsed?.type === "out_of_scope") return { kind: "out_of_scope" };
-      if (isValidProductReview(parsed)) break;
+      if (parsed?.type === "out_of_scope") return { type: "out_of_scope" };
     }
-    if (!isValidProductReview(parsed)) return { kind: "error" };
-    return { kind: "ok", review: parsed as ProductReview, grounding };
-  };
-
-  let gen = await generateReview();
-  if (gen.kind === "out_of_scope") return { type: "out_of_scope" };
-  if (gen.kind === "error") return { type: "error" };
-
-  /* Identity check: the INCIDecoder entry supplies the review's name, slug, photo and
-     ingredient list, so it must belong to the brand the review is about. A loose
-     search match once anchored Minimalist's Multi-Vitamin SPF 50 to a Boost Lab
-     serum entry: the review read as a sunscreen but was stored under the serum's
-     junk name, slug, INCI and photo. On a mismatch, drop the entry and generate
-     again without it (reading the INCI off the product page instead, for a URL). */
-  if (inci && !entryMatchesBrand(inci, gen.review.brand)) {
-    console.warn(`[review] dropped INCIDecoder entry "${inci.productName}" (${inci.slug}): it is not a ${gen.review.brand} product`);
-    inci = null;
-    if (isURL(q) && !pageInci) pageInci = await fetchInciFromProductPage(q);
-    gen = await generateReview();
-    if (gen.kind === "out_of_scope") return { type: "out_of_scope" };
-    if (gen.kind === "error") return { type: "error" };
+    // No grounding means the model wrote this without a web search. Ask again (same prompt), and take the new answer only if it is valid and grounded.
+    for (let again = 0; again < GROUNDING_RETRIES && isValidProductReview(parsed) && grounding === null && Date.now() - startedAt < RETRY_STARTS_BEFORE_MS; again++) {
+      const retry = await withinMs(generateResilientWithMeta(PRODUCT_REVIEW_SYSTEM_PROMPT, `${p}${suffix}`), RETRY_DEADLINE_MS - (Date.now() - startedAt));
+      if (!retry) break; // it failed or ran out of time: keep the answer already in hand
+      const next = parseJSON(retry.text);
+      if (isValidProductReview(next) && retry.groundingMetadata !== null) { parsed = next; grounding = retry.groundingMetadata; }
+    }
+    if (isValidProductReview(parsed) && (!isFlagOn(ANALYSER_FLAGS.evidenceHarnessShadow) || validateProposal(parsed))) break;
   }
+  if (!isValidProductReview(parsed)) return { type: "error" };
+  if (isFlagOn(ANALYSER_FLAGS.evidenceHarnessShadow) && !validateProposal(parsed)) return { type: "error" };
 
-  const review = gen.review;
-  review.researchLog = researchLogFrom(gen.grounding, new Date().toISOString());
+  let review = parsed as ProductReview;
+  // Model output may not supply a previously approved audit.
+  delete review.evidenceAudit;
+  review.researchLog = researchLogFrom(grounding, new Date().toISOString());
 
   /* Collapse historical brand names to one canonical identity BEFORE the slug is
      computed, so a rebrand (Minimalist → Be Minimalist) can't store the same
      product twice under two names. */
   review.brand = canonicalizeBrand(review.brand);
+
+  /* The brand's own catalogue identified the page the list came from, under a name of the brand's own (owner rule, 2026-11-12: take the brand's name). The product is
+     called what the brand calls it, so its name and its list come from the same page. */
+  if (pageInci?.identity === "brand-catalogue") review.productName = brandsOwnName(pageInci.pageTitles, review.brand) ?? review.productName;
+
+  /* A third-party list is not taken as stated where something says it may be another formula (src/lib/list-doubts.ts, 2026-12-01): an ingredient we would flag that
+     other INKEE entries for the product do not list, or one the brand says the product is free of (in its name, or in a free-from claim on its own pages). Those are
+     held back as "not confirmed": left out of the list the screens read below, and a free-from claim they seemed to break needs proof instead of reading false. */
+  const finalList = pageInci?.ingredients ?? inci?.ingredients ?? [];
+  const brandFreeFromClaims = (review.claimMap ?? []).filter((c) => isFreeFromClaim(c.text) && citesAcceptedSource(c.source, review.brand ?? "")).map((c) => c.text);
+  const listDoubts = listDoubtsFor(finalList, originOf(pageInci), siblingsOf(pageInci), [...nameStatements, review.productName, ...brandFreeFromClaims]);
+  if (listDoubts.length) review = withDoubtedClaimsSettled(review, listDoubts);
+
+  /* Only the claims on the brand's own website are checked (owner rule, 2026-11-02). The prompt asks for that; this is the backstop for a label that cites only a
+     retailer, a reseller or a reviewer. The counts go into the research log so a product whose brand page gave no claims reads "claims not examined", not "no claims". */
+  review = withBrandWebsiteClaimsOnly(review).review;
+
+  /* A nutraceutical or a drug is not a cosmetic: no review, nothing stored, nothing added to the registry or the ingredient directory. This runs first, before anything is
+     written. A drug is named by what the product says: a prescription notice, a Drug Facts label, a drug-only maker; so here the product page and the label artwork are read
+     too (a stored review keeps neither, so later checks read only its name, category and listing notes). */
+  const notACosmetic = unratedResultOf(review, { pageText: `${capturedPageText}\n${evidenceBlock}`, labelText: labelRead.labelText });
+  if (notACosmetic) return notACosmetic;
+
+  /* The model may answer a search that names no product with one of its own making: the brand again as the product ("Cetaphil" by Cetaphil), or the brand and a kind of
+     product ("Cetaphil Cleanser"), or, when the brand is unknown to us, a search that is only the brand it returned ("Brinton"). Such a result names no product, so it is not
+     shown, saved or listed: the person is asked which product they mean (a link that did not establish its product is "unidentified", as before). A pasted ingredient list has
+     no product by design and goes on to be shown unsaved, below. The ask is remembered for five minutes so the same search does not ask the model again. */
+  if (isURL(q) || inci || !looksLikeInciList(q)) {
+    const names = resultNamesNoProduct(review.productName, review.brand) ?? (isURL(q) || inci ? null : brandOnlyQuery(q, review.brand));
+    if (names) {
+      if (isURL(q)) return { type: "unidentified" };
+      const ask = await needsProductResult(names, q);
+      if (save) rememberUnsaved(q, ask);
+      return ask;
+    }
+  }
 
   /* Guardrail 2 (corroboration): verify that each claim we might penalise the
      brand for is genuinely present in a source we actually read. A red-flag /
@@ -1299,10 +1608,12 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
     canonicalSlug,
     ...brandNameVariants(review.brand).map((b) => slugify(review.productName, b)),
   ]);
-  for (const candidate of dedupeSlugs) {
+  // An admin re-analysis (`fresh`) skips both de-dupe passes: it is re-analysing a stored product on purpose, and the caller writes the result to that product's own row.
+  // Served the stored row here, it got the old analysis back unchanged (Dot & Key's face wash, re-run from its Nykaa address, 2026-11-16).
+  for (const candidate of opts.fresh ? [] : dedupeSlugs) {
     if (candidate === slug) continue;
-    const existing = await getStored(candidate);
-    if (existing) return existing;
+    const existing = await getReusableStored(candidate);
+    if (existing) return servedAsStored(existing);
   }
 
   /* The slug is built from the model's wording, which varies run to run ("… SPF 50
@@ -1313,9 +1624,9 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
   const incoming = {
     productName: review.productName,
     brand: review.brand,
-    inci: inci?.ingredients ?? pageInci?.ingredients ?? review.inciIngredients ?? review.ingredientReads?.map((r) => r.name) ?? [],
+    inci: pageInci?.ingredients ?? inci?.ingredients ?? review.inciIngredients ?? review.ingredientReads?.map((r) => r.name) ?? [],
   };
-  try {
+  if (!opts.fresh) try {
     const { data: sameBrand } = await createAdminClient()
       .from("product_reviews").select("product_slug, product_name, brand, result")
       .in("brand", brandNameVariants(review.brand));
@@ -1326,16 +1637,15 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
       const rinci = rr && rr.type === "product-review"
         ? (rr.review.inciIngredients ?? rr.review.ingredientReads?.map((r) => r.name) ?? []) : [];
       if (isSameProduct(incoming, { productName: String(row.product_name), brand: String(row.brand), inci: rinci })) {
-        const existing = await getStored(rslug);
-        if (existing) return existing;
+        const existing = await getReusableStored(rslug);
+        if (existing) return servedAsStored(existing);
       }
     }
   } catch { /* de-dupe is best-effort; never block a review */ }
 
-  // Image pulling (all keyless): INCIDecoder photo → pasted-page og:image →
-  // Amazon.in/Nykaa search scrape → Google CSE (only if a key is configured).
-  // Every candidate is checked for liveness before it is stored: a 404 or
-  // hotlink-blocked URL renders as a broken image on the product page forever.
+  // Image pulling: admin pin → live INCIDecoder photo → supplied product-page
+  // metadata → strict retailer matches → Google CSE. Search candidates are checked
+  // for liveness; page metadata remains a best-effort source.
   let imageUrl: string | null = null;
   let imageSource: ProductImageSource | null = null;
   let imageConfidence: number | null = null;
@@ -1348,60 +1658,74 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
   if (pinned) { imageUrl = pinned; imageSource = "manual"; imageLocked = true; }
 
   if (!imageUrl && inci?.imageUrl && (await isLiveImage(inci.imageUrl))) { imageUrl = inci.imageUrl; imageSource = "inci"; }
-  if (!imageUrl && isURL(q)) { const u = await resolveProductImage(q); if (u) { imageUrl = u; imageSource = "page"; } }
   if (!imageUrl) {
-    const pick = await findProductImageKeyless(review.brand, review.productName);
-    if (pick) { imageUrl = pick.url; imageSource = pick.source; imageConfidence = pick.confidence; }
-  }
-  if (!imageUrl) {
-    const imgQuery = [review.brand, review.productName].filter(Boolean).join(" ");
-    const pick = await searchProductImage(imgQuery || q, review.brand);
+    const pick = await findProductReviewImage(review.brand, review.productName, isURL(q) ? q : undefined);
     if (pick) { imageUrl = pick.url; imageSource = pick.source; imageConfidence = pick.confidence; }
   }
   review.imageUrl = imageUrl;
   review.imageSource = imageSource ?? undefined;
   review.imageConfidence = imageConfidence;
   review.imageLocked = imageLocked;
+  review.productPageUrl = isURL(q) ? q : undefined;
   review.methodologyVersion = REVIEW_METHODOLOGY_VERSION;
   review.reviewedAt = new Date().toISOString();
   review.productSlug = canonicalSlug;
-  // Ground truth for the INCI, best source first: INCIDecoder, then the brand
-  // page we scraped, then whatever the model itself transcribed into its
-  // per-ingredient reads. Anything present means the analyser and scorecard grade
-  // against a real list rather than reporting "INCI not available".
-  if (inci) {
-    review.inciIngredients = inci.ingredients;
-    review.inciSourceUrl = inci.source;
-  } else if (pageInci) {
-    review.inciIngredients = pageInci.ingredients;
+  // Publish ingredients only from Decoder, the matched brand product page, a Nykaa page, or (last resort) another retailer's product page.
+  // The exact captured quotation below anchors the ingredient-dependent tags.
+  if (pageInci) {
+    review.inciIngredients = withoutDoubted(pageInci.ingredients, listDoubts);
     review.inciSourceUrl = pageInci.source;
-  } else if (!review.inciIngredients?.length && review.ingredientReads?.length) {
-    review.inciIngredients = review.ingredientReads.map((r) => r.name).filter(Boolean);
-  }
-  /* A model-transcribed list can arrive garbled ("Zinc Oxide and Coco-Caprylate",
-     sentence fragments). Repair joined items; if the list is still not credible,
-     drop it so the review reports the INCI as unavailable rather than grading
-     garbage. Lists from INCIDecoder / the brand page are left as scraped. */
-  if (review.inciIngredients?.length && !inci && !pageInci) {
-    const check = sanitizeInciList(review.inciIngredients);
-    if (check.issues.length) console.warn(`[review] INCI sanity (${review.brand} ${review.productName}):`, check.issues.slice(0, 5));
-    review.inciIngredients = check.ok ? check.list : [];
+  } else if (inci) {
+    review.inciIngredients = withoutDoubted(inci.ingredients, listDoubts);
+    review.inciSourceUrl = inci.source;
+  } else {
+    // A model-reported list is not primary-source ingredient data. Keep the
+    // source missing rather than displaying an invented or unattributed INCI.
+    review.inciIngredients = [];
+    review.ingredientReads = [];
+    review.inciSourceUrl = undefined;
+    review.inciEvidence = undefined;
   }
 
   /* Evidence envelope: record where the list came from and the source text it was
-     read from, so the review can be audited later. Only INCIDecoder lists carry a
-     quote today; a brand-page list gets its tier but no quote, and a model-transcribed
-     list gets tier 1, so the verifier reports both as unanchored. Recording only: it
-     does not feed the verdict. */
+     read from. Both INCIDecoder and the deterministic brand-page extractor retain
+     source quotes. Tags and source-backed checks read this envelope. */
   if (review.inciIngredients?.length) {
-    review.inciEvidence = inci
-      ? makeInciEvidence(inci.source, inci.sourceQuote, review.reviewedAt ?? new Date().toISOString(), inci.productName, inci.sourceQuoteTruncated === true)
-      : makeInciEvidence(pageInci?.source, pageInci?.quote, review.reviewedAt ?? new Date().toISOString(), pageInci?.pageTitles?.[0] ?? pageName ?? undefined);
+    review.inciEvidence = pageInci
+      ? makeInciEvidence(pageInci.source, pageInci.quote, review.reviewedAt ?? new Date().toISOString(), pageInci.pageTitles?.[0] ?? pageName ?? undefined, false, { trust: pageInci.trust, origin: pageInci.origin, alternatives: pageInci.alternatives, identity: pageInci.identity })
+      : makeInciEvidence(inci?.source, inci?.sourceQuote, review.reviewedAt ?? new Date().toISOString(), inci?.productName, inci?.sourceQuoteTruncated === true, { origin: "decoder", alternatives: inciAlternatives });
+    if (listDoubts.length && review.inciEvidence) review.inciEvidence = { ...review.inciEvidence, unconfirmed: listDoubts };
+    // The model's per-ingredient notes follow the list: a held-back ingredient gets no row of its own.
+    if (listDoubts.length && review.ingredientReads?.length) review.ingredientReads = review.ingredientReads.filter((r) => withoutDoubted([r.name], listDoubts).length > 0);
   }
 
-  // The model cannot author these checks. They are derived from captured product-page
-  // text and the list evidence envelope after the engine has resolved both sources.
-  if (productPageCapture) applyProductPageChecks(review, productPageCapture);
+  review = reconcileMissingIngredients(review);
+
+  // A scan of a bare INCI list (no URL, no product name) has no confirmed product
+  // identity, so its review is returned to the user but kept OUT of the public
+  // directory - neither the /brands repository grid nor the verified library.
+  // Saving needs both: an input that names a product (a URL whose page or address does, or
+  // text that is not a pasted list) AND a result the model could name. A result titled with
+  // a placeholder ("Not Identified Product") identifies nothing, whatever was typed.
+  const productIdentified = !identityPlaceholder(review.productName) && !identityPlaceholder(review.brand) &&
+    (isURL(q) ? (!identityPlaceholder(pageName) || hasDescriptiveProductPath(q)) : !!inci || !looksLikeInciList(q));
+
+  // Page checks are generated from a user-supplied product URL only. They remain
+  // separate from score, rubric, and the three-dot outcome.
+  if (isURL(q) && capturedPageText && titleIdentifiesProduct(capturedPageTitle, review.brand, review.productName)) {
+    const ingredients = review.inciIngredients ?? [];
+    const evidence = evidenceForReview(review);
+    review.productPageChecks = buildProductPageChecks({
+      pageText: capturedPageText,
+      pageTitle: capturedPageTitle,
+      productCategory: review.category,
+      sourceUrl: q,
+      capturedAt: capturedPageAt,
+      completeCapture: completePageCapture,
+      ingredients,
+      reliableIngredientList: ingredients.length >= 3 && !review.inciEvidence?.quoteTruncated && isAnchored(evidence) && evidence.captureTrust >= 3,
+    });
+  }
 
   // Auto-grow the ingredient directory: any ingredient of this product that is
   // not already in the directory is added, so /ingredients always holds every
@@ -1414,32 +1738,42 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
   // sum of the (clamped, evidence-ceilinged) sections before the review is graded
   // or stored, so an inflated total or an unbacked claimEvidence number can never
   // reach the approval bar. Runs after markClaimCorroboration so the ceiling
-  // ignores claims the corroboration guardrail rejected. Catch-all entries ("Soap
-  // Base", "Herbal Blend") are recorded on the transparency read first; the points
-  // ceiling for them is applied by the same reconcile.
-  applyCatchAllDisclosure(review, reviewInciList(review));
+  // ignores claims the corroboration guardrail rejected.
   review.scores = reconcileReviewScores(review).scores;
 
-  const verdict = deriveVerdict(review);
+  if (isFlagOn(ANALYSER_FLAGS.evidenceHarnessShadow)) {
+    const capturedAt = review.reviewedAt!;
+    const captures: Capture[] = [];
+    if (inci?.sourceQuote) captures.push({
+      id: "inci", url: inci.source, text: inci.sourceQuote, retrievedAt: capturedAt,
+      // Full identity and ordered list validation occurs inside the harness.
+      identity: "matched",
+      formula: { kind: "incidecoder", url: inci.source,
+        titles: inci.pageTitle ? [inci.pageTitle] : [], brandNames: inci.pageBrand ? [inci.pageBrand] : [],
+        brandRule: "equal", ingredients: inci.ingredients, quote: inci.sourceQuote,
+        quoteComplete: !inci.sourceQuoteTruncated },
+    });
+    if (isURL(q) && pageExcerpt) captures.push({ id: "product-page", url: q,
+      text: pageExcerpt, retrievedAt: capturedAt, identity: "unresolved" });
+    // No freshness default: this is a policy decision, not a model guess.
+    const rawAge = process.env.ANALYSER_CAPTURE_MAX_AGE_MS;
+    const decision = evaluateEvidence({ review, captures, now: capturedAt,
+      ...(rawAge ? { maxCaptureAgeMs: Number(rawAge) } : {}) });
+    review.evidenceAudit = { decision, captures };
+  }
 
-  // A scan of a bare INCI list (no URL, no product name) has no confirmed product
-  // identity, so its review is returned to the user but kept OUT of the public
-  // directory - neither the /brands repository grid nor the verified library.
-  const productIdentified = isURL(q)
-    ? !identityPlaceholder(review.productName) && !identityPlaceholder(review.brand) &&
-      (!identityPlaceholder(pageName) || hasDescriptiveProductPath(q))
-    : !!inci || !looksLikeInciList(q);
+  const verdict = deriveVerdict(review);
 
   // A URL that did not establish a product fails closed. A pasted ingredient list has no product
   // by design: it falls through to be returned and cached in-process below, never saved.
   if (isURL(q) && !productIdentified) return { type: "unidentified" };
 
-  // A product we could not tie to a real brand and a complete INCI is returned to
-  // the person who ran it, but never saved to the public product listing.
+  // A product we could not tie to a real brand and an ingredient list of at least 3 items is still saved (its page
+  // shows the gap), but it is kept out of every list (getUnlistableSlugs) and never joins the approved registry.
   const listable = productIdentified && isListableReview(review);
 
   // Approved products join the registry (shown as tiles on /review and /brands).
-  if (verdict.status === "approved" && listable) {
+  if (save && verdict.status === "approved" && listable) {
     await upsertVerifiedProduct({
       slug: slugify(review.productName, review.brand),
       productName: review.productName,
@@ -1457,16 +1791,18 @@ export async function runProductReview(query: string): Promise<ProductReviewResu
 
   const result: ProductReviewResult = { type: "product-review", review, verdict };
   // Persist to the repository (which feeds the /brands directory grid) only for an
-  // identified product. An unidentified INCI-only scan is cached in-process so a
-  // repeat paste this session is instant, but it never reaches the directory DB.
-  if (listable) {
+  // identified product. An unidentified INCI-only scan is remembered in-process, apart
+  // from the saved reviews and under the text that was pasted, so a repeat paste is
+  // instant but it never reaches the directory DB or any product's page.
+  if (!save) return result;
+  if (productIdentified) {
     await store(canonicalSlug, result);
-    // /brands is ISR-cached for 5 minutes (see revalidate export on that page);
-    // invalidate it now so a fresh analysis shows up in the grid, filters, and
-    // stats strip on the very next visit instead of waiting out the window.
-    try { revalidatePath("/brands"); } catch { /* best-effort, never blocks the response */ }
+    // The pages that show analyses are ISR-cached for 5 minutes; refresh them now so a fresh analysis shows up
+    // on the home page, the product list, its filters and counter, the brand and ingredient pages, and the sitemap
+    // on the very next visit instead of after the window (see site-refresh.ts). Best-effort, never blocks.
+    refreshAfterNewAnalysis(canonicalSlug);
   } else {
-    REVIEW_CACHE.set(canonicalSlug, { result, at: Date.now() });
+    rememberUnsaved(q, result);
   }
   return result;
 }

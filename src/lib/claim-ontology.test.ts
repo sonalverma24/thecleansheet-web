@@ -54,7 +54,7 @@ describe("provenance: a string that merely exists is not a review", () => {
 
   it("accepts only an opaque panel reference as the reviewer, never a name", () => {
     for (const ok of ["TCS-P-014", "TCS-P-900", " TCS-P-0001 "]) expect(isReviewRef(ok), ok).toBe(true);
-    for (const bad of ["qualified reviewer TBD", "TBD", "Dr Meera Iyer", "Sonal Verma", "Site Owner", "TCS-P-1", "TCS-P-", "tcs-p-014", "TCS-X-014", "TCS-P-014 Meera", "", undefined]) {
+    for (const bad of ["qualified reviewer TBD", "TBD", "Dr Meera Iyer", "Asha Rao", "Site Owner", "TCS-P-1", "TCS-P-", "tcs-p-014", "TCS-X-014", "TCS-P-014 Meera", "", undefined]) {
       expect(isReviewRef(bad), String(bad)).toBe(false);
     }
   });
@@ -82,7 +82,7 @@ describe("effectiveStrength", () => {
     ["non-authoritative URL", { source: "https://example.com/x" }],
     ["no reviewer reference", { reviewRef: undefined }],
     ["placeholder reviewer", { reviewRef: "qualified reviewer TBD" }],
-    ["a person's name instead of a reference", { reviewRef: "Sonal Verma" }],
+    ["a person's name instead of a reference", { reviewRef: "Asha Rao" }],
     ["blank date", { reviewedAt: " " }],
     ["impossible date", { reviewedAt: "2026-13-40" }],
     ["future date", { reviewedAt: "2027-01-01" }],
@@ -97,13 +97,13 @@ describe("effectiveStrength", () => {
   });
 
   it("the public line is fixed text that names no one and carries no reference", () => {
-    expect(PANEL_ATTRIBUTION).toBe("Reviewed by an expert on the TCS Panel.");
+    expect(PANEL_ATTRIBUTION).toBe("Assessed by an expert on the TCS Panel.");
     expect(PANEL_ATTRIBUTION).not.toMatch(/TCS-P|\d/);
   });
 
   it("the public line appears only for an alias that is definitive in code", () => {
     expect(publicAttribution(good, NOW)).toBe(PANEL_ATTRIBUTION);
-    expect(publicAttribution({ ...good, reviewRef: "Sonal Verma" }, NOW)).toBeNull();      // a name, not a reference
+    expect(publicAttribution({ ...good, reviewRef: "Asha Rao" }, NOW)).toBeNull();      // a name, not a reference
     expect(publicAttribution({ ...good, reviewedAt: undefined }, NOW)).toBeNull();
     expect(publicAttribution({ ...good, strength: "qualified" }, NOW)).toBeNull();
     for (const cls of DEFAULT_ONTOLOGY.classes) for (const e of cls.entries) expect(publicAttribution(e), `${cls.id}: ${e.form}`).toBeNull();

@@ -143,7 +143,9 @@ interface CseItem {
 
 export async function searchProductImage(query: string, brand = ""): Promise<ImagePick | null> {
   const key = process.env.GOOGLE_CSE_API_KEY;
-  const cx = process.env.GOOGLE_CSE_CX;
+  // Existing Vercel projects may still store the Programmable Search Engine ID
+  // under its dashboard-era name. Prefer the canonical name when both exist.
+  const cx = process.env.GOOGLE_CSE_CX?.trim() || process.env.Programmable_search_engine?.trim();
   if (!key || !cx || !query.trim()) return null;
 
   try {
@@ -192,17 +194,43 @@ export async function searchProductImage(query: string, brand = ""): Promise<Ima
       // Among the best-matching results, still prefer a trusted marketplace listing.
       const top = scored[0].score;
       const best = scored.filter((c) => c.score === top);
-      const chosen = best.find((c) => TRUSTED_IMAGE_DOMAINS.some((d) => c.context.includes(d))) ?? best[0];
-      return { url: chosen.url, source: "cse", confidence: round2(chosen.score) };
+      const ordered = [
+        ...best.filter((c) => TRUSTED_IMAGE_DOMAINS.some((d) => c.context.includes(d))),
+        ...best.filter((c) => !TRUSTED_IMAGE_DOMAINS.some((d) => c.context.includes(d))),
+      ];
+      for (const chosen of ordered) {
+        if (await isLiveImage(chosen.url)) return { url: chosen.url, source: "cse", confidence: round2(chosen.score) };
+      }
+      return null;
     }
 
     // Brand-only query (no product-specific tokens): fall back to trusted-first.
-    const trusted = candidates.find((c) => TRUSTED_IMAGE_DOMAINS.some((d) => c.context.includes(d)));
-    const chosen = trusted ?? candidates[0];
-    return chosen ? { url: chosen.url, source: "cse", confidence: null } : null;
+    const ordered = [
+      ...candidates.filter((c) => TRUSTED_IMAGE_DOMAINS.some((d) => c.context.includes(d))),
+      ...candidates.filter((c) => !TRUSTED_IMAGE_DOMAINS.some((d) => c.context.includes(d))),
+    ];
+    for (const chosen of ordered) {
+      if (await isLiveImage(chosen.url)) return { url: chosen.url, source: "cse", confidence: null };
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+/** Retry the public image sources for a stored review. The image must match the
+    named product and brand; returning no image is safer than picking a neighbour. */
+export async function findProductReviewImage(
+  brand: string,
+  productName: string,
+  productPageUrl?: string | null,
+): Promise<ImagePick | null> {
+  if (productPageUrl && /^https?:\/\//i.test(productPageUrl)) {
+    const pageImage = await resolveProductImage(productPageUrl);
+    if (pageImage) return { url: pageImage, source: "page", confidence: null };
+  }
+  return (await findProductImageKeyless(brand, productName))
+    ?? (await searchProductImage(imageQuery(brand, productName), brand));
 }
 
 /** Extract the most plausible product image from scraped markdown (fallback). */
@@ -289,6 +317,30 @@ function tokens(s: string): string[] {
   return (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter((t) => t.length > 1 && !STOP.has(t));
 }
 
+/* What a product IS (its form), from words in its name. A sibling of a different form (the body oil for a lotion, the face wash for a cream) shares
+   almost every other word of the name, so token overlap alone accepted it: "Palmer's Cocoa Butter Formula Moisturizing Body Oil with Vitamin E"
+   covered 6 of the 7 words of the lotion's name (0.86). "Oil" in "oil-free" / "oil control" describes the product, it is not its form. */
+const FORM_WORDS: Record<string, string> = {
+  lotion: "lotion", lotions: "lotion", oil: "oil", oils: "oil", cream: "cream", creme: "cream", creams: "cream", gel: "gel", gels: "gel",
+  serum: "serum", serums: "serum", wash: "wash", facewash: "wash", cleanser: "cleanser", shampoo: "shampoo", conditioner: "conditioner",
+  balm: "balm", spray: "spray", mist: "mist", toner: "toner", essence: "essence", mask: "mask", scrub: "scrub", soap: "soap", stick: "stick",
+  powder: "powder", foam: "foam", jelly: "jelly", ointment: "ointment", fluid: "fluid",
+};
+function formsOf(text: string): Set<string> {
+  const t = text.toLowerCase().replace(/\boil[\s-]*(?:free|control(?:ling)?|absorbing|balancing|clear(?:ing)?)\b/g, " ");
+  return new Set((t.match(/[a-z]+/g) || []).map((w) => FORM_WORDS[w]).filter((f): f is string => !!f));
+}
+/** True when a candidate's text names a different form from the product's: the product's name has a form the candidate lacks AND the candidate
+    has a form the name lacks. A candidate that only leaves a form out ("Gel" for a "Gel Cream") is not a conflict. */
+export function formConflict(productText: string, candidateText: string): boolean {
+  const want = formsOf(productText);
+  const have = formsOf(candidateText);
+  if (!want.size || !have.size) return false;
+  const missing = [...want].some((f) => !have.has(f));
+  const extra = [...have].some((f) => !want.has(f));
+  return missing && extra;
+}
+
 /** Shared per-image matcher for scraped retailer search markdown. Walks every
     ![alt](url) pair, keeps only URLs the `accept` predicate normalises (host +
     extension gate), and scores each by how much of the query its ALT text covers.
@@ -313,6 +365,8 @@ function bestMarkdownMatch(
     const aTok = new Set(tokens(m[1]));
     // Brand gate: when we know the brand, at least one brand token must appear.
     if (brandTok.length && !brandTok.some((t) => aTok.has(t))) continue;
+    // Form gate: never the same line's other format (the body oil for the lotion).
+    if (formConflict(query, m[1])) continue;
     const overlap = qTok.filter((t) => aTok.has(t)).length / qTok.length;
     if (overlap >= 0.5 && (!best || overlap > best.score)) best = { url, score: overlap };
   }
@@ -431,6 +485,7 @@ export async function findProductImageViaSearch(brand: string, productName: stri
     if (!og || isBlockedImage(og)) continue;
     const hay = `${it.title ?? ""} ${url}`.toLowerCase();
     if (brandTok.length && !brandTok.some((t) => hay.includes(t))) continue; // brand gate
+    if (formConflict(q, `${it.title ?? ""} ${url.replace(/[-_/]+/g, " ")}`)) continue; // form gate: not a sibling of another format
     const overlap = prodTok.filter((t) => hay.includes(t)).length / prodTok.length;
     if (overlap >= 0.5 && (!best || overlap > best.score)) best = { url: og, score: overlap };
   }

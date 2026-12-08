@@ -19,10 +19,13 @@ import { getAllGuideSlugs } from "@/lib/skin-guides";
 import { toSlug } from "@/lib/ingredient-utils";
 import { getDirectoryIngredients, isPlaceholderIngredient } from "@/lib/ingredient-directory";
 import { getAllBrandSummaries, getBrandBySlug } from "@/data/brands";
+import { getBrandDirectory } from "@/lib/brand-directory";
 import { listReviewIndex } from "@/lib/product-review-engine";
 import { cataloguePathFor } from "@/lib/catalogue-dedupe";
+import { PACKAGING_CATALOGUE } from "@/data/packaging";
+import { isFamilyIndexable } from "@/lib/packaging-catalogue";
 
-export const SITEMAP_SECTIONS = ["pages", "editorial", "brands", "reviews", "ingredients"] as const;
+export const SITEMAP_SECTIONS = ["pages", "editorial", "brands", "reviews", "ingredients", "directory"] as const;
 export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
 
 export interface SitemapEntry {
@@ -34,7 +37,7 @@ export interface SitemapEntry {
     /certified, /certification, /consumers and /methodology 308 to the pages
     below and must NOT be listed.) */
 const PAGES = [
-  "/", "/review", "/brands", "/ingredients", "/standard", "/standard/claims",
+  "/", "/products", "/brands", "/ingredients", "/standard", "/standard/claims",
   "/standard/register", "/verify", "/education", "/learn", "/courses",
   "/for-brands", "/spf", "/sunscreens", "/sunscreens/minimalist-multi-vitamin-spf-50",
   "/blog", "/about", "/contact",
@@ -64,13 +67,16 @@ export async function getSitemapEntries(section: SitemapSection): Promise<Sitema
       ];
 
     case "brands": {
+      // Brand pages are built from analysed products (getBrandDirectory), the same set /brands lists and
+      // /brands/[brand] serves. The old hand-written catalogue (getAllBrandSummaries) is empty, which left this
+      // section with no URLs. Catalogue product pages are still listed while that catalogue has any.
       const entries: SitemapEntry[] = [];
+      for (const b of await getBrandDirectory()) {
+        entries.push({ url: absoluteUrl(`/brands/${b.slug}`), lastModified: newest(b.products.map((p) => validDate(p.analyzedAt))) });
+      }
       for (const b of getAllBrandSummaries()) {
-        const products = getBrandBySlug(b.slug)?.products ?? [];
-        const productDates = products.map((p) => validDate(p.analyzedAt));
-        entries.push({ url: absoluteUrl(`/brands/${b.slug}`), lastModified: newest(productDates) });
-        for (const [i, p] of products.entries()) {
-          entries.push({ url: absoluteUrl(`/brands/${b.slug}/${p.slug}`), lastModified: productDates[i] });
+        for (const p of getBrandBySlug(b.slug)?.products ?? []) {
+          entries.push({ url: absoluteUrl(`/brands/${b.slug}/${p.slug}`), lastModified: validDate(p.analyzedAt) });
         }
       }
       return entries;
@@ -78,10 +84,11 @@ export async function getSitemapEntries(section: SitemapSection): Promise<Sitema
 
     case "reviews":
       // Reviews of products that also have a catalogue page canonicalise to that
-      // page, so they are not their own canonical and must not be listed.
+      // page, so they are not their own canonical and must not be listed. A page kept
+      // out of search (a rating we could not give it) is noindex, so it is not listed either.
       return (await listReviewIndex())
-        .filter((r) => !cataloguePathFor(r.brand, r.productName))
-        .map((r) => ({ url: absoluteUrl(`/reviews/${r.slug}`), lastModified: validDate(r.reviewedAt) }));
+        .filter((r) => !cataloguePathFor(r.brand, r.productName) && !r.outOfSearch)
+        .map((r) => ({ url: absoluteUrl(`/analysis/${r.slug}`), lastModified: validDate(r.reviewedAt) }));
 
     case "ingredients": {
       // Every indexable profile: the curated core plus discovered ingredients that
@@ -95,6 +102,19 @@ export async function getSitemapEntries(section: SitemapSection): Promise<Sitema
       }
       return [...seen].map(([slug, lastModified]) => ({ url: absoluteUrl(`/ingredients/${slug}`), lastModified }));
     }
+
+    case "directory":
+      // The sourcing directory hubs always have content. A packaging family page
+      // is listed only once it carries a real supplier offering (until then it is
+      // noindex), and supplier pages exist only for published suppliers.
+      return [
+        { url: absoluteUrl("/directory") },
+        { url: absoluteUrl("/directory/packaging") },
+        ...PACKAGING_CATALOGUE.families
+          .filter((f) => isFamilyIndexable(PACKAGING_CATALOGUE, f.id))
+          .map((f) => ({ url: absoluteUrl(`/directory/packaging/${f.id}`) })),
+        ...PACKAGING_CATALOGUE.suppliers.map((s) => ({ url: absoluteUrl(`/directory/packaging/suppliers/${s.slug}`) })),
+      ];
   }
 }
 

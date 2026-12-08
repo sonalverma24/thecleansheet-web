@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import Image from "next/image";
 import Link from "next/link";
+import { noteAuthIntent } from "@/lib/acquisition";
 import {
   Heart, GitCompare, Layers, LogOut, Settings,
   ChevronRight, User, Shield
@@ -71,11 +72,16 @@ export default function AccountPage() {
     setBootstrapping(true);
     setBootstrapMsg(null);
     try {
-      const res  = await fetch("/api/admin/set-admin", {
-        method:  "POST",
-        headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ token: "tcs-bootstrap-2026" }),
-      });
+      // No secret is sent: the server checks the signed-in session against its admin allowlist.
+      const res  = await fetch("/api/admin/set-admin", { method: "POST" });
+      if (!res.ok) {
+        setBootstrapMsg(
+          res.status === 403
+            ? "This account isn't on the admin list."
+            : "Sign in again, then retry."
+        );
+        return;
+      }
       const data = await res.json();
       const msg  = data.results
         ?.map((r: { email: string; status: string }) => r.status)
@@ -96,6 +102,7 @@ export default function AccountPage() {
   };
 
   const signInWithGoogle = async () => {
+    noteAuthIntent();
     setSigningIn(true);
     await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -106,6 +113,7 @@ export default function AccountPage() {
   const handleMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
+    noteAuthIntent();
     setEmailLoading(true);
     setEmailError(null);
     const { error } = await supabase.auth.signInWithOtp({
@@ -148,7 +156,7 @@ export default function AccountPage() {
           className="text-[14px] text-[#b0a8a4] mb-8 max-w-xs"
           style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
         >
-          Save products, compare formulations, build routines, and write reviews.
+          Save products, compare formulations, build routines, and share feedback.
         </p>
 
         <div className="w-full max-w-xs space-y-3">

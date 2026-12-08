@@ -36,7 +36,7 @@ describe("auditReviewerRefs", () => {
   });
 
   it("flags a name or placeholder used where a reference belongs", () => {
-    expect(auditReviewerRefs([entry({ reviewRef: "Sonal Verma" })], [rec()]).map((p) => p.code)).toEqual(["BAD_REF"]);
+    expect(auditReviewerRefs([entry({ reviewRef: "Asha Rao" })], [rec()]).map((p) => p.code)).toEqual(["BAD_REF"]);
     expect(auditReviewerRefs([entry({ reviewRef: "qualified reviewer TBD" })], [rec()]).map((p) => p.code)).toEqual(["BAD_REF"]);
   });
 

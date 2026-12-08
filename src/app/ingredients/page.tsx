@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import IngredientDirectory from "./IngredientDirectory";
+import IngredientDirectory, { type Ingredient } from "./IngredientDirectory";
 import BackButton from "@/components/BackButton";
 import { getDirectoryIngredients, isPlaceholderIngredient } from "@/lib/ingredient-directory";
 import { toSlug } from "@/lib/ingredient-utils";
@@ -28,6 +28,21 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
     },
   };
+}
+
+// The fields the client directory reads. Every row is serialised into the page, so sending the full record (regulatory notes
+// for other markets, verification notes, evaluator flags) made /ingredients about 4.5 MB of HTML.
+const DIRECTORY_FIELDS = [
+  "INCI_Name", "CAS_Number", "EC_Number", "Chemical_Name", "Function", "Category_Name", "Ingredient_Origin",
+  "Concern_Level_TCS", "EU_Status", "EU_Annex", "India_Status", "US_FDA_Status", "Korea_Status", "Vegan", "Natural_ISO16128",
+  "SVHC_Flag", "CMR_Flag", "Allergen_Flag", "Endocrine_Flag", "Max_Concentration_EU", "Max_Concentration_India",
+  "Baby_Restriction", "Common_Products", "Key_Safety_Notes", "Source_Reference", "Last_Updated",
+] as const satisfies readonly (keyof Ingredient)[];
+
+function forDirectory(row: Record<string, unknown>): Ingredient {
+  const out: Record<string, string> = {};
+  for (const k of DIRECTORY_FIELDS) out[k] = typeof row[k] === "string" ? (row[k] as string) : row[k] == null ? "" : String(row[k]);
+  return out as unknown as Ingredient;
 }
 
 const datasetJsonLd = {
@@ -108,12 +123,12 @@ export default async function IngredientsPage() {
         </div>
       </div>
 
-      <IngredientDirectory ingredients={ingredients} />
+      <IngredientDirectory ingredients={ingredients.map((i) => forDirectory(i as unknown as Record<string, unknown>))} />
 
       <CrawlableIndex
         id="ingredient-index"
         heading="Every ingredient profile, A to Z"
-        intro="Open any ingredient for its full safety profile, regulatory status and the reviewed products that contain it."
+        intro="Open any ingredient for its full safety profile, regulatory status and the analysed products that contain it."
         groups={azGroups}
       />
     </div>

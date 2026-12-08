@@ -158,7 +158,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -187,7 +186,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": true,
     "status": "approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -216,7 +214,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -245,7 +242,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": true,
     "status": "approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -257,7 +253,7 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
     ],
     "tier": "approved",
     "tierLabel": "Good Standing",
-    "total": 87,
+    "total": 100,
   },
   "can-do-better | catchAll=false | list=absent": {
     "gates": [
@@ -274,7 +270,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 2.5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -303,7 +298,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 2.5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -332,7 +326,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 2.5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -361,7 +354,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 2.5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -373,7 +365,7 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
     ],
     "tier": "can-do-better",
     "tierLabel": "Room to Improve",
-    "total": 41,
+    "total": 42,
   },
   "mostly-clean | catchAll=false | list=absent": {
     "gates": [
@@ -390,7 +382,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -419,7 +410,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -448,7 +438,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -477,7 +466,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -489,7 +477,7 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
     ],
     "tier": "mostly-clean",
     "tierLabel": "Good Standing",
-    "total": 73,
+    "total": 82,
   },
   "not-assessed | catchAll=false | list=absent": {
     "gates": [
@@ -506,7 +494,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -529,7 +516,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
     ],
     "headline": "Regulated as a drug in India (contains Ketoconazole), so it is assessed as a licensed medicine, not against the Clean Sheet cosmetic standard.",
     "jsonLdRating": null,
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -558,7 +544,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -581,7 +566,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
     ],
     "headline": "Regulated as a drug in India (contains Ketoconazole), so it is assessed as a licensed medicine, not against the Clean Sheet cosmetic standard.",
     "jsonLdRating": null,
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -593,7 +577,7 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
     ],
     "tier": "not-assessed",
     "tierLabel": "Licensed Drug",
-    "total": 73,
+    "total": 82,
   },
   "not-recommended | catchAll=false | list=absent": {
     "gates": [
@@ -610,7 +594,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -639,7 +622,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 1.5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -668,7 +650,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -697,7 +678,6 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
       "ratingValue": 1.5,
       "worstRating": 1,
     },
-    "pitchStampEligible": false,
     "status": "not_approved",
     "ticksAnalyzedPage": [
       "Alcohol free:true",
@@ -709,7 +689,7 @@ exports[`parity matrix: standing x catch-all x ingredient list > snapshot of cur
     ],
     "tier": "not-recommended",
     "tierLabel": "Not Recommended",
-    "total": 59,
+    "total": 68,
   },
 }
 `;

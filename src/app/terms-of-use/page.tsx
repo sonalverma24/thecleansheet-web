@@ -49,16 +49,16 @@ export default function TermsOfUsePage() {
             </ul>
           </Section>
 
-          <Section title="2. Ask Clean: AI Analyser">
+          <Section title="2. The AI Analyser">
             <p>
-              The Ask Clean analyser is an AI-powered tool that evaluates cosmetic products and ingredients
+              The analyser is an AI-powered tool that evaluates cosmetic products and ingredients
               based on publicly available data and The Clean Sheet™ proprietary scoring framework.
             </p>
             <ul className="list-disc pl-5 mt-3 space-y-1.5">
               <li>Outputs are <strong>informational only</strong> and do not constitute medical, dermatological, or regulatory advice.</li>
               <li>Results are based on available INCI data at the time of analysis and may not reflect real-time formulation changes.</li>
               <li>We do not guarantee the accuracy, completeness, or fitness for purpose of any analysis output.</li>
-              <li>You should not rely solely on Ask Clean outputs when making purchasing or health decisions.</li>
+              <li>You should not rely solely on analyser outputs when making purchasing or health decisions.</li>
             </ul>
           </Section>
 
@@ -67,7 +67,7 @@ export default function TermsOfUsePage() {
               The Clean Sheet™ Certification is awarded at our sole discretion following independent evaluation.
               Certification does not constitute an endorsement of a brand&apos;s overall business practices or all
               products in its portfolio. Only the specific product(s) evaluated. Certification is subject to
-              periodic review and may be revoked if a product formulation changes or standards are not maintained.
+              periodic assessment and may be revoked if a product formulation changes or standards are not maintained.
             </p>
           </Section>
 
@@ -138,7 +138,7 @@ export default function TermsOfUsePage() {
           <Section title="11. Changes to Terms">
             <p>
               We may modify these Terms at any time. Continued use of the Platform after changes constitutes
-              acceptance of the revised Terms. We recommend reviewing this page periodically.
+              acceptance of the revised Terms. We recommend checking this page periodically.
             </p>
           </Section>
 
