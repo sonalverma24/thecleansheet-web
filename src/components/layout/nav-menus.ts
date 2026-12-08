@@ -16,4 +16,7 @@ export const BRAND_MENU: NavMenuItem[] = [
   { label: 'Certification', href: '/for-brands#certification' },
   { label: 'Community', href: '/for-brands#community' },
   { label: 'Directory', href: '/for-brands#directory' },
+  { label: 'Standard', href: '/standard' },
+  { label: 'Standards register', href: '/standard/register' },
+  { label: 'Verify a certificate', href: '/verify' },
 ];
