@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 
 // Metadata for /for-brands.
 export const metadata: Metadata = {
-  title: "For Brands: Certify Your Product",
+  title: "For Brands: Certification, Founder Community and Directory",
   description:
-    "Apply to have your beauty or personal care product assessed against The Clean Sheet Standard: formula, testing, manufacturing, label and claims, with an independent decision and a public proof page.",
+    "Independent certification for beauty and personal care products against twenty gates (formula, testing, manufacturing, label and claims), an invite-only circle of founders, and a vetted vendor directory.",
   alternates: { canonical: "https://thecleansheet.in/for-brands" },
 };
 
