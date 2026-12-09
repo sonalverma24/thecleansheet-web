@@ -23,12 +23,14 @@ export type IngredientProductRef = {
   image: string;
   /** The rating circle the product's own page shows: green, yellow, red, or null for grey (not rated). */
   marker: "green" | "yellow" | "red" | null;
+  /** Where the ingredient sits in this product's list, counting from 1 (lists run from most to least by amount). */
+  position: number;
 };
 
 export function buildIngredientIndex(tiles: ProductScorecard[]): Map<string, IngredientProductRef[]> {
   const index = new Map<string, IngredientProductRef[]>();
   for (const tile of tiles) {
-    const ref: IngredientProductRef = {
+    const ref: Omit<IngredientProductRef, "position"> = {
       brandName: tile.brand,
       productName: tile.productName,
       productSlug: tile.slug,
@@ -37,14 +39,15 @@ export function buildIngredientIndex(tiles: ProductScorecard[]): Map<string, Ing
     };
     // A product is listed at most once per ingredient, however many times its list names it.
     const seen = new Set<string>();
-    for (const ing of tile.ingredients) {
+    tile.ingredients.forEach((ing, i) => {
       const slug = toSlug(ing.name);
-      if (!slug || seen.has(slug)) continue;
+      if (!slug || seen.has(slug)) return;
       seen.add(slug);
+      const entry = { ...ref, position: i + 1 };
       const list = index.get(slug);
-      if (list) list.push(ref);
-      else index.set(slug, [ref]);
-    }
+      if (list) list.push(entry);
+      else index.set(slug, [entry]);
+    });
   }
   return index;
 }
@@ -72,4 +75,32 @@ async function currentIndex(): Promise<Map<string, IngredientProductRef[]>> {
 /** Analysed products (newest first) whose ingredient list contains this ingredient. */
 export async function getProductsWithIngredient(slug: string, limit = 8): Promise<IngredientProductRef[]> {
   return ((await currentIndex()).get(slug) ?? []).slice(0, limit);
+}
+
+export type IngredientProductSummary = {
+  /** Every analysed product that lists the ingredient. */
+  total: number;
+  /** How many of them carry each rating circle (grey = not rated). */
+  green: number;
+  yellow: number;
+  red: number;
+  grey: number;
+  /** How many list it among their first five ingredients. */
+  topFive: number;
+};
+
+/** Counts behind the "products we analysed" line on an ingredient page, from the same index as the list. */
+export function summariseIngredientProducts(refs: IngredientProductRef[]): IngredientProductSummary {
+  const out: IngredientProductSummary = { total: refs.length, green: 0, yellow: 0, red: 0, grey: 0, topFive: 0 };
+  for (const r of refs) {
+    out[r.marker ?? "grey"]++;
+    if (r.position <= 5) out.topFive++;
+  }
+  return out;
+}
+
+/** The capped list plus the counts over all products, in one read of the shared index. */
+export async function getIngredientProducts(slug: string, limit = 8): Promise<{ products: IngredientProductRef[]; summary: IngredientProductSummary }> {
+  const all = (await currentIndex()).get(slug) ?? [];
+  return { products: all.slice(0, limit), summary: summariseIngredientProducts(all) };
 }
