@@ -869,6 +869,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Not changed:** the search-flow "held" message ("We are verifying this analysis and will publish it…") is a different screen and was left alone.
 - **Undo:** revert the copy lines.
 
+### 2026-12-03: Ingredient profile pages answer the searched questions from stored fields only; discovered rows show their automated text, labelled
+- **Decided by:** the owner, 2026-12-03, answering two questions in chat: the proposed page structure ("Yes, build it") and whether discovered rows show their model-written description ("Show, labelled").
+- **Reason:** no reason was given in words. Context: Search Console lists ingredient pages such as /ingredients/glycerin, /lanolin and /petrolatum as "Crawled - currently not indexed"; they carried ~350 words, mostly template text, while searches are question-shaped ("is lanolin alcohol bad for skin", "polysorbate 20 cause cancer", "what is polysorbate 20 made from").
+- **What it touched:** `src/lib/ingredient-profile.ts` (new) builds the page sections (what it is, is it safe, who should take care, rules by market, products we analysed, sources) and the FAQ from the row's own fields; it adds connecting words only and drops a sentence whose field is empty. `src/app/ingredients/[slug]/page.tsx` renders them, with FAQPage JSON-LD from the same FAQ. `src/lib/ingredient-product-index.ts` records each ingredient's place in each analysed list (for "first five ingredients" counts). `src/lib/ingredient-directory.ts` passes a discovered row's stored description, why-used and regulatory note through, marked `Profile_Origin: "automated"`; the page shows them under "Written by our automated ingredient search; not yet checked against a primary source." and never lists the regulatory note as a source. `concernColor` in `src/lib/ingredient-utils.ts` colours free-text levels ("Low-Medium" amber, "Low (highly refined)" green).
+- **Fixed in the same change (live bugs):** the old FAQ said "High concern rating" for every level that was not exactly Low or Medium: 56 rows, including Petrolatum ("Low (highly refined)"), Lanolin ("Low-Medium") and the 16 "N/A" rows. 97 pages showed an empty red "Safety Flags" box (a stored "No" counted as a flag) and 40 showed a red "Allergen: None identified" badge. The old FAQ's invented fallbacks ("generally considered safe for cosmetic use at typical concentrations", "We recommend avoiding...") are gone.
+- **Undo:** revert the PR. To hide the automated text again only, drop the `Profile_Origin` block in `discoveredToIngredient`.
+
 ### 2026-12-03: A skipped web search is not an unread page
 - **Decided by:** the owner: "Yes, build the fix", after being shown why the newest Grey pages were Grey.
 - **Reason:** since 2 December, gemini-2.5-flash with our prompt mostly answers without running a Google search (reproduced 7 of 7 calls; no error, no quota limit; the same key searches for a short question). Each such analysis was stored with `researchLog.grounded: false`, and `gap.acquisition` read that alone as "We could not read the product page", so pages with a full list read from the brand's page, INKEE or Nykaa went Grey. Nothing re-checks them.
@@ -1417,12 +1424,12 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/HeroActions.tsx` | `a43e86f016df7511e283bb06c3cb83575064208bf66fa65f97154c81ba09b376` |
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
-| `src/components/scorecards/PillsHero.tsx` | `c83a3d11a7a2a23131a28a6b3c659d1109b72d5b77c0883a6a5c67ff14486d82` |
+| `src/components/scorecards/PillsHero.tsx` | `bd50fbfc486714daa2281ee4f62f97c8f384e701ac1f61f63c0b86e8b93d8704` |
 | `src/components/scorecards/PillsPage.tsx` | `7b3eab9458f18be9a5a85de735288f2faa36790f841cb2e3f992068ed6e21a12` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
 | `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
-| `src/components/scorecards/ProductScorecardView.tsx` | `1e68db79e07c012e947cbe765093ae88910ddcd0b284800ac07611d8c7f7d49e` |
+| `src/components/scorecards/ProductScorecardView.tsx` | `519e514e3a34c60fc5b0c5776d6c7e6e02cb95e9bee342f1dc48ef69c6b279ed` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
 | `src/components/scorecards/RatingKey.tsx` | `87649384182c57d6717668098a7b048b271cadd54b4d0cd58db28302c698d747` |
 | `src/components/scorecards/ReviewRunStatus.tsx` | `46b66877e0e849f0a3784c4400cf254e2fc37a48d63ac87bbf541b489a90440d` |
@@ -1435,7 +1442,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/pill-palette.ts` | `69cf5cbc0ec15e03c47c436dcaae3333d4b06b948af54185536f3a3bf1eaa187` |
 | `src/components/scorecards/pillar-ui.tsx` | `ca2b0e633cdce5ea22eea0978c8508ee68fb267d5b070b84640a67f43507cf62` |
 | `src/components/scorecards/pills-badge.css` | `c8efe24353e8c887f36648b8a6e27f882a11968002968b690739f68bd639dee5` |
-| `src/components/scorecards/pills-page.css` | `2dc4a4f6d4059985581db18d9ac97c412c7723806df1436df4656fba4e8761f8` |
+| `src/components/scorecards/pills-page.css` | `40fbb23a7b47de1912bab27d442145e598d61ae2d85b8017a4a197e06eaf640c` |
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
 | `src/components/scorecards/useReviewRunner.ts` | `8107f398febc057c60678b9f9c53d7edc9f3a442e81d9223009c2b59ba8730b1` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
@@ -1501,10 +1508,11 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-canonical.ts` | `41ebe06c48c4c7e6c141019247acf2f45abd4060d4ea8c3fd030f9824b8404e9` |
 | `src/lib/ingredient-concerns.ts` | `90e9d1ba0a11ca7f45d323da56d013aae0f5051bf2a0c7aecacc20c9c8eb8986` |
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
-| `src/lib/ingredient-directory.ts` | `0c13119e0ecd730600e9112409dc86acf5f4140e73ac2a5bd5e9084aba28578a` |
+| `src/lib/ingredient-directory.ts` | `d76478c79b60a3fc41c975639df2fc7a40098e8e3d9d78ba79b5d2b425094804` |
 | `src/lib/ingredient-intel.ts` | `e326d79922b4ff2d4e8133a4e1154c38208905a3ed68ed3b3b79b8826aa24598` |
-| `src/lib/ingredient-product-index.ts` | `7edef7cea639ac4b9463092dd351b97dce5247ad5e0240be99834a12edfd0613` |
-| `src/lib/ingredient-utils.ts` | `6e741947b8cc4a5f0e5bd58b0a471eb23356c38e11147ce6e70ecece8c3bd343` |
+| `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
+| `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |
+| `src/lib/ingredient-utils.ts` | `21cbd5b85fbae39279498e9eadc5dbe3d9ba1c9f6d1ac166297d2c7bdb79675d` |
 | `src/lib/listing-pill.ts` | `c996f63bf601fc20b37e88f84463e952cb6bcc6e6a011ff0472aed07fc410818` |
 | `src/lib/nykaa-inci.ts` | `25b27eac885d53df8cce6c5b422d58d6b5883743f0189bf409e4bcf0e40d286a` |
 | `src/lib/owner-supplied-inci.ts` | `27904ab93e5cda3564c149eab948533249e2df9d288b8eacf9c7be7795bb62b3` |
@@ -1512,27 +1520,27 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `dfab25d3197e9d27e16daa9c2e27b102aae2f0b0af7dbe2e2b3c4290df9ae13e` |
+| `src/lib/pills-page.ts` | `3da70d414a29e872432eaa9ff5099b48bb389fef77e309f2b0a1e025b1f50d2b` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `3d2415a072ba44cf3417f1bb4713a1a61d729dba61150837056bb7bedcd93ae1` |
-| `src/lib/product-review-engine.ts` | `8e2fe2807457a2dfdb9312db53f18000ce4826d1aeada6c51e20839eaea5e6e4` |
+| `src/lib/product-review-engine.ts` | `40245bac6ee670bc465166b8917087a5cf9e319c7c1f78ecc496fbfdca62e729` |
 | `src/lib/product-review-types.ts` | `88d8b169a2df78a970f2b8dd272573f921d80a0c3e29a25cc8d1c65c8838630f` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
 | `src/lib/review-checks.ts` | `dc8d50b1e72f9ab98cd7001ca0dfb2f688d8175d4871a902b6cb24b2a265db8a` |
 | `src/lib/review-engine.ts` | `d971f574d0e493587957020904f507c6cb33e46a3230cfab97d0054f9480c4a1` |
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
-| `src/lib/review-ingredient-state.ts` | `6dd5fb5d5738c44c00bfe95d7ebe885bd1961fdd1c1d91286ebb606a5a1c6d76` |
+| `src/lib/review-ingredient-state.ts` | `352d258d2b1c7e82288d8eb82fbd8ecb783d65742031834179ec6706ef0ef471` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
 | `src/lib/review-to-scorecard.ts` | `a2739c8764d3c6133ddadc62a002835bdc38ea66339d30f25154428d9419e654` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |
 | `src/lib/review.fixtures.ts` | `b859d8feed2c4320cd50142a50b2e2d6fb646e8d8c07e1ed2796e830ca78fd12` |
 | `src/lib/reviewer-audit.ts` | `d81b4706bc305e2afa82cb118f2c6df7e596054288ceefbf1e540f28b77a43dd` |
-| `src/lib/scrape.ts` | `14ff3a9ebd3168117388fc305321926545f9a3ad2c186a0e8ddb5ecd659f192c` |
+| `src/lib/scrape.ts` | `ffd1f81c0d2cf8f765b49cc5a5d0b7f662ac7b1bd1608d0514c88b5742f52903` |
 | `src/lib/text-negation.ts` | `4bc82eee3cb97ab35a439e588c5e9c05d4d2f59fc46e86490a18104c64cc790d` |
 | `src/lib/unrated-kind.ts` | `2c9eda296422616f443c2c94301a3d632fe4b8fa34d4b910a674bd2ffeb86a95` |
 | `src/lib/verdict-engine.ts` | `a8a3fc56e984540abb6a88fa6d9d95ff28bb32e86e1e4e41d9176e2a4a4074ae` |

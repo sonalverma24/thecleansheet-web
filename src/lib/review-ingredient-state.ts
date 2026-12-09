@@ -1,7 +1,7 @@
 import type { ProductReview } from "./product-review-types";
 import { reviewInciList } from "./review-inci";
 
-export const MISSING_INCI_MESSAGE = "We couldn't verify a complete INCI.";
+export const MISSING_INCI_MESSAGE = "We couldn't extract the complete details at this time, so this product cannot be rated under The Clean Sheet's recommendation engine.";
 
 /** The reader's prose cannot claim a full list when acquisition retained none.
  * Also used at render time so already-saved incomplete analyses stay consistent. */

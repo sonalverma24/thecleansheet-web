@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, HelpCircle } from "lucide-react";
+import { ArrowLeft, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, HelpCircle, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { ProductScorecard, ScorePillar } from "@/data/brands/types";
 import { ProductHero } from "@/components/scorecards/ProductHero";
@@ -327,9 +327,9 @@ export default async function AnalyzedProductPage({
                   <div key={label} className="flex items-center gap-2.5">
                     <span
                       className="text-sm flex-shrink-0 w-4 text-center"
-                      style={{ color: value ? "#248179" : "#fd6158" }}
+                      style={{ color: value ? "#248179" : "#E08A3C" }}
                     >
-                      {value ? "✓" : "✗"}
+                      {value ? <span aria-hidden>✓</span> : <TriangleAlert aria-label="Caution" size={14} strokeWidth={2.25} className="inline-block" />}
                     </span>
                     <span className="text-xs text-[#282828]/75">{label}</span>
                   </div>

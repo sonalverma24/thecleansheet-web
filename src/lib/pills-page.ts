@@ -40,7 +40,9 @@ export type PillTone = "good" | "caution" | "look" | "info" | "med";
 /** One of the three colour markers, or null when there is nothing to rate ("Not rated" is the absence of a marker, not a fourth colour). */
 export type RowMarker = MarkerName | null;
 
-export interface Highlight { label: string; state: "yes" | "no" | "unknown"; detail?: string }
+/** `caution` marks a "no" that names an ingredient in the formula (a flagged ingredient, or fragrance, parabens or drying alcohol present): it draws as an
+    orange caution triangle, not a red cross (owner rule, 2026-12-06). A contradicted brand claim stays a red cross. State and ordering are unchanged. */
+export interface Highlight { label: string; state: "yes" | "no" | "unknown"; detail?: string; caution?: boolean }
 export interface BuyLink { name: string; url: string | null; price: string | null; /** True when the address is the product's own page; false when it is a search for it. */ direct: boolean }
 /** What the Regulatory check block shows for each authority. A search of its prohibited list ends one of three ways. */
 export interface RegulatoryPanel {
@@ -267,7 +269,7 @@ const DRYING_ALCOHOL_RE = /^alcohol( denat\.?)?$|^sd alcohol/i;
 const FULL_INCI_STATUSES = new Set(["Full INCI on brand PDP", "Full INCI in reference database"]);
 
 /** The pregnancy chip shows only when the screen is sure, in one of two ways:
-      a flagged ingredient       "Pregnancy ingredient flag: <names>", even when some other ingredient could not be checked (a caution is a caution);
+      a flagged ingredient       "Flagged ingredient(s): <names>" (owner wording, 2026-12-03), even when some other ingredient could not be checked (a caution is a caution);
       a complete screen, no flag "No pregnancy flags found".
     Anything in between (the ingredient list is not source-backed, or an ingredient could not be checked and nothing is flagged) shows no chip at all, neither a caution nor a
     reassurance; the FAQ still answers the question in words. Pregnancy flags describe ingredients and recorded exposure context: no flags found is not a product safety clearance. */
@@ -283,10 +285,19 @@ function pregnancyHighlight(p?: ProductPregnancyScreen): Highlight | null {
     if (!shown.length) return null;
     const flags = shown.map((f) => `${f.ingredient}: ${f.restriction} Source: ${f.source} (confidence: ${f.confidence}).`).join(" ");
     const unknown = p.unknownIngredients.length ? ` Not checked: ${joinAnd(p.unknownIngredients)}.` : "";
-    return { label: `Pregnancy ingredient flag${shown.length === 1 ? "" : "s"}: ${joinAnd(shown.map((f) => f.ingredient))}`, state: "no", detail: `${flags} ${exposure}${unknown} This is an ingredient screen, not a product safety conclusion.` };
+    return { label: `Flagged ingredient${shown.length === 1 ? "" : "s"}: ${joinAnd(shown.map((f) => f.ingredient))}`, state: "no", caution: true, detail: `${flags} ${exposure}${unknown} This is an ingredient screen, not a product safety conclusion.` };
   }
   if (p.unknownIngredients.length) return null;
   return { label: "No pregnancy flags found", state: "unknown", detail: `No sourced pregnancy flag was found for the ingredients screened. This is not proof that the product is safe during pregnancy. ${exposure} Ask a healthcare professional about individual use.` };
+}
+
+/** The pregnancy line under "Who should be careful" (owner rule, 2026-12-03): when the screen flags an ingredient for caution in pregnancy, the fit list says so in
+    words. Same ingredients as the glance chip (salicylic acid is left out there and here), so the two never disagree. Code-owned, from the screen, never the model. */
+export function pregnancyCaution(p?: ProductPregnancyScreen): string | null {
+  if (!p || p.status !== "screened" || !p.flags.length) return null;
+  const names = [...new Set(p.flags.map((f) => f.ingredient).filter((n) => !GLANCE_PREGNANCY_EXCLUDED_RE.test(n)))];
+  if (!names.length) return null;
+  return `Pregnant or breastfeeding: contains ${joinAnd(names.slice(0, 3))}${names.length > 3 ? " and others" : ""}, flagged for caution during pregnancy. Ask a healthcare professional before use.`;
 }
 
 function claimEvidenceHighlights(product: ProductScorecard): Highlight[] {
@@ -354,9 +365,11 @@ export function verifiedChecks(product: ProductScorecard, inci: string[], preg?:
   out.push({ label: "Fragrance free", state: fragranceState, detail: fragranceState === "unknown"
     ? "A complete ingredient list is unavailable, or an aromatic botanical needs review; no fragrance-free conclusion is made."
     : fragranceState === "yes" ? "Derived from a complete ingredient list. Explicit fragrance declarations and essential oils are treated as not fragrance-free."
-    : "The complete ingredient list contains an explicit fragrance declaration or an essential oil." });
-  out.push({ label: "Paraben free", state: !have ? "unknown" : named(/paraben/i) ? "no" : "yes" });
-  out.push({ label: "Alcohol free", state: !have ? "unknown" : named(DRYING_ALCOHOL_RE) ? "no" : "yes" });
+    : "The complete ingredient list contains an explicit fragrance declaration or an essential oil.", ...(fragranceState === "no" ? { caution: true } : {}) });
+  const parabens = have && named(/paraben/i);
+  const alcohol = have && named(DRYING_ALCOHOL_RE);
+  out.push({ label: "Paraben free", state: !have ? "unknown" : parabens ? "no" : "yes", ...(parabens ? { caution: true } : {}) });
+  out.push({ label: "Alcohol free", state: !have ? "unknown" : alcohol ? "no" : "yes", ...(alcohol ? { caution: true } : {}) });
   if (product.productType === "sunscreen") {
     const minerals = inci.filter((i) => MINERAL_FILTER_RE.test(i.trim()));
     if (minerals.length && !inci.some((i) => CHEMICAL_FILTER_RE.test(i))) out.push({ label: "Mineral filters only", state: "yes", detail: `The only UV filters listed are ${joinAnd(minerals.map((m) => m.toLowerCase()))}.` });
@@ -367,7 +380,7 @@ export function verifiedChecks(product: ProductScorecard, inci: string[], preg?:
   const handled = /^(fragrance free|alcohol free|paraben free|spf verified)$/i;
   for (const t of buildAtAGlance(product)) {
     if (handled.test(t.label)) continue;
-    out.push({ label: t.label, state: t.value ? "yes" : "no" });
+    out.push({ label: t.label, state: t.value ? "yes" : "no", ...(t.value ? {} : { caution: true }) });
   }
   // A tick the analysis's own text says is contradicted is not drawn, and the FAQ does not answer from it (src/lib/disputed-ticks.ts).
   const shown = out.map((h): Highlight => h.state === "yes" && isDisputedTick(h.label, product.disputedTicks)
@@ -706,7 +719,12 @@ export function buildPillsPage(review: ProductReview, product: ProductScorecard,
     fit: {
       // A formula with commonly comedogenic ingredients is not "Acne-prone skin (non-comedogenic)": the model's acne suitability lines go, and the code-owned caution leads "Who should be careful".
       suits: [...(review.consumerSuitability?.bestFor ?? [])].filter((s) => Boolean(s) && !(comedogenic.length && ACNE_FIT_RE.test(s))),
-      careful: comedogenic.length ? [comedogenicCaution(comedogenic), ...fitCautionsOf(review).filter((c) => !ACNE_FIT_RE.test(c))].slice(0, 4) : fitCautionsOf(review),
+      // Code-owned cautions lead: comedogenic ingredients, then a pregnancy flag (owner rule, 2026-12-03). Model pregnancy notes are already filtered out of fitCautionsOf.
+      careful: [
+        ...(comedogenic.length ? [comedogenicCaution(comedogenic)] : []),
+        ...(pregnancyCaution(medicine ? undefined : preg) ? [pregnancyCaution(preg)!] : []),
+        ...fitCautionsOf(review).filter((c) => !(comedogenic.length && ACNE_FIT_RE.test(c))),
+      ].slice(0, 4),
       india: product.indiaContext,
       price: priceLineOf(review),
     },
