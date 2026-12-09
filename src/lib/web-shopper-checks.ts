@@ -97,7 +97,9 @@ export function buildProductPageChecks(input: BuildProductPageChecksInput): Prod
   if (!pageText.trim() || !/^https?:\/\//i.test(sourceUrl)) return [];
   const checks: ProductPageCheck[] = [];
   const title = `${pageTitle} ${productCategory}`;
-  const babyProduct = BABY_PRODUCT.test(`${pageTitle} ${pageText.slice(0, 1200)}`);
+  // The product's own title and type only. The page text was read too until 2026-12-03, but a retailer page opens with the site's menu (Nykaa's has
+  // a "Mom & Baby" section), so every Nykaa product counted as a baby product: 28 stored analyses carried a false "for this baby product" note.
+  const babyProduct = BABY_PRODUCT.test(`${pageTitle} ${productCategory}`);
   const ageMatch = findMatch(pageText, SIGNALS.under36);
   const pregnancyClaim = findMatch(pageText, SIGNALS.pregnancyUse, true);
   const retinol = input.reliableIngredientList ? hasIngredient(ingredients, /\bretinol\b/i) : undefined;

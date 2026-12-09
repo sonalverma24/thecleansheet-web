@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { ProductScorecard } from "@/data/brands/types";
 import { listRepositoryCatalogueProducts } from "@/lib/product-review-engine";
 import { canonicalizeBrand } from "@/lib/verified-store";
@@ -85,9 +86,12 @@ export function canonicalDirectoryName(name: string): string {
   const normalized = original.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[\u2018\u2019]/g, "'").toLowerCase()
     .replace(/[^a-z0-9]+/g, " ").trim();
-  if (normalized === "l oreal paris" || normalized === "loreal paris") return "L'Oréal Paris";
+  // Plain "L'Oreal" products in the store are L'Oréal Paris consumer lines (e.g. Collagen Lifter shampoo); one brand page, not two.
+  if (normalized === "l oreal paris" || normalized === "loreal paris" || normalized === "l oreal" || normalized === "loreal") return "L'Oréal Paris";
   if (normalized === "pond s" || normalized === "ponds") return "Pond's";
   if (normalized === "dr sheth s" || normalized === "dr sheths") return "Dr. Sheth's";
+  // "Dot and Key" and "Dot & Key" are one brand; without this they got two brand pages (/brands/dot-key and /brands/dot-and-key).
+  if (normalized === "dot and key" || normalized === "dot key") return "Dot & Key";
   return original;
 }
 
@@ -225,3 +229,7 @@ export async function getBrandDirectory(): Promise<BrandDirectoryEntry[]> {
   }
   return Array.from(bySlug.values()).sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** getBrandDirectory, de-duplicated within one request: the brand layout (status check), generateMetadata and the page all
+    read it, and this keeps that to one set of database reads per render. */
+export const getBrandDirectoryCached = cache(getBrandDirectory);

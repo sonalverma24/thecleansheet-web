@@ -14,7 +14,7 @@
 
 import { AnalysisProductImage } from "./AnalysisProductImage";
 import Link from "next/link";
-import { Check, MapPin, Minus, ShieldCheck, X } from "lucide-react";
+import { Check, MapPin, Minus, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import type { Brand, ProductScorecard } from "@/data/brands/types";
 import { hasIngredientPage, toSlug } from "@/lib/ingredient-utils";
 import type { BuyLink, Highlight, PillsPageModel } from "@/lib/pills-page";
@@ -36,13 +36,15 @@ function categoryOf(product: ProductScorecard): string {
 }
 
 function HighlightChip({ h }: { h: Highlight }) {
-  const tone = h.state === "yes" ? "ok" : h.state === "no" ? "no" : "na";
-  const Icon = h.state === "yes" ? Check : h.state === "no" ? X : Minus;
+  // A flagged ingredient is a caution (orange triangle), not a failure (red cross).
+  const caution = h.state === "no" && h.caution;
+  const tone = h.state === "yes" ? "ok" : caution ? "caution" : h.state === "no" ? "no" : "na";
+  const Icon = h.state === "yes" ? Check : caution ? TriangleAlert : h.state === "no" ? X : Minus;
   return (
     <li className="pp-chip" data-tone={tone}>
-      <span aria-hidden className="pp-chip__ic"><Icon size={h.state === "no" ? 11 : 12} strokeWidth={3} /></span>
+      <span aria-hidden className="pp-chip__ic"><Icon size={caution ? 16 : h.state === "no" ? 11 : 12} strokeWidth={caution ? 2.25 : 3} /></span>
       {h.label}
-      <span className="sr-only">{h.state === "yes" ? " (yes)" : h.state === "no" ? " (no)" : " (not known)"}</span>
+      <span className="sr-only">{h.state === "yes" ? " (yes)" : caution ? " (caution)" : h.state === "no" ? " (no)" : " (not known)"}</span>
     </li>
   );
 }

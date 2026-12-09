@@ -84,7 +84,10 @@ export function factsFromReview(review: ProductReview, now: string, over: Adapte
   }
 
   const acq: AcquisitionValue = {
-    pageFetched: null,
+    // A list our code read off a real page (brand page, INKEE, Nykaa, a database, the pack: trust 3 and up) proves a page was read, whatever the web search did.
+    // Since 2026-12-02 gemini-2.5-flash mostly declines to search with our prompt, so `grounded` alone came out false and pages with a full brand list went Grey
+    // as "could not read the product page". Trust 2 and below (a retailer address alone, the model's own transcription) proves nothing and stays unknown.
+    pageFetched: inci.length > 0 && trust >= 3 ? true : null,
     grounded: review.researchLog ? review.researchLog.grounded : null,
     inciSource: listValue.source,
     errors: [],
