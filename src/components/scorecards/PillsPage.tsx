@@ -19,6 +19,7 @@ import type { Brand, ProductScorecard } from "@/data/brands/types";
 import type { Authority } from "@/lib/analyser-x";
 import { isNotHeldNote, type PillsPageModel } from "@/lib/pills-page";
 import { ingredientHref, type IngredientConcern } from "@/lib/ingredient-concerns";
+import type { NameCheck } from "@/lib/inci-name-check";
 import { OpenDetailsLink } from "./OpenDetailsLink";
 import { PillsHero } from "./PillsHero";
 import { Band, Chev } from "./pills-ui";
@@ -180,9 +181,10 @@ function IngredientName({ name }: { name: string }) {
     : <span className="text-sm text-[#282828] break-words">{name}</span>;
 }
 
-function IngredientsBody({ product, keyActives, concerns }: { product: ProductScorecard; keyActives: string[]; concerns: IngredientConcern[] }) {
+function IngredientsBody({ product, keyActives, concerns, nameChecks = [], otherLists = null }: { product: ProductScorecard; keyActives: string[]; concerns: IngredientConcern[]; nameChecks?: NameCheck[]; otherLists?: string | null }) {
   if (!product.ingredients.length) return <p className="text-sm leading-[1.5] text-[#282828]">We have no ingredient list for this product yet.</p>;
   const named = new Map(concerns.map((c) => [c.index, c]));
+  const checkOf = new Map(nameChecks.map((c) => [c.index, c]));
   // The ones to look at first: what the Ingredient safety line names (red or yellow, as that line has it), the key actives, then any other ingredient with a
   // flag on it. Each jumps to its row. Then the whole list, in label order.
   const flagged = product.ingredients.map((i, index) => ({ i, index })).filter(({ i, index }) => i.flag !== "ok" && !named.has(index));
@@ -204,6 +206,7 @@ function IngredientsBody({ product, keyActives, concerns }: { product: ProductSc
           </li>
         ))}
       </ul>
+      {otherLists ? <p data-note="other-lists" className="text-[13px] leading-[1.45] text-[#55504d] pt-2">{otherLists}</p> : null}
       <ul data-list="ingredients" className="border-t border-[#f1ece3] pt-1">
         {product.ingredients.map((i, index) => {
           // An ingredient we hold no row for shows just its name: no generic note, and a neutral dot instead of the green one.
@@ -212,6 +215,7 @@ function IngredientsBody({ product, keyActives, concerns }: { product: ProductSc
           // A row the Ingredient safety findings name takes their colour, unless the database already flags it harder: the dot is never softer than either.
           const own = unrated ? UNRATED_DOT : FLAG_DOT[i.flag];
           const concern = named.get(index);
+          const check = checkOf.get(index);
           const dot = concern && DOT_RANK(CONCERN_DOT[concern.tone]) > DOT_RANK(own) ? CONCERN_DOT[concern.tone] : own;
           return (
             <li key={index} id={`ing-${index}`} className="scroll-mt-28 flex items-start gap-2.5 py-2 border-b border-[#f1ece3] last:border-b-0">
@@ -220,6 +224,13 @@ function IngredientsBody({ product, keyActives, concerns }: { product: ProductSc
                 <IngredientName name={i.name} />
                 {concern ? <span className="block mt-1"><span className="pp-rate" data-wrap data-marker={concern.tone}>{concern.tags.join(" · ") || "Flagged in Ingredient safety"}</span></span> : null}
                 {note ? <span className="block text-[13px] leading-[1.45] text-[#55504d]">{note}</span> : null}
+                {/* The name as printed stays; the check only says what it may be (src/lib/inci-name-check.ts). */}
+                {check ? (
+                  <span data-name-check={check.kind} className="block mt-1 text-[13px] leading-[1.45] text-[#55504d]">
+                    <span className="pp-rate mr-1.5" data-marker="none">Name check</span>
+                    {check.detail}
+                  </span>
+                ) : null}
                 <span className="sr-only">
                   {concern ? ` (${concern.tone === "red" ? "concern" : "worth noting"} in Ingredient safety${concern.tags.length ? `: ${concern.tags.join(", ")}` : ""})` : i.flag === "warn" ? " (caution)" : i.flag === "info" ? " (worth noting)" : unrated ? " (not rated)" : " (no concern)"}
                 </span>
@@ -228,6 +239,18 @@ function IngredientsBody({ product, keyActives, concerns }: { product: ProductSc
           );
         })}
       </ul>
+      {product.unconfirmedIngredients?.length ? (
+        <div data-list="unconfirmed" className="border-t border-[#f1ece3] pt-2 mt-1">
+          <p className="text-[13px] font-medium leading-[1.45] text-[#3f3b39]">Not confirmed</p>
+          <ul>
+            {product.unconfirmedIngredients.map((u) => (
+              <li key={u.name} className="py-1.5 text-[13px] leading-[1.45] text-[#55504d]">
+                <span className="text-[#282828]">{u.name}</span>: {u.detail}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </>
   );
 }
@@ -252,7 +275,7 @@ export function PillsPage({ product, brand, model }: { product: ProductScorecard
           <RegulatoryBody product={product} model={model} />
         </CheckCard>
         <CheckCard id="ingredients" title="Ingredients" oneLiner={`${product.ingredients.length} ingredients, in label order.`}>
-          <IngredientsBody product={product} keyActives={model.keyActives} concerns={model.ingredientConcerns} />
+          <IngredientsBody product={product} keyActives={model.keyActives} concerns={model.ingredientConcerns} nameChecks={model.ingredientNameChecks} otherLists={model.otherLists} />
         </CheckCard>
       </Band>
 

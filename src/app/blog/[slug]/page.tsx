@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, BookOpen, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { getPostBySlug, getAllSlugs, BLOG_POSTS, type BlogBlock, type RichText } from "@/lib/blog-posts";
+import { LoopVideo, StatRow, BarChart, Steps } from "@/components/blog/AnimatedBlocks";
 
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
@@ -22,12 +23,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // post provides one, otherwise the visible subtitle.
   const description = post.metaDescription ?? post.subtitle;
 
+  const seoTitle = post.seoTitle ?? post.title;
+
   return {
-    title: post.title,
+    title: seoTitle,
     description,
     alternates: { canonical: `https://thecleansheet.in/blog/${slug}` },
     openGraph: {
-      title: post.title,
+      title: seoTitle,
       description,
       url: `https://thecleansheet.in/blog/${slug}`,
       siteName: "The Clean Sheet",
@@ -265,6 +268,18 @@ function renderBlock(block: BlogBlock, i: number) {
           </Link>
         </div>
       );
+
+    case "video":
+      return <LoopVideo key={i} src={block.src} poster={block.poster} mobileSrc={block.mobileSrc} mobilePoster={block.mobilePoster} label={block.label} caption={block.caption} />;
+
+    case "stats":
+      return <StatRow key={i} items={block.items} source={block.source} />;
+
+    case "bar-chart":
+      return <BarChart key={i} title={block.title} rows={block.rows} source={block.source} unit={block.unit} />;
+
+    case "steps":
+      return <Steps key={i} items={block.items} />;
 
     default:
       return null;

@@ -7,8 +7,9 @@
 
 import { reconcileMissingIngredients } from "@/lib/review-ingredient-state";
 import { withoutUnsupportedFitLines } from "@/lib/fit-claims";
-import type { ProductReview, DerivedVerdict, ClaimAnalysis } from "@/lib/product-review-types";
-import type { ProductScorecard, Brand, ClaimsCheckItem, ScorePillar } from "@/data/brands/types";
+import type { ProductReview, DerivedVerdict } from "@/lib/product-review-types";
+import type { ProductScorecard, Brand, ScorePillar } from "@/data/brands/types";
+import { claimVerdict } from "@/lib/claim-verdict";
 import { slugify } from "@/lib/verified-store";
 import { reviewInciList } from "@/lib/review-inci";
 import { evidenceForReview } from "@/lib/review-verifier";
@@ -24,37 +25,19 @@ import type { GlobalScreen, IngredientEntry, KeyActive, PregnancyIngredientFlag,
 const FRAGRANCE_RE = /^(parfum|fragrance|parfum\/fragrance|aroma)$/i;
 const DRYING_ALCOHOL_RE = /^alcohol( denat\.?)?$|^sd alcohol/i;
 
-function claimToCheckItem(c: ClaimAnalysis, review: ProductReview, ingredients: string[]): ClaimsCheckItem {
-  const fragranceFreeClaim = /\b(?:fragrance|parfum|perfume|aroma)[\s-]*free\b|\b(?:no|without)\b[^.;]{0,50}\b(?:fragrance|parfum|perfume|aroma)\b|\bfree from\b[^.;]{0,50}\b(?:fragrance|parfum|perfume|aroma)\b/i.test(c.text);
-  if (fragranceFreeClaim) {
-    const evidence = evidenceForReview(review);
-    const fullList = isSourceBackedInci(review, ingredients);
-    const explicit = ingredients.find((name) => /\b(?:parfum|perfume|fragrance|aroma)\b/i.test(name));
-    const essentialOil = ingredients.find((name) => /\bessential\s+oil\b|\b(?:lavender|lavandula|rose|rosa|bergamot|citrus|rosemary|peppermint|eucalyptus|ylang ylang)\b.{0,35}\boil\b/i.test(name));
-    const aromatic = ingredients.find((name) => /\b(?:lavender|lavandula|rose|rosa|jasmine|jasminum|geranium|pelargonium|ylang|citrus|bergamot|rosemary|rosmarinus|peppermint|mentha|eucalyptus|eugenia|clove|cinnamon|cananga)\b/i.test(name) && /\b(?:extract|water|distillate|hydrosol|oil|essence)\b/i.test(name));
-    const sourceUrl = evidence.sourceUrl || undefined;
-    if (!fullList) return { claim: c.text, decision: "Needs proof", evidenceStatus: "Missing", note: "Fragrance status cannot be derived because a complete, source-backed ingredient list is unavailable.", sourceUrl };
-    if (explicit || essentialOil) return { claim: c.text, decision: "Not publicly supported", evidenceStatus: "Evidence visible", note: `The complete ingredient list names ${explicit ?? essentialOil}.`, sourceUrl };
-    if (aromatic) return { claim: c.text, decision: "Needs proof", evidenceStatus: "Missing", note: `Fragrance status remains unknown because the complete ingredient list includes the aromatic extract ${aromatic}.`, sourceUrl };
-    return { claim: c.text, decision: "Publicly supported", evidenceStatus: "Evidence visible", note: "Derived from the complete, source-backed ingredient list; no explicit fragrance declaration or essential oil was found.", sourceUrl };
-  }
-  const needsProductEvidence = /\b(?:spf\s*\d+|pa\+{2,}|broad[- ]spectrum|uva\s*protection|dermatolog(?:ist|ically)[ -]tested|non[- ]?comedogenic|vegan|cruelty[- ]?free|pregnancy[- ]safe|pregnancy tested|safe (?:for|during|in) pregnancy|suitable (?:for|during) pregnancy)\b/i.test(c.text);
-  if (needsProductEvidence) {
-    return {
-      claim: c.text.length > 90 ? c.text.slice(0, 90).replace(/\s+\S*$/, "") + "…" : c.text,
-      decision: "Needs proof",
-      evidenceStatus: "Brand claim — TCS evidence not reviewed",
-      note: "This is a brand claim. TCS has not reviewed matching product-specific evidence for the claim. Its presence does not change the product rating by itself.",
-    };
-  }
-  const supported = c.riskLevel === "low";
-  const contradicted = c.riskLevel === "red-flag" || c.drugBoundaryRisk;
-  return {
-    claim: c.text.length > 90 ? c.text.slice(0, 90).replace(/\s+\S*$/, "") + "…" : c.text,
-    decision: contradicted ? "Not publicly supported" : supported ? "Publicly supported" : "Needs proof",
-    evidenceStatus: c.evidenceLevel >= 4 ? "Evidence visible" : c.evidenceLevel >= 2 ? "Mentioned only" : "Missing",
-    note: c.evidenceNote || "",
-  };
+// A claim's verdict lives in claim-verdict.ts, which the Claims evidence row reads too, so the claims listed and the row's colour come from one place.
+export { restsOnFormula } from "@/lib/claim-verdict";
+
+/** A source list can name the same ingredient more than once (the Yuderma tinted sunscreen's INKEE Decoder list, 2026-11-25). The ingredient
+    table already shows each name once; the screens must too, or the pregnancy chip and FAQ repeat a flag for every copy. First spelling wins. */
+function uniqueNames(names: string[]): string[] {
+  const seen = new Set<string>();
+  return names.filter((n) => {
+    const key = n.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function buildPregnancyScreen(review: ProductReview, ingredients: string[]): PregnancyScreen {
@@ -69,7 +52,7 @@ function buildPregnancyScreen(review: ProductReview, ingredients: string[]): Pre
   }
   const flags: PregnancyScreen["flags"] = [];
   const unknownIngredients: string[] = [];
-  for (const ingredient of ingredients) {
+  for (const ingredient of uniqueNames(ingredients)) {
     const safety = ingredientSafety(ingredient);
     const confidence = safety.confidence.toLowerCase();
     const sourced = safety.valid && !!safety.source && (confidence === "high" || confidence === "medium");
@@ -114,7 +97,7 @@ export function buildVeganScreen(ingredients: string[], reliableList: boolean): 
   const originToConfirm: string[] = [];
   const unknownIngredients: string[] = [];
   const sources: VeganScreen["sources"] = [];
-  for (const name of ingredients) {
+  for (const name of uniqueNames(ingredients)) {
     const row = lookupIngredient(name);
     if (!row || !rowLooksValid(row) || !row.Source_Reference.trim()) {
       unknownIngredients.push(name);
@@ -295,10 +278,11 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
     ingredients,
     globalScreen,
     inciCompleteness: { status: completeInciStatus, flags: [] },
+    ...(review.inciEvidence?.unconfirmed?.length ? { unconfirmedIngredients: review.inciEvidence.unconfirmed.map((d) => ({ name: d.ingredient, detail: d.detail })) } : {}),
     pregnancyScreen,
     veganScreen,
     ...(disputedTicks.length ? { disputedTicks } : {}),
-    claimsCheck: claims.slice(0, 10).map((claim) => claimToCheckItem(claim, review, inci)),
+    claimsCheck: claims.slice(0, 10).map((claim) => claimVerdict(claim, review, inci)),
     missingProof,
     cleanSheetNote: review.cleanSheetNote ? analysisWording(review.cleanSheetNote) : review.cleanSheetNote,
     pass_badges,

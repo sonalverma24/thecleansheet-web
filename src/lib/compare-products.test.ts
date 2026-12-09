@@ -219,7 +219,7 @@ describe("check names", () => {
     expect(canonicalCheck("Vegan claim: supported", "yes").label).toBe("Vegan claim supported");
     expect(canonicalCheck("Animal-origin ingredient: Lanolin", "no")).toEqual({ label: "Vegan ingredient origin", state: "no", detail: "Lanolin" });
     expect(canonicalCheck("Vegan ingredient origin screened", "yes").label).toBe("Vegan ingredient origin");
-    expect(canonicalCheck("Pregnancy ingredient flags: Homosalate and Benzophenone-3", "no")).toEqual({ label: "No pregnancy ingredient flags", state: "no", detail: "Homosalate and Benzophenone-3" });
+    expect(canonicalCheck("Flagged ingredients: Homosalate and Benzophenone-3", "no")).toEqual({ label: "No flagged ingredients", state: "no", detail: "Homosalate and Benzophenone-3" });
     expect(canonicalCheck("Fragrance free", "no")).toEqual({ label: "Fragrance free", state: "no" });
   });
 });

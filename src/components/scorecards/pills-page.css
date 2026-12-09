@@ -37,10 +37,12 @@ details[open] > .pp-sum .pp-chev svg { transform: rotate(180deg); }
 .pp-chip[data-tone="ok"] { background: #f2f9f4; border-color: #cde6d5; }
 .pp-chip[data-tone="no"] { background: #fcf1ef; border-color: #f0cfcb; }
 .pp-chip[data-tone="na"] { background: #f1ece3; border-color: #e8e1d6; }
+.pp-chip[data-tone="caution"] { background: #fdf4ea; border-color: #f2d6b8; }
 .pp-chip__ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 9999px; color: #fff; }
 .pp-chip[data-tone="ok"] .pp-chip__ic { background: #2f8a52; }
 .pp-chip[data-tone="no"] .pp-chip__ic { background: #b83f37; }
 .pp-chip[data-tone="na"] .pp-chip__ic { background: #6f6a66; }
+.pp-chip[data-tone="caution"] .pp-chip__ic { background: none; color: #E08A3C; }
 
 /* a plain pill (key ingredients, the ingredient list); `amber` marks one worth noting */
 .pp-pill {

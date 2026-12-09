@@ -234,3 +234,13 @@ describe("the pills page: a card of a stored review carries its rating circle", 
   });
 });
 
+
+describe("brand search", () => {
+  it("ranks the brand first when its name is typed with a space (SkinInspired for 'skin inspired')", () => {
+    const si = product({ brand: "SkinInspired", productName: "Invi Shield 365 Body Moisturizer Spray", category: "Body Moisturizer", analyzedAt: "2026-09-01" });
+    const q = product({ brand: "SkinQ", productName: "SkinQ Brightening Skin Serum", analyzedAt: "2026-10-09" });
+    for (const query of ["skin inspired", "SkinInspired", "skin-inspired body spray"]) {
+      expect(filterAndSort([q, C, si], { filters: EMPTY_FILTERS, query, sort: "best_match" })[0]).toBe(si);
+    }
+  });
+});

@@ -18,13 +18,16 @@
    (the formula note, who it suits, the India context, how to use) are shown as stored, as they are today.
 ──────────────────────────────────────────────────────────────── */
 
+import { watchLineOf } from "@/lib/yellow-watch-line";
 import type { ProductReview } from "@/lib/product-review-types";
 import type { ProductScorecard, PregnancyScreen as ProductPregnancyScreen } from "@/data/brands/types";
 import { MARKER_OF_PILL, MARKER_WORD, type MarkerName } from "@/components/scorecards/pill-palette";
 import { buildAtAGlance, isDisputedTick } from "@/lib/at-a-glance";
 import { reviewInciList } from "@/lib/review-inci";
 import { ingredientConcerns, type IngredientConcern } from "@/lib/ingredient-concerns";
+import { nameChecksFor, type NameCheck } from "@/lib/inci-name-check";
 import { withoutUnsupportedFitLines } from "@/lib/fit-claims";
+import { claimEvidencePct, claimVerdicts, tallyOf, type ClaimTally } from "@/lib/claim-verdict";
 
 import { cheatCodeFor } from "@/data/analysis/cheat-codes";
 import { COMEDOGENIC, inciHas } from "@/data/analysis/ingredient-risk";
@@ -37,7 +40,9 @@ export type PillTone = "good" | "caution" | "look" | "info" | "med";
 /** One of the three colour markers, or null when there is nothing to rate ("Not rated" is the absence of a marker, not a fourth colour). */
 export type RowMarker = MarkerName | null;
 
-export interface Highlight { label: string; state: "yes" | "no" | "unknown"; detail?: string }
+/** `caution` marks a "no" that names an ingredient in the formula (a flagged ingredient, or fragrance, parabens or drying alcohol present): it draws as an
+    orange caution triangle, not a red cross (owner rule, 2026-12-06). A contradicted brand claim stays a red cross. State and ordering are unchanged. */
+export interface Highlight { label: string; state: "yes" | "no" | "unknown"; detail?: string; caution?: boolean }
 export interface BuyLink { name: string; url: string | null; price: string | null; /** True when the address is the product's own page; false when it is a search for it. */ direct: boolean }
 /** What the Regulatory check block shows for each authority. A search of its prohibited list ends one of three ways. */
 export interface RegulatoryPanel {
@@ -60,7 +65,7 @@ export interface PillsPageModel {
   mode: "pills" | "standing";
   decision: { key: DecisionKey; label: string; meaning: string; confidence: Decision["confidence"]; gapKind?: Decision["gapKind"]; reasons: { ruleId: string; kind: string; text: string }[] };
   /** `tone` picks the icon, `marker` the colour: green, yellow or red, or null for grey (Not enough info, Medicinal product). */
-  pill: { key: DecisionKey; label: string; tone: PillTone; marker: MarkerName | null };
+  pill: { key: DecisionKey; label: string; tone: PillTone; marker: MarkerName | null; /** On a nearly-Green Yellow only: what to watch for, in one line (yellow-watch-line.ts). */ watch?: string };
   /** Block 3 */
   take: {
     summary: string;
@@ -85,6 +90,11 @@ export interface PillsPageModel {
   details: DetailRow[] | null;
   /** The rows of the ingredient list that the Ingredient safety findings name, each with the colour of its finding and a short label. Empty when none does. */
   ingredientConcerns: IngredientConcern[];
+  /** Entries of the ingredient list whose name itself may be off (a typing slip, an older or everyday name), by row. Shown beside the name as printed;
+      they change nothing else on the page (src/lib/inci-name-check.ts). */
+  ingredientNameChecks: NameCheck[];
+  /** One sentence when another source we read lists a different formula, naming the source we used and why; null when none did. */
+  otherLists: string | null;
   /** Block 9 */
   gaps: string[];
   /** Block 10 */
@@ -259,7 +269,7 @@ const DRYING_ALCOHOL_RE = /^alcohol( denat\.?)?$|^sd alcohol/i;
 const FULL_INCI_STATUSES = new Set(["Full INCI on brand PDP", "Full INCI in reference database"]);
 
 /** The pregnancy chip shows only when the screen is sure, in one of two ways:
-      a flagged ingredient       "Pregnancy ingredient flag: <names>", even when some other ingredient could not be checked (a caution is a caution);
+      a flagged ingredient       "Flagged ingredient(s): <names>" (owner wording, 2026-12-03), even when some other ingredient could not be checked (a caution is a caution);
       a complete screen, no flag "No pregnancy flags found".
     Anything in between (the ingredient list is not source-backed, or an ingredient could not be checked and nothing is flagged) shows no chip at all, neither a caution nor a
     reassurance; the FAQ still answers the question in words. Pregnancy flags describe ingredients and recorded exposure context: no flags found is not a product safety clearance. */
@@ -275,10 +285,19 @@ function pregnancyHighlight(p?: ProductPregnancyScreen): Highlight | null {
     if (!shown.length) return null;
     const flags = shown.map((f) => `${f.ingredient}: ${f.restriction} Source: ${f.source} (confidence: ${f.confidence}).`).join(" ");
     const unknown = p.unknownIngredients.length ? ` Not checked: ${joinAnd(p.unknownIngredients)}.` : "";
-    return { label: `Pregnancy ingredient flag${shown.length === 1 ? "" : "s"}: ${joinAnd(shown.map((f) => f.ingredient))}`, state: "no", detail: `${flags} ${exposure}${unknown} This is an ingredient screen, not a product safety conclusion.` };
+    return { label: `Flagged ingredient${shown.length === 1 ? "" : "s"}: ${joinAnd(shown.map((f) => f.ingredient))}`, state: "no", caution: true, detail: `${flags} ${exposure}${unknown} This is an ingredient screen, not a product safety conclusion.` };
   }
   if (p.unknownIngredients.length) return null;
   return { label: "No pregnancy flags found", state: "unknown", detail: `No sourced pregnancy flag was found for the ingredients screened. This is not proof that the product is safe during pregnancy. ${exposure} Ask a healthcare professional about individual use.` };
+}
+
+/** The pregnancy line under "Who should be careful" (owner rule, 2026-12-03): when the screen flags an ingredient for caution in pregnancy, the fit list says so in
+    words. Same ingredients as the glance chip (salicylic acid is left out there and here), so the two never disagree. Code-owned, from the screen, never the model. */
+export function pregnancyCaution(p?: ProductPregnancyScreen): string | null {
+  if (!p || p.status !== "screened" || !p.flags.length) return null;
+  const names = [...new Set(p.flags.map((f) => f.ingredient).filter((n) => !GLANCE_PREGNANCY_EXCLUDED_RE.test(n)))];
+  if (!names.length) return null;
+  return `Pregnant or breastfeeding: contains ${joinAnd(names.slice(0, 3))}${names.length > 3 ? " and others" : ""}, flagged for caution during pregnancy. Ask a healthcare professional before use.`;
 }
 
 function claimEvidenceHighlights(product: ProductScorecard): Highlight[] {
@@ -346,9 +365,11 @@ export function verifiedChecks(product: ProductScorecard, inci: string[], preg?:
   out.push({ label: "Fragrance free", state: fragranceState, detail: fragranceState === "unknown"
     ? "A complete ingredient list is unavailable, or an aromatic botanical needs review; no fragrance-free conclusion is made."
     : fragranceState === "yes" ? "Derived from a complete ingredient list. Explicit fragrance declarations and essential oils are treated as not fragrance-free."
-    : "The complete ingredient list contains an explicit fragrance declaration or an essential oil." });
-  out.push({ label: "Paraben free", state: !have ? "unknown" : named(/paraben/i) ? "no" : "yes" });
-  out.push({ label: "Alcohol free", state: !have ? "unknown" : named(DRYING_ALCOHOL_RE) ? "no" : "yes" });
+    : "The complete ingredient list contains an explicit fragrance declaration or an essential oil.", ...(fragranceState === "no" ? { caution: true } : {}) });
+  const parabens = have && named(/paraben/i);
+  const alcohol = have && named(DRYING_ALCOHOL_RE);
+  out.push({ label: "Paraben free", state: !have ? "unknown" : parabens ? "no" : "yes", ...(parabens ? { caution: true } : {}) });
+  out.push({ label: "Alcohol free", state: !have ? "unknown" : alcohol ? "no" : "yes", ...(alcohol ? { caution: true } : {}) });
   if (product.productType === "sunscreen") {
     const minerals = inci.filter((i) => MINERAL_FILTER_RE.test(i.trim()));
     if (minerals.length && !inci.some((i) => CHEMICAL_FILTER_RE.test(i))) out.push({ label: "Mineral filters only", state: "yes", detail: `The only UV filters listed are ${joinAnd(minerals.map((m) => m.toLowerCase()))}.` });
@@ -359,7 +380,7 @@ export function verifiedChecks(product: ProductScorecard, inci: string[], preg?:
   const handled = /^(fragrance free|alcohol free|paraben free|spf verified)$/i;
   for (const t of buildAtAGlance(product)) {
     if (handled.test(t.label)) continue;
-    out.push({ label: t.label, state: t.value ? "yes" : "no" });
+    out.push({ label: t.label, state: t.value ? "yes" : "no", ...(t.value ? {} : { caution: true }) });
   }
   // A tick the analysis's own text says is contradicted is not drawn, and the FAQ does not answer from it (src/lib/disputed-ticks.ts).
   const shown = out.map((h): Highlight => h.state === "yes" && isDisputedTick(h.label, product.disputedTicks)
@@ -384,12 +405,13 @@ export function highlightsOf(product: ProductScorecard, inci: string[], preg?: P
 /* ── blocks 6 and 7: the one-liners ──────────────────────────── */
 
 export function claimLine(product: ProductScorecard): string {
-  const cs = product.claimsCheck ?? [];
-  if (!cs.length) return "We found no marketing claims to check.";
-  const supported = cs.filter((c) => c.decision === "Publicly supported").length;
-  const unsupported = cs.filter((c) => c.decision === "Not publicly supported").length;
-  const needProof = cs.length - supported - unsupported;
-  const parts = [`${supported} of ${cs.length} ${cs.length === 1 ? "claim" : "claims"} ${supported === 1 ? "is" : "are"} publicly supported`];
+  return tallyLine(tallyOf(product.claimsCheck ?? []));
+}
+
+/** The claims tally in one line. The Claims evidence row passes every claim's verdict (claimVerdicts), so its line counts what its colour counts. */
+export function tallyLine({ total, supported, needProof, unsupported }: ClaimTally): string {
+  if (!total) return "We found no marketing claims to check.";
+  const parts = [`${supported} of ${total} ${total === 1 ? "claim" : "claims"} ${supported === 1 ? "is" : "are"} publicly supported`];
   if (needProof) parts.push(`${needProof} ${needProof === 1 ? "needs" : "need"} proof`);
   if (unsupported) parts.push(`${unsupported} ${unsupported === 1 ? "is" : "are"} not publicly supported`);
   return `${cap(parts.join("; "))}.`;
@@ -456,6 +478,15 @@ export function testLevelOf(review: ProductReview): number {
 const NOT_HELD_NOTE = /\bnot in our (analysed |reference )?(database|data)\b/i;
 export const isNotHeldNote = (note?: string): boolean => Boolean(note && NOT_HELD_NOTE.test(note));
 
+/** A claim note about a test of the product or a study, not about its patents, research or make-up. */
+const TEST_NOTE_RE = /\b(?:test(?:ed|s|ing)?|stud(?:y|ies)|clinical(?:ly)?|trial|panel|participants|volunteers|users|subjects|in[- ]vivo|in[- ]vitro|lab(?:oratory)?|report)\b/i;
+
+/** Whether a product's pH is worth asking for: acids, exfoliants and pure vitamin C, where strength and pH decide what it does. A sunscreen's pH is not a gap. */
+function phMatters(review: ProductReview): boolean {
+  const text = [review.category, review.productName, review.heroPromise, ...reviewInciList(review)].filter(Boolean).join(" ");
+  return /\b(?:aha|bha|pha|glycolic|lactic|salicylic|mandelic|azelaic|gluconolactone|exfoliat\w*|peel(?:ing)?|l-ascorbic|ascorbic acid|vitamin c)\b/i.test(text);
+}
+
 function detailsOf(d: Decision, settled: Set<string>, review: ProductReview, product: ProductScorecard, medicine: boolean = d.key === "medicinal-product", concerns: IngredientConcern[] = []): DetailRow[] | null {
   if (medicine || (d.key === "not-enough-info" && d.gapKind === "acquisition")) return null;
   const pillar = (re: RegExp) => product.pillars.find((p) => re.test(p.name))?.note ?? "";
@@ -477,26 +508,30 @@ function detailsOf(d: Decision, settled: Set<string>, review: ProductReview, pro
   const f = review.formulaLogic;
   const checks = [f?.heroIngredientsMatchClaim, f?.formatSuitableForClaim, f?.activesLikelyMeaningful, f?.baseFormulaAppropriate].filter((x) => x === true).length;
   const formulaLine = lead(f?.note) || (f?.claimOverreach ? "The claims promise more than the formula can deliver." : checks === 4 ? "The formula suits what it claims to do." : `${checks} of 4 formula checks pass.`);
+  // Without a verified list the formula was not read, so the row is not rated: it said "Strong" over "Formula assessment is pending a verified ingredient list"
+  // (La Roche-Posay's UVMUNE400 fluid, 2026-11-25). The model's formula score is left out of the row, as it is from the decision.
+  const hasList = reviewInciList(review).length > 0;
 
   // Formula logic, Claims evidence, Test transparency and Consumer clarity take their colours from the same function the decision reads
   // (analyser-x/sections.ts), so a row on the page and the check the decision makes about it cannot disagree.
-  const sec = reviewSections(review);
+  const sec = reviewSections(review, claimEvidencePct(review));
   const colour = (m: typeof sec.formula) => markerRow((m ?? "red") as MarkerName);
 
   // 3. Claims evidence: its colour is sec.claims.
 
   // 4. Test transparency.
   const level = testLevelOf(review);
-  const evidenceNotes = [...(review.claimMap ?? [])].filter((c) => c.evidenceNote).sort((a, b) => b.evidenceLevel - a.evidenceLevel).slice(0, 3).map((c) => `${c.text}: ${c.evidenceNote}`);
+  // Only the notes that are about a test or study belong here: the row showed the claim notes about patents and research instead.
+  const evidenceNotes = [...(review.claimMap ?? [])].filter((c) => c.evidenceNote && TEST_NOTE_RE.test(c.evidenceNote)).sort((a, b) => b.evidenceLevel - a.evidenceLevel).slice(0, 3).map((c) => `${c.text}: ${c.evidenceNote}`);
 
   // 5. Consumer clarity.
   const it = review.ingredientTransparency;
-  const gaps = [it && it.usageWarningsClear === false ? "usage warnings" : "", it && it.phDisclosedWhereRelevant === false ? "pH" : "", it && it.activePercentagesDisclosed === false ? "active strengths" : ""].filter(Boolean);
+  const gaps = [it && it.usageWarningsClear === false ? "usage warnings" : "", it && it.phDisclosedWhereRelevant === false && phMatters(review) ? "pH" : "", it && it.activePercentagesDisclosed === false ? "active strengths" : ""].filter(Boolean);
 
   return [
     { n: "01", title: "Ingredient safety", oneLiner: safetyLine, rating: safety, body: [...flagged.map((i) => `${i.name}: ${i.note}`), ...safetyTexts.slice(1).map((r) => r.text)].filter(Boolean), ...(concerns.length ? { named: concerns } : {}) },
-    { n: "02", title: "Formula logic", oneLiner: formulaLine, rating: colour(sec.formula), body: [f?.note ?? "", f?.claimOverreachNote ?? "", f?.irritancyConcerns?.length ? `Worth knowing: ${joinAnd(f.irritancyConcerns)}.` : ""].filter(Boolean) },
-    { n: "03", title: "Claims evidence", oneLiner: claimLine(product), rating: colour(sec.claims), body: [pillar(/claim support|claim/i)].filter(Boolean) },
+    { n: "02", title: "Formula logic", oneLiner: hasList ? formulaLine : "We could not assess the formula without a verified ingredient list.", rating: hasList ? colour(sec.formula) : NOT_RATED, body: !hasList ? [] : [f?.note ?? "", f?.claimOverreachNote ?? "", f?.irritancyConcerns?.length ? `Worth knowing: ${joinAnd(f.irritancyConcerns)}.` : ""].filter(Boolean) },
+    { n: "03", title: "Claims evidence", oneLiner: tallyLine(tallyOf(claimVerdicts(review))), rating: colour(sec.claims), body: [pillar(/claim support|claim/i)].filter(Boolean) },
     { n: "04", title: "Test transparency", oneLiner: LADDER_PLAIN[Math.min(7, Math.max(1, level))], rating: colour(sec.tests), body: evidenceNotes },
     { n: "05", title: "Consumer clarity", oneLiner: gaps.length ? `Clear overall, with ${plural(gaps.length, "gap", "gaps")} in guidance: ${joinAnd(gaps)}.` : "Clear claims, ingredients and instructions.", rating: colour(sec.clarity), body: [pillar(/clarity/i), ...(it?.issues ?? [])].filter(Boolean) },
   ];
@@ -609,7 +644,7 @@ function faqOf(m: Omit<PillsPageModel, "faq">, review: ProductReview, product: P
     ? `The ingredient screen is incomplete; unknown ingredients remain. Exposure category: ${pregExposure}. This is not a product safety conclusion. Ask a healthcare professional.`
     : preg.flags.length
       ? `Ingredient-level flags from our reference data: ${preg.flags.map((f) => `${f.ingredient}: ${f.restriction} (source: ${f.source})`).join("; ")}. Exposure category: ${pregExposure}. This is not a product safety conclusion. Ask a healthcare professional.`
-      : `No sourced pregnancy flags were found for the ingredients screened. This is not proof that the product is safe during pregnancy. Exposure category: ${pregExposure}.${preg.unknownIngredients.length ? ` Ingredients not resolved: ${joinAnd(preg.unknownIngredients)}.` : ""} Ask a healthcare professional.`;
+      : "No sourced pregnancy flags were found for the ingredients screened. This is not proof that the product is safe during pregnancy.";
   if (!medicine) out.push({ q: "Can I use it during pregnancy?", a: pregAnswer });
   const india = m.regulatoryCheck.panel?.authorities.find((a) => a.id === "IN");
   if (india) out.push({ q: "Is it allowed in India?", a: india.result === "Meets" ? "We found no ingredient in the list we read that is prohibited or over a stated limit under India's Cosmetics Rules 2020." : india.detail });
@@ -620,16 +655,34 @@ function faqOf(m: Omit<PillsPageModel, "faq">, review: ProductReview, product: P
   out.push({ q: "Does it do what it says?", a: m.claimCheck.oneLiner });
   if (m.fit.careful.length) out.push({ q: "Who should be careful with it?", a: `People to take care with: ${m.fit.careful.map((c) => c.replace(/[.\s]+$/, "")).join("; ")}.` });
   // When another source listed different ingredients, the page says so: the choice of list is never silent.
-  const others = review.inciEvidence?.alternatives ?? [];
   const usedName = sourceName(review.inciEvidence?.sourceUrl ?? "");
-  const otherName = (source: string): string => { const n = sourceName(source); return n === usedName ? `Another ${n} page` : n; };
-  const otherNote = others.length ? ` ${joinAnd(others.map((a) => `${otherName(a.source)} (${a.count} ingredients)`))} ${others.length === 1 ? "lists" : "list"} a different ingredient list; this analysis used the most complete one.` : "";
+  const others = otherListsLine(review);
+  const otherNote = others ? ` ${others}` : "";
   // A list the owner typed in from the pack says so, and names the page that shows the product, instead of claiming the brand's page printed it.
   const listFrom = review.inciEvidence?.origin === "owner-supplied"
     ? `the ingredient list printed on the product's pack, typed in by The Clean Sheet (${usedName} shows the product)`
     : sourceName(review.inciEvidence?.sourceUrl ?? review.dataSource?.inciSource ?? "");
-  out.push({ q: "How recent is this analysis?", a: `Analysed on ${dayText(m.analysedAt)} from ${listFrom}.${otherNote} We re-check analyses older than six months${m.stale ? "; this one is due a re-check" : ""}.` });
+  // With no list there is no source to name: the page said "Analysed on 25 Nov 2026 from Not verified." (La Roche-Posay's UVMUNE400 fluid, 2026-11-25).
+  const fromText = reviewInciList(review).length && listFrom && !/^not verified$/i.test(listFrom) ? ` from ${listFrom}` : ", without a verified ingredient list";
+  out.push({ q: "How recent is this analysis?", a: `Analysed on ${dayText(m.analysedAt)}${fromText}.${otherNote} We re-check analyses older than six months${m.stale ? "; this one is due a re-check" : ""}.` });
   return out;
+}
+
+/** One sentence when another source we read lists a different formula (stored as `alternatives` by brand-inci.ts), else null. It names the list used and
+    the rule that chose it: the brand's own page whenever one passes, otherwise the most complete list. Taken from the TCS Product Intelligence v2 skill's
+    rule (owner, 2026-12-03): compare the declarations you can read and never merge them or choose between them silently. */
+export function otherListsLine(review: ProductReview): string | null {
+  const others = review.inciEvidence?.alternatives ?? [];
+  if (!others.length) return null;
+  const usedName = sourceName(review.inciEvidence?.sourceUrl ?? "");
+  const otherName = (source: string): string => { const n = sourceName(source); return n === usedName ? `Another ${n} page` : n; };
+  const origin = review.inciEvidence?.origin;
+  const why = origin === "brand-page"
+    ? "We used the brand's own list, which comes first when there is one."
+    : origin === "owner-supplied"
+      ? "We used the list printed on the pack."
+      : `We used the most complete list we could read, from ${usedName}.`;
+  return `${joinAnd(others.map((a) => `${otherName(a.source)} (${a.count} ingredients)`))} ${others.length === 1 ? "lists" : "list"} a different version of this formula. ${why}`;
 }
 
 /* ── the model ───────────────────────────────────────────────── */
@@ -666,7 +719,12 @@ export function buildPillsPage(review: ProductReview, product: ProductScorecard,
     fit: {
       // A formula with commonly comedogenic ingredients is not "Acne-prone skin (non-comedogenic)": the model's acne suitability lines go, and the code-owned caution leads "Who should be careful".
       suits: [...(review.consumerSuitability?.bestFor ?? [])].filter((s) => Boolean(s) && !(comedogenic.length && ACNE_FIT_RE.test(s))),
-      careful: comedogenic.length ? [comedogenicCaution(comedogenic), ...fitCautionsOf(review).filter((c) => !ACNE_FIT_RE.test(c))].slice(0, 4) : fitCautionsOf(review),
+      // Code-owned cautions lead: comedogenic ingredients, then a pregnancy flag (owner rule, 2026-12-03). Model pregnancy notes are already filtered out of fitCautionsOf.
+      careful: [
+        ...(comedogenic.length ? [comedogenicCaution(comedogenic)] : []),
+        ...(pregnancyCaution(medicine ? undefined : preg) ? [pregnancyCaution(preg)!] : []),
+        ...fitCautionsOf(review).filter((c) => !(comedogenic.length && ACNE_FIT_RE.test(c))),
+      ].slice(0, 4),
       india: product.indiaContext,
       price: priceLineOf(review),
     },
@@ -674,11 +732,16 @@ export function buildPillsPage(review: ProductReview, product: ProductScorecard,
     regulatoryCheck: { oneLiner: regulatoryLine(d, panel, medicine), panel: medicine ? null : regulatoryPanel(panel) },
     details: detailsOf(d, settled, review, product, medicine, concerns),
     ingredientConcerns: concerns,
+    ingredientNameChecks: nameChecksFor(product.ingredients.map((i) => i.name)),
+    otherLists: otherListsLine(review),
     gaps: gapsOf(d, product, review, medicine),
     cheatCode: medicine ? null : (() => { const c = cheatCodeFor(product.productType, inci); return c ? { title: c.title, text: c.text } : null; })(),
     howToUse: medicine ? null : howToUseOf(review),
     analysedAt: d.basis.analysedAt,
     stale: ageDays(d.basis.analysedAt, now) > STALE_DAYS,
   };
+  // The take card shows the rules' own pill, so a page in the layout-only mode (today's standing) gets no line.
+  const watch = standing ? null : watchLineOf(d.key, out.settled, base.details?.map((r) => ({ title: r.title, marker: r.rating.marker, oneLiner: r.oneLiner })) ?? null);
+  if (watch) base.pill = { ...base.pill, watch };
   return { ...base, faq: faqOf(base, review, product, preg, medicine, checks) };
 }

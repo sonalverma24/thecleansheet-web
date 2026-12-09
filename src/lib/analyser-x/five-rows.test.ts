@@ -6,6 +6,7 @@ import { checkInvariants } from "./invariants";
 import { lint } from "./copy";
 import { CLAIMS_GREEN_FROM, meetsGreen, reviewSections, rowsShortOfGreen, safetyMarker, weakRows } from "./sections";
 import { BASE, NOW, claimOf, evidence, notAllGreen, rv } from "./test-helpers";
+import { claimEvidencePct } from "@/lib/claim-verdict";
 
 /* The new logic for Green, Yellow and Red, from the owner on 2026-11-04.
    Green: Ingredient safety, Formula logic, Claims evidence (from 70%) and Consumer clarity Strong, Test transparency Fair or Strong.
@@ -16,6 +17,12 @@ import { BASE, NOW, claimOf, evidence, notAllGreen, rv } from "./test-helpers";
 const ids = (r: ReturnType<typeof decideReview>) => r.decision.reasons.map((x) => x.ruleId);
 const scores = (over: Partial<ReturnType<typeof rv>["scores"]>) => ({ ...rv().scores, ...over });
 const tested = claimOf({ text: "Visibly evens skin tone", types: ["appearance"], primaryType: "appearance", evidenceLevel: 4 });
+/* Since 2026-12-02 the Claims evidence row is the claim verdicts (claim-verdict.ts): supported 1, needs proof ½, not supported 0, over every claim. */
+// Level 2 (mentioned, not tested) keeps Test transparency Fair, so these fixtures move only the Claims evidence row.
+const unproven = claimOf({ text: "Soft feel", types: ["functional"], primaryType: "functional", evidenceLevel: 2 });
+const failed = claimOf({ text: "Instant glow", types: ["appearance"], primaryType: "appearance", riskLevel: "red-flag", evidenceLevel: 1 });
+const mix = (supported: number, needProof: number, notSupported = 0) => [...Array(supported).fill(tested), ...Array(needProof).fill(unproven), ...Array(notSupported).fill(failed)];
+const claimsRow = (review: ReturnType<typeof rv>) => reviewSections(review, claimEvidencePct(review)).claims;
 
 describe("Green is the five rows", () => {
   it("is Good choice when Safety, Formula, Claims and Clarity are Strong and Test transparency is Fair", () => {
@@ -25,12 +32,17 @@ describe("Green is the five rows", () => {
     expect(checkInvariants(r.decision, r.settled, r.ctx)).toEqual([]);
   });
 
-  it("Claims evidence is Strong from 70%: 14 of 20 is, 13 is not", () => {
+  it("Claims evidence is Strong from 70% of the claim verdicts: 4 supported and 6 needing proof is, 3 and 7 is not", () => {
     expect(CLAIMS_GREEN_FROM).toBe(70);
-    expect(reviewSections(rv({ scores: scores({ claimEvidence: 14 }) })).claims).toBe("green");
-    expect(reviewSections(rv({ scores: scores({ claimEvidence: 13 }) })).claims).toBe("yellow");
-    expect(decideReview(rv({ claimMap: [tested], scores: scores({ claimEvidence: 14 }) }), NOW).decision.key).toBe("good-choice");
-    expect(decideReview(rv({ claimMap: [tested], scores: scores({ claimEvidence: 13 }) }), NOW).decision.key).toBe("buy-with-caution");
+    expect(claimsRow(rv({ claimMap: mix(4, 6) }))).toBe("green"); // 70%
+    expect(claimsRow(rv({ claimMap: mix(3, 7) }))).toBe("yellow"); // 65%
+    expect(decideReview(rv({ claimMap: mix(4, 6) }), NOW).decision.key).toBe("good-choice");
+    expect(decideReview(rv({ claimMap: mix(3, 7) }), NOW).decision.key).toBe("buy-with-caution");
+  });
+
+  it("the model's own claim score no longer moves the row (owner audit, 2026-12-01)", () => {
+    expect(claimsRow(rv({ claimMap: [tested], scores: scores({ claimEvidence: 0 }) }))).toBe("green");
+    expect(claimsRow(rv({ claimMap: mix(0, 1, 2), scores: scores({ claimEvidence: 20 }) }))).toBe("red");
   });
 
   it("the other percentage rows stay Strong from 75%", () => {
@@ -230,9 +242,11 @@ describe("Red: a sunscreen with no UV filter in its list", () => {
 
 describe("Red: two weak rows", () => {
   const weakFormulaAndClaims = scores({ formulaLogic: 5, claimEvidence: 6 }); // 33% and 30%
+  const weakFormula = scores({ formulaLogic: 5 }); // 33%
+  const weakClaims = mix(0, 1, 2); // 17% of the claim verdicts
 
   it("two weak rows are Look elsewhere, and the reason names them", () => {
-    const r = decideReview(rv({ claimMap: [tested], scores: weakFormulaAndClaims }), NOW);
+    const r = decideReview(rv({ claimMap: weakClaims, scores: weakFormula }), NOW);
     expect(r.decision.key).toBe("look-elsewhere");
     const reason = r.decision.reasons.find((x) => x.ruleId === "block.rows")!;
     expect(reason.text).toBe("Two areas of our checks are weak: Formula logic and Claims evidence. Details are below.");
@@ -241,14 +255,14 @@ describe("Red: two weak rows", () => {
   });
 
   it("one weak row alone is Yellow", () => {
-    const r = decideReview(rv({ claimMap: [tested], scores: scores({ claimEvidence: 6 }) }), NOW);
+    const r = decideReview(rv({ claimMap: weakClaims }), NOW);
     expect(r.decision.key).toBe("buy-with-caution");
     expect(ids(r)).not.toContain("block.rows");
   });
 
   it("clarity counts as a weak row only when it is weak, not merely Fair", () => {
-    expect(decideReview(rv({ claimMap: [tested], scores: scores({ claimEvidence: 6, claimClarity: 9 }) }), NOW).decision.key).toBe("buy-with-caution");
-    expect(decideReview(rv({ claimMap: [tested], scores: scores({ claimEvidence: 6, claimClarity: 5 }) }), NOW).decision.key).toBe("look-elsewhere");
+    expect(decideReview(rv({ claimMap: weakClaims, scores: scores({ claimClarity: 9 }) }), NOW).decision.key).toBe("buy-with-caution");
+    expect(decideReview(rv({ claimMap: weakClaims, scores: scores({ claimClarity: 5 }) }), NOW).decision.key).toBe("look-elsewhere");
   });
 
   it("with no claim at all there is nothing to rate: two empty rows are not two failures", () => {
@@ -257,7 +271,7 @@ describe("Red: two weak rows", () => {
   });
 
   it("is a gap, not a Red, when the list cannot be verified", () => {
-    expect(decideReview(rv({ claimMap: [tested], scores: weakFormulaAndClaims }, evidence.model()), NOW).decision.key).toBe("not-enough-info");
+    expect(decideReview(rv({ claimMap: weakClaims, scores: weakFormula }, evidence.model()), NOW).decision.key).toBe("not-enough-info");
   });
 });
 

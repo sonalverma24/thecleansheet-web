@@ -17,8 +17,15 @@ import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
 import { keepOutOfSearch, layoutFor, pillsFor } from "@/lib/pills-for-review";
 import { TIER_STYLES, tierToRating } from "@/components/scorecards/pillar-ui";
 import { clipDescription } from "@/lib/seo";
+import { renderEditorialPage } from "@/components/editorial";
 
 export const revalidate = 300;
+
+/** "Pilgrim" + "Pilgrim Korean Rice Water ..." must not read "Pilgrim Pilgrim Korean ..." in the search snippet. */
+function withBrand(brand: string | undefined, name: string): string {
+  const b = (brand ?? "").trim();
+  return !b || name.toLowerCase().startsWith(b.toLowerCase()) ? name : `${b} ${name}`;
+}
 
 // Empty on purpose: no review is pre-rendered at build time (the set lives in the
 // database and grows), but declaring generateStaticParams turns this route from
@@ -44,8 +51,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const tierLabel = TIER_STYLES[verdict.tier].label;
   return {
     ...(pills && keepOutOfSearch(pills.pill.key) ? { robots: { index: false, follow: true } } : {}),
-    title: pills ? `${review.productName} Analysis` : `${review.productName} Analysis · ${tierLabel}`,
-    description: clipDescription(`${review.brand} ${review.productName}: ${pills ? "" : `${tierLabel}. `}${review.verdict?.cleanSheetTakeaway ?? "Every marketing claim checked against real evidence."}`),
+    // Search Console, Nov 2026: these pages sat at positions 3 to 5 with a 0.3 to 0.5% CTR. The title now says what the page
+    // gives (its ingredients and claims checked), and the snippet opens with the takeaway instead of repeating the title's name.
+    title: pills ? `${withBrand(review.brand, review.productName)}: Ingredients & Claims Analysed` : `${review.productName} Analysis · ${tierLabel}`,
+    description: clipDescription(`${pills ? "" : `${tierLabel}. `}${review.verdict?.cleanSheetTakeaway ?? `${withBrand(review.brand, review.productName)}: every marketing claim checked against real evidence.`} Ingredient safety and claim evidence, independently analysed.`),
     alternates: { canonical: `https://thecleansheet.in${cataloguePathFor(review.brand, review.productName) ?? `/analysis/${slug}`}` },
     openGraph: {
       title: pills ? `${review.productName} | The Clean Sheet` : `${review.productName} · ${tierLabel} | The Clean Sheet`,
@@ -78,6 +87,9 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
   // With the pills page the rating is a circle, not a number or a label, so no star rating is published in the structured data (a rating that is not on the
   // page must not be in it). The page without the flag keeps today's rating.
   const rating = pillsOn ? null : tierToRating(result.verdict.tier);
+
+  // A hand-written analysis (src/components/editorial) replaces the page built from the stored review; the title, description and structured data stay.
+  const editorial = renderEditorialPage(slug);
 
   const url = `https://thecleansheet.in/analysis/${slug}`;
   const jsonLd = {
@@ -116,7 +128,9 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      {model ? (
+      {editorial ? (
+        editorial
+      ) : model ? (
         <PillsPage product={product} brand={brand} model={model} />
       ) : (
         <ProductScorecardView product={product} brand={brand} brandSlug={brandSlug} brandPageExists={!!getBrandBySlug(brandSlug)} analysis={runAnalysis(result.review)} />

@@ -14,7 +14,7 @@
 
 import { AnalysisProductImage } from "./AnalysisProductImage";
 import Link from "next/link";
-import { Check, MapPin, Minus, ShieldCheck, X } from "lucide-react";
+import { Check, MapPin, Minus, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import type { Brand, ProductScorecard } from "@/data/brands/types";
 import { hasIngredientPage, toSlug } from "@/lib/ingredient-utils";
 import type { BuyLink, Highlight, PillsPageModel } from "@/lib/pills-page";
@@ -36,13 +36,15 @@ function categoryOf(product: ProductScorecard): string {
 }
 
 function HighlightChip({ h }: { h: Highlight }) {
-  const tone = h.state === "yes" ? "ok" : h.state === "no" ? "no" : "na";
-  const Icon = h.state === "yes" ? Check : h.state === "no" ? X : Minus;
+  // A flagged ingredient is a caution (orange triangle), not a failure (red cross).
+  const caution = h.state === "no" && h.caution;
+  const tone = h.state === "yes" ? "ok" : caution ? "caution" : h.state === "no" ? "no" : "na";
+  const Icon = h.state === "yes" ? Check : caution ? TriangleAlert : h.state === "no" ? X : Minus;
   return (
     <li className="pp-chip" data-tone={tone}>
-      <span aria-hidden className="pp-chip__ic"><Icon size={h.state === "no" ? 11 : 12} strokeWidth={3} /></span>
+      <span aria-hidden className="pp-chip__ic"><Icon size={caution ? 16 : h.state === "no" ? 11 : 12} strokeWidth={caution ? 2.25 : 3} /></span>
       {h.label}
-      <span className="sr-only">{h.state === "yes" ? " (yes)" : h.state === "no" ? " (no)" : " (not known)"}</span>
+      <span className="sr-only">{h.state === "yes" ? " (yes)" : caution ? " (caution)" : h.state === "no" ? " (no)" : " (not known)"}</span>
     </li>
   );
 }
@@ -138,7 +140,7 @@ export function PillsHero({ product, brand, model }: { product: ProductScorecard
             </div>
           </div>
         </div>
-        <PillTake marker={model.pill.marker} className="flex-[0_1_440px] min-w-[min(100%,320px)]" />
+        <PillTake marker={model.pill.marker} watch={model.pill.watch} className="flex-[0_1_440px] min-w-[min(100%,320px)]" />
       </Band>
 
       {/* At a glance, and who it suits and who should be careful. On a phone the ticks stand free and the two fit lists sit side by side. */}
@@ -197,9 +199,14 @@ export function PillsHero({ product, brand, model }: { product: ProductScorecard
                 ? <Link key={name} href={`/ingredients/${slug}`} className="pp-pill">{name}</Link>
                 : <span key={name} className="pp-pill">{name}</span>;
             })}
-            <OpenDetailsLink targetId="ingredients" className="inline-flex items-center min-h-11 px-1 sm:px-0 sm:ml-0 text-sm font-medium text-[#1d6761] underline underline-offset-4">
-              View all ingredients
-            </OpenDetailsLink>
+            {product.ingredients.length ? (
+              <OpenDetailsLink targetId="ingredients" className="inline-flex items-center min-h-11 px-1 sm:px-0 sm:ml-0 text-sm font-medium text-[#1d6761] underline underline-offset-4">
+                View all ingredients
+              </OpenDetailsLink>
+            ) : (
+              // No verified list, so no key ingredients to name and no list to open.
+              <p className="text-sm text-[#282828]">We have no verified ingredient list for this product yet.</p>
+            )}
           </div>
         </div>
         <div className="flex flex-col gap-2 bg-[#f0f6f6] border border-[#cae1df] rounded-[18px] px-4 py-3.5 sm:px-[22px] sm:py-[18px]">

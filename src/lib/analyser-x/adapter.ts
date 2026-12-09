@@ -23,6 +23,7 @@ import { computeBenchmark } from "./regulatory";
 import { productScopeOf } from "@/lib/product-scope";
 import { decide, type DecideOutput } from "./decision";
 import { reviewSections } from "./sections";
+import { claimEvidencePct } from "@/lib/claim-verdict";
 import type { AcquisitionValue, ClaimValue, ListSource, ListValue, RuleContext, Trust } from "./types";
 
 function sourceOf(url: string | undefined, trust: Trust, hasList: boolean, origin?: string): ListSource {
@@ -83,7 +84,10 @@ export function factsFromReview(review: ProductReview, now: string, over: Adapte
   }
 
   const acq: AcquisitionValue = {
-    pageFetched: null,
+    // A list our code read off a real page (brand page, INKEE, Nykaa, a database, the pack: trust 3 and up) proves a page was read, whatever the web search did.
+    // Since 2026-12-02 gemini-2.5-flash mostly declines to search with our prompt, so `grounded` alone came out false and pages with a full brand list went Grey
+    // as "could not read the product page". Trust 2 and below (a retailer address alone, the model's own transcription) proves nothing and stays unknown.
+    pageFetched: inci.length > 0 && trust >= 3 ? true : null,
     grounded: review.researchLog ? review.researchLog.grounded : null,
     inciSource: listValue.source,
     errors: [],
@@ -116,6 +120,6 @@ export type ReviewDecision = DecideOutput & { ctx: RuleContext };
 /** Decide on a stored v3.0 analysis. No network, no model. */
 export function decideReview(review: ProductReview, now: string = new Date().toISOString(), over: AdapterOverrides = {}): ReviewDecision {
   // The page's own section colours go in with the facts: the decision reads the same four the page draws (see sections.ts).
-  const ctx: RuleContext = { ...buildContext(factsFromReview(review, now, over), now), sections: reviewSections(review) };
+  const ctx: RuleContext = { ...buildContext(factsFromReview(review, now, over), now), sections: reviewSections(review, claimEvidencePct(review)) };
   return { ...decide(ctx), ctx };
 }

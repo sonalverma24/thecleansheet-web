@@ -64,8 +64,8 @@ describe("a listing card with the pills page on", () => {
     expect(html).not.toContain(">Pregnancy caution: Homosalate");
     expect(html).toContain('title="Pregnancy caution: Homosalate and Benzophenone-3"');
     expect(cardGlanceText("No pregnancy flags found")).toBe("No pregnancy flags found");
-    expect(cardGlanceText("Pregnancy ingredient flag: Retinol")).toBe("Pregnancy ingredient flag");
-    expect(cardGlanceText("Pregnancy ingredient flags: Homosalate and Benzophenone-3")).toBe("Pregnancy ingredient flags");
+    expect(cardGlanceText("Flagged ingredient: Retinol")).toBe("Flagged ingredient");
+    expect(cardGlanceText("Flagged ingredients: Homosalate and Benzophenone-3")).toBe("Flagged ingredients");
     expect(cardGlanceText("Pregnancy caution: Formaldehyde")).toBe("Pregnancy caution");
   });
 

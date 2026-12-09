@@ -74,6 +74,13 @@ const nextConfig: NextConfig = {
       { source: "/brands/:brand(minimalist|dot-and-key|kiehls|pilgrim|hyphen|plum|antinorm|simple|mamaearth|codeskin|deconstruct|aqualogica|foxtale|dermaco|lotus-herbals|cerave|dove|himalaya|mcaffeine)/:product", destination: "/products", permanent: false },
       // The product analysis pages moved from /reviews/<slug> to /analysis/<slug>. Permanent (308) so Google
       // carries the ranking over. The specific merges above come first so they reach the kept page in one hop.
+      // "Dot and Key" and "Dot & Key" now share one brand page (canonicalDirectoryName).
+      { source: "/brands/dot-and-key", destination: "/brands/dot-key", permanent: true },
+      // Old catalogue brand slugs (still in Google: "dermaco" had 244 impressions in Nov 2026) and the "L'Oreal" spelling, now one
+      // page with "L'Oréal Paris" (canonicalDirectoryName). Only brand pages: the /:product paths are handled above.
+      { source: "/brands/dermaco", destination: "/brands/the-derma-co", permanent: true },
+      { source: "/brands/minimalist", destination: "/brands/be-minimalist", permanent: true },
+      { source: "/brands/loreal", destination: "/brands/loreal-paris", permanent: true },
       { source: "/reviews/:slug", destination: "/analysis/:slug", permanent: true },
       { source: "/reviews", destination: "/products", permanent: true },
     ];

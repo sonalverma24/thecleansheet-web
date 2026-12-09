@@ -7,6 +7,7 @@
 
 import { fetchPageMarkdown as fetchMarkdown } from "@/lib/scrape";
 import { promisedActivesMet } from "@/lib/ingredient-intel";
+import { withoutDoubted, type ListDoubt } from "@/lib/list-doubts";
 
 export interface INCIResult {
   productName: string;
@@ -27,6 +28,9 @@ export interface INCIResult {
   pageTitle?: string | null;
   /** The brand INCIDecoder links from the page heading, when present. */
   pageBrand?: string | null;
+  /** Other Decoder entries for the same product, read so their lists can be compared with this one (src/lib/list-doubts.ts). INKEE keeps several user-made
+      entries for one product, and they can be different formulas: Simple Hydrating Light Moisturizer has five, one of them a 2020 list with parabens (2026-12-01). */
+  siblings?: { source: string; ingredients: string[] }[];
 }
 
 /* The longest quote kept for an ingredient line, and how much of the page after the
@@ -42,6 +46,8 @@ const VARIANT_WORDS: Record<string, string> = {
   gelee: "gel", lait: "lotion", leche: "lotion",
   serum: "serum", sérum: "serum",
   huile: "oil", aceite: "oil",
+  // British and American spellings of one product: "Simple Hydrating Light Moisturiser" and "... Moisturizer" are one product (2026-12-01).
+  moisturiser: "moisturizer", moisturising: "moisturizing", moisturisers: "moisturizer", moisturizers: "moisturizer",
 };
 
 function canonWord(t: string): string {
@@ -67,6 +73,8 @@ const markerScore = (text: string, ingredients: string[]): number => promisedAct
    review to the wrong product is worse than an honest "couldn't retrieve the
    INCI" (which the engine turns into a clearly limited review). */
 const MIN_OVERLAP = 0.2;
+/** The most other entries for one product read for comparison. */
+const MAX_SIBLINGS = 4;
 // Leading words that are not brands (so the "brand slot" heuristic skips them).
 const BRAND_SKIP = new Set(["the", "and", "for", "with", "new", "pro", "our"]);
 // Words that carry no product identity when two names are compared (as product-identity.ts treats them).
@@ -86,6 +94,16 @@ export function decoderEntryNamesQuery(entryName: string, query: string): boolea
   if (!want.size || !have.size) return false;
   const covered = [...want].filter((t) => have.has(t)).length / want.size;
   return covered >= 0.75 || (have.size >= 3 && [...have].every((t) => want.has(t)));
+}
+
+/** Whether an entry's name carries every word of the query (filler words and spelling aside): "Simple Kind To Skin Hydrating Light Moisturiser" carries every word of
+    "Simple Hydrating Light Moisturizer"; "Simple Daily Skin Detox Ultra Light Moisturiser" lacks "Hydrating" and is another product. Stricter than
+    decoderEntryNamesQuery, because an entry taken only for comparison must not be another product whose list then casts doubt on this one. */
+export function entryHasEveryWord(entryName: string, query: string): boolean {
+  const words = (s: string) => new Set(tokens(s.replace(/&#?[a-z0-9]+;/gi, "")).filter((t) => !NAME_FILLER.has(t)).map((t) => (t.length > 3 ? t.replace(/s$/, "") : t)));
+  const want = words(query);
+  const have = words(entryName);
+  return want.size > 0 && [...want].every((t) => have.has(t));
 }
 
 /** Parse one INCIDecoder product page (Jina markdown) into its ingredient list. */
@@ -284,11 +302,13 @@ export async function resolveINCI(query: string): Promise<INCIResolution> {
 
   let chosen: INCIResult | null = null;
   let bestScore = -1;
+  const read = new Map<string, INCIResult>();
   for (const cand of inspect) {
     const page = await fetchMarkdown(`https://incidecoder.com/products/${cand.slug}`);
     if (!page) continue;
     const parsed = parseProductPage(page, cand.slug);
     if (!parsed) continue;
+    read.set(cand.slug, parsed);
     // Promised actives dominate, then query overlap, then list completeness.
     const score =
       markerScore(`${q} ${cand.name}`, parsed.ingredients) * 100 +
@@ -296,7 +316,22 @@ export async function resolveINCI(query: string): Promise<INCIResolution> {
       Math.min(parsed.ingredients.length, 40) / 100;
     if (score > bestScore) { bestScore = score; chosen = parsed; }
   }
-  return { chosen, distinct, ambiguous: false };
+  if (!chosen) return { chosen, distinct, ambiguous: false };
+
+  // Read the other entries that name the same product too, even when the title matched exactly: an exact title is one user's upload, not proof that its list is the
+  // formula on sale. The engine compares their lists with the chosen one and holds back an ingredient we would flag that they do not all list (src/lib/list-doubts.ts).
+  const pick = chosen;
+  const siblingSlugs = [...new Set(ranked.flatMap((g) => (entryHasEveryWord(g.name, q) ? g.slugs : [])))]
+    .filter((s) => s !== pick.slug)
+    .slice(0, MAX_SIBLINGS);
+  const siblings = await Promise.all(siblingSlugs.map(async (slug) => {
+    const known = read.get(slug);
+    if (known) return known;
+    const page = await fetchMarkdown(`https://incidecoder.com/products/${slug}`).catch(() => null);
+    return page ? parseProductPage(page, slug) : null;
+  }));
+  const kept = siblings.filter((s): s is INCIResult => !!s && !s.sourceQuoteTruncated).map((s) => ({ source: s.source, ingredients: s.ingredients }));
+  return { chosen: kept.length ? { ...chosen, siblings: kept } : chosen, distinct, ambiguous: false };
 }
 
 /** Back-compat convenience: just the resolved product's INCI (no disambiguation surfaced). */
@@ -304,16 +339,20 @@ export async function fetchINCI(query: string): Promise<INCIResult | null> {
   return (await resolveINCI(query)).chosen;
 }
 
-/** Formats the retrieved INCI as a ground-truth block for the system prompt. */
-export function inciGroundTruthBlock(inci: INCIResult | null): string {
+/** The ground-truth block the model is given. `thirdParty` is true when the list is not from the brand's own page (or the owner's typed list): a free-from claim it
+    seems to contradict then needs proof, never "false" (2026-12-01). `doubts` are ingredients held back as not confirmed (src/lib/list-doubts.ts): they are left out
+    of the list shown and named apart, so the model neither flags them nor treats them as present. */
+export function inciGroundTruthBlock(inci: INCIResult | null, opts: { thirdParty?: boolean; doubts?: ListDoubt[] } = {}): string {
   if (!inci || !inci.ingredients.length) {
     return `\n\nINGREDIENT LIST: could not be retrieved automatically. Do NOT assert which ingredients are present or absent from memory - search for the INCI, and if you still cannot confirm it, mark ingredient-dependent claims as unverified.`;
   }
   return `\n\nRETRIEVED INGREDIENT LIST for "${inci.productName}" (source: ${inci.source}). Use it as follows:
 - Anti-fabrication: do NOT state the product contains an ingredient (e.g. Parfum, Alcohol) unless it appears in this list.
-- "Free-from X" claim: if X is NOT in this list, the claim is SUPPORTED. Only flag a conflict if you can QUOTE X in this list.
+- "Free-from X" claim: if X is NOT in this list, the claim is SUPPORTED. Only flag a conflict if you can QUOTE X in this list.${opts.thirdParty !== false ? `
+- This list was NOT read from the brand's own page; it comes from a third party (INKEE Decoder, a retailer or a database), which can hold an older or another country's formula. If the brand's free-from claim names something this list contains, set that claim's riskLevel to "medium" (needs proof), say the public list may be another formula, and do NOT call the claim false, misleading, a violation or an ASCI concern, and do NOT put it in the verdict or summary as a false claim.` : ""}
 - "Contains active X" claim: FIRST map the marketing name to its INCI name, THEN check. Common maps: Pro-Vitamin B5 = Panthenol / D-Panthenol; Black Seed / Black Cumin Oil = Nigella Sativa Seed Oil; Onion = Allium Cepa; Hyaluronic Acid = Sodium Hyaluronate; Vitamin C = Ascorbic Acid or Sodium Ascorbyl Phosphate or Ethyl Ascorbic Acid; Vitamin E = Tocopherol; Vitamin B3 = Niacinamide; Aloe = Aloe Barbadensis. If the mapped ingredient is present, the claim is SUPPORTED.
 - If a claimed active is genuinely absent AFTER name-mapping, mark it UNVERIFIED (could not confirm from the retrieved list), NOT contradicted and NOT "misleading". This list can be for a different size or variant, truncated, or outdated, so absence here is not proof of absence. Never accuse the brand of misleading advertising or an ASCI violation on the basis of this list alone.
 - CRITICAL, absence is a RETRIEVAL limitation, not a brand failing: when a claimed active is missing from this list, do NOT lower Ingredient Safety, Transparency, Consumer Clarity or Platform Consistency for it, do NOT call it a "transparency gap" or "discrepancy", and do NOT let it drive the overall standing down. Say only that the ingredient could not be confirmed from the public list, and note that the brand may be selling a variant whose INCI is not the one retrieved. If SEVERAL headline actives are all absent at once, treat that as a sign this list may belong to a different variant entirely and say so, rather than concluding the product lacks them.
-INGREDIENTS: ${inci.ingredients.join(", ")}${inci.tags.length ? `\nINCIDecoder labels this product: ${inci.tags.join("; ")}.` : ""}`;
+INGREDIENTS: ${withoutDoubted(inci.ingredients, opts.doubts ?? []).join(", ")}${inci.tags.length ? `\nINCIDecoder labels this product: ${inci.tags.join("; ")}.` : ""}${opts.doubts?.length ? `
+NOT CONFIRMED (left out of the list above; do NOT flag these, do NOT say the product contains them, and do NOT judge any claim false because of them): ${opts.doubts.map((d) => `${d.ingredient} - ${d.detail}`).join(" | ")}` : ""}`;
 }

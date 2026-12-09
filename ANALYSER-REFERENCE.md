@@ -188,7 +188,7 @@ EVIDENCE INTEGRITY - NO FABRICATION (highest priority, overrides everything):
   - For a "free from X" / "X-free" claim (fragrance-free, alcohol-free, paraben-free): if the retrieved INCI does NOT list X, the claim is SUPPORTED. A clean INCI proves the claim true, do not invent a contradiction. Only flag a conflict when you can QUOTE X in the retrieved INCI. If you could not retrieve the INCI, say so and do not assume X is present.
   - For a "contains [active] X" claim: FIRST map the marketing name to its INCI name, THEN check the retrieved INCI. Common maps: Pro-Vitamin B5 = Panthenol / D-Panthenol; Black Seed / Black Cumin Oil = Nigella Sativa Seed Oil; Onion = Allium Cepa; Hyaluronic Acid = Sodium Hyaluronate; Vitamin C = Ascorbic Acid / Sodium Ascorbyl Phosphate / Ethyl Ascorbic Acid; Vitamin E = Tocopherol; Vitamin B3 = Niacinamide; Aloe = Aloe Barbadensis. If the mapped ingredient is present, the claim is SUPPORTED.
   - If a claimed active is genuinely absent from the retrieved INCI even after name-mapping, mark it UNVERIFIED (could not confirm), NOT contradicted. A retrieved INCI can be the wrong variant/size, truncated, or outdated, so its absence is not proof of absence. NEVER call a brand's advertising "misleading" or an ASCI violation solely because a claimed ingredient is missing from a scraped INCI. Only a claim that is affirmatively disproven (e.g. "fragrance-free" while Parfum is listed) may be called contradicted.
-  - DO NOT INVENT CLAIMS. Every entry in claimMap must be a claim you actually saw on the brand's OWN website page for this exact product - quote the wording, don't paraphrase into a claim the brand never made. This is critical for "free from X" / "X-free" claims: only list one if those exact words appear in a source. Never manufacture a "silicone-free", "sulphate-free", etc. claim just because the product could have made it. A fabricated claim that is then flagged as contradicted is the worst possible error.
+  - DO NOT INVENT CLAIMS. Every entry in claimMap must be a claim you actually saw on the brand's OWN website page, or the Nykaa or Tira product page, for this exact product - quote the wording, don't paraphrase into a claim the brand never made. This is critical for "free from X" / "X-free" claims: only list one if those exact words appear in a source. Never manufacture a "silicone-free", "sulphate-free", etc. claim just because the product could have made it. A fabricated claim that is then flagged as contradicted is the worst possible error.
   - ONE PRODUCT ONLY - never import another SKU's claims. Every claim in claimMap must be about the EXACT product under review (this variant, this format). A brand's homepage, "collections" pages, bundles, and marketplace listings routinely show OTHER products from the same brand right next to this one. Do NOT harvest a claim unless the source page is clearly about THIS product. A cross-CATEGORY mismatch is the tell-tale sign of misattribution and is forbidden: a body moisturizer / body wash / lotion must NOT carry hair, scalp, hair-fall, dandruff, frizz, or shine claims; a hair product must not carry skin/face claims; a face serum must not carry oral-care claims. If a striking claim (e.g. "50% less hair fall in 28 days") belongs to a different product type than the one you are reviewing, it is another SKU's claim - drop it. When unsure whether a claim is for this exact product, leave it out.
 
 ---
@@ -209,7 +209,7 @@ Step 2 - Map prices across all Indian platforms.
   Calculate price per ml or per g = price ÷ quantity.
 
 Step 3 - Find and catalogue EVERY claim.
-  Look ONLY on the brand's own website page for this exact product. That page is the one source of claims we hold the brand to. A claim that appears only on Nykaa, Amazon, Flipkart, Tira, a quick-commerce app, a reseller that copies the brand's text ("via Clinikally"), a review site or a retailer's brand-info blurb is NOT catalogued: do not list it in claimMap, even when it is a striking claim. If the brand's own page for this product cannot be found or read, return an EMPTY claimMap and say so in claimSummary and cleanSheetNote; never fill it from retailer listings.
+  Look on the brand's own website page for this exact product first, then on this product's page at Nykaa (nykaa.com) and Tira (tirabeauty.com). Those three pages are the sources of claims we hold the brand to. Set each claim's source to the place(s) you read it, plainly: "Brand Website", "Nykaa", "Tira" (e.g. "Brand Website / Nykaa"). A claim that appears only on Amazon, Flipkart, Myntra, Purplle, a quick-commerce app, a reseller that copies the brand's text ("via Clinikally"), a review site or a retailer's brand-info blurb ("Nykaa Brand Info") is NOT catalogued: do not list it in claimMap, even when it is a striking claim. If none of the three pages for this product can be found or read, return an EMPTY claimMap and say so in claimSummary and cleanSheetNote; never fill it from other listings.
   Capture the EXACT claim text, not your paraphrase.
   SCOPE each claim to THIS product's own listing/PDP. Brand sites cross-sell other SKUs (a body spray page may link a hair oil, a bundle, a "bestsellers" strip); only catalogue a claim you can tie to this exact product. Never carry a hair/scalp claim onto a body product (or vice-versa) - a category mismatch means the claim is another product's. See EVIDENCE INTEGRITY: "ONE PRODUCT ONLY".
 
@@ -221,7 +221,7 @@ Step 4 - Check evidence for each claim.
 
 Step 5 - Check platform claim parity.
   Compare exact claim language across brand website, Nykaa, Amazon, and quick commerce.
-  Note where claims are stronger, weaker, or differently worded. This step is a comparison note for platformParity only: a marketplace-only claim never becomes an entry in claimMap.
+  Note where claims are stronger, weaker, or differently worded. This step is a comparison note for platformParity only: a claim seen only on a marketplace other than Nykaa or Tira never becomes an entry in claimMap.
 
 Step 6 - Find INCI and assess ingredient transparency.
   Search: "[brand] [product name] ingredients" on the official brand product page or INKEE Decoder (formerly INCIDecoder).
@@ -862,6 +862,28 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-03: Ingredient profile pages answer the searched questions from stored fields only; discovered rows show their automated text, labelled
+- **Decided by:** the owner, 2026-12-03, answering two questions in chat: the proposed page structure ("Yes, build it") and whether discovered rows show their model-written description ("Show, labelled").
+- **Reason:** no reason was given in words. Context: Search Console lists ingredient pages such as /ingredients/glycerin, /lanolin and /petrolatum as "Crawled - currently not indexed"; they carried ~350 words, mostly template text, while searches are question-shaped ("is lanolin alcohol bad for skin", "polysorbate 20 cause cancer", "what is polysorbate 20 made from").
+- **What it touched:** `src/lib/ingredient-profile.ts` (new) builds the page sections (what it is, is it safe, who should take care, rules by market, products we analysed, sources) and the FAQ from the row's own fields; it adds connecting words only and drops a sentence whose field is empty. `src/app/ingredients/[slug]/page.tsx` renders them, with FAQPage JSON-LD from the same FAQ. `src/lib/ingredient-product-index.ts` records each ingredient's place in each analysed list (for "first five ingredients" counts). `src/lib/ingredient-directory.ts` passes a discovered row's stored description, why-used and regulatory note through, marked `Profile_Origin: "automated"`; the page shows them under "Written by our automated ingredient search; not yet checked against a primary source." and never lists the regulatory note as a source. `concernColor` in `src/lib/ingredient-utils.ts` colours free-text levels ("Low-Medium" amber, "Low (highly refined)" green).
+- **Fixed in the same change (live bugs):** the old FAQ said "High concern rating" for every level that was not exactly Low or Medium: 56 rows, including Petrolatum ("Low (highly refined)"), Lanolin ("Low-Medium") and the 16 "N/A" rows. 97 pages showed an empty red "Safety Flags" box (a stored "No" counted as a flag) and 40 showed a red "Allergen: None identified" badge. The old FAQ's invented fallbacks ("generally considered safe for cosmetic use at typical concentrations", "We recommend avoiding...") are gone.
+- **Undo:** revert the PR. To hide the automated text again only, drop the `Profile_Origin` block in `discoveredToIngredient`.
+
+### 2026-12-03: A skipped web search is not an unread page
+- **Decided by:** the owner: "Yes, build the fix", after being shown why the newest Grey pages were Grey.
+- **Reason:** since 2 December, gemini-2.5-flash with our prompt mostly answers without running a Google search (reproduced 7 of 7 calls; no error, no quota limit; the same key searches for a short question). Each such analysis was stored with `researchLog.grounded: false`, and `gap.acquisition` read that alone as "We could not read the product page", so pages with a full list read from the brand's page, INKEE or Nykaa went Grey. Nothing re-checks them.
+- **What changed:** `analyser-x/adapter.ts` sets `pageFetched: true` when a list was read by code from a real page (trust 3 and up: brand page, INKEE, a Nykaa or database read with its quote, the pack). A retailer address alone or the model's own transcription (trust 2 and below) proves nothing, so those stay as before. Replay of the 134 live rows: 9 move from Grey (Not enough info) to a colour (2 Good choice, 7 Buy with caution); nothing else moves. Stored rows need no re-run.
+- **Not changed:** a page that failed to load is still Grey; the zero-claims rule is untouched (the L'Oréal Collagen Lifter shampoo stays Grey for that).
+- **Undo:** revert the adapter line.
+
+### 2026-12-03: The ingredients card questions a name that may be off, and says when another source lists a different formula (from the TCS Product Intelligence v2 skill)
+- **Decided by:** the owner, 2026-12-03, in chat: "Let's only pick the logic of how to pick ingredients correctly from here and use it there", then "Yes, build both" to the two rules proposed from the v2 skill (`tcs_product_intelligence_v2/SKILL.md`, research step 1 and the `ambiguous_inci` hook: keep unclear names exactly as declared, never correct or split them silently; compare the declarations you can read and never merge them).
+- **Reason:** the v2 skill's own list-finding (the model searches and writes the list) was not taken: the analyser's code readers are stricter. Two of its rules were missing here. A name the reference does not recognise because the name itself is off (Plum's page prints "Argania Spinsosa") read only as not in our reference. A different formula found on another source was mentioned only inside the answer to "How recent is this analysis?", with the inaccurate reason "used the most complete one" (the brand's own list wins even when shorter).
+- **What it touched:** new `src/lib/inci-name-check.ts` (display only: never changes the list, the lookup, the screens, the checks or the colour): a typing slip (a letter added, dropped or swapped, never a replaced letter), an older ceramide name, an everyday or reversed name, a common label mistake (Tocopherol Acetate), or a name made of two names the reference holds with no separator. `src/lib/pills-page.ts`: `ingredientNameChecks` and `otherLists` on the page model; `otherListsLine` names the list used and the rule that chose it, and the FAQ answer uses the same sentence. `src/components/scorecards/PillsPage.tsx`: the ingredients card shows "Name check" and the sentence beside the name as printed, and the different-formula sentence above the list. Tests: `inci-name-check.test.ts`, `name-checks.test.tsx`, two FAQ wordings in `pills-page.test.ts`.
+- **Measured:** run over the 379 stored lists in the 2026-12-01 and 2026-10-30 exports (9,631 entries): 21 distinct names on 44 products are questioned, all read by hand as right (for example Sodium Beznoate, Phenoxythanol, Lavandula Agustifolia, Sodium Lauryl Sarcosinate, Ceramide 3, Vitamin E). A wider first version questioned real substances one letter from a reference name (Linolenic Acid, Magnesium Nitrate, PPG-12 Dimethicone, Citrus Limon, Ethylresorcinol); those are now left alone and listed in the tests. 36 of the 379 have a different formula recorded from another source.
+- **Not changed:** which list is used, how a list is found, every check that reads the list, every colour. No stored analysis is touched.
+- **Undo:** revert the PR. To keep one rule only, drop `ingredientNameChecks` or `otherLists` from `buildPillsPage`.
+
 ### 2026-11-12: When the brand's own catalogue identifies the product, it takes the brand's name; Purplle and Tira approved as sources but not built (they print no full lists)
 - **Decided by:** the owner, 2026-11-12, in chat ("We need to fix all these", then two answers): retailers that may supply a list: "Purplle, Tira"; a brand page whose title names the product differently: "Take brand's name".
 - **What it touched:** `src/lib/brand-inci.ts`: a brand page the catalogue confirms is marked `identity: "brand-catalogue"`, and the catalogue can now also find the product's page from any page of the brand's site (`catalogueProductUrl` in `brand-catalogue.ts`); the engine then names the product with `brandsOwnName` (the page title without the shop's name, brand in front); the re-run policy does not hold that rename as `product-identity-changed`. Also: a brand page with no list in its plain read is opened in a browser with its Ingredients tab clicked (`fetchInciFromRenderedPage`, at most two a lookup, only while 14 s of a 36 s budget are left); a Decoder or Nykaa page must name the brand in its title (`titleNamesBrand`).
@@ -1382,8 +1404,8 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 
 | Source | SHA-256 |
 |---|---|
-| `next.config.ts` | `f1b36965c1c6a905daeb95ba48f790d30dd1d24969a56a86b1cddc060daa3d7a` |
-| `src/app/analysis/[slug]/page.tsx` | `bd7043283022923cf2e80a9f8cad2e0fe7c7467f7f5e31f7d86b18b2073b2dc2` |
+| `next.config.ts` | `5040e3252017760b8dfa6999bcb6aa4ed2d536925901f2101a2301074c59e658` |
+| `src/app/analysis/[slug]/page.tsx` | `b459972c0a3a39f6fccea30817437e7357499389d1bf5f623f777a34b017c6c5` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `21af87b8f3470d9c9fac3fc7add64d4de7cac23269a417f393479b1e850c3b78` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |
@@ -1395,12 +1417,12 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/HeroActions.tsx` | `a43e86f016df7511e283bb06c3cb83575064208bf66fa65f97154c81ba09b376` |
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
-| `src/components/scorecards/PillsHero.tsx` | `9590d9d05eb27743211ab31ccf1432d488515824e560378ed7aad252c304501a` |
-| `src/components/scorecards/PillsPage.tsx` | `05c16a0f857d0ce8a4b08699d56f92d0833d9a8f6a554231f0451e24969aefad` |
+| `src/components/scorecards/PillsHero.tsx` | `bd50fbfc486714daa2281ee4f62f97c8f384e701ac1f61f63c0b86e8b93d8704` |
+| `src/components/scorecards/PillsPage.tsx` | `7b3eab9458f18be9a5a85de735288f2faa36790f841cb2e3f992068ed6e21a12` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
 | `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
-| `src/components/scorecards/ProductScorecardView.tsx` | `1e68db79e07c012e947cbe765093ae88910ddcd0b284800ac07611d8c7f7d49e` |
+| `src/components/scorecards/ProductScorecardView.tsx` | `519e514e3a34c60fc5b0c5776d6c7e6e02cb95e9bee342f1dc48ef69c6b279ed` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
 | `src/components/scorecards/RatingKey.tsx` | `87649384182c57d6717668098a7b048b271cadd54b4d0cd58db28302c698d747` |
 | `src/components/scorecards/ReviewRunStatus.tsx` | `46b66877e0e849f0a3784c4400cf254e2fc37a48d63ac87bbf541b489a90440d` |
@@ -1412,26 +1434,26 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/UnratedProductPage.tsx` | `2fb73b2b15ba35be2cdd5129c8d242bf7712fd0962029a724e5f5656265a5a73` |
 | `src/components/scorecards/pill-palette.ts` | `69cf5cbc0ec15e03c47c436dcaae3333d4b06b948af54185536f3a3bf1eaa187` |
 | `src/components/scorecards/pillar-ui.tsx` | `ca2b0e633cdce5ea22eea0978c8508ee68fb267d5b070b84640a67f43507cf62` |
-| `src/components/scorecards/pills-badge.css` | `1b5ff00a5688c23f62e67333ae200052f9bcfa996c89130eb3a498c97a88d406` |
-| `src/components/scorecards/pills-page.css` | `2dc4a4f6d4059985581db18d9ac97c412c7723806df1436df4656fba4e8761f8` |
-| `src/components/scorecards/pills-ui.tsx` | `7d0dffc2cc49eb497fe6a2ebc8aa33d42d8c46bfbcfc73bff5b41cfdd41b5ae3` |
+| `src/components/scorecards/pills-badge.css` | `c8efe24353e8c887f36648b8a6e27f882a11968002968b690739f68bd639dee5` |
+| `src/components/scorecards/pills-page.css` | `40fbb23a7b47de1912bab27d442145e598d61ae2d85b8017a4a197e06eaf640c` |
+| `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
 | `src/components/scorecards/useReviewRunner.ts` | `8107f398febc057c60678b9f9c53d7edc9f3a442e81d9223009c2b59ba8730b1` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
 | `src/data/badges/taxonomy.ts` | `8c5ca46b0eb138650cfbb4dbdc9cb8fc2def5428890c1910087f19efa854d49b` |
 | `src/data/ingredient-aliases.ts` | `d428faa6ba2be4f561581c0348566a158e605efb9476681d975a5c20e4f445b8` |
 | `src/data/ingredients.json` | `5dec79f6d4d5a350ad11ef41d5fa6deb166a428caa3a1eefb45af9b1338bfbd1` |
 | `src/data/ingredients/claim-ontology.ts` | `c26f56943006af4a4daef5a1d2793d9fc425fbed86bbb38d35e15d977d08763f` |
-| `src/data/ingredients/concepts.ts` | `2c709afb7b734c259f84b0e663020d79df00645264d35758f4960a7e227fa9a5` |
+| `src/data/ingredients/concepts.ts` | `fb6c9cb7b021f47897185f68f77afd08ccc55715acafc0e075823d41178b0d78` |
 | `src/data/taxonomy/index.ts` | `c74f427f9b8fdb9dad017a24324fa6c7d0947f0f908ab6eeb7aff02bb296a602` |
 | `src/data/taxonomy/schema.ts` | `fb804439e53cbe98a42070e409a5ea60d6e09f646b111bbe435de8c98c3cfd61` |
 | `src/data/taxonomy/seed.ts` | `40164d44c39883af34ef462f46a0c54ee81e7e946c4747c17d14c2b0be69f3b0` |
 | `src/lib/admin-analysis-edits.ts` | `93549f033715794c628336a4e3739e15f6407661b4835c432327c97f3fde7fa0` |
 | `src/lib/analyser-flags.ts` | `91c8023cbf84911f4dbd79e1d9e40cf66a56fa7b3b094b8e7aca2761b8ffbe98` |
 | `src/lib/analyser-reference.ts` | `3ba8343ccb37917a78040e734b206518b07db59671941e30f0ff9fc3c1b29b77` |
-| `src/lib/analyser-x/adapter.ts` | `885d308754b74d25655e67214229001827dd814710f997f6e36120ca35394d94` |
+| `src/lib/analyser-x/adapter.ts` | `2c8da80a03e20c769bec150ee7bbf92d31c13245f8dda5933a5334fed9b28da4` |
 | `src/lib/analyser-x/claimflags.ts` | `536713ad6e3fd041f93e046162470d9c4146a06cca8459329cdfda6e60e11aae` |
 | `src/lib/analyser-x/context.ts` | `72274e85c69bacd7b1c4b594de3e78c050c3c04ed2c77fff07ccd396a093e35d` |
-| `src/lib/analyser-x/copy.ts` | `64d819b17407c682b70ffb22ff8ed5c4c9084c2d361a21a0bfc73adaafde0255` |
+| `src/lib/analyser-x/copy.ts` | `9ef911f7cd7922498f433d6ed6a3dae47cde2638d0e3336fa06acea1af4b7df9` |
 | `src/lib/analyser-x/decision.ts` | `23a031d652e25c9b6a55f7bf500b67e9a43874cd8b6a790eba34e679f072e759` |
 | `src/lib/analyser-x/factstore.ts` | `f67394c833a968e014500056739d04d3b03819d06808270fce2497db5667d1e9` |
 | `src/lib/analyser-x/index.ts` | `ab086d1edb4166ab59529e260582fd8f6de82dc71e70514e9469b8b2678676e1` |
@@ -1443,22 +1465,24 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-x/regulatory.ts` | `fb0ac5ba051ea18a81cd9444ffe201c89152d157c8efec1f2d68f8c202a198cf` |
 | `src/lib/analyser-x/rules.ts` | `f1d36fa77bcfae3b772c6d63673302aee89bec8cfc1046f1971234f2e30dfffa` |
 | `src/lib/analyser-x/screen.ts` | `f1b38f1fb3471f7f24c9f7b2a2683e84f8f01f25d190b32e1c46b10e25f1b1c0` |
-| `src/lib/analyser-x/sections.ts` | `9d2d9c6fe399e54ef4f33083ebcb7d2d83826500632ee46fa7220e9dd73836fa` |
+| `src/lib/analyser-x/sections.ts` | `a2f77911478d4d84f3998f5d455c9a3d7835bbdc727f95862813458c4596e966` |
 | `src/lib/analyser-x/tags.ts` | `5b0e0699e2ff150bca0eeac9644e4e53a1d8905920954c4186c650d2b20edf96` |
-| `src/lib/analyser-x/test-helpers.ts` | `17da8d36981283a224627f933602aa341d14e77510b9440f6134067bd40f011a` |
+| `src/lib/analyser-x/test-helpers.ts` | `65d7fe7fbf1425e5db6802bef226dfd9a330b1edfcf4c7998081d6ad3e348b7c` |
 | `src/lib/analyser-x/types.ts` | `16753986af9231b18fe0037a18b9444be733149606dbc9e2db3b4aa4e160ab7a` |
 | `src/lib/analyser-x/verifier.ts` | `2aba0b3ec3b2b08f3ca4990e77c895802a63166bd2c8c84251c4ede6cd989c7c` |
 | `src/lib/analyser-x/version.ts` | `f5420b59fae65a7f27e0a4156721f8b60f2b4ef46d3c2fd4ceb478d5a09072d2` |
 | `src/lib/analysis-engine.ts` | `e424ed7b7ccd7f85afdaeca5be7fa497212524434e8831a8e853f1d5f7e62519` |
 | `src/lib/analysis-types.ts` | `68b9913ed3febf24d683c43b7c1d7ab7c2474ca136edd437cc36171514db2b17` |
 | `src/lib/analysis-wording.ts` | `e0212e3450a750e3be7852c351ca8de2f1ec677dbf9bdac7b477a7803f7d1324` |
-| `src/lib/brand-inci.ts` | `6d8143dcb721c7c87c82594eda8295f99bdaba15aa1ccc20bd6d3b9bbc1db4ee` |
+| `src/lib/brand-inci.ts` | `089e31e4235fd5dc780d1dc6301e499506ce2691b68f6abd90662d2afa4d3a92` |
 | `src/lib/capture-evidence.ts` | `8257e6d83e6469a1528151042d196d402cf166713abc827a432d8fa332b949d1` |
-| `src/lib/claim-evidence-display.ts` | `53f82f27429f2f993170b0105f9ad5fdc5cff95eea8f8027443c32ba286633ef` |
+| `src/lib/claim-evidence-display.ts` | `332e01cbda652ac4f815bdde5d0248a341764a2f25280ceab85578f949d9b900` |
 | `src/lib/claim-ontology.ts` | `3106538b8631e6ce7b26e88a8a6acae539edebb6f9e1b9c705333ed15ed193bd` |
-| `src/lib/claim-source.ts` | `affea1c809828d7a8931d11f382bb624bc0ac00b5fcccc0115df6efddf8f7a29` |
+| `src/lib/claim-source.ts` | `bdc78ae4b380f9095ee0bc6b61ee1b97c180ab34ce28fae7405f2d1572a6cd37` |
+| `src/lib/claim-verdict.ts` | `f84d4bb5076e74929c93e2a38202b8c2b1ca9e19bebcc8419d01deab0a4569a9` |
 | `src/lib/claims-context.ts` | `9fe1aa10c247220a8fba83c2458f421444b8d233708cc06d4a4ef2696add6b6f` |
 | `src/lib/compliance-pillar.ts` | `c7a2c2a575d1e19548175e53bc716998a1e94135649bce8fd6e008134cc6b8a6` |
+| `src/lib/database-inci.ts` | `ad210f7c1c796367b8a4cda64ff5f04343c7c332e7cba2b7f6a8b2dd052166f8` |
 | `src/lib/drug-signals.ts` | `e4eba39275c9b08603e036d14fcf0d659ad4a7e75c342d9263b52863c76a63a0` |
 | `src/lib/evidence-images.ts` | `3997d516c3a0f9d5d048edc929a1241d9aefb805ed9ad082449ae23896cbdbed` |
 | `src/lib/fit-claims.ts` | `9757dde7e85691d1bf03570ada39c430e064de46b9c0907c958364760b316be4` |
@@ -1466,8 +1490,9 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/inci-catchall.ts` | `c83855004cb4603bb90c1ba15e195352ff073742968998d444802778fb8e7254` |
 | `src/lib/inci-cells.ts` | `8ff68b721a09998826d65a0ff2a0bcddd84f5f5897c7cb85d046ae394f9e4bae` |
 | `src/lib/inci-enrich.ts` | `8c7f92cb0e365ccf12329b017603eee36eb3ddda8128b1fe214a9df37451e37c` |
-| `src/lib/inci-fetch.ts` | `a628bbbecde02183b2538f75f3c0041f626f1602411667197b1b0e6dc59a10fd` |
-| `src/lib/inci-from-page.ts` | `639625169c140c29c2d721ec7cccb1ddd512838dd7924ffee1ce706b32779bd1` |
+| `src/lib/inci-fetch.ts` | `1adbe3427e3bb1b137f00b205cfca3eefaab4835109f4fb5e7e2c6f6d0fb4aa3` |
+| `src/lib/inci-from-page.ts` | `85fb05d160ca3fd76133e6d6cad6caf4811e569eadd3ede5afa3b79add1307dd` |
+| `src/lib/inci-name-check.ts` | `2b690afc7a340315cba84f5a1d2bb6f41809a1eb1761363d9d66fb82d8b993ef` |
 | `src/lib/inci-normalise.ts` | `fedca1cdfd008456cab57d9b0ad63401fe784a75fb98c1ed2f472f1b7f59014b` |
 | `src/lib/inci-paste.ts` | `572f93f5cecdf44110e7ea5c7d925f6ebbcf310140c316025e9c7026274fd3ac` |
 | `src/lib/inci-plausibility.ts` | `7f9962f2f2e1bc1d7e467bed5d8ac51f2f91e809c29f968059d2af8d4918e95e` |
@@ -1476,10 +1501,11 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-canonical.ts` | `41ebe06c48c4c7e6c141019247acf2f45abd4060d4ea8c3fd030f9824b8404e9` |
 | `src/lib/ingredient-concerns.ts` | `90e9d1ba0a11ca7f45d323da56d013aae0f5051bf2a0c7aecacc20c9c8eb8986` |
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
-| `src/lib/ingredient-directory.ts` | `0c13119e0ecd730600e9112409dc86acf5f4140e73ac2a5bd5e9084aba28578a` |
+| `src/lib/ingredient-directory.ts` | `d76478c79b60a3fc41c975639df2fc7a40098e8e3d9d78ba79b5d2b425094804` |
 | `src/lib/ingredient-intel.ts` | `e326d79922b4ff2d4e8133a4e1154c38208905a3ed68ed3b3b79b8826aa24598` |
-| `src/lib/ingredient-product-index.ts` | `7edef7cea639ac4b9463092dd351b97dce5247ad5e0240be99834a12edfd0613` |
-| `src/lib/ingredient-utils.ts` | `6e741947b8cc4a5f0e5bd58b0a471eb23356c38e11147ce6e70ecece8c3bd343` |
+| `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
+| `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |
+| `src/lib/ingredient-utils.ts` | `21cbd5b85fbae39279498e9eadc5dbe3d9ba1c9f6d1ac166297d2c7bdb79675d` |
 | `src/lib/listing-pill.ts` | `c996f63bf601fc20b37e88f84463e952cb6bcc6e6a011ff0472aed07fc410818` |
 | `src/lib/nykaa-inci.ts` | `25b27eac885d53df8cce6c5b422d58d6b5883743f0189bf409e4bcf0e40d286a` |
 | `src/lib/owner-supplied-inci.ts` | `27904ab93e5cda3564c149eab948533249e2df9d288b8eacf9c7be7795bb62b3` |
@@ -1487,22 +1513,22 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `8468ed9f38bff8e83e99ed9128d23a9e7cc5aa369007bd2b8cd38f751dd2927f` |
+| `src/lib/pills-page.ts` | `c507ff5755a396f0554848ed861672f525d083f6b71d5f7746117d87a76acb7c` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
-| `src/lib/product-identity.ts` | `e77b6b9901c12c2e81a045ba12a07ff61e94dc6b1ff30df75cbe522b2ecd02b9` |
-| `src/lib/product-image.ts` | `14d91af7c6f23ef05e38d0f36a4f4c68529e69b15cd3df3a718f4718f029e6a0` |
+| `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
+| `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
-| `src/lib/product-review-context.ts` | `018eef7ebe1df71f3868f63bb3c17fc304fcd30c09f81591f0d89b68d471ec7a` |
-| `src/lib/product-review-engine.ts` | `832f395c16b502481d79ac9861f23bf1d6f9fe611c396a88a5af99ed86b0e699` |
-| `src/lib/product-review-types.ts` | `b2c1a031a7df79b37e1f4aaf6c8e931817eaf158cf2cc5dca5c654752f75d967` |
+| `src/lib/product-review-context.ts` | `3d2415a072ba44cf3417f1bb4713a1a61d729dba61150837056bb7bedcd93ae1` |
+| `src/lib/product-review-engine.ts` | `40245bac6ee670bc465166b8917087a5cf9e319c7c1f78ecc496fbfdca62e729` |
+| `src/lib/product-review-types.ts` | `88d8b169a2df78a970f2b8dd272573f921d80a0c3e29a25cc8d1c65c8838630f` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
 | `src/lib/review-checks.ts` | `dc8d50b1e72f9ab98cd7001ca0dfb2f688d8175d4871a902b6cb24b2a265db8a` |
 | `src/lib/review-engine.ts` | `d971f574d0e493587957020904f507c6cb33e46a3230cfab97d0054f9480c4a1` |
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
-| `src/lib/review-ingredient-state.ts` | `136cf48bb84c167a24c6d94277109711bb03df5b82a3a0b922a8e80c493d80a6` |
+| `src/lib/review-ingredient-state.ts` | `6dd5fb5d5738c44c00bfe95d7ebe885bd1961fdd1c1d91286ebb606a5a1c6d76` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
-| `src/lib/review-to-scorecard.ts` | `dc462f5d1b0a995d6b3d91633fad94cbc68416d39f0649f7c42638a037e141eb` |
+| `src/lib/review-to-scorecard.ts` | `a2739c8764d3c6133ddadc62a002835bdc38ea66339d30f25154428d9419e654` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |
 | `src/lib/review.fixtures.ts` | `b859d8feed2c4320cd50142a50b2e2d6fb646e8d8c07e1ed2796e830ca78fd12` |
@@ -1511,4 +1537,4 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/text-negation.ts` | `4bc82eee3cb97ab35a439e588c5e9c05d4d2f59fc46e86490a18104c64cc790d` |
 | `src/lib/unrated-kind.ts` | `2c9eda296422616f443c2c94301a3d632fe4b8fa34d4b910a674bd2ffeb86a95` |
 | `src/lib/verdict-engine.ts` | `a8a3fc56e984540abb6a88fa6d9d95ff28bb32e86e1e4e41d9176e2a4a4074ae` |
-| `src/lib/web-shopper-checks.ts` | `648e8b518771d73ca288d79b2c32452f9bdd942587927cd2a5540258b5fd5ec5` |
+| `src/lib/web-shopper-checks.ts` | `f13ed16468088692650aa0a399d76b9c81c21f0154bafc2345abd1e2dd6c79b7` |

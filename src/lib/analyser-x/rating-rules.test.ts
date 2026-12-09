@@ -13,6 +13,9 @@ import { BASE, NOW, claimOf, evidence, rv } from "./test-helpers";
 
 const ids = (r: ReturnType<typeof decideReview>) => r.decision.reasons.map((x) => x.ruleId);
 const unchecked = (text: string) => claimOf({ text, types: ["free-from"], primaryType: "free-from", evidenceLevel: 1, corroborated: undefined });
+/* A tested claim beside the free-from ones. Since 2026-12-02 the Claims evidence row is the claim verdicts (claim-verdict.ts), and a lone free-from claim the list
+   contradicts would make it weak, and Test transparency (level 1) weak too: two weak rows, a Red that is not what these tests are about. */
+const tested = claimOf({ text: "Visibly evens skin tone", types: ["appearance"], primaryType: "appearance", evidenceLevel: 4 });
 
 describe("a 'protects against' claim needs a test on the finished product", () => {
   it.each([
@@ -51,7 +54,7 @@ describe("caution.free_from_unverified", () => {
   const withFragrance = [...BASE, "Fragrance (Parfum)", "Linalool"];
 
   it("an unchecked 'Synthetic fragrance-free' claim beside Fragrance (Parfum) is a caution, not Good choice", () => {
-    const r = decideReview(rv({ inciIngredients: withFragrance, claimMap: [unchecked("Synthetic fragrance-free")] }), NOW);
+    const r = decideReview(rv({ inciIngredients: withFragrance, claimMap: [tested, unchecked("Synthetic fragrance-free")] }), NOW);
     expect(r.decision.key).toBe("buy-with-caution");
     expect(ids(r)).toContain("caution.free_from_unverified");
     expect(ids(r)).not.toContain("block.contradicted");
@@ -61,7 +64,7 @@ describe("caution.free_from_unverified", () => {
   });
 
   it("says the claim is unchecked and names the entry; it never says the claim is false", () => {
-    const r = decideReview(rv({ inciIngredients: withFragrance, claimMap: [unchecked("Synthetic fragrance-free")] }), NOW);
+    const r = decideReview(rv({ inciIngredients: withFragrance, claimMap: [tested, unchecked("Synthetic fragrance-free")] }), NOW);
     const text = r.decision.reasons.find((x) => x.ruleId === "caution.free_from_unverified")!.text;
     expect(text).toBe("The claim “Synthetic fragrance-free” is unchecked, and the ingredient list shows Fragrance (Parfum). Check it against the pack before you rely on it.");
     expect(lint(text).problems).toEqual([]);
@@ -70,7 +73,7 @@ describe("caution.free_from_unverified", () => {
   it("counts the claims when several are unchecked, and gives one as the example", () => {
     const r = decideReview(rv({
       inciIngredients: [...BASE, "Methylparaben", "Sodium Laureth Sulfate"],
-      claimMap: [unchecked("Paraben-free"), unchecked("Sulfate-free")],
+      claimMap: [tested, tested, unchecked("Paraben-free"), unchecked("Sulfate-free")],
     }), NOW);
     const reason = r.decision.reasons.find((x) => x.ruleId === "caution.free_from_unverified")!;
     expect(reason.text).toBe("2 “free from” claims are unchecked, and the ingredient list shows entries that may conflict, for example “Paraben-free” beside Methylparaben.");

@@ -1,13 +1,16 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { INGREDIENT_ALIASES, isSignedOff } from "@/data/ingredient-aliases";
 import { ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, XCircle, FlaskConical, Shield, Globe } from "lucide-react";
 import {
   getAllIngredientSlugs, toSlug,
-  ALL_INGREDIENTS, concernColor, statusBadge,
+  ALL_INGREDIENTS, concernColor,
 } from "@/lib/ingredient-utils";
 import { getDirectoryIngredientBySlug, isPlaceholderIngredient } from "@/lib/ingredient-directory";
 import { NOINDEX, clipDescription } from "@/lib/seo";
-import { getProductsWithIngredient } from "@/lib/ingredient-product-index";
+import { getIngredientProducts } from "@/lib/ingredient-product-index";
+import { buildIngredientProfile, isNothingRecorded, AUTOMATED_NOTE, type Fact } from "@/lib/ingredient-profile";
+import type { ReactNode } from "react";
 import { RatingDot } from "@/components/scorecards/RatingDot";
 
 // Core ingredients prebuild; ingredients discovered from scans render on-demand.
@@ -21,16 +24,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ing = await getDirectoryIngredientBySlug(slug, { strict: true });
   if (!ing) return {};
 
-  const concern = ing.Concern_Level_TCS?.toLowerCase();
+  // The stored level is free text ("Low", "Low-Medium", "Low (at correct pH)", "N/A", or empty for discovered rows). Only a
+  // level that actually says high is called high: unknown levels used to fall through to "High concern" in the search snippet.
+  const concern = (ing.Concern_Level_TCS ?? "").trim().toLowerCase();
   const safetyLine =
-    concern === "low"
-      ? "Generally considered safe for cosmetic use."
-      : concern === "medium"
-      ? "Use with caution, some restrictions apply."
-      : "High concern, flagged for safety assessment.";
+    /^high/.test(concern)
+      ? "High concern: flagged for a closer safety look."
+      : /medium/.test(concern)
+      ? "Use with some caution: restrictions apply."
+      : /^low/.test(concern)
+      ? "Generally considered safe in cosmetics."
+      : "";
+  // What it does, in the words searchers use ("what is X used for"). Function is a "/" or ";" separated list.
+  const roles = (ing.Function ?? "").split(/[\/;,]/).map((s) => s.trim().split(/\s+/).map((w) => (/^[A-Z]{2,}/.test(w) ? w : w.toLowerCase())).join(" ")).filter(Boolean).slice(0, 2);
+  const roleLine = roles.length ? `Used as ${roles.length === 2 ? `${roles[0]} and ${roles[1]}` : roles[0]}. ` : "";
 
-  const title = `${ing.INCI_Name}, Safety, Uses & Regulatory Status`;
-  const description = clipDescription(`Is ${ing.INCI_Name} safe? ${safetyLine} See TCS concern level, India/EU/US regulatory status, allergen flags, concentration limits, and safety notes, backed by science.`);
+  // Searchers ask "is X safe / bad for skin / side effects"; the title answers that shape. The root template adds the site name.
+  const title = `${ing.INCI_Name}: Is It Safe? Uses & Side Effects`;
+  const description = clipDescription(`Is ${ing.INCI_Name} safe for skin? ${safetyLine ? `${safetyLine} ` : ""}${roleLine}India, EU & US rules, allergens and limits.`);
 
   return {
     title,
@@ -72,8 +83,7 @@ function StatusIcon({ status }: { status: string }) {
 }
 
 function FlagBadge({ value, label }: { value: string; label: string }) {
-  const flagged = value && value !== "No" && value !== "None" && value !== "" && value !== "0.00";
-  if (!flagged) return null;
+  if (isNothingRecorded(value)) return null;
   return (
     <span className="inline-flex items-center gap-1 bg-red-100 text-red-700 border border-red-200 text-xs font-medium px-2.5 py-1 rounded-full">
       <AlertTriangle size={11} /> {label}: {value}
@@ -81,52 +91,59 @@ function FlagBadge({ value, label }: { value: string; label: string }) {
   );
 }
 
+function FactList({ facts }: { facts: Fact[] }) {
+  return (
+    <dl className="grid sm:grid-cols-[minmax(0,11rem)_1fr] gap-x-4 gap-y-2.5 text-sm">
+      {facts.map((f) => (
+        <div key={f.label} className="contents">
+          <dt className="text-ink-400">{f.label}</dt>
+          <dd className="text-ink-800">{f.text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Section({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="border border-ink-100 rounded-2xl p-6">
+      <h2 className="text-lg font-medium text-ink-900 mb-4 flex items-center gap-2">{icon}{title}</h2>
+      {children}
+    </section>
+  );
+}
+
 export default async function IngredientDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ing = await getDirectoryIngredientBySlug(slug, { strict: true });
-  if (!ing) notFound();
+  if (!ing) {
+    // A reviewed synonym ("ci-77891" for Titanium Dioxide) gets a 308 to its row's page instead of a 404: people search the
+    // colour-index and systematic names. Only signed-off aliases whose target page exists.
+    const alias = INGREDIENT_ALIASES.find((a) => isSignedOff(a) && toSlug(a.alias) === slug);
+    const target = alias ? toSlug(alias.target) : null;
+    if (target && target !== slug && (await getDirectoryIngredientBySlug(target))) permanentRedirect(`/ingredients/${target}`);
+    notFound();
+  }
 
   const concern = concernColor(ing.Concern_Level_TCS);
-  const concernLow = ing.Concern_Level_TCS?.toLowerCase();
 
-  // Related: same category
-  const related = ALL_INGREDIENTS
-    .filter((i) => i.Category_Code === ing.Category_Code && i.INCI_Name !== ing.INCI_Name)
-    .slice(0, 6);
+  // Related: same category (a discovered row has no category code, so it gets none rather than every uncoded row).
+  const related = ing.Category_Code
+    ? ALL_INGREDIENTS.filter((i) => i.Category_Code === ing.Category_Code && i.INCI_Name !== ing.INCI_Name).slice(0, 6)
+    : [];
 
-  // Reviewed products whose INCI list contains this ingredient.
-  const productsWithIngredient = await getProductsWithIngredient(slug);
+  // Analysed products whose INCI list contains this ingredient, and the counts over all of them.
+  const { products: productsWithIngredient, summary } = await getIngredientProducts(slug);
 
-  const faqs = [
-    {
-      q: `Is ${ing.INCI_Name} safe to use in skincare?`,
-      a: concernLow === "low"
-        ? `${ing.INCI_Name} has a Low concern rating from The Clean Sheet. ${ing.Key_Safety_Notes || "It is generally considered safe for cosmetic use at typical concentrations."}`
-        : concernLow === "medium"
-        ? `${ing.INCI_Name} has a Medium concern rating. ${ing.Key_Safety_Notes || "It may cause reactions in sensitive individuals. Check concentration and formulation context."}`
-        : `${ing.INCI_Name} has a High concern rating. ${ing.Key_Safety_Notes || "We recommend avoiding products containing this ingredient at high concentrations."}`,
-    },
-    {
-      q: `Is ${ing.INCI_Name} allowed in India?`,
-      a: `${ing.INCI_Name} is currently classified as "${ing.India_Status || "not specified"}" under Indian cosmetics regulations. ${ing.Max_Concentration_India && ing.Max_Concentration_India !== "No limit" ? `The maximum permitted concentration is ${ing.Max_Concentration_India}.` : "No concentration limit is specified for India."}`,
-    },
-    {
-      q: `What is ${ing.INCI_Name} used for in cosmetics?`,
-      a: `${ing.INCI_Name} functions as: ${ing.Function}. It is commonly found in: ${ing.Common_Products || "various cosmetic formulations"}.`,
-    },
-    ing.Allergen_Flag && ing.Allergen_Flag !== "None"
-      ? {
-          q: `Can ${ing.INCI_Name} cause an allergic reaction?`,
-          a: `Yes. ${ing.INCI_Name} has an allergen flag (${ing.Allergen_Flag}). If you have sensitive skin or known fragrance/contact allergies, patch-test products containing this ingredient before full use.`,
-        }
-      : null,
-    ing.Baby_Restriction && ing.Baby_Restriction !== "None"
-      ? {
-          q: `Is ${ing.INCI_Name} safe for babies?`,
-          a: `${ing.INCI_Name} has baby/child restrictions: ${ing.Baby_Restriction}. Avoid using products containing this ingredient on infants unless specifically formulated and labelled for baby use.`,
-        }
-      : null,
-  ].filter(Boolean) as { q: string; a: string }[];
+  // Every sentence below comes from a stored field: see src/lib/ingredient-profile.ts.
+  const profile = buildIngredientProfile(ing, { summary, products: productsWithIngredient });
+  const { faqs } = profile;
+  const name = ing.INCI_Name;
+  const flags = [
+    !isNothingRecorded(ing.CMR_Flag), !isNothingRecorded(ing.Allergen_Flag), ing.Endocrine_Flag === "Yes",
+    ing.SVHC_Flag === "Yes", !isNothingRecorded(ing.IARC_Group),
+  ].some(Boolean);
+  const url = `https://thecleansheet.in/ingredients/${toSlug(name)}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -136,17 +153,17 @@ export default async function IngredientDetailPage({ params }: { params: Promise
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://thecleansheet.in" },
           { "@type": "ListItem", position: 2, name: "Ingredient Directory", item: "https://thecleansheet.in/ingredients" },
-          { "@type": "ListItem", position: 3, name: ing.INCI_Name, item: `https://thecleansheet.in/ingredients/${slug}` },
+          { "@type": "ListItem", position: 3, name, item: url },
         ],
       },
       {
         "@type": "ChemicalSubstance",
-        name: ing.INCI_Name,
+        name,
         alternateName: [ing.Chemical_Name, ing.CAS_Number].filter(Boolean),
-        description: ing.Key_Safety_Notes,
-        identifier: ing.CAS_Number,
-        url: `https://thecleansheet.in/ingredients/${slug}`,
-        mainEntityOfPage: `https://thecleansheet.in/ingredients/${slug}`,
+        description: profile.whatItIs.lead.join(" ") || ing.Key_Safety_Notes,
+        identifier: ing.CAS_Number || undefined,
+        url,
+        mainEntityOfPage: url,
       },
       {
         "@type": "FAQPage",
@@ -217,8 +234,8 @@ export default async function IngredientDetailPage({ params }: { params: Promise
           {/* ── Main column ── */}
           <div className="lg:col-span-2 space-y-8">
 
-            {/* Flags alert */}
-            {(ing.CMR_Flag !== "None" || ing.Allergen_Flag !== "None" || ing.Endocrine_Flag === "Yes" || ing.SVHC_Flag === "Yes" || (ing.IARC_Group && ing.IARC_Group !== "Not classified" && !ing.IARC_Group.startsWith("Not classified"))) && (
+            {/* Flags alert: only when a flag actually records something (a stored "No" or "None identified" is not a flag) */}
+            {flags && (
               <div className="bg-red-50 border border-red-200 rounded-2xl p-5">
                 <div className="flex items-center gap-2 text-red-700 font-medium mb-3">
                   <AlertTriangle size={16} /> Safety Flags
@@ -236,100 +253,74 @@ export default async function IngredientDetailPage({ params }: { params: Promise
                       <AlertTriangle size={11} /> SVHC (EU)
                     </span>
                   )}
-                  {ing.IARC_Group && ing.IARC_Group !== "Not classified" && !ing.IARC_Group.startsWith("Not classified") && (
-                    <span className="inline-flex items-center gap-1 bg-red-100 text-red-700 border border-red-200 text-xs font-medium px-2.5 py-1 rounded-full">
-                      <AlertTriangle size={11} /> IARC: {ing.IARC_Group}
-                    </span>
-                  )}
+                  <FlagBadge value={ing.IARC_Group ?? ""} label="IARC" />
                 </div>
               </div>
             )}
 
-            {/* Safety notes */}
-            {ing.Key_Safety_Notes && (
-              <div className="bg-teal-50 border border-teal-100 rounded-2xl p-6">
-                <div className="flex items-center gap-2 text-teal-800 font-medium mb-3">
-                  <Shield size={16} /> Safety Notes
-                </div>
-                <p className="text-ink-700 leading-relaxed">{ing.Key_Safety_Notes}</p>
-              </div>
+            {profile.automated && (
+              <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-xl p-3">{AUTOMATED_NOTE}</p>
             )}
 
-            {/* Function & use */}
-            <div className="border border-ink-100 rounded-2xl p-6">
-              <h2 className="text-lg font-medium text-ink-900 mb-4">Function & Common Use</h2>
-              <div className="space-y-3">
-                <div>
-                  <div className="text-xs text-ink-400 uppercase tracking-wider mb-1">Function</div>
-                  <p className="text-ink-700">{ing.Function || "-"}</p>
+            {/* What it is */}
+            <Section title={`What is ${name}?`} icon={<FlaskConical size={18} className="text-teal-600" />}>
+              {profile.whatItIs.lead.length > 0 && (
+                <div className="space-y-2 text-ink-700 leading-relaxed mb-5">
+                  {profile.whatItIs.lead.map((t) => <p key={t}>{t}</p>)}
                 </div>
-                <div>
-                  <div className="text-xs text-ink-400 uppercase tracking-wider mb-1">Category</div>
-                  <p className="text-ink-700">{ing.Category_Name || "-"}</p>
-                </div>
-                <div>
-                  <div className="text-xs text-ink-400 uppercase tracking-wider mb-1">Common In</div>
-                  <p className="text-ink-700">{ing.Common_Products || "-"}</p>
-                </div>
-                <div>
-                  <div className="text-xs text-ink-400 uppercase tracking-wider mb-1">Origin</div>
-                  <p className="text-ink-700">{ing.Ingredient_Origin || "-"}</p>
-                </div>
-              </div>
-            </div>
+              )}
+              {profile.whatItIs.facts.length > 0 && <FactList facts={profile.whatItIs.facts} />}
+            </Section>
 
-            {/* Concentration limits */}
-            {(ing.Max_Concentration_EU || ing.Max_Concentration_India || ing.Max_Concentration_US || ing.Max_Concentration_Korea) && (
-              <div className="border border-ink-100 rounded-2xl p-6">
-                <h2 className="text-lg font-medium text-ink-900 mb-4 flex items-center gap-2">
-                  <FlaskConical size={18} className="text-teal-600" /> Concentration Limits
-                </h2>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div className="bg-ink-50 rounded-xl p-4">
-                    <div className="text-xs text-ink-400 uppercase tracking-wider mb-1">India (CDSCO)</div>
-                    <p className="text-ink-800 font-medium">{ing.Max_Concentration_India || "Not specified"}</p>
-                  </div>
-                  <div className="bg-ink-50 rounded-xl p-4">
-                    <div className="text-xs text-ink-400 uppercase tracking-wider mb-1">EU Cosmetics Reg.</div>
-                    <p className="text-ink-800 font-medium">{ing.Max_Concentration_EU || "Not specified"}</p>
-                  </div>
-                  {ing.Max_Concentration_US && (
-                    <div className="bg-ink-50 rounded-xl p-4">
-                      <div className="text-xs text-ink-400 uppercase tracking-wider mb-1">US FDA (21 CFR)</div>
-                      <p className="text-ink-800 font-medium">{ing.Max_Concentration_US}</p>
-                    </div>
-                  )}
-                  {ing.Max_Concentration_Korea && (
-                    <div className="bg-ink-50 rounded-xl p-4">
-                      <div className="text-xs text-ink-400 uppercase tracking-wider mb-1">Korea (MFDS)</div>
-                      <p className="text-ink-800 font-medium">{ing.Max_Concentration_Korea}</p>
-                    </div>
-                  )}
-                </div>
-                {ing.Format_Restriction && ing.Format_Restriction !== "Both" && (
-                  <p className="text-sm text-ink-500 mt-3">
-                    Format restriction: <span className="font-medium text-ink-700">{ing.Format_Restriction}</span>
-                  </p>
-                )}
-                {ing.Baby_Restriction && ing.Baby_Restriction !== "None" && (
-                  <div className="mt-3 flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-xl p-3">
-                    <AlertTriangle size={14} className="text-amber-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-amber-800">Baby restriction: {ing.Baby_Restriction}</p>
-                  </div>
-                )}
-                {ing.Pregnancy_Restriction && ing.Pregnancy_Restriction !== "None" && (
-                  <div className="mt-3 flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-xl p-3">
-                    <AlertTriangle size={14} className="text-amber-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-amber-800">Pregnancy: {ing.Pregnancy_Restriction}</p>
-                  </div>
-                )}
-                {ing.IFRA_Restriction && ing.IFRA_Restriction !== "Not applicable" && !ing.IFRA_Restriction.startsWith("Not applicable") && (
-                  <div className="mt-3 flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-xl p-3">
-                    <AlertTriangle size={14} className="text-amber-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-amber-800">IFRA: {ing.IFRA_Restriction}</p>
-                  </div>
-                )}
+            {/* Is it safe? */}
+            <Section title={`Is ${name} safe?`} icon={<Shield size={18} className="text-teal-600" />}>
+              <div className="space-y-2 text-ink-700 leading-relaxed">
+                {profile.safety.lead.map((t) => <p key={t}>{t}</p>)}
               </div>
+              {profile.safety.hazards.length > 0 && (
+                <>
+                  <h3 className="text-sm font-medium text-ink-700 mt-5 mb-3">Hazard classifications in our record</h3>
+                  <FactList facts={profile.safety.hazards} />
+                </>
+              )}
+            </Section>
+
+            {/* Who should take care */}
+            {profile.takeCare.length > 0 && (
+              <Section title={`Who should take care with ${name}?`} icon={<AlertTriangle size={18} className="text-amber-600" />}>
+                <FactList facts={profile.takeCare} />
+              </Section>
+            )}
+
+            {/* Rules by market */}
+            {(profile.rules.rows.length > 0 || profile.rules.notes.length > 0) && (
+              <Section title={`Rules for ${name} in India, the EU, the US and Korea`} icon={<Globe size={18} className="text-teal-600" />}>
+                {profile.rules.rows.length > 0 && (
+                  <div className="overflow-x-auto -mx-1">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="text-left text-xs text-ink-400 uppercase tracking-wider">
+                          <th className="font-normal pb-2 px-1">Market</th>
+                          <th className="font-normal pb-2 px-1">Status</th>
+                          <th className="font-normal pb-2 px-1">Maximum concentration</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {profile.rules.rows.map((r) => (
+                          <tr key={r.market} className="border-t border-ink-50 align-top">
+                            <td className="py-2.5 px-1 text-ink-600 whitespace-nowrap">
+                              <span className="inline-flex items-center gap-1.5"><StatusIcon status={r.status} />{r.market}</span>
+                            </td>
+                            <td className="py-2.5 px-1 text-ink-800">{r.status}</td>
+                            <td className="py-2.5 px-1 text-ink-700">{r.limit || "-"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {profile.rules.notes.map((t) => <p key={t} className="text-sm text-ink-500 mt-3">{t}</p>)}
+              </Section>
             )}
 
             {/* FAQ section */}
@@ -347,6 +338,20 @@ export default async function IngredientDetailPage({ params }: { params: Promise
               </div>
             )}
 
+            {/* Sources */}
+            {(profile.sources.refs.length > 0 || profile.sources.notes || profile.sources.updated) && (
+              <div className="text-sm text-ink-500 border-t border-ink-100 pt-5">
+                <h2 className="text-sm font-medium text-ink-700 uppercase tracking-wider mb-2">Sources for this profile</h2>
+                {profile.sources.refs.length > 0 && (
+                  <ul className="list-disc pl-5 space-y-1 mb-2">
+                    {profile.sources.refs.map((r) => <li key={r}>{r}</li>)}
+                  </ul>
+                )}
+                {profile.sources.notes && <p className="mb-1">{profile.sources.notes}</p>}
+                {profile.sources.updated && <p>Last updated: {profile.sources.updated}</p>}
+              </div>
+            )}
+
           </div>
 
           {/* ── Sidebar ── */}
@@ -359,81 +364,16 @@ export default async function IngredientDetailPage({ params }: { params: Promise
                 <span className={`w-2 h-2 rounded-full ${concern.dot}`} />
                 {concern.label}
               </div>
-              {ing.Data_Confidence && (
+              {profile.sources.confidence && (
                 <div className="mt-3 border-t border-teal-800 pt-3">
                   <div className="text-xs text-teal-400 uppercase tracking-wider mb-1">Data Confidence</div>
-                  <div className="text-sm text-teal-200 font-medium">{ing.Data_Confidence}</div>
+                  <div className="text-sm text-teal-200 font-medium">{profile.sources.confidence}</div>
                 </div>
               )}
               <div className="text-xs text-teal-400 mt-3">
-                Based on peer-reviewed safety data, regulatory status, and expert assessment by The Clean Sheet panel.
-              </div>
-            </div>
-
-            {/* Regulatory grid */}
-            <div className="border border-ink-100 rounded-2xl p-5">
-              <h2 className="text-sm font-medium text-ink-700 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Globe size={14} /> Regulatory Status
-              </h2>
-              <div className="space-y-2.5">
-                {[
-                  { market: "India (CDSCO)", status: ing.India_Status },
-                  { market: "EU", status: ing.EU_Status },
-                  { market: "US FDA", status: ing.US_FDA_Status },
-                  { market: "Korea (MFDS)", status: ing.Korea_Status },
-                  ...(ing.Australia_TGA_Status ? [{ market: "Australia (TGA)", status: ing.Australia_TGA_Status }] : []),
-                  ...(ing.Canada_NHPID_Status ? [{ market: "Canada (NHPID)", status: ing.Canada_NHPID_Status }] : []),
-                ].map(({ market, status }) => {
-                  // Most markets carry a short status word ("Permitted"), which reads
-                  // well as a pill. Australia/Canada usually carry a full sentence
-                  // instead, which would blow a rounded-full pill into a huge oval,
-                  // so those render as plain wrapped text under the market name.
-                  const isLong = (status?.length ?? 0) > 24;
-                  if (isLong) {
-                    return (
-                      <div key={market} className="pb-0.5">
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <StatusIcon status={status} />
-                          <span className="text-sm text-ink-600">{market}</span>
-                        </div>
-                        <p className="text-xs text-ink-500 leading-relaxed pl-[21px]">{status}</p>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div key={market} className="flex items-center justify-between gap-2">
-                      <span className="text-sm text-ink-600">{market}</span>
-                      <div className="flex items-center gap-1.5">
-                        <StatusIcon status={status} />
-                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statusBadge(status)}`}>
-                          {status || "Not specified"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-                {ing.EU_Annex && (
-                  <p className="text-xs text-ink-400 pt-1">EU Annex: {ing.EU_Annex}</p>
-                )}
-              </div>
-            </div>
-
-            {/* Identifiers */}
-            <div className="border border-ink-100 rounded-2xl p-5">
-              <h2 className="text-sm font-medium text-ink-700 uppercase tracking-wider mb-3">Identifiers</h2>
-              <div className="space-y-2 text-sm">
-                {ing.CAS_Number && (
-                  <div className="flex justify-between">
-                    <span className="text-ink-400">CAS</span>
-                    <span className="font-mono text-ink-700">{ing.CAS_Number}</span>
-                  </div>
-                )}
-                {ing.EC_Number && (
-                  <div className="flex justify-between">
-                    <span className="text-ink-400">EC</span>
-                    <span className="font-mono text-ink-700">{ing.EC_Number}</span>
-                  </div>
-                )}
+                {profile.automated
+                  ? AUTOMATED_NOTE
+                  : "Based on the regulatory and safety sources listed under \u201cSources for this profile\u201d."}
               </div>
             </div>
 
@@ -459,7 +399,8 @@ export default async function IngredientDetailPage({ params }: { params: Promise
               Products containing {ing.INCI_Name}
             </h2>
             <p className="text-sm text-ink-500 mb-5">
-              Analysed by The Clean Sheet, with our verdict.
+              {profile.products}
+              {summary.total > productsWithIngredient.length && ` The ${productsWithIngredient.length} most recent are below.`}
             </p>
             <div className="grid sm:grid-cols-2 gap-3">
               {productsWithIngredient.map((p) => {

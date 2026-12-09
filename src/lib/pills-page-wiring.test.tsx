@@ -41,7 +41,7 @@ describe("the stored-review page, flag on: a rating circle and no verdict word a
     process.env[FLAG] = "1";
     serve(SAMPLE_EXAMPLE_MINERAL_SUNSCREEN);
     const meta = await generateMetadata(params);
-    expect(meta.title).toBe(`${SAMPLE_EXAMPLE_MINERAL_SUNSCREEN.productName} Analysis`);
+    expect(meta.title).toBe(`${SAMPLE_EXAMPLE_MINERAL_SUNSCREEN.brand} ${SAMPLE_EXAMPLE_MINERAL_SUNSCREEN.productName}: Ingredients & Claims Analysed`);
     expect(meta.robots).toBeUndefined();
     const tree = await StoredReviewPage(params);
     expect(kids(tree)[1].type?.name).toBe("PillsPage");
@@ -56,7 +56,7 @@ describe("the stored-review page, flag on: a rating circle and no verdict word a
     process.env[FLAG] = "1";
     serve(rv({ productName: "Face Cream", category: "Moisturizer", inciIngredients: [], ingredientReads: [], claimMap: [] }, evidence.model()));
     const meta = await generateMetadata(params);
-    expect(meta.title).toBe("Face Cream Analysis");
+    expect(meta.title).toBe("Test Face Cream: Ingredients & Claims Analysed");
     expect(meta.robots).toEqual({ index: false, follow: true });
     expect(reviewNode(jsonLd(await StoredReviewPage(params)))).toBeUndefined();
   });
@@ -120,7 +120,7 @@ describe("the stored-review page, new layout only (ANALYSER_NEW_LAYOUT): the new
     process.env[LAYOUT] = "1";
     process.env[FLAG] = "1";
     serve(SAMPLE_EXAMPLE_MINERAL_SUNSCREEN);
-    expect((await generateMetadata(params)).title).toBe(`${SAMPLE_EXAMPLE_MINERAL_SUNSCREEN.productName} Analysis`);
+    expect((await generateMetadata(params)).title).toBe(`${SAMPLE_EXAMPLE_MINERAL_SUNSCREEN.brand} ${SAMPLE_EXAMPLE_MINERAL_SUNSCREEN.productName}: Ingredients & Claims Analysed`);
     const tree = await StoredReviewPage(params);
     expect((kids(tree)[1].props as { model: { mode: string } }).model.mode).toBe("pills");
   });
