@@ -11,6 +11,9 @@ const HTML_LIMITED_BOTS =
 
 const nextConfig: NextConfig = {
   htmlLimitedBots: HTML_LIMITED_BOTS,
+  // Some static pages (/brands, /ingredients, /learn, /) read a lot of data at build time and
+  // went past Next's 60s default on Vercel, failing whole production deploys. Give them longer.
+  staticPageGenerationTimeout: 300,
   // Allows CI/sandbox builds to write outside the project dir (defaults to .next)
   distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {
