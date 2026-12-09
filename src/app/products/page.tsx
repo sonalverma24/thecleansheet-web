@@ -3,9 +3,9 @@ import { ALL_BRANDS } from "@/data/brands";
 import { HeroReveal } from "@/components/motion/Motion";
 import HeroSearch from "@/components/home/HeroSearch";
 import BrandsMarketplace from "@/components/registry/BrandsMarketplace";
-import { listRepositoryCatalogueProducts, listReviewIndex } from "@/lib/product-review-engine";
+import Link from "next/link";
+import { listRepositoryCatalogueProducts } from "@/lib/product-review-engine";
 import { getSiteStats } from "@/lib/site-stats";
-import { CrawlableIndex, type IndexGroup } from "@/components/seo/CrawlableIndex";
 
 /* Live repository products are listed here, separately from brand profiles. */
 export const revalidate = 300;
@@ -52,10 +52,9 @@ export default async function ProductsPage() {
   // newest first, skipping any product the curated catalogue already covers.
   // Stats are fetched separately (uncapped) so "products analysed" keeps
   // climbing past the number of products listed on the page.
-  const [repoProducts, siteStats, reviewIndex] = await Promise.all([
+  const [repoProducts, siteStats] = await Promise.all([
     listRepositoryCatalogueProducts(1000),
     getSiteStats(),
-    listReviewIndex(),
   ]);
   const staticProducts = ALL_BRANDS.flatMap((b) => b.products);
   const known = new Set(staticProducts.map((p) => norm(p.brand, p.productName)));
@@ -67,31 +66,6 @@ export default async function ProductsPage() {
       newArrival: idx < 5 && isWithinThirtyDays(p.analyzedAt),
     }));
   const allProducts = [...freshProducts, ...staticProducts];
-
-  // Crawlable link index (the marketplace is client-rendered past its first cards, so its
-  // server HTML links to little): every catalogue brand and product, then every
-  // repository review grouped by brand. A brand that is in both lists appears once.
-  const groups = new Map<string, IndexGroup>();
-  for (const b of ALL_BRANDS) {
-    groups.set(b.name.toLowerCase(), {
-      label: b.name,
-      href: `/brands/${b.slug}`,
-      links: b.products.map((p) => ({ href: `/brands/${b.slug}/${p.slug}`, text: p.productName })),
-    });
-  }
-  const catalogueKeys = new Set(groups.keys());
-  for (const r of reviewIndex) {
-    if (!r.productName || known.has(norm(r.brand, r.productName))) continue;
-    const label = r.brand || "Other brands";
-    const key = label.toLowerCase();
-    const g = groups.get(key) ?? { label, links: [] };
-    g.links.push({ href: `/analysis/${r.slug}`, text: r.productName });
-    groups.set(key, g);
-  }
-  const indexGroups: IndexGroup[] = [
-    ...[...groups.entries()].filter(([k]) => catalogueKeys.has(k)).map(([, g]) => g),
-    ...[...groups.entries()].filter(([k]) => !catalogueKeys.has(k)).map(([, g]) => g).sort((a, b) => a.label.localeCompare(b.label)),
-  ];
 
   // Live counts come from one shared helper so every page quotes the same numbers.
   const stats = [
@@ -148,15 +122,17 @@ export default async function ProductsPage() {
 
       <BrandsMarketplace products={allProducts} />
 
-      {indexGroups.length > 0 && (
-        <CrawlableIndex
-          id="all-reviews"
-          heading="All analysed products, grouped by brand"
-          intro="Every product The Clean Sheet has analysed, listed by brand."
-          groups={indexGroups}
-          gateLinks
-        />
-      )}
+      {/* Every product is also listed on its brand's page (/brands/<brand>), with plain links search engines can follow; the old
+          brand-grouped list of every product here repeated that, without the brand pages' merging of name variants ("Dot and Key"). */}
+      <section className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-12 border-t border-[#efe9e0] flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display font-light text-[24px] sm:text-[28px] text-[#282828]">Looking for a brand?</h2>
+          <p className="text-[14px] text-[#6b6764] mt-1">See every product we have analysed from one brand, with its background.</p>
+        </div>
+        <Link href="/brands" className="inline-flex h-11 items-center rounded-lg border border-[#248179] px-5 text-[14px] font-medium text-[#248179] hover:bg-[#f4faf9]">
+          Browse by brand <span aria-hidden className="ml-1">→</span>
+        </Link>
+      </section>
     </div>
   );
 }

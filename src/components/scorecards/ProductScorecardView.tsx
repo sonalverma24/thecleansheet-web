@@ -8,7 +8,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, HelpCircle, MapPin, Pill } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, HelpCircle, MapPin, Pill, TriangleAlert } from "lucide-react";
 import type { ProductScorecard, ScorePillar, Brand } from "@/data/brands/types";
 import { buildAtAGlance, fragranceFromCompleteInci } from "@/lib/at-a-glance";
 import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
@@ -548,7 +548,7 @@ function buildMobileTabs({
           <div className="grid grid-cols-2 gap-x-6 gap-y-3">
             {atAGlance.map(({ label, value }) => (
               <div key={label} className="flex items-center gap-2.5">
-                <span className="text-sm flex-shrink-0 w-4 text-center" style={{ color: value ? "#248179" : "#fd6158" }}>{value ? "✓" : "✗"}</span>
+                <span className="text-sm flex-shrink-0 w-4 text-center" style={{ color: value ? "#248179" : "#E08A3C" }}>{value ? <span aria-hidden>✓</span> : <TriangleAlert aria-label="Caution" size={14} strokeWidth={2.25} className="inline-block" />}</span>
                 <span className="text-xs text-[#282828]/75">{label}</span>
               </div>
             ))}
@@ -998,9 +998,9 @@ export function ProductScorecardView({
                   <div key={label} className="flex items-center gap-2.5">
                     <span
                       className="text-sm flex-shrink-0 w-4 text-center"
-                      style={{ color: value ? "#248179" : "#fd6158" }}
+                      style={{ color: value ? "#248179" : "#E08A3C" }}
                     >
-                      {value ? "✓" : "✗"}
+                      {value ? <span aria-hidden>✓</span> : <TriangleAlert aria-label="Caution" size={14} strokeWidth={2.25} className="inline-block" />}
                     </span>
                     <span className="text-xs text-[#282828]/75">{label}</span>
                   </div>

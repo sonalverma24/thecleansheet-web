@@ -29,7 +29,7 @@ describe("/brands with no analysed products", () => {
   it("still shows the search and the cards once there is a brand", () => {
     const brand = {
       slug: "example", name: "Example", description: null, founded: null, logoUrl: null, countryOfOrigin: null, indiaPresence: null, globalPresence: null,
-      counts: { green: 1, yellow: 0, red: 0, unrated: 0 }, ratedCount: 1, standing: "limited" as const, leadingColor: "green" as const,
+      counts: { green: 1, yellow: 0, red: 0, unrated: 0 }, ratedCount: 1, standing: "limited" as const, leadingColor: "green" as const, images: [],
     };
     const html = renderToStaticMarkup(<BrandDirectoryClient brands={[brand]} />);
     expect(html).toContain('type="search"');

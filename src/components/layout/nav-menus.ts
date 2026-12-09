@@ -5,14 +5,18 @@ import type { NavMenuItem } from './NavMenu';
    join buttons live inside those write-ups. */
 
 export const CONSUMER_MENU: NavMenuItem[] = [
-  { label: 'Browse products', href: '/products#registry' },
-  { label: 'Browse brands', href: '/brands' },
+  { label: 'Products', href: '/products#registry' },
+  { label: 'Brands', href: '/brands' },
+  { label: 'Ingredients', href: '/ingredients' },
   { label: 'Community', href: '/#community' },
-  { label: 'Learn', href: '/education' },
+  { label: 'Education', href: '/education' },
 ];
 
 export const BRAND_MENU: NavMenuItem[] = [
   { label: 'Certification', href: '/for-brands#certification' },
   { label: 'Community', href: '/for-brands#community' },
   { label: 'Directory', href: '/for-brands#directory' },
+  { label: 'Standard', href: '/standard' },
+  { label: 'Standards register', href: '/standard/register' },
+  { label: 'Verify a certificate', href: '/verify' },
 ];

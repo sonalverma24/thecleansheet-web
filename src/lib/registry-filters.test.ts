@@ -111,6 +111,14 @@ describe("search and sort", () => {
     expect(names(filterAndSort(ALL, { filters: EMPTY_FILTERS, query: "", sort: "name" }))[0]).toBe("Heartleaf Cleansing Oil");
   });
 
+  it("puts not-yet-assessed (Grey) products after every rated product, whatever the sort", () => {
+    const G = product({ brand: "Aaa", productName: "Unrated Newest", analyzedAt: "2026-12-01", price: 100, pill: { marker: null } as ProductScorecard["pill"] });
+    expect(standingOf(G)).toBe("Grey");
+    for (const sort of ["newest", "standing", "price_asc", "price_desc", "name"] as const) {
+      expect(names(filterAndSort([G, ...ALL], { filters: EMPTY_FILTERS, query: "", sort })).at(-1)).toBe("Unrated Newest");
+    }
+  });
+
   it("puts products with no price last in a price sort", () => {
     expect(names(filterAndSort(ALL, { filters: EMPTY_FILTERS, query: "", sort: "price_asc" })).at(-1)).toBe("Heartleaf Foam");
   });
@@ -234,3 +242,13 @@ describe("the pills page: a card of a stored review carries its rating circle", 
   });
 });
 
+
+describe("brand search", () => {
+  it("ranks the brand first when its name is typed with a space (SkinInspired for 'skin inspired')", () => {
+    const si = product({ brand: "SkinInspired", productName: "Invi Shield 365 Body Moisturizer Spray", category: "Body Moisturizer", analyzedAt: "2026-09-01" });
+    const q = product({ brand: "SkinQ", productName: "SkinQ Brightening Skin Serum", analyzedAt: "2026-10-09" });
+    for (const query of ["skin inspired", "SkinInspired", "skin-inspired body spray"]) {
+      expect(filterAndSort([q, C, si], { filters: EMPTY_FILTERS, query, sort: "best_match" })[0]).toBe(si);
+    }
+  });
+});

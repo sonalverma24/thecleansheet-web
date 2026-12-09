@@ -104,7 +104,7 @@ describe("the other pills", () => {
     expect(m.take.confidence).toMatchObject({ level: "low", sentence: "Our confidence is low: we could not read the product page." });
     expect(m.details).toBeNull();
     expect(m.regulatoryCheck).toEqual({ oneLiner: "We cannot complete this check without a full ingredient list.", panel: null });
-    expect(m.gaps).toContain("A successful read of the product page. We are checking again.");
+    expect(m.gaps).toContain("A successful read of the product page.");
   });
 
   it("Medicinal product: no cosmetic panel, no details, no cheat code, no how-to-use", () => {
@@ -135,8 +135,8 @@ describe("what changes the confidence sentence", () => {
 describe("at a glance", () => {
   it("names a pregnancy-flagged ingredient instead of ticking", () => {
     const { model: m } = page(rv({ productName: "Night Serum", category: "Serum", inciIngredients: [...BASE, "Retinyl Palmitate"] }));
-    const h = m.highlights.find((x) => x.label.startsWith("Pregnancy ingredient flag"));
-    expect(h).toMatchObject({ label: "Pregnancy ingredient flag: Retinyl Palmitate", state: "no" });
+    const h = m.highlights.find((x) => x.label.startsWith("Flagged ingredient"));
+    expect(h).toMatchObject({ label: "Flagged ingredient: Retinyl Palmitate", state: "no", caution: true });
     const answer = m.faq.find((f) => f.q === "Can I use it during pregnancy?")?.a;
     expect(answer).toMatch(/^Ingredient-level flags from our reference data: Retinyl Palmitate: .*\(source: .+\)\./);
     expect(answer).toMatch(/This is not a product safety conclusion\. Ask a healthcare professional\.$/);
@@ -221,7 +221,7 @@ describe("the At a glance strip: only what we can stand behind, short, and at mo
 });
 
 describe("the pregnancy chip", () => {
-  const pregnancyChips = (m: PillsPageModel) => m.highlights.filter((h) => /pregnan/i.test(h.label));
+  const pregnancyChips = (m: PillsPageModel) => m.highlights.filter((h) => /pregnan|^flagged ingredient/i.test(h.label));
 
   it("draws no chip when the list was screened and nothing is flagged: not a tick (never 'safe') and not a grey one; the FAQ says it in words", () => {
     const { model: m } = page(rv({ productName: "Plain Cream", category: "Moisturizer" }));
@@ -231,12 +231,12 @@ describe("the pregnancy chip", () => {
 
   it("says 'Pregnancy ingredient flag' only for a product that has one, and names the ingredient", () => {
     const chips = pregnancyChips(page(rv({ productName: "Night Serum", category: "Serum", inciIngredients: [...BASE, "Retinyl Palmitate"] })).model);
-    expect(chips).toEqual([expect.objectContaining({ label: "Pregnancy ingredient flag: Retinyl Palmitate", state: "no" })]);
+    expect(chips).toEqual([expect.objectContaining({ label: "Flagged ingredient: Retinyl Palmitate", state: "no" })]);
   });
 
   it("a retinol serum gets the caution from retinol's own reviewed entry", () => {
     const chips = pregnancyChips(page(rv({ productName: "Retinol Serum", category: "Serum", inciIngredients: [...BASE, "Retinol"] })).model);
-    expect(chips).toEqual([expect.objectContaining({ label: "Pregnancy ingredient flag: Retinol", state: "no" })]);
+    expect(chips).toEqual([expect.objectContaining({ label: "Flagged ingredient: Retinol", state: "no" })]);
   });
 
   it("retinol is flagged on its own entry's wording and sources, and is not also listed as not checked", () => {
@@ -250,7 +250,7 @@ describe("the pregnancy chip", () => {
   it("a retinoid with no entry of its own (retinal) is still flagged, on the vitamin A entry's source", () => {
     const { model: m } = page(rv({ productName: "Retinal Serum", category: "Serum", inciIngredients: [...BASE, "Retinal"] }));
     const [chip] = pregnancyChips(m);
-    expect(chip.label).toBe("Pregnancy ingredient flag: Retinal");
+    expect(chip.label).toBe("Flagged ingredient: Retinal");
     expect(chip.detail).toMatch(/Retinal: A retinoid; generally advised against during pregnancy\. Source: .*SCCS.* \(confidence: (high|medium)\)\./);
     expect(chip.detail).not.toMatch(/Not checked:/);
   });
@@ -277,14 +277,14 @@ describe("the pregnancy chip", () => {
 
   it("a flag still shows when another ingredient could not be checked, and the unchecked one is named", () => {
     const { model: m } = page(rv({ productName: "Serum", category: "Serum", inciIngredients: [...BASE, "Retinyl Palmitate", "Zorbaflux"] }));
-    expect(pregnancyChips(m)).toEqual([expect.objectContaining({ label: "Pregnancy ingredient flag: Retinyl Palmitate", state: "no", detail: expect.stringMatching(/Not checked: Zorbaflux\./) })]);
+    expect(pregnancyChips(m)).toEqual([expect.objectContaining({ label: "Flagged ingredient: Retinyl Palmitate", state: "no", detail: expect.stringMatching(/Not checked: Zorbaflux\./) })]);
   });
   it("never names salicylic acid in the at-a-glance pregnancy chip (owner rule, 2026-11-04); the FAQ still lists it", () => {
     const only = page(rv({ productName: "Clarifying Toner", category: "Toner", inciIngredients: [...BASE, "Salicylic Acid"] })).model;
     expect(pregnancyChips(only)).toEqual([]);
     expect(only.faq.find((f) => f.q === "Can I use it during pregnancy?")?.a).toMatch(/Salicylic Acid/);
     const both = page(rv({ productName: "Night Serum", category: "Serum", inciIngredients: [...BASE, "Salicylic Acid", "Retinyl Palmitate"] })).model;
-    expect(pregnancyChips(both)).toEqual([expect.objectContaining({ label: "Pregnancy ingredient flag: Retinyl Palmitate", state: "no" })]);
+    expect(pregnancyChips(both)).toEqual([expect.objectContaining({ label: "Flagged ingredient: Retinyl Palmitate", state: "no" })]);
     expect(pregnancyChips(both)[0].detail).not.toMatch(/salicylic/i);
   });
 });
@@ -679,8 +679,8 @@ describe("the templated pregnancy caution is gone, and every flag that stands gi
     expect(flag.restriction).toMatch(/^Caution during pregnancy is precautionary only: /);
     expect(flag.restriction).toMatch(wording);
     expect(flag.source).toMatch(source);
-    const chip = model.highlights.find((h) => /pregnan/i.test(h.label));
-    expect(chip).toMatchObject({ label: `Pregnancy ingredient flag: ${name}`, state: "no" });
+    const chip = model.highlights.find((h) => /^flagged ingredient/i.test(h.label));
+    expect(chip).toMatchObject({ label: `Flagged ingredient: ${name}`, state: "no" });
     expect(chip?.detail).toContain(flag.restriction);
   });
 
@@ -739,17 +739,31 @@ describe("when sources disagree on the ingredient list, the page says so (owner 
 
   it("names the source the list came from, and each source that listed something different with its count", () => {
     const m = page(fromNykaa([{ source: "https://inkeedecoder.com/products/gel-cream", origin: "decoder", count: 29 }])).model;
-    expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. INKEE Decoder (29 ingredients) lists a different ingredient list; this analysis used the most complete one. We re-check analyses older than six months.");
+    expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. INKEE Decoder (29 ingredients) lists a different version of this formula. We used the most complete list we could read, from Nykaa. We re-check analyses older than six months.");
+  });
+
+  it("puts the same sentence in the ingredients card, not only in the questions (TCS v2 rule, owner 2026-12-03)", () => {
+    const m = page(fromNykaa([{ source: "https://inkeedecoder.com/products/gel-cream", origin: "decoder", count: 29 }])).model;
+    expect(m.otherLists).toBe("INKEE Decoder (29 ingredients) lists a different version of this formula. We used the most complete list we could read, from Nykaa.");
+  });
+
+  it("says the brand's own list was used, and why, when the brand's page won", () => {
+    const brand = makeInciEvidence("https://testbrand.com/products/gel-cream", BASE.join(", "), "2026-10-20T00:00:00.000Z", "Gel Cream", false, {
+      trust: 4, origin: "brand-page", alternatives: [{ source: "https://inkeedecoder.com/products/gel-cream", origin: "decoder", count: 31 }],
+    });
+    const m = page(rv({ productName: "Gel Cream", category: "Moisturizer" }, brand)).model;
+    expect(m.otherLists).toBe("INKEE Decoder (31 ingredients) lists a different version of this formula. We used the brand's own list, which comes first when there is one.");
   });
 
   it("says 'Another Nykaa page' when the other list is on a second Nykaa page, instead of repeating the name", () => {
     const m = page(fromNykaa([{ source: "https://www.nykaa.com/test-product-pack/p/456", origin: "nykaa", count: 18 }])).model;
-    expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. Another Nykaa page (18 ingredients) lists a different ingredient list; this analysis used the most complete one. We re-check analyses older than six months.");
+    expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. Another Nykaa page (18 ingredients) lists a different version of this formula. We used the most complete list we could read, from Nykaa. We re-check analyses older than six months.");
   });
 
   it("says nothing extra when the sources agreed, and keeps the Nykaa list source-backed (ticks are drawn)", () => {
     const m = page(fromNykaa()).model;
     expect(faq(m)).toBe("Analysed on 20 Oct 2026 from Nykaa. We re-check analyses older than six months.");
+    expect(m.otherLists).toBeNull();
     expect(m.highlights.map((h) => h.label)).toEqual(expect.arrayContaining(["Fragrance free", "Paraben free"]));
   });
 });
@@ -792,10 +806,32 @@ describe("an ingredient named twice in the source list is flagged once (Yuderma 
   });
 
   it("the glance chip and the pregnancy FAQ do not repeat a name", () => {
-    const chip = verifiedChecks(twice.product, reviewInciList(review), twice.product.pregnancyScreen).find((h) => h.label.startsWith("Pregnancy ingredient flag"));
-    expect(chip?.label).toBe("Pregnancy ingredient flags: Ethylhexyl Methoxycinnamate and Benzophenone-3");
+    const chip = verifiedChecks(twice.product, reviewInciList(review), twice.product.pregnancyScreen).find((h) => h.label.startsWith("Flagged ingredient"));
+    expect(chip?.label).toBe("Flagged ingredients: Ethylhexyl Methoxycinnamate and Benzophenone-3");
     const faq = twice.model.faq.find((f) => f.q === "Can I use it during pregnancy?")?.a ?? "";
     expect(faq.match(/Ethylhexyl Methoxycinnamate:/g)?.length).toBe(1);
     expect(faq.match(/Benzophenone-3:/g)?.length).toBe(1);
+  });
+});
+
+describe("pregnancy flags: 'Flagged ingredients' at a glance, and a line under 'Who should be careful' (owner rule, 2026-12-03)", () => {
+  const BASE2 = ["Aqua", "Glycerin", "Phenoxyethanol"];
+  it("the chip says 'Flagged ingredient', never 'Pregnancy ingredient flags'", () => {
+    const { model: m } = page(rv({ productName: "Retinol Serum", category: "Serum", inciIngredients: [...BASE2, "Retinol"] }));
+    expect(m.highlights.map((h) => h.label)).toContain("Flagged ingredient: Retinol");
+    expect(m.highlights.some((h) => /pregnancy ingredient flag/i.test(h.label))).toBe(false);
+  });
+  it("a flagged product names the ingredient under 'Who should be careful', and the FAQ answer carries it", () => {
+    const { model: m } = page(rv({ productName: "Retinol Serum", category: "Serum", inciIngredients: [...BASE2, "Retinol"] }));
+    expect(m.fit.careful[0]).toMatch(/^Pregnant or breastfeeding: contains Retinol, flagged for caution during pregnancy\./);
+    expect(m.faq.find((f) => f.q === "Who should be careful with it?")?.a).toMatch(/Pregnant or breastfeeding: contains Retinol/);
+  });
+  it("no flag, no pregnancy line", () => {
+    const { model: m } = page(rv({ productName: "Plain Cream", category: "Moisturizer", inciIngredients: BASE2 }));
+    expect(m.fit.careful.some((c) => /pregnan/i.test(c))).toBe(false);
+  });
+  it("salicylic acid alone adds no pregnancy line, as it adds no chip", () => {
+    const { model: m } = page(rv({ productName: "BHA Toner", category: "Toner", inciIngredients: [...BASE2, "Salicylic Acid"] }));
+    expect(m.fit.careful.some((c) => /pregnan/i.test(c))).toBe(false);
   });
 });

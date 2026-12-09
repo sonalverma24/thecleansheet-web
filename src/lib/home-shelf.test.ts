@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ProductScorecard } from "@/data/brands/types";
 import { HOME_PICK_SLUGS } from "@/data/home-picks";
-import { buildShelf, categoryFor, matchSeed, popularChecks, SHELF_SEEDS, shelfCategories, shelfNote } from "./home-shelf";
+import { buildShelf, categoryFor, FALLBACK_TAG, matchSeed, popularChecks, SHELF_SEEDS, shelfCategories, shelfNote } from "./home-shelf";
 
 function tile(over: Partial<ProductScorecard> & { slug: string; brand: string; productName: string }): ProductScorecard {
   return { score: 70, image: "https://img.example/p.jpg", summary: "A clear one-line takeaway.", category: "Skincare", ...over } as ProductScorecard;
@@ -42,7 +42,7 @@ describe("buildShelf", () => {
     const cards = buildShelf([FACE(1), HAIR, FACE(2)], { picks: [] });
     expect(cards.map((c) => c.slug)).toEqual(["face-1", "face-2", "hair-1"]);
     expect(cards[0].href).toBe("/analysis/face-1");
-    expect(cards.map((c) => c.category)).toEqual(["Cleansers", "Cleansers", "Other"]);
+    expect(cards.map((c) => c.category)).toEqual(["Cleansers", "Cleansers", "Hair care"]);
   });
 
   it("with no picks, shows the newest 2 Green and the newest 3 Yellow, and never a Grey or a Red one", () => {
@@ -119,6 +119,14 @@ describe("categoryFor and shelfCategories", () => {
     expect(categoryFor({ category: "Hair Oil", productName: "Hair Elixir" })).toBeNull();
   });
 
+  it("tags every card with the /products type, including lip, hair and sun products", () => {
+    const lip = tile({ slug: "nivea-lip", brand: "NIVEA", productName: "Nivea Cherry Shine Lip Balm", category: "Lip Balm" });
+    const hair = tile({ slug: "wishcare-dry", brand: "WishCare", productName: "WishCare Air Powder Dry Shampoo", category: "Dry Shampoo" });
+    const sun = tile({ slug: "deconstruct-sun", brand: "Deconstruct", productName: "Deconstruct Gel Sunscreen SPF 50", category: "Sunscreen" });
+    const cards = buildShelf([lip, hair, sun], { picks: [lip.slug, hair.slug, sun.slug] });
+    expect(cards.map((c) => c.category)).toEqual(["Lip care", "Hair care", "Sunscreens"]);
+  });
+
   it("only lists chips that have a card, in display order", () => {
     const cards = buildShelf([COSRX_BHA, TONER, ANUA_OIL, ANUA_FOAM], { picks: [COSRX_BHA.slug, TONER.slug, ANUA_OIL.slug, ANUA_FOAM.slug] });
     expect(shelfCategories(cards)).toEqual(["Cleansers", "Toners", "Exfoliants"]);
@@ -183,3 +191,13 @@ describe("the pills page: a shelf card of a stored review shows its circle", () 
   });
 });
 
+
+describe("home card tags", () => {
+  it("every card has a tag: the /products group, else its own category, else the fallback", () => {
+    const body = tile({ slug: "si", brand: "SkinInspired", productName: "Invi Shield 365 Body Moisturizer Spray", category: "Body Moisturizer" });
+    const odd = tile({ slug: "odd", brand: "X", productName: "Pro Thing", category: "nail polish remover" });
+    const none = tile({ slug: "none", brand: "X", productName: "Pro Thing", category: "Category Pending" });
+    const cards = buildShelf([body, odd, none], { picks: ["si", "odd", "none"] });
+    expect(cards.map((c) => c.category)).toEqual(["Body & bath", "Nail polish remover", FALLBACK_TAG]);
+  });
+});

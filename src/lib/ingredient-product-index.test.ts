@@ -4,7 +4,7 @@ import type { ProductScorecard } from "@/data/brands/types";
 const list = vi.fn();
 vi.mock("@/lib/product-review-engine", () => ({ listRepositoryCatalogueProducts: (...a: unknown[]) => list(...a) }));
 
-import { buildIngredientIndex, getProductsWithIngredient } from "./ingredient-product-index";
+import { buildIngredientIndex, getProductsWithIngredient, summariseIngredientProducts } from "./ingredient-product-index";
 
 const tile = (slug: string, names: string[], over: Partial<ProductScorecard> = {}): ProductScorecard => ({
   slug, brand: "Brand", productName: `Product ${slug}`, image: `https://img.example/${slug}.jpg`, score: 70, reviewTier: "mostly-clean",
@@ -30,6 +30,17 @@ describe("which products an ingredient page lists", () => {
       tile("tiered", ["Zinc Oxide"]),
     ]);
     expect(index.get("zinc-oxide")?.map((p) => p.marker)).toEqual(["yellow", null, "green"]);
+  });
+
+  it("records where the ingredient sits in each list, and sums ratings and top-five places", () => {
+    const index = buildIngredientIndex([
+      tile("a", ["Aqua", "Glycerin"], { pill: { key: "buy-with-caution", marker: "yellow" } }),
+      tile("b", ["Aqua", "B", "C", "D", "E", "F", "Glycerin"], { pill: { key: "not-enough-info", marker: null } }),
+    ]);
+    const refs = index.get("glycerin") ?? [];
+    expect(refs.map((r) => r.position)).toEqual([2, 7]);
+    expect(index.get("aqua")?.map((r) => r.position)).toEqual([1, 1]);
+    expect(summariseIngredientProducts(refs)).toEqual({ total: 2, green: 0, yellow: 1, red: 0, grey: 1, topFive: 1 });
   });
 
   it("has nothing for an ingredient no analysed product contains", () => {

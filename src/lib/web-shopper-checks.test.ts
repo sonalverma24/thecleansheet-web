@@ -66,4 +66,10 @@ describe("captured product-page shopper checks", () => {
     const check = buildProductPageChecks(base()).find((item) => item.code === "pregnancy-retinol");
     expect(check).toMatchObject({ sourceUrl: "https://brand.example/products/serum", capturedAt: "2026-10-25T10:00:00.000Z" });
   });
+  it("a retailer menu mentioning babies does not make the product a baby product (Nykaa's menu, 2026-12-03)", () => {
+    const checks = buildProductPageChecks(base({ pageTitle: "Palmer's Cocoa Butter Formula Moisturizing Lotion With Vitamin E", pageText: "Makeup Skin Hair Mom & Baby Health. Palmer's Cocoa Butter Formula lotion softens rough, dry skin. Ingredients: Aqua, Glycerin." }));
+    expect(checks.map((check) => check.code)).not.toContain("baby-age-range");
+    const baby = buildProductPageChecks(base({ pageTitle: "Gentle Baby Lotion", pageText: "A gentle lotion. Ingredients: Aqua, Glycerin." }));
+    expect(baby.map((check) => check.code)).toContain("baby-age-range");
+  });
 });
