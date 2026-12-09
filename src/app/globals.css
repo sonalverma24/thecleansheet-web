@@ -190,6 +190,22 @@ body {
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+@keyframes lens-develop {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes lens-scan {
+  from { top: -30%; }
+  to   { top: 100%; }
+}
+@keyframes layer-scan {
+  0%   { top: -10%; }
+  100% { top: 105%; }
+}
+@keyframes lens-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.92); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -282,6 +298,10 @@ body {
 .animate-cert-scan      { animation: cert-scan       5s   ease-in-out infinite; }
 .animate-badge-entrance { animation: badge-entrance  0.85s var(--ease-spring) 0.45s both; }
 .animate-slide-right    { animation: slide-from-right 0.7s var(--ease-smooth)  0.15s both; }
+.animate-lens-develop   { animation: lens-develop    0.5s var(--ease-smooth) both; }
+.animate-lens-scan      { animation: lens-scan       0.9s ease-out both; }
+.animate-layer-scan     { animation: layer-scan      3.2s linear infinite; }
+.animate-lens-pop       { animation: lens-pop        0.35s var(--ease-smooth) both; }
 .animate-title-rise     { animation: title-rise      0.9s var(--ease-smooth)  both; }
 
 /* Accessibility + safety net: honour reduced-motion, and guarantee any
