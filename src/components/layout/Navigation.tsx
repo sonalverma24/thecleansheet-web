@@ -90,7 +90,7 @@ export function Navigation() {
               label="For brands"
               items={BRAND_MENU}
               open={menu === 'brands'}
-              active={isUnder(['/for-brands', '/standard', '/verify'])}
+              active={isUnder(['/for-brands', '/standard'])}
               onToggle={() => setMenu(menu === 'brands' ? null : 'brands')}
               onClose={closeMenu}
             />
