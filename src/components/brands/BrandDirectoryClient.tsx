@@ -4,66 +4,101 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { PortfolioStanding, StandingColor, StandingCounts } from "@/lib/brand-directory";
 import BrandLogo from "./BrandLogo";
-import BrandCollage from "./BrandCollage";
+import { COLOR, productCountOf, sortBrands, type BrandCardData, type BrandSort } from "./brand-directory-shared";
 
-export interface BrandCardData {
-  slug: string;
-  name: string;
-  description: string | null;
-  founded: string | null;
-  logoUrl: string | null;
-  countryOfOrigin: string | null;
-  indiaPresence: string | null;
-  globalPresence: string | null;
-  counts: StandingCounts;
-  ratedCount: number;
-  standing: PortfolioStanding;
-  leadingColor: StandingColor | null;
-  /** Up to four product pictures for the card's collage (collageImages); empty shows the logo instead. */
-  images: string[];
-}
+export type { BrandCardData, BrandSort } from "./brand-directory-shared";
+export { productCountOf, sortBrands } from "./brand-directory-shared";
 
-const COLOR: Record<StandingColor, string> = {
-  green: "#248179", yellow: "#D2A63C", red: "#FD6158", unrated: "#B0A8A4",
-};
 const NAMES: Record<PortfolioStanding, string> = {
   green: "Mostly Green", yellow: "Mostly Yellow", red: "Mostly Red",
   mixed: "Mixed", limited: "Limited coverage", unrated: "Not rated",
 };
+const FILTERS: { key: "all" | PortfolioStanding; label: string }[] = [
+  { key: "all", label: "All" }, { key: "green", label: "Mostly Green" }, { key: "yellow", label: "Mostly Yellow" },
+  { key: "mixed", label: "Mixed" }, { key: "red", label: "Mostly Red" }, { key: "limited", label: "Limited coverage" }, { key: "unrated", label: "Not rated" },
+];
+const WITH_STANDING: PortfolioStanding[] = ["green", "yellow", "red", "mixed"];
 
-export type BrandSort = "products" | "name";
-
-/** Products analysed for a brand, whether or not each has a rating yet. */
-export const productCountOf = (b: Pick<BrandCardData, "counts">): number => b.counts.green + b.counts.yellow + b.counts.red + b.counts.unrated;
-
-/** "products": most products analysed first, then most rated, then A to Z. "name": A to Z. Sorts a copy. */
-export function sortBrands<T extends Pick<BrandCardData, "counts" | "ratedCount" | "name">>(brands: readonly T[], sort: BrandSort): T[] {
-  return [...brands].sort((a, b) => sort === "products"
-    ? productCountOf(b) - productCountOf(a) || b.ratedCount - a.ratedCount || a.name.localeCompare(b.name)
-    : a.name.localeCompare(b.name));
+function Dot({ color, hollow = false, size = 9 }: { color: StandingColor; hollow?: boolean; size?: number }) {
+  return <span aria-hidden className="flex-none rounded-full box-border" style={{ width: size, height: size, ...(hollow ? { border: "1.5px solid " + COLOR[color] } : { background: COLOR[color] }) }} />;
 }
 
-function Distribution({ counts }: { counts: StandingCounts }) {
-  const total = counts.green + counts.yellow + counts.red + counts.unrated;
+const mixText = (c: StandingCounts) => `${c.green} green · ${c.yellow} yellow · ${c.red} red`;
+const mixLabel = (c: StandingCounts) => `${c.green} green, ${c.yellow} yellow, ${c.red} red` + (c.unrated ? `, ${c.unrated} awaiting a rating` : "");
+
+function originLine(b: BrandCardData): string {
+  const parts = [b.founded, b.countryOfOrigin].filter(Boolean);
+  return parts.length ? (b.founded ? "Founded " : "") + parts.join(" · ") : "";
+}
+
+function RatedRow({ brand }: { brand: BrandCardData }) {
+  const { counts, ratedCount } = brand;
+  const lead: StandingColor = brand.standing === "green" || brand.standing === "yellow" || brand.standing === "red" ? brand.standing : "unrated";
+  const width = (n: number) => String((n / Math.max(ratedCount, 1)) * 100) + "%";
+  const origin = originLine(brand);
   return (
-    <div>
-      <div role="img" aria-label={String(counts.green) + " green, " + String(counts.yellow) + " yellow, " + String(counts.red) + " red, " + String(counts.unrated) + " not rated"} className="h-2.5 overflow-hidden rounded-full flex bg-[#f1eeea]">
-        {(["green", "yellow", "red", "unrated"] as const).map((color) => (
-          counts[color] > 0 ? <span key={color} style={{ width: String((counts[color] / total) * 100) + "%", background: COLOR[color] }} /> : null
-        ))}
-      </div>
-      <p className="mt-2 text-[12px] text-[#6c6865]">
-        {counts.green} green · {counts.yellow} yellow · {counts.red} red
-        {counts.unrated > 0 ? " · " + counts.unrated + " unrated" : ""}
-      </p>
+    <Link href={"/brands/" + brand.slug}
+      className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_minmax(0,2.2fr)_minmax(0,1fr)_72px] lg:gap-4 items-center px-3 py-2.5 min-h-[56px] border-b border-[#efe9e0] text-[#282828] hover:bg-[#f9f8f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#248179]">
+      <span className="flex items-center gap-3 min-w-0">
+        <BrandLogo name={brand.name} logoUrl={brand.logoUrl} size={32} />
+        <span className="flex flex-col min-w-0">
+          <span className="font-semibold text-[15px] truncate group-hover:text-[#248179]">{brand.name}</span>
+          {origin && <span className="text-[12px] text-[#55504d] truncate">{origin}</span>}
+        </span>
+      </span>
+      <span className="flex items-center gap-2 text-[14px]"><Dot color={lead} hollow={brand.standing === "mixed"} />{NAMES[brand.standing]}</span>
+      <span className="col-span-2 lg:col-span-1 flex flex-wrap items-center gap-x-3 gap-y-1 lg:flex-col lg:items-start">
+        <span role="img" aria-label={mixLabel(counts)} className="flex w-[120px] flex-none h-2 rounded-full overflow-hidden gap-0.5 bg-[#efe9e0]">
+          {(["green", "yellow", "red"] as const).map((c) => counts[c] > 0 ? <span key={c} style={{ width: width(counts[c]), background: COLOR[c] }} /> : null)}
+        </span>
+        <span className="text-[13px] text-[#4a4a4a] whitespace-nowrap">{mixText(counts)}</span>
+      </span>
+      <span className="hidden lg:inline text-[13px] text-[#4a4a4a]">{ratedCount} of {productCountOf(brand)} rated</span>
+      <span className="hidden lg:inline text-[13px] font-semibold text-[#248179] text-right">View <span aria-hidden>→</span></span>
+    </Link>
+  );
+}
+
+function LimitedCard({ brand }: { brand: BrandCardData }) {
+  const { counts } = brand;
+  const dots: { color: StandingColor; hollow: boolean }[] = [
+    ...Array.from({ length: counts.green }, () => ({ color: "green" as const, hollow: false })),
+    ...Array.from({ length: counts.yellow }, () => ({ color: "yellow" as const, hollow: false })),
+    ...Array.from({ length: counts.red }, () => ({ color: "red" as const, hollow: false })),
+    ...Array.from({ length: counts.unrated }, () => ({ color: "unrated" as const, hollow: true })),
+  ];
+  return (
+    <Link href={"/brands/" + brand.slug}
+      className="flex items-center justify-between gap-2 min-h-[44px] rounded-[10px] border border-[#efe9e0] px-3 py-2.5 text-[#282828] hover:bg-[#f9f8f7] hover:border-[#248179] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#248179]">
+      <span className="text-[14px] font-semibold min-w-0 truncate">{brand.name}</span>
+      <span role="img" aria-label={mixLabel(counts)} className="flex gap-[3px] flex-none">
+        {dots.map((d, i) => <Dot key={i} color={d.color} hollow={d.hollow} />)}
+      </span>
+    </Link>
+  );
+}
+
+function SectionHead({ title, note }: { title: string; note: string }) {
+  return (
+    <div className="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1 mb-2.5">
+      <h2 className="font-display font-light text-[26px] text-[#282828]">{title}</h2>
+      <span className="text-[13px] text-[#55504d]">{note}</span>
     </div>
   );
 }
 
+const brandWord = (n: number) => (n === 1 ? "brand" : "brands");
+
 export default function BrandDirectoryClient({ brands }: { brands: BrandCardData[] }) {
   const [search, setSearch] = useState("");
-  const [standing, setStanding] = useState("all");
+  const [standing, setStanding] = useState<"all" | PortfolioStanding>("all");
   const [sort, setSort] = useState<BrandSort>("products");
+
+  const counts = useMemo(() => {
+    const out: Record<string, number> = { all: brands.length };
+    for (const b of brands) out[b.standing] = (out[b.standing] ?? 0) + 1;
+    return out;
+  }, [brands]);
 
   const shown = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -74,7 +109,7 @@ export default function BrandDirectoryClient({ brands }: { brands: BrandCardData
     return sortBrands(filtered, sort);
   }, [brands, search, standing, sort]);
 
-  // No product has been analysed yet: say so, instead of a search box and "No brands match".
+  // No product has been analysed yet: say so, instead of a search box and an empty result.
   if (!brands.length) {
     return (
       <section className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 pb-24">
@@ -91,77 +126,87 @@ export default function BrandDirectoryClient({ brands }: { brands: BrandCardData
     );
   }
 
+  const rated = shown.filter((b) => WITH_STANDING.includes(b.standing));
+  const limited = shown.filter((b) => b.standing === "limited");
+  const unrated = shown.filter((b) => b.standing === "unrated");
+
   return (
-    <section className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 pb-24">
-      <div className="rounded-2xl border border-[#e5dfd6] bg-[#f7faf9] p-4 sm:p-5 mb-7">
-        <div className="grid gap-3 md:grid-cols-[1fr_210px_180px]">
-          <label className="block">
-            <span className="sr-only">Search brands</span>
-            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search a brand" className="w-full h-12 rounded-xl border border-[#ddd9d4] bg-white px-4 text-[15px] outline-none focus:border-[#248179]" />
-          </label>
-          <label className="block">
-            <span className="sr-only">Filter by portfolio standing</span>
-            <select value={standing} onChange={(e) => setStanding(e.target.value)}
-              className="w-full h-12 rounded-xl border border-[#ddd9d4] bg-white px-3 text-[14px] text-[#282828]">
-              <option value="all">All standings</option>
-              <option value="green">Mostly Green</option>
-              <option value="yellow">Mostly Yellow</option>
-              <option value="red">Mostly Red</option>
-              <option value="mixed">Mixed</option>
-              <option value="limited">Limited coverage</option>
-              <option value="unrated">Not rated</option>
-            </select>
-          </label>
-          <label className="block">
-            <span className="sr-only">Sort brands</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as BrandSort)}
-              className="w-full h-12 rounded-xl border border-[#ddd9d4] bg-white px-3 text-[14px] text-[#282828]">
-              <option value="products">Most products first</option>
-              <option value="name">Alphabetical</option>
-            </select>
-          </label>
+    <>
+      <section className="border-y border-[#efe9e0] bg-[#f9f8f7] py-3.5">
+        <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 flex flex-col gap-3">
+          <div className="flex flex-wrap gap-2.5">
+            <label className="flex-[1_1_280px]">
+              <span className="sr-only">Search brands</span>
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
+                placeholder={`Search ${brands.length} ${brandWord(brands.length)}`}
+                className="w-full h-11 rounded-[10px] border border-[#e5dfd6] bg-white px-3.5 text-[15px] outline-none focus:border-[#248179]" />
+            </label>
+            <label>
+              <span className="sr-only">Sort brands</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as BrandSort)}
+                className="h-11 rounded-[10px] border border-[#e5dfd6] bg-white px-3 text-[14px] text-[#282828]">
+                <option value="products">Most products first</option>
+                <option value="name">A to Z</option>
+                <option value="green">Greenest first</option>
+              </select>
+            </label>
+          </div>
+          <div role="group" aria-label="Filter by portfolio standing" className="flex flex-wrap gap-1.5">
+            {FILTERS.filter((f) => f.key === "all" || counts[f.key]).map((f) => {
+              const on = standing === f.key;
+              return (
+                <button key={f.key} type="button" aria-pressed={on} onClick={() => setStanding(f.key)}
+                  className={"h-9 px-3.5 rounded-full text-[13px] border cursor-pointer transition-colors " + (on ? "bg-[#248179] text-white border-[#248179] font-semibold" : "bg-white text-[#282828] border-[#e5dfd6] hover:border-[#248179]")}>
+                  {f.label} <span className="opacity-75">{counts[f.key] ?? 0}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-      <div className="flex items-center justify-between gap-4 mb-5">
-        <h2 className="font-display font-light text-[26px] sm:text-[32px] text-[#282828]">Brands we have covered</h2>
-        <span aria-live="polite" className="text-[13px] text-[#77716d] shrink-0">{shown.length} brands</span>
-      </div>
-      {shown.length ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {shown.map((brand) => (
-            <Link key={brand.slug} href={"/brands/" + brand.slug}
-              className="group flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-[#e5dfd6] bg-white p-5 hover:border-[#248179] hover:shadow-lg hover:shadow-[#248179]/5 md:hover:-translate-y-0.5 active:translate-y-0 active:bg-[#f7faf9] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#248179]">
-              <BrandCollage images={brand.images} name={brand.name} logoUrl={brand.logoUrl} />
-              <div className="flex items-start gap-3">
-                <BrandLogo name={brand.name} logoUrl={brand.logoUrl} size={52} />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-display font-light text-[25px] leading-tight text-[#282828] group-hover:text-[#248179] break-words">{brand.name}</h3>
-                  <span className="mt-2 inline-block text-[11px] text-[#4a4a4a] rounded-full border border-[#e5dfd6] px-2.5 py-1">{NAMES[brand.standing]}</span>
-                </div>
-              </div>
-              <p className="text-[14px] leading-[1.5] text-[#555] line-clamp-2 min-h-[42px]">
-                {brand.description ?? "An independent assessment of this brand's products is in progress."}
-              </p>
-              <p className="text-[12px] text-[#837d78]">
-                {brand.founded ? "Founded " + brand.founded : "Founding year not verified"}
-                {brand.countryOfOrigin ? " · " + brand.countryOfOrigin : ""}
-              </p>
-              <div className="mt-auto pt-2">
-                <Distribution counts={brand.counts} />
-                <div className="mt-4 pt-3 border-t border-[#eee9e4] flex items-center justify-between text-[13px]">
-                  <span className="text-[#4a4a4a]">{productCountOf(brand)} {productCountOf(brand) === 1 ? "product" : "products"} · {brand.ratedCount} rated</span>
-                  <span className="font-medium text-[#248179] group-hover:underline underline-offset-4">Explore brand <span aria-hidden className="inline-block transition-transform group-hover:translate-x-0.5">→</span></span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-[#e5dfd6] p-10 text-center text-[#77716d]">
-          No brands match. Try another search or standing.
-        </div>
-      )}
-    </section>
+      </section>
+
+      <section className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 pt-6 pb-2 flex flex-col gap-7">
+        <p aria-live="polite" className="sr-only">{shown.length} {brandWord(shown.length)} shown</p>
+
+        {!shown.length && (
+          <div className="rounded-xl border border-dashed border-[#e5dfd6] p-6 text-center text-[#4a4a4a]">
+            No brand matches that search. <Link href="/contact" className="text-[#248179] underline underline-offset-4">Ask us to analyse it.</Link>
+          </div>
+        )}
+
+        {rated.length > 0 && (
+          <div className="flex flex-col">
+            <SectionHead title="Brands with a portfolio standing" note={`${rated.length} ${brandWord(rated.length)} · 3+ rated products`} />
+            <div aria-hidden className="hidden lg:grid grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_minmax(0,2.2fr)_minmax(0,1fr)_72px] gap-4 px-3 py-2 border-b border-[#e5dfd6] text-[11px] tracking-[0.12em] font-semibold text-[#55504d]">
+              <span>BRAND</span><span>STANDING</span><span>PRODUCT RATINGS</span><span>COVERAGE</span><span />
+            </div>
+            {rated.map((b) => <RatedRow key={b.slug} brand={b} />)}
+          </div>
+        )}
+
+        {limited.length > 0 && (
+          <div className="flex flex-col">
+            <SectionHead title="Limited coverage" note={`${limited.length} ${brandWord(limited.length)} · 1 to 2 rated products, too few for a standing`} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {limited.map((b) => <LimitedCard key={b.slug} brand={b} />)}
+            </div>
+          </div>
+        )}
+
+        {unrated.length > 0 && (
+          <div className="flex flex-col">
+            <SectionHead title="Analysed, awaiting a rating" note={`${unrated.length} ${brandWord(unrated.length)} · not enough public evidence yet`} />
+            <div className="flex flex-wrap gap-2">
+              {unrated.map((b) => (
+                <Link key={b.slug} href={"/brands/" + b.slug}
+                  className="text-[13px] text-[#4a4a4a] rounded-full border border-[#e1ddd8] bg-[#f6f4f1] px-3.5 py-2 hover:border-[#248179] hover:text-[#248179]">
+                  {b.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+    </>
   );
 }
