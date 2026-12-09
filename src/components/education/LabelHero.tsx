@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CountUp } from "@/components/education/EduMotion";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 /* ────────────────────────────────────────────────────────────────
    The /education hero.
    Left: the promise and a live ingredient look-up.
-   Right: the five library sections as vertical tabs (most content
-   first), each showing a small live preview of what's inside.
+   Right: the five library sections as a swiping carousel (most content
+   first), each slide a small live preview of what's inside.
    All data arrives as props from the server page.
 ──────────────────────────────────────────────────────────────── */
 
@@ -315,104 +315,207 @@ function Panel({ tab }: { tab: HeroTab }) {
   }
 }
 
-/* ═══ Vertical tabs ═══ */
+/* ═══ Swiping section carousel ═══
+   One slide per library section. It turns by itself every ROTATE_MS until the
+   visitor touches, clicks or types anywhere in the hero (or presses a key on the
+   tabs); after that it only moves when they move it. Swipe on touch screens,
+   arrows or the section names everywhere. No auto-turn with reduced motion. */
 
-function LibraryTabs({ tabs }: { tabs: HeroTab[] }) {
+const ROTATE_MS = 6000;
+
+function Arrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={dir < 0 ? "Previous section" : "Next section"}
+      className="w-8 h-8 rounded-full border border-white/20 text-white/80 hover:text-white hover:border-white/50 transition-colors flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#72CEC8]"
+    >
+      <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {dir < 0 ? <path d="m15 18-6-6 6-6" /> : <path d="m9 18 6-6-6-6" />}
+      </svg>
+    </button>
+  );
+}
+
+function LibraryCarousel({ tabs, stopped, onStop }: { tabs: HeroTab[]; stopped: boolean; onStop: () => void }) {
   const [active, setActive] = useState(0);
-  const [touched, setTouched] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [visible, setVisible] = useState(true);
   const base = useId();
-  const pick = (i: number) => { setActive(i); setTouched(true); };
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const box = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
 
-  /* On phones the tabs are a sideways-scrolling row: keep the chosen one in view. */
+  const n = tabs.length;
+  const go = (i: number) => setActive(((i % n) + n) % n);
+  const pick = (i: number) => { go(i); onStop(); };
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const set = () => setReduced(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+
+  /* Only turn while the card is on screen and the browser tab is in front. */
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const rotating = !stopped && !reduced && !hover && visible;
+
+  useEffect(() => {
+    if (!rotating) return;
+    /* An interval, not a one-shot timer: a tick that lands while the browser tab is
+       in the background is skipped, and the next one still comes. */
+    const t = window.setInterval(() => {
+      if (document.visibilityState === "visible") setActive((a) => (a + 1) % n);
+    }, ROTATE_MS);
+    return () => window.clearInterval(t);
+  }, [rotating, active, n]);
+
+  /* On phones the names are a sideways-scrolling row: keep the current one in view. */
   useEffect(() => {
     const el = refs.current[active];
     const row = el?.parentElement;
     if (!el || !row || row.scrollWidth <= row.clientWidth) return;
     row.scrollTo({ left: Math.max(0, el.offsetLeft - 8), behavior: "smooth" });
   }, [active]);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
   function onKey(e: KeyboardEvent<HTMLDivElement>) {
     const keys: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
     let next = active;
-    if (e.key in keys) next = (active + keys[e.key] + tabs.length) % tabs.length;
+    if (e.key in keys) next = (active + keys[e.key] + n) % n;
     else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = tabs.length - 1;
+    else if (e.key === "End") next = n - 1;
     else return;
     e.preventDefault();
     pick(next);
     refs.current[next]?.focus();
   }
 
-  const tab = tabs[active];
+  function onPointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === "mouse") return;
+    swipe.current = { x: e.clientX, y: e.clientY };
+  }
+  function onPointerUp(e: PointerEvent<HTMLDivElement>) {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) pick(active + (dx < 0 ? 1 : -1));
+  }
 
   return (
-    <div className="relative">
-    {/* Hint that the sections are clickable; fades out after the first pick */}
-    <p
-      aria-hidden
-      className="flex justify-end md:justify-end items-center gap-2 mb-3 md:pr-6 text-[13px] transition-opacity duration-500"
-      style={{ color: "#A8E4DF", opacity: touched ? 0 : 1 }}
+    <div
+      ref={box}
+      className="relative"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Education library"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10" /><path d="M12 9.5a1.5 1.5 0 0 1 3 0V11" /><path d="M15 10.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.2 14.6a1.5 1.5 0 0 1 2.4-1.8L9 15" /></svg>
-      <span className="md:hidden">Tap a section to preview it</span>
-      <span className="hidden md:inline">Click a section to preview it</span>
-      <span className="edu-bob inline-block">↓</span>
-    </p>
-    <div className="rounded-[28px] bg-white overflow-hidden shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] ring-1 ring-white/10 grid md:grid-cols-[minmax(0,1fr)_206px]">
-      {/* Panel (left on desktop, below the tabs on phones) */}
-      <div
-        id={`${base}-panel`}
-        role="tabpanel"
-        aria-labelledby={`${base}-tab-${active}`}
-        className="order-2 md:order-1 min-w-0 p-6 md:p-7 min-h-[420px]"
-      >
-        <div key={tab.id} className="h-full edu-fade">
-          <Panel tab={tab} />
+      <div className="flex items-center justify-between gap-3 mb-3 md:pr-1">
+        <p className="flex items-center gap-2 text-[13px]" style={{ color: "#A8E4DF" }}>
+          <span className="tabular-nums text-white/55">{String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
+          <span aria-hidden className="text-white/25">·</span>
+          <span className="md:hidden">Swipe to explore</span>
+          <span className="hidden md:inline">Explore the library</span>
+        </p>
+        <div className="flex items-center gap-2">
+          <Arrow dir={-1} onClick={() => pick(active - 1)} />
+          <Arrow dir={1} onClick={() => pick(active + 1)} />
         </div>
       </div>
 
-      {/* Tabs: vertical on the right from md up, a scrolling row on phones */}
-      <div
-        role="tablist"
-        aria-orientation="vertical"
-        aria-label="Education library"
-        onKeyDown={onKey}
-        className="relative order-1 md:order-2 flex md:flex-col overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-1 p-2 md:p-2.5 border-b md:border-b-0 md:border-l border-black/[0.07]"
-        style={{ background: "#FAFAF8" }}
-      >
-        {tabs.map((t, i) => {
-          const on = i === active;
-          return (
-            <button
-              key={t.id}
-              ref={(el) => { refs.current[i] = el; }}
-              id={`${base}-tab-${i}`}
-              role="tab"
-              type="button"
-              aria-selected={on}
-              aria-controls={`${base}-panel`}
-              tabIndex={on ? 0 : -1}
-              onClick={() => pick(i)}
-              className="relative text-left rounded-xl px-4 py-3 md:py-3.5 flex-shrink-0 md:flex-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#248179]"
-              style={{ background: on ? "#fff" : "transparent", boxShadow: on ? "0 1px 3px rgba(0,0,0,0.08)" : undefined }}
-            >
-              {on && <span aria-hidden className="hidden md:block absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-[#248179]" />}
-              {!touched && i === 1 && (
-                <span aria-hidden className="absolute right-1.5 top-1.5 md:right-3 md:top-3 flex w-2.5 h-2.5">
-                  <span className="edu-ping absolute inset-0 rounded-full bg-[#2E9E96]" />
-                  <span className="relative w-2.5 h-2.5 rounded-full bg-[#2E9E96]" />
+      <div className="rounded-[28px] bg-white overflow-hidden shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] ring-1 ring-white/10 grid md:grid-cols-[minmax(0,1fr)_206px]">
+        {/* Slides (left on desktop, below the names on phones) */}
+        <div
+          className="order-2 md:order-1 min-w-0 overflow-hidden"
+          style={{ touchAction: "pan-y" }}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => { swipe.current = null; }}
+          aria-live={rotating ? "off" : "polite"}
+        >
+          <div
+            className="flex h-full"
+            style={{
+              transform: `translateX(-${active * 100}%)`,
+              transition: reduced ? "none" : "transform 600ms cubic-bezier(.22,1,.36,1)",
+            }}
+          >
+            {tabs.map((t, i) => (
+              <div
+                key={t.id}
+                id={`${base}-panel-${i}`}
+                role="tabpanel"
+                aria-roledescription="slide"
+                aria-labelledby={`${base}-tab-${i}`}
+                aria-hidden={i !== active}
+                inert={i !== active}
+                className="w-full flex-shrink-0 min-w-0 p-6 md:p-7 min-h-[420px]"
+              >
+                <Panel tab={t} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Section names: vertical on the right from md up, a scrolling row on phones */}
+        <div
+          role="tablist"
+          aria-orientation="vertical"
+          aria-label="Education library sections"
+          onKeyDown={onKey}
+          className="relative order-1 md:order-2 flex md:flex-col overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-1 p-2 md:p-2.5 border-b md:border-b-0 md:border-l border-black/[0.07]"
+          style={{ background: "#FAFAF8" }}
+        >
+          {tabs.map((t, i) => {
+            const on = i === active;
+            return (
+              <button
+                key={t.id}
+                ref={(el) => { refs.current[i] = el; }}
+                id={`${base}-tab-${i}`}
+                role="tab"
+                type="button"
+                aria-selected={on}
+                aria-controls={`${base}-panel-${i}`}
+                tabIndex={on ? 0 : -1}
+                onClick={() => pick(i)}
+                className="relative overflow-hidden text-left rounded-xl px-4 py-3 md:py-3.5 flex-shrink-0 md:flex-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#248179]"
+                style={{ background: on ? "#fff" : "transparent", boxShadow: on ? "0 1px 3px rgba(0,0,0,0.08)" : undefined }}
+              >
+                {on && <span aria-hidden className="hidden md:block absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-[#248179]" />}
+                <span className="block text-[14px] leading-tight whitespace-nowrap" style={{ color: on ? "#262525" : "#5F5D5D" }}>{t.label}</span>
+                <span className="block text-[12px] mt-1 tabular-nums whitespace-nowrap" style={{ color: on ? "#248179" : "#A7A5A5" }}>
+                  <CountUp value={t.count} onLoad duration={1400} /> {t.unit}
                 </span>
-              )}
-              <span className="block text-[14px] leading-tight whitespace-nowrap" style={{ color: on ? "#262525" : "#5F5D5D" }}>{t.label}</span>
-              <span className="block text-[12px] mt-1 tabular-nums whitespace-nowrap" style={{ color: on ? "#248179" : "#A7A5A5" }}>
-                <CountUp value={t.count} onLoad duration={1400} /> {t.unit}
-              </span>
-            </button>
-          );
-        })}
+                {/* Time left on this slide while it is turning by itself */}
+                {on && !stopped && !reduced && (
+                  <span aria-hidden className="absolute left-3 right-3 bottom-1 h-[2px] rounded-full bg-black/[0.06] overflow-hidden">
+                    <span
+                      key={active}
+                      className="block h-full bg-[#2E9E96] edu-timer"
+                      style={{ animationDuration: `${ROTATE_MS}ms`, animationPlayState: rotating ? "running" : "paused" }}
+                    />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </div>
     </div>
   );
 }
@@ -420,9 +523,13 @@ function LibraryTabs({ tabs }: { tabs: HeroTab[] }) {
 /* ═══ Hero ═══ */
 
 export default function LabelHero({ index, tabs }: { index: HeroIndexEntry[]; tabs: HeroTab[] }) {
+  /* Any touch, click or focus inside the hero (the search box included) stops the
+     carousel turning by itself for the rest of the visit to this page. */
+  const [stopped, setStopped] = useState(false);
+  const stop = () => setStopped(true);
   return (
-    <section className="relative overflow-hidden" style={{ background: "#0B2422" }}>
-      <style>{`@keyframes edu-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.edu-fade{animation:edu-fade .35s ease-out}@keyframes edu-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}.edu-bob{animation:edu-bob 1.4s ease-in-out infinite}@keyframes edu-ping{75%,100%{transform:scale(2.2);opacity:0}}.edu-ping{animation:edu-ping 1.6s cubic-bezier(0,0,.2,1) infinite;opacity:.6}@keyframes edu-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}.edu-rise{animation:edu-rise .9s cubic-bezier(.22,1,.36,1) both}@keyframes edu-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.edu-float{animation:edu-float 7s ease-in-out 1.4s infinite}@media (prefers-reduced-motion:reduce){.edu-fade,.edu-bob,.edu-ping,.edu-rise,.edu-float{animation:none}}`}</style>
+    <section className="relative overflow-hidden" style={{ background: "#0B2422" }} onPointerDownCapture={stop} onFocusCapture={stop}>
+      <style>{`@keyframes edu-timer{from{transform:scaleX(0)}to{transform:scaleX(1)}}.edu-timer{transform-origin:left;animation:edu-timer linear both}@keyframes edu-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.edu-fade{animation:edu-fade .35s ease-out}@keyframes edu-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}.edu-bob{animation:edu-bob 1.4s ease-in-out infinite}@keyframes edu-ping{75%,100%{transform:scale(2.2);opacity:0}}.edu-ping{animation:edu-ping 1.6s cubic-bezier(0,0,.2,1) infinite;opacity:.6}@keyframes edu-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}.edu-rise{animation:edu-rise .9s cubic-bezier(.22,1,.36,1) both}@keyframes edu-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.edu-float{animation:edu-float 7s ease-in-out 1.4s infinite}@media (prefers-reduced-motion:reduce){.edu-fade,.edu-bob,.edu-ping,.edu-rise,.edu-float{animation:none}}`}</style>
 
       {/* Atmosphere: two soft glows and a faint ingredient-list texture */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -455,7 +562,7 @@ export default function LabelHero({ index, tabs }: { index: HeroIndexEntry[]; ta
 
         <div className="edu-rise min-w-0" style={{ animationDelay: "0.35s" }}>
           <div className="edu-float min-w-0">
-            <LibraryTabs tabs={tabs} />
+            <LibraryCarousel tabs={tabs} stopped={stopped} onStop={stop} />
           </div>
         </div>
       </div>
