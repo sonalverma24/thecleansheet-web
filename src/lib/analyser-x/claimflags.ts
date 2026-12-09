@@ -8,7 +8,8 @@
    quote was verified (corroborated === true).
 ──────────────────────────────────────────────────────────────── */
 
-import { resolveConcepts, inciContainsConcept } from "@/lib/ingredient-intel";
+import { conceptMentions, inciContainsConcept } from "@/lib/ingredient-intel";
+import type { IngredientConcept } from "@/data/ingredients/concepts";
 import type { ClaimValue } from "./types";
 
 /** Copied from the engine so the two stay comparable. */
@@ -23,13 +24,40 @@ export interface Contradiction {
   ingredient: string;
 }
 
+/* Which ingredients a claim says the product is free of. The word test above only says a sentence has an exclusion in it somewhere: Be Minimalist's cleanser
+   says "It contains Salicylic Acid in 2 forms, which ... provide deep cleaning ... without drying out the skin", and the whole sentence was read as "free from
+   salicylic acid", so the product's own salicylic acid "contradicted" it (2026-12-09). An ingredient is excluded only when the exclusion is about it, in the same
+   clause: "free from / free of / without / no / zero / non" before it, with nothing between but other names in the same list ("free from parabens, sulfates and
+   silicones"), or "free" right after it ("paraben-free", "sulphate and paraben free"; never "free radicals"). */
+const EXCLUDES_BEFORE = /\b(?:free (?:from|of)|without|no|zero|non|0%)\b/g;
+/** Words that end the run of names an exclusion covers: what comes after them is what the product has, or does ("No white cast, contains zinc oxide"). */
+const ENDS_EXCLUSION = /\b(?:with|contains?|containing|formulated|infused|enriched|powered|packed|loaded|has|have|having|includ(?:es?|ing)|plus|but|yet|while|that|which|to|for|helps?|gives?|provides?)\b/;
+const FREE_AFTER = /^(?: (?:and|or|\+)?\s?[a-z0-9%+]+){0,4}? free\b(?! radical)/;
+
+export function excludedConcepts(claimText: string): IngredientConcept[] {
+  if (!isFreeFrom(claimText)) return [];
+  const out: IngredientConcept[] = [];
+  for (const clause of claimText.split(/[.;:!?()]+|\s[–—-]\s/)) {
+    const { hay, mentions } = conceptMentions(clause);
+    for (const m of mentions) {
+      const before = hay.slice(0, m.at);
+      let marker = -1;
+      for (const x of before.matchAll(EXCLUDES_BEFORE)) marker = (x.index ?? 0) + x[0].length;
+      const between = marker === -1 ? "" : before.slice(marker);
+      const byMarker = marker !== -1 && between.length <= 80 && !ENDS_EXCLUSION.test(between);
+      const byFree = FREE_AFTER.test(hay.slice(m.end).replace(/\s+$/, " "));
+      if ((byMarker || byFree) && !out.some((c) => c.id === m.concept.id)) out.push(m.concept);
+    }
+  }
+  return out;
+}
+
 /** The list entries that contradict a "free-from X" claim. A "contains X" claim never contradicts: an absent
     active is unverified, not a lie. Empty with no list. */
 export function contradictions(claimText: string, inci: string[]): Contradiction[] {
   if (!inci.length) return [];
-  if (!isFreeFrom(claimText)) return [];
   const out: Contradiction[] = [];
-  for (const concept of resolveConcepts(claimText)) {
+  for (const concept of excludedConcepts(claimText)) {
     const hit = inci.find((name) => inciContainsConcept([name], concept));
     if (hit) out.push({ claim: claimText, ingredient: hit });
   }

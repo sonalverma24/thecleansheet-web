@@ -117,6 +117,8 @@ const SEARCHES: { q: string; product: boolean }[] = [
 const flagged = (q: string) => queryNamesNoProduct(q, BRANDS) !== null;
 
 const FALSE_POSITIVES = [
+  // A brand and an active with no strength or noun (2026-12-09): the same shape as "Minimalist Salicylic Acid", which named three products.
+  "Dr. Sheths Copper Peptide",
   "Nivea Creme",
   "Niacinamide 10% + Zinc 1%",
   "Hyaluronic + Ceramide Barrier Repair Hydrating Face Moisturizer",
@@ -219,6 +221,15 @@ describe("queryNamesNoProduct: the words that make a name", () => {
   it("asks when a brand is followed only by nouns, sizes, a sun rating or search chatter", () => {
     for (const q of ["Cetaphil face wash", "Cetaphil cleanser 250 ml", "Cetaphil sunscreen SPF 50 PA+++", "best Cetaphil moisturiser in India", "Cetaphil face wash price", "Cetaphil reviews"]) {
       expect(queryNamesNoProduct(q, BRANDS), q).toMatchObject({ reason: "brand-only", brand: "Cetaphil" });
+    }
+  });
+
+  it("asks when a brand is followed only by an active ingredient, with no strength and no noun (Be Minimalist, 2026-12-09)", () => {
+    for (const q of ["minimalist salicylic acid", "Minimalist Niacinamide", "Be Minimalist Vitamin C", "Plum niacinamide"]) {
+      expect(queryNamesNoProduct(q, BRANDS), q).toMatchObject({ reason: "brand-only" });
+    }
+    for (const q of ["Minimalist Salicylic Acid Serum", "Minimalist Salicylic Acid 2%", "Minimalist 2% Salicylic Acid + LHA Cleanser", "The Ordinary Niacinamide 10% + Zinc 1%"]) {
+      expect(queryNamesNoProduct(q, BRANDS), q).toBeNull();
     }
   });
 
@@ -347,8 +358,11 @@ describe("every product name saved today", () => {
   /** What a shopper who knows the brand types: the name, with the brand in front when the stored name leaves it out. */
   const typedWithBrand = (brand: string, name: string) => (mentionsBrand(name, brand) ? name : `${brand} ${name}`);
 
+  // Served either way: not asked about, or the exact name of a product we hold (the engine serves that before it asks). "Dr Sheth's Copper Peptide" is the
+  // second: a brand and an active with no strength or noun is asked about since 2026-12-09, but this stored name is still served when typed.
   it.each(SAVED)("%s: %s typed in full, with its brand, is a search for a product", (brand, name) => {
-    expect(queryNamesNoProduct(typedWithBrand(brand, name), BRANDS)).toBeNull();
+    const typed = typedWithBrand(brand, name);
+    expect(queryNamesNoProduct(typed, BRANDS) === null || namesStoredProduct(typed, SAVED.map(([b, n]) => ({ brand: b, name: n })))).toBe(true);
   });
 
   it("is served when typed bare, even where the name leaves the brand out and is all words the taxonomy holds", () => {

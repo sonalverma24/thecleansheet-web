@@ -17,6 +17,8 @@
               of the name when a brand stands beside it),
      generic  every word of the taxonomy (product categories and types, concerns, actives) as well. Only a search with NO brand in it is judged against these:
               with nothing but taxonomy words in it, such a search describes a kind of product, whoever makes it.
+   One more case asks (2026-12-09): a brand and nothing but an active's words, with no strength and no noun ("Minimalist Salicylic Acid"), names an ingredient,
+   not a product, because a brand sells one active in several products.
    Limits are listed in docs/analyser-decisions.md and in the pull request that added this. */
 
 import { canonicalizeBrand, brandNameVariants } from "@/lib/verified-store";
@@ -93,6 +95,13 @@ const TAXONOMY_WORDS: Set<string> = (() => {
   for (const item of [...PRODUCT_CATEGORIES, ...PRODUCT_TYPES, ...CONCERNS, ...ACTIVE_INGREDIENTS]) {
     for (const text of [item.label, ...item.synonyms]) for (const w of coreWords(text)) out.add(w);
   }
+  return out;
+})();
+
+/** Every word of the taxonomy's actives (labels and synonyms): "salicylic", "acid", "niacinamide", "vitamin". */
+const ACTIVE_WORDS: Set<string> = (() => {
+  const out = new Set<string>();
+  for (const item of ACTIVE_INGREDIENTS) for (const text of [item.label, ...item.synonyms]) for (const w of coreWords(text)) out.add(w);
   return out;
 })();
 
@@ -183,7 +192,14 @@ export function queryNamesNoProduct(query: string, brands: readonly string[]): N
   if (!words.length) return null;
   const { rest, brand } = withoutBrands(words, brandEntries(brands));
   const left = rest.filter((w) => !isFiller(w));
-  if (brand) return left.every(isNoun) ? { reason: "brand-only", brand } : null;
+  if (brand) {
+    if (left.every(isNoun)) return { reason: "brand-only", brand };
+    // A brand and an ingredient, and nothing else ("Minimalist Salicylic Acid"): a brand sells that active as a serum, a cleanser and a lotion, so the
+    // search names no one product. It was analysed as Be Minimalist's serum by name and picture and as its cleanser by everything else (2026-12-09). A
+    // strength ("Niacinamide 10% + Zinc 1%") or a product noun ("Salicylic Acid Serum") is a name and is let through.
+    if (left.length && !rest.some((w) => /\d/.test(w)) && left.every((w) => ACTIVE_WORDS.has(w))) return { reason: "brand-only", brand };
+    return null;
+  }
   return left.every(isGeneric) ? { reason: "generic", brand: null } : null;
 }
 

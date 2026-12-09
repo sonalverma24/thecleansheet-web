@@ -64,6 +64,25 @@ export function resolveConcepts(text: string): IngredientConcept[] {
   return out;
 }
 
+/** Where each concept is named in `text`: its first mention, as positions in `norm(text)` padded with a space each side (the string `hay` returned).
+    Longest terms first, so "capryloyl salicylic acid" is one mention and not also a "salicylic acid". */
+export function conceptMentions(text: string): { hay: string; mentions: { concept: IngredientConcept; at: number; end: number }[] } {
+  const hay = ` ${norm(text)} `;
+  const taken: [number, number][] = [];
+  const found = new Map<string, { concept: IngredientConcept; at: number; end: number }>();
+  for (const t of TERMS) {
+    for (let i = hay.indexOf(t.term); i !== -1; i = hay.indexOf(t.term, i + 1)) {
+      const end = i + t.term.length;
+      if (/[a-z0-9]/.test(hay[i - 1] ?? " ") || /[a-z0-9]/.test(hay[end] ?? " ")) continue;
+      if (taken.some(([a, b]) => i < b && end > a)) continue;
+      taken.push([i, end]);
+      const prev = found.get(t.concept.id);
+      if (!prev || i < prev.at) found.set(t.concept.id, { concept: t.concept, at: i, end });
+    }
+  }
+  return { hay, mentions: [...found.values()].sort((a, b) => a.at - b.at) };
+}
+
 /** Is `concept` actually present in this INCI list (via any of its INCI forms)? */
 export function inciContainsConcept(inci: string[], concept: IngredientConcept): boolean {
   const hay = ` ${norm(inci.join(" | "))} `;

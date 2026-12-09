@@ -17,7 +17,7 @@ import { evidenceForReview } from "@/lib/review-verifier";
 import { isSourceBackedInci } from "@/lib/inci-source-backing";
 import { reviewInciList } from "@/lib/review-inci";
 import { inciContainsConcept, resolveConcepts } from "@/lib/ingredient-intel";
-import { contradictions, isFreeFrom } from "@/lib/analyser-x/claimflags";
+import { contradictions, excludedConcepts } from "@/lib/analyser-x/claimflags";
 
 /** Whether a claim's support is the formula's make-up ("the presence of", "contains", "incorporates", "formulated with"), not a test or the brand's own proof. */
 export function restsOnFormula(note: string | null | undefined): boolean {
@@ -73,11 +73,13 @@ export function claimVerdict(c: ClaimAnalysis, review: ProductReview, ingredient
   // What the verified list settles by itself: a "free from X" claim, and a "formulated with X" claim that promises nothing more.
   if (fullList) {
     const concepts = resolveConcepts(c.text);
-    if (concepts.length && isFreeFrom(c.text)) {
+    // Only what the claim says the product is free of: "contains salicylic acid ... without drying out the skin" excludes nothing (excludedConcepts, 2026-12-09).
+    const excluded = excludedConcepts(c.text);
+    if (excluded.length) {
       const hits = contradictions(c.text, ingredients);
       if (hits.length) return { claim: short(c.text), decision: "Not publicly supported", evidenceStatus: "Evidence visible", note: `The complete ingredient list names ${joinAnd(hits.map((h) => h.ingredient))}.`, sourceUrl };
       // "Free from harmful chemicals and parabens": the list settles the parabens, not the "harmful chemicals", so it does not support the claim.
-      if (!VAGUE_FREE_FROM.test(c.text)) return { claim: short(c.text), decision: "Publicly supported", evidenceStatus: "Evidence visible", note: `The complete, source-backed ingredient list names none of: ${joinAnd(concepts.map((k) => k.name))}.`, sourceUrl };
+      if (!VAGUE_FREE_FROM.test(c.text)) return { claim: short(c.text), decision: "Publicly supported", evidenceStatus: "Evidence visible", note: `The complete, source-backed ingredient list names none of: ${joinAnd(excluded.map((k) => k.name))}.`, sourceUrl };
     }
     if (concepts.length && CONTAINS.test(c.text) && !PROMISES_RESULT.test(c.text) && !/\d\s*%/.test(c.text)) {
       const present = concepts.filter((k) => inciContainsConcept(ingredients, k));

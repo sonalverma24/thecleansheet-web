@@ -862,6 +862,15 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-09: A claim is read as "free from" an ingredient only when it excludes that ingredient; "brand + ingredient" searches ask which product; another product's page never wins on length
+- **Decided by:** the owner, 2026-12-09, in chat, about the Be Minimalist page `/analysis/minimalist-salicylic-acid`: first "These kind of reviews, why are they showing and what's the logic. Why is it not delivering right results?", then "This is a cleanser? It looks like a search for a serum. But marked as a cleanser & review also mentions cleanser.", then "Yes, build them" to the three fixes proposed.
+- **Reason:** the owner's words above. Two faults on one page. (1) The cleanser's claim "It contains Salicylic Acid in 2 forms, which ... provide deep cleaning ... without drying out the skin" was shown "Not publicly supported" because "The complete ingredient list names Salicylic Acid": the free-from test (`FREE_FROM_RE`) fires on any "without", "no", "free" or "zero" anywhere in a sentence, and every ingredient the sentence names was then read as excluded. The same test feeds `block.contradicted` (Look elsewhere) for a verified claim. (2) The page mixed two products: the search "minimalist salicylic acid" resolved on INKEE Decoder to the brand's 2% serum (name, picture), and the Nykaa search found its "Salicylic Acid + LHA 2% Cleanser", whose title passes the name rule (the search's only words after the brand are "salicylic" and "acid"). The cleanser's list was longer (28 against 25), so it won, and every claim, the price, the "face wash" type and the text came from the cleanser; the serum's list was shown as "a different version of this formula".
+- **What it touched:** (1) `src/lib/analyser-x/claimflags.ts`: new `excludedConcepts`; `contradictions` uses it. An ingredient is excluded only in the same clause as "free from / free of / without / no / zero / non" before it, with nothing between but more names (a word such as "with", "contains", "helps" ends the run), or with "free" right after it ("paraben-free", "sulphate and paraben free", never "free radicals"). `src/lib/claim-verdict.ts` uses it for the "free from" branch. `src/lib/ingredient-intel.ts`: new `conceptMentions` (where each ingredient is named). (2) `src/lib/specific-product.ts`: a search that is a brand and nothing but an active's words, with no strength and no product noun ("Minimalist Salicylic Acid"), asks "Which Minimalist product do you mean?" as a brand-only search does; "Minimalist Salicylic Acid Serum", "Minimalist Salicylic Acid 2%" and "The Ordinary Niacinamide 10% + Zinc 1%" still go through. (3) `src/lib/brand-inci.ts` (`findBrandInci`, new `sameProduct`): a candidate page whose title names a form or audience (the existing `FORM_OR_AUDIENCE` words: cleanser, serum, lotion, kids...) that neither the search nor the Decoder page resolved by name names, and whose list is a different formula (under 85% alike) from every page that does fit, is another product: it is left out and not recorded as an alternative. With no page that fits, nothing is left out. Tests: `src/lib/analyser-x/excluded-concepts.test.ts`, a case in `claim-verdict.test.ts`, `src/lib/brand-inci.another-product.test.ts`, cases in `specific-product.test.ts`; each new case fails on the old code.
+- **Measured:** the search table in `specific-product.test.ts` (40 real searches, 47 that name no product): one more real search is asked about, "Dr. Sheths Copper Peptide" (a brand and an active, the same shape as the Minimalist search); the stored product of that name is still served when its name is typed, because a stored name is served before the question. No other search moves. No network or stored-analysis replay was run for (3).
+- **Known limits:** (2) is a word heuristic: "Minimalist Salicylic Acid 2%" still goes through, and is then guarded only by (3). (3) needs a form word in a candidate's title: two products of one brand that differ only in a word outside the list (a "Gel" against a "Cream" is in the list; "Matte" against "Dewy" is not) are not told apart. If the Decoder page resolved by name has no form in its title and the brand has since reformulated under a title that names its form, the newer list (under 85% alike) is now left out and the older Decoder list is used.
+- **Not changed:** stored analyses. The Be Minimalist row `minimalist-salicylic-acid` still shows the mixed page, and is still served when someone types its exact stored name; (1) corrects its claim verdict when this is live (verdicts are worked out when the page is shown), but its list, name and claims need a re-run or removal, which needs the owner's go-ahead.
+- **Undo:** revert the pull request. Each part alone: in `claimflags.ts`, make `contradictions` loop over `resolveConcepts(claimText)` behind `isFreeFrom` again; in `specific-product.ts`, delete the "brand and an ingredient" branch; in `brand-inci.ts`, make `sameProduct` return `reads`.
+
 ### 2026-12-03: Analysis pages no longer promise a re-check that nothing does
 - **Decided by:** the owner: "Fix all 3", after an all-greys check showed live Grey pages saying "We are checking again" and "We will update this page".
 - **Reason:** no job re-checks a stored analysis on its own; it changes only when someone re-runs it. Four live pages (Daily Science SPF 50, WishCare hair serum, Nature Foody Anytime Lotion) said "We are checking again"; Bombae, Crusmetic, Omeo and Phillauri said "One of our checks flagged something we are still verifying. We will update this page."
@@ -1458,7 +1467,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-flags.ts` | `91c8023cbf84911f4dbd79e1d9e40cf66a56fa7b3b094b8e7aca2761b8ffbe98` |
 | `src/lib/analyser-reference.ts` | `3ba8343ccb37917a78040e734b206518b07db59671941e30f0ff9fc3c1b29b77` |
 | `src/lib/analyser-x/adapter.ts` | `2c8da80a03e20c769bec150ee7bbf92d31c13245f8dda5933a5334fed9b28da4` |
-| `src/lib/analyser-x/claimflags.ts` | `536713ad6e3fd041f93e046162470d9c4146a06cca8459329cdfda6e60e11aae` |
+| `src/lib/analyser-x/claimflags.ts` | `080d576ad4ebee9f0afaac562d3071518097e3f671a45aa7b079526da08a9d07` |
 | `src/lib/analyser-x/context.ts` | `72274e85c69bacd7b1c4b594de3e78c050c3c04ed2c77fff07ccd396a093e35d` |
 | `src/lib/analyser-x/copy.ts` | `0f83afec7b0ef58e07c3cec6cb0b5b8697cfa3e30a8e31980da792663ec6b4ba` |
 | `src/lib/analyser-x/decision.ts` | `23a031d652e25c9b6a55f7bf500b67e9a43874cd8b6a790eba34e679f072e759` |
@@ -1481,12 +1490,12 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analysis-engine.ts` | `e424ed7b7ccd7f85afdaeca5be7fa497212524434e8831a8e853f1d5f7e62519` |
 | `src/lib/analysis-types.ts` | `68b9913ed3febf24d683c43b7c1d7ab7c2474ca136edd437cc36171514db2b17` |
 | `src/lib/analysis-wording.ts` | `e0212e3450a750e3be7852c351ca8de2f1ec677dbf9bdac7b477a7803f7d1324` |
-| `src/lib/brand-inci.ts` | `089e31e4235fd5dc780d1dc6301e499506ce2691b68f6abd90662d2afa4d3a92` |
+| `src/lib/brand-inci.ts` | `fbf773b65b00216e8c053cc8e7907a8eee9b9a6c6a743267711f27701591891c` |
 | `src/lib/capture-evidence.ts` | `8257e6d83e6469a1528151042d196d402cf166713abc827a432d8fa332b949d1` |
 | `src/lib/claim-evidence-display.ts` | `332e01cbda652ac4f815bdde5d0248a341764a2f25280ceab85578f949d9b900` |
 | `src/lib/claim-ontology.ts` | `3106538b8631e6ce7b26e88a8a6acae539edebb6f9e1b9c705333ed15ed193bd` |
 | `src/lib/claim-source.ts` | `bdc78ae4b380f9095ee0bc6b61ee1b97c180ab34ce28fae7405f2d1572a6cd37` |
-| `src/lib/claim-verdict.ts` | `f84d4bb5076e74929c93e2a38202b8c2b1ca9e19bebcc8419d01deab0a4569a9` |
+| `src/lib/claim-verdict.ts` | `d2563407f97515a4c8ff019b7469769cc6155b4a0f72c72bbb775e836410bf1b` |
 | `src/lib/claims-context.ts` | `9fe1aa10c247220a8fba83c2458f421444b8d233708cc06d4a4ef2696add6b6f` |
 | `src/lib/compliance-pillar.ts` | `c7a2c2a575d1e19548175e53bc716998a1e94135649bce8fd6e008134cc6b8a6` |
 | `src/lib/database-inci.ts` | `ad210f7c1c796367b8a4cda64ff5f04343c7c332e7cba2b7f6a8b2dd052166f8` |
@@ -1510,7 +1519,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
 | `src/lib/ingredient-directory-rows.ts` | `4e1ec28b4104dd883d2a26791ae12f8dca483e457cdbb41f99509f1d46002744` |
 | `src/lib/ingredient-directory.ts` | `d76478c79b60a3fc41c975639df2fc7a40098e8e3d9d78ba79b5d2b425094804` |
-| `src/lib/ingredient-intel.ts` | `e326d79922b4ff2d4e8133a4e1154c38208905a3ed68ed3b3b79b8826aa24598` |
+| `src/lib/ingredient-intel.ts` | `717a65b33f012c7360c537b035050c1afc51d1a904b966426f4104b837cff78f` |
 | `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
 | `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |
 | `src/lib/ingredient-utils.ts` | `21cbd5b85fbae39279498e9eadc5dbe3d9ba1c9f6d1ac166297d2c7bdb79675d` |
