@@ -13,7 +13,7 @@ export const CONSUMER_MENU: NavMenuItem[] = [
 ];
 
 export const BRAND_MENU: NavMenuItem[] = [
-  { label: 'Certification', href: '/for-brands#certification' },
+  { label: 'Certification', href: '/for-brands' },
   { label: 'Community', href: '/for-brands#community' },
   { label: 'Directory', href: '/for-brands#directory' },
   { label: 'Standard', href: '/standard' },

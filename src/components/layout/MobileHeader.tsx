@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { BRAND_MENU, CONSUMER_MENU } from './nav-menus';
-import type { NavMenuItem } from './NavMenu';
+import { scrollTopIfSamePage, type NavMenuItem } from './NavMenu';
 
 /* Phone header, following the mobile design: a sticky 64px bar (logo, name,
    one-line tagline, hamburger) and a drawer under it. The drawer has the same two
@@ -39,7 +39,7 @@ function Group({
             <li key={it.href}>
               <Link
                 href={it.href}
-                onClick={onNavigate}
+                onClick={() => { scrollTopIfSamePage(it.href); onNavigate(); }}
                 className="flex items-center justify-between min-h-[48px] pl-1 text-[15px] text-[#282828] active:bg-[#e3f1ef]"
               >
                 {it.label}
