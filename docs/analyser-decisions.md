@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-03: Analysis pages no longer promise a re-check that nothing does
+- **Decided by:** the owner: "Fix all 3", after an all-greys check showed live Grey pages saying "We are checking again" and "We will update this page".
+- **Reason:** no job re-checks a stored analysis on its own; it changes only when someone re-runs it. Four live pages (Daily Science SPF 50, WishCare hair serum, Nature Foody Anytime Lotion) said "We are checking again"; Bombae, Crusmetic, Omeo and Phillauri said "One of our checks flagged something we are still verifying. We will update this page."
+- **What changed:** wording only, in `analyser-x/copy.ts` (gap.no_list when the page was unread, gap.acquisition, gap.list_blocked, gap.formula_conflict, gap.possible_medicinal) and the matching "what would change this" line in `pills-page.ts`. Each now says what we could not do and that we have not judged the product. No rule, colour or score changes. A test (`no-unkept-promises.test.ts`) keeps such promises out of the per-rule copy.
+- **Not changed:** the search-flow "held" message ("We are verifying this analysis and will publish it…") is a different screen and was left alone.
+- **Undo:** revert the copy lines.
+
 ### 2026-12-03: Ingredient profile pages answer the searched questions from stored fields only; discovered rows show their automated text, labelled
 - **Decided by:** the owner, 2026-12-03, answering two questions in chat: the proposed page structure ("Yes, build it") and whether discovered rows show their model-written description ("Show, labelled").
 - **Reason:** no reason was given in words. Context: Search Console lists ingredient pages such as /ingredients/glycerin, /lanolin and /petrolatum as "Crawled - currently not indexed"; they carried ~350 words, mostly template text, while searches are question-shaped ("is lanolin alcohol bad for skin", "polysorbate 20 cause cancer", "what is polysorbate 20 made from").

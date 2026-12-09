@@ -104,7 +104,7 @@ describe("the other pills", () => {
     expect(m.take.confidence).toMatchObject({ level: "low", sentence: "Our confidence is low: we could not read the product page." });
     expect(m.details).toBeNull();
     expect(m.regulatoryCheck).toEqual({ oneLiner: "We cannot complete this check without a full ingredient list.", panel: null });
-    expect(m.gaps).toContain("A successful read of the product page. We are checking again.");
+    expect(m.gaps).toContain("A successful read of the product page.");
   });
 
   it("Medicinal product: no cosmetic panel, no details, no cheat code, no how-to-use", () => {

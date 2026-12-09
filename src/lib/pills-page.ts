@@ -553,7 +553,7 @@ const GAP_TEXT: Record<string, (r: { evidence?: { claim?: string; ingredient?: s
   "gap.list_unreliable": () => "An ingredient list from a source we can verify: the brand's page, a pack photograph or INCIDecoder.",
   "gap.formula_conflict": () => "Agreement between the sources on which formula is current.",
   "gap.identity": () => "Confirmation of exactly which product this is.",
-  "gap.acquisition": () => "A successful read of the product page. We are checking again.",
+  "gap.acquisition": () => "A successful read of the product page.",
   "gap.claims_unreliable": () => "Claims we can confirm from text we read.",
   "note.freshness": (_r, d) => `A fresh check: this analysis is from ${dayText(d.basis.analysedAt)}.`,
 };
