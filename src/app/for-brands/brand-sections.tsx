@@ -1,7 +1,8 @@
 'use client';
 
 /* ────────────────────────────────────────────────────────────────
-   FOR BRANDS · certification, the founder community and the vendor directory.
+   FOR BRANDS · shared sections for /for-brands and its three pages
+   (/certification, /community, /network), plus the brand sub-nav.
    Certification is a voluntary private scheme that is not yet accredited: the
    wording comes from Disclosures.tsx and links from site-links.ts.
    Content from the "For Brands v2" canvas artboard; design, motion and
@@ -17,6 +18,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ACCREDITATION_FULL, FRAMEWORK_DISCLOSURE, PUBLIC_REVIEW_DISCLOSURE } from '@/components/standard/Disclosures';
 import { PACKAGING_VENDOR_FORM_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from '@/lib/site-links';
@@ -55,11 +57,11 @@ function Eyebrow({ children, dark }: { children: ReactNode; dark?: boolean }) {
   );
 }
 
-function Heading({ children, className = '', dark }: { children: ReactNode; className?: string; dark?: boolean }) {
+function Heading({ children, className = '', dark, as: Tag = 'h2' }: { children: ReactNode; className?: string; dark?: boolean; as?: 'h1' | 'h2' }) {
   return (
-    <h2 className={`${H2} ${className}`} style={{ fontFamily: SERIF, fontWeight: 300, color: dark ? '#fff' : INK }}>
+    <Tag className={`${H2} ${className}`} style={{ fontFamily: SERIF, fontWeight: 300, color: dark ? '#fff' : INK }}>
       {children}
-    </h2>
+    </Tag>
   );
 }
 
@@ -316,7 +318,7 @@ function SampleAssessment() {
   );
 }
 
-function Hero() {
+export function Hero() {
   const lines: { text: string; teal?: boolean }[] = [
     { text: 'Build a brand' },
     { text: 'worth believing in.', teal: true },
@@ -363,19 +365,19 @@ const WAYS = [
   {
     n: '01', k: 'TCCS Certification', t: 'Make your product evidence count.',
     d: 'Independent assessment of your formula, testing and claims, turned into a public record shoppers can read.',
-    link: { l: 'Explore certification', href: '#certification' },
+    link: { l: 'Explore certification', href: '/for-brands/certification' },
     img: { src: '/images/brands/certification-seal.webp', alt: 'The Clean Sheet certification seal (sample)', kind: 'seal' as const },
   },
   {
     n: '02', k: 'Founder Community', t: 'Build alongside people who get it.',
     d: 'A private circle of founders trading honest lessons on formulation, claims, testing and distribution.',
-    link: { l: 'See the community', href: '#community' },
+    link: { l: 'See the community', href: '/for-brands/community' },
     img: { src: '/images/brands/founders-blurred.webp', alt: 'Founders in the community, faces blurred', kind: 'founders' as const },
   },
   {
     n: '03', k: 'Founder Network', t: 'Good vendors shouldn’t be hard to find.',
     d: 'A founder-recommended directory of manufacturers, packaging and industry partners. Starting with packaging.',
-    link: { l: 'Explore the directory', href: '#directory' },
+    link: { l: 'Explore the network', href: '/for-brands/network' },
     img: { src: '/images/brands/manufacturing-line.webp', alt: 'Cosmetics manufacturing line', kind: 'photo' as const },
   },
 ];
@@ -400,7 +402,7 @@ function WayCard({ w, i }: { w: (typeof WAYS)[number]; i: number }) {
             <Image src={w.img.src} alt={w.img.alt} fill sizes="(min-width: 768px) 380px, 82vw" className={`object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] ${w.img.kind === 'founders' ? 'scale-[1.12] group-hover:scale-[1.18]' : ''}`} />
           )}
           {w.img.kind === 'founders' && (
-            <a href={WHATSAPP_INVITE} target="_blank" rel="noopener noreferrer" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 md:px-6 md:py-3 text-[13.5px] md:text-[14px] font-semibold shadow-[0_10px_30px_-8px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:scale-105" style={{ color: INK }}>
+            <a href={WHATSAPP_INVITE} target="_blank" rel="noopener noreferrer" className="absolute z-10 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 md:px-6 md:py-3 text-[13.5px] md:text-[14px] font-semibold shadow-[0_10px_30px_-8px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:scale-105" style={{ color: INK }}>
               Request invite
             </a>
           )}
@@ -409,16 +411,16 @@ function WayCard({ w, i }: { w: (typeof WAYS)[number]; i: number }) {
           <p className="text-[10.5px] md:text-[11px] font-bold tracking-[0.18em] uppercase mb-2 md:mb-3" style={{ color: TEAL }}>{w.n} · {w.k}</p>
           <h3 className="text-[21px] md:text-[26px] leading-[1.15] tracking-[-0.01em] mb-2 md:mb-3" style={{ fontFamily: SERIF, fontWeight: 300, color: INK }}>{w.t}</h3>
           <p className="text-[13.5px] md:text-[15px] leading-snug md:leading-relaxed text-black/65 mb-4 md:mb-6">{w.d}</p>
-          <a href={w.link.href} className="mt-auto self-start inline-flex items-center gap-1.5 text-[14px] font-semibold underline underline-offset-[5px] decoration-1 hover:decoration-2 min-h-[36px]" style={{ color: INK }}>
+          <Link href={w.link.href} className="mt-auto self-start inline-flex items-center gap-1.5 text-[14px] font-semibold underline underline-offset-[5px] decoration-1 hover:decoration-2 min-h-[36px] after:absolute after:inset-0 after:content-['']" style={{ color: INK }}>
             {w.link.l}
-          </a>
+          </Link>
         </div>
       </motion.article>
     </Reveal>
   );
 }
 
-function ThreeWays() {
+export function ThreeWays() {
   return (
     <section className="bg-white">
       <div className="max-w-[1160px] mx-auto px-5 md:px-6 pb-10 md:pb-16">
@@ -479,7 +481,7 @@ function WeCheck() {
   );
 }
 
-function Certification() {
+export function Certification() {
   const [pos, setPos] = useState({ x: -999, y: -999 });
   return (
     <section
@@ -494,9 +496,9 @@ function Certification() {
         <div className="grid md:grid-cols-[1.3fr_1fr] gap-4 md:gap-10 items-center mb-6 md:mb-10">
           <Reveal>
             <Eyebrow dark>TCCS Certification</Eyebrow>
-            <h2 className="text-[32px] md:text-[56px] leading-[1.05] text-white mb-3 md:mb-5" style={{ fontFamily: SERIF, fontWeight: 300 }}>
+            <h1 className="text-[34px] md:text-[60px] leading-[1.05] text-white mb-3 md:mb-5" style={{ fontFamily: SERIF, fontWeight: 300 }}>
               Proof that <Highlight>sets you apart.</Highlight>
-            </h2>
+            </h1>
             <p className="text-[15px] md:text-[18px] leading-relaxed text-white/75 max-w-[560px]">
               Your manufacturer makes the product. Your lab tests it. Your marketing team sells it. We check that it all adds up.
             </p>
@@ -527,7 +529,7 @@ const PRINCIPLES = [
   { icon: ICONS.pulse, t: 'Status can be suspended or revoked', d: 'Certification holds only while the evidence does.' },
 ];
 
-function Principles() {
+export function Principles() {
   return (
     <section style={{ background: MINT }}>
       <div className="max-w-[1160px] mx-auto px-5 md:px-6 py-7 md:py-12 grid md:grid-cols-3 gap-4 md:gap-8">
@@ -683,7 +685,7 @@ function AreaCard({ area, index, hovered, onHover }: { area: (typeof AREAS)[numb
   );
 }
 
-function Gates() {
+export function Gates() {
   const [hoverArea, setHoverArea] = useState<number | null>(null);
   return (
     <section style={{ background: CREAM }}>
@@ -792,7 +794,7 @@ function DeliverableCard({ item, i }: { item: (typeof DELIVERABLES)[number]; i: 
   );
 }
 
-function Receive() {
+export function Receive() {
   return (
     <section className="bg-white">
       <div className={SECTION}>
@@ -817,7 +819,7 @@ const STEPS = [
   { t: 'Decision and public record', d: 'Qualifying products go live in the registry.' },
 ];
 
-function HowItWorks() {
+export function HowItWorks() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { margin: '-120px' });
   const reduce = useReducedMotion();
@@ -861,7 +863,7 @@ function HowItWorks() {
 
 /* ── 8. PILOT ────────────────────────────────────────────────── */
 
-function Pilot() {
+export function Pilot() {
   return (
     <section id="pilot" className="bg-white pb-10 md:pb-16 scroll-mt-20">
       <div className="max-w-[1160px] mx-auto px-4 md:px-6">
@@ -958,14 +960,14 @@ function FounderChat() {
   );
 }
 
-function Community() {
+export function Community() {
   const topics = ['Packaging and MOQs', 'Testing budgets and claim wording', 'Distribution'];
   return (
-    <section id="community" className="scroll-mt-20" style={{ background: CREAM }}>
-      <div className={`${SECTION} grid md:grid-cols-2 gap-6 md:gap-14 items-center`}>
+    <section className="bg-white">
+      <div className={`${SECTION} md:!py-24 grid md:grid-cols-2 gap-6 md:gap-14 items-center`}>
         <Reveal>
           <Eyebrow>Founder community</Eyebrow>
-          <Heading className="mb-3 md:mb-4">Build alongside founders who have done it.</Heading>
+          <Heading as="h1" className="md:!text-[52px] mb-3 md:mb-4">Build alongside founders who have done it.</Heading>
           <p className="text-[14px] md:text-[16px] leading-relaxed text-black/70 mb-4 md:mb-5">An invite-only group for beauty and personal care founders. Membership is separate from certification.</p>
           <div className="flex flex-wrap gap-2 mb-5 md:mb-6">
             {topics.map((t, i) => (
@@ -982,30 +984,46 @@ function Community() {
   );
 }
 
-/* ── 10. DIRECTORY ───────────────────────────────────────────── */
+/* ── 10. FOUNDER NETWORK ────────────────────────────────────── */
 
-function Directory() {
+const CATEGORIES = [
+  { k: 'Packaging', note: 'First category', live: true },
+  { k: 'Manufacturers', note: 'Later', live: false },
+  { k: 'Industry partners', note: 'Later', live: false },
+];
+
+export function Network() {
   return (
-    <section id="directory" className="bg-white scroll-mt-20">
-      <div className="max-w-[1160px] mx-auto px-5 md:px-6 py-8 md:py-14">
+    <section className="bg-white">
+      <div className={`${SECTION} md:!py-24 grid md:grid-cols-2 gap-8 md:gap-14 items-center`}>
         <Reveal>
-          <div className="relative overflow-hidden rounded-2xl border p-5 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 hover:border-[#248179] transition-colors" style={{ borderColor: LINE }}>
-            <div className="flex gap-4 items-start">
-              <motion.span whileHover={{ rotate: -10 }} className="hidden sm:grid w-12 h-12 rounded-xl place-items-center shrink-0" style={{ background: MINT, color: TEAL }}><Icon d={ICONS.box} size={22} /></motion.span>
-              <div>
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-[10.5px] md:text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: TEAL }}>Founder network</span>
-                  <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-full" style={{ background: '#F4FFCC', color: '#5B6B0F' }}>Coming soon</span>
-                </div>
-                <p className="text-[22px] md:text-[28px] leading-tight mb-1" style={{ fontFamily: SERIF, fontWeight: 300, color: INK }}>Packaging directory</p>
-                <p className="text-[13.5px] md:text-[15px] text-black/65">Vendors recommended by founders. No vendors are endorsed yet.</p>
-              </div>
-            </div>
-            <a href={VENDOR_FORM} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-[14px] font-semibold border bg-white hover:border-black/40 transition-colors shrink-0" style={{ borderColor: LINE, color: INK }}>
-              Recommend a vendor <Arrow />
-            </a>
+          <div className="flex flex-wrap items-center gap-2 mb-3 md:mb-4">
+            <span className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: TEAL }}>Founder network</span>
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full" style={{ background: '#F4FFCC', color: '#5B6B0F' }}>Coming soon</span>
           </div>
+          <Heading as="h1" className="md:!text-[52px] mb-3 md:mb-4">Vendors founders <span style={{ color: TEAL }}>actually recommend.</span></Heading>
+          <p className="text-[14px] md:text-[17px] leading-relaxed text-black/70 mb-5 md:mb-7 max-w-[480px]">
+            A directory built from founder recommendations, starting with packaging. No vendors are endorsed yet.
+          </p>
+          <PrimaryButton href={VENDOR_FORM}>Recommend a vendor</PrimaryButton>
         </Reveal>
+        <div className="flex flex-col gap-2.5 md:gap-3">
+          {CATEGORIES.map((c, i) => (
+            <Reveal key={c.k} delay={0.1 + i * 0.1}>
+              <motion.div
+                whileHover={c.live ? { x: 6 } : undefined}
+                className={`rounded-2xl px-5 md:px-6 py-4 md:py-5 flex items-center justify-between gap-4 ${c.live ? 'border bg-white shadow-[0_18px_50px_-30px_rgba(36,129,121,0.6)]' : 'border border-dashed'}`}
+                style={{ borderColor: c.live ? '#A8E4DF' : LINE }}
+              >
+                <span className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl grid place-items-center shrink-0" style={{ background: c.live ? MINT : '#F4F3F2', color: c.live ? TEAL : '#A7A5A5' }}><Icon d={ICONS.box} size={18} /></span>
+                  <span className="text-[15px] md:text-[16px] font-semibold" style={{ color: c.live ? INK : '#8E8B8B' }}>{c.k}</span>
+                </span>
+                <span className="text-[12px] md:text-[13px] px-2.5 py-1 rounded-full" style={c.live ? { background: MINT, color: TEAL_DARK } : { color: '#8E8B8B' }}>{c.note}</span>
+              </motion.div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -1019,12 +1037,11 @@ const FAQS = [
   { q: 'Is certification per brand or per product?', a: 'Per product, within the scope assessed.' },
   { q: 'We have a regulatory and quality team. What does this add?', a: 'An independent assessment against a published standard, and a public record shoppers can check.' },
   { q: 'Is our formulation made public?', a: 'No. The quantitative formulation stays off the public record.' },
-  { q: 'Is the community tied to certification?', a: 'No. Membership and certification are separate.' },
   { q: 'Is TCCS accredited?', a: `${ACCREDITATION_FULL} Certification does not replace regulatory approval or legal compliance obligations.` },
   { q: 'How is this different from a public analysis?', a: `${PUBLIC_REVIEW_DISCLOSURE} Certification, by contrast, assesses the confidential dossier under NDA and reaches an independent decision.` },
 ];
 
-function Faq() {
+export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <section style={{ background: CREAM }}>
@@ -1060,7 +1077,7 @@ function Faq() {
   );
 }
 
-function Disclaimer() {
+export function Disclaimer() {
   return (
     <section className="bg-white">
       <div className="max-w-[1160px] mx-auto px-5 md:px-6 py-6 md:py-8">
@@ -1074,7 +1091,7 @@ function Disclaimer() {
 
 /* ── scroll progress ─────────────────────────────────────────── */
 
-function ScrollProgress() {
+export function ScrollProgress() {
   const [p, setP] = useState(0);
   useEffect(() => {
     const on = () => { const h = document.documentElement; setP(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)); };
@@ -1085,21 +1102,74 @@ function ScrollProgress() {
   return <div aria-hidden className="fixed top-0 left-0 h-[3px] z-[60] origin-left" style={{ width: '100%', transform: `scaleX(${p})`, background: TEAL }} />;
 }
 
-export default function ForBrandsPage() {
+/* ── brand sub-nav (shared by /for-brands and its pages) ─────── */
+
+const SUBNAV = [
+  { l: 'TCCS Certification', href: '/for-brands/certification' },
+  { l: 'Founder Community', href: '/for-brands/community' },
+  { l: 'Founder Network', href: '/for-brands/network' },
+  { l: 'The Standard', href: '/standard' },
+];
+
+export function BrandSubNav() {
+  const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+  // On a phone the row scrolls: bring the current page's tab into view.
+  useEffect(() => {
+    const nav = navRef.current;
+    const on = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  }, [pathname]);
+  return (
+    <div className="border-b bg-white" style={{ borderColor: LINE }}>
+      <div className="max-w-[1160px] mx-auto px-5 md:px-6 flex items-center gap-4 md:gap-8">
+        <Link href="/for-brands" className="hidden md:block shrink-0 py-3 text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: pathname === '/for-brands' ? TEAL : INK }}>
+          For brands
+        </Link>
+        <nav ref={navRef} aria-label="For brands" className="relative -mx-5 px-5 md:mx-0 md:px-0 flex-1 flex gap-5 md:gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {SUBNAV.map((n) => {
+            const on = pathname === n.href;
+            return (
+              <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined} className="relative shrink-0 py-3 md:py-4 text-[13px] md:text-[14px] whitespace-nowrap transition-colors hover:text-[#248179]" style={{ color: on ? TEAL : '#4A4A4A', fontWeight: on ? 600 : 400 }}>
+                {n.l}
+                {on && <motion.span layoutId="brand-subnav" className="absolute left-0 right-0 bottom-[-1px] h-[2px]" style={{ background: TEAL }} />}
+              </Link>
+            );
+          })}
+        </nav>
+        <button type="button" onClick={openForm} className="hidden md:inline-flex shrink-0 items-center rounded-lg px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#1d6b64]" style={{ background: TEAL }}>
+          Join the founding pilot
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* Old one-page links (/for-brands#community and so on) land on the new pages. */
+const OLD_ANCHORS: Record<string, string> = {
+  '#certification': '/for-brands/certification',
+  '#pilot': '/for-brands/certification#pilot',
+  '#community': '/for-brands/community',
+  '#directory': '/for-brands/network',
+};
+
+export function LegacyAnchorRedirect() {
+  const router = useRouter();
+  useEffect(() => {
+    const go = () => { const to = OLD_ANCHORS[window.location.hash]; if (to) router.replace(to); };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, [router]);
+  return null;
+}
+
+export function BrandPage({ children }: { children: ReactNode }) {
   return (
     <div className="flex-1" style={{ fontFamily: 'var(--font-sans)' }}>
       <ScrollProgress />
-      <Hero />
-      <ThreeWays />
-      <Certification />
-      <Principles />
-      <Gates />
-      <Receive />
-      <HowItWorks />
-      <Pilot />
-      <Community />
-      <Directory />
-      <Faq />
+      <BrandSubNav />
+      {children}
       <Disclaimer />
     </div>
   );
