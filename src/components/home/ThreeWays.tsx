@@ -28,7 +28,7 @@ const WAYS = [
     short: "Myths, ingredients, cheat codes.",
     desc: "Myths busted, ingredients explained, and cheat codes you will actually remember at the shelf.",
     cta: "Start learning", href: "/education", external: false,
-    img: "/images/home/photos/flatlay-teal.webp", fit: "cover" as const,
+    img: "/images/home/photos/label-ingredients.webp", fit: "cover" as const, top: true,
   },
 ];
 
@@ -50,7 +50,7 @@ export default function ThreeWays() {
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 84px"
-                  className={w.fit === "contain" ? "object-contain" : "object-cover"}
+                  className={`${w.fit === "contain" ? "object-contain" : "object-cover"} ${"top" in w && w.top ? "object-top" : ""}`}
                 />
               </div>
               <div className="flex-1 min-w-0 flex flex-col gap-1 md:p-6 md:gap-2.5">
