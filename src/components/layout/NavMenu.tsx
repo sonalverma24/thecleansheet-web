@@ -2,6 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+
+/* A menu link to the page you are already on (no #part) goes back to its top:
+   Next.js does not scroll on a same-page link, so do it here. */
+export function scrollTopIfSamePage(href: string) {
+  if (!href.includes('#') && href === window.location.pathname) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 import { ChevronDown } from 'lucide-react';
 
 /* A collapsible header menu: click the label to open or close it. It closes on
@@ -54,7 +60,7 @@ export default function NavMenu({
         <ul className="absolute left-0 top-full mt-4 min-w-[210px] bg-white border border-[#e5dfd6] rounded-[14px] py-2 z-50 shadow-[0_2px_4px_rgba(40,40,40,0.08),0_18px_40px_rgba(40,40,40,0.10)]">
           {items.map((it) => (
             <li key={it.href}>
-              <Link href={it.href} onClick={onClose} className={itemClass}>
+              <Link href={it.href} onClick={() => { scrollTopIfSamePage(it.href); onClose(); }} className={itemClass}>
                 {it.label}
               </Link>
             </li>
