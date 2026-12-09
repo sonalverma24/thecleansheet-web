@@ -181,6 +181,9 @@ const FORM_OR_AUDIENCE = new Set([
   "cleanser", "scrub", "ampoule", "drop", "tint", "tinted", "kid", "kids", "baby", "babie", "pediatric", "paediatric", "children", "child", "junior", "men",
 ].map(stemWord));
 
+/** The forms and audiences a name gives, spelt one way ("creme" is "cream", "wash" is "cleanser"). */
+const formsOf = (text: string, brand: string): Set<string> => new Set([...nameTokens(text, brand)].map(stemWord).filter((w) => FORM_OR_AUDIENCE.has(w)).map((w) => (w === "creme" ? "cream" : w === "wash" ? "cleanser" : w)));
+
 /** The site a page is on, so several pages of one shop count once ("www.1mg.com" and "csc.1mg.com" are one shop). */
 function siteOf(url: string): string {
   try {
@@ -363,7 +366,7 @@ export function withKnownCandidates(deps: Dependencies, known: Iterable<string>)
   return { ...deps, search: async (q) => [...urls, ...(await deps.search(q).catch(() => [] as string[]))] };
 }
 
-interface Read { page: PageINCI; supplied: boolean }
+interface Read { page: PageINCI; supplied: boolean; /** The Decoder page the engine resolved by name: the product's name and picture come from it. */ anchor?: boolean }
 
 /** The longest each kind of read may take. A Nykaa page is rendered in a browser (15 to 40 s, and now and then more), so it is capped: a read that overruns counts as
     no list from that source, and the others' lists are used, instead of the whole lookup waiting on it. */
@@ -485,7 +488,8 @@ export async function findBrandInci(query: string, brand: string, suppliedUrl?: 
     return all.filter((r) => r.page.origin !== "retailer" && r.page.origin !== "database");
   };
 
-  const choose = (reads: Read[]): PageINCI | null => {
+  const choose = (all: Read[]): PageINCI | null => {
+    const reads = sameProduct(all);
     if (!reads.length) return null;
     // The brand's own page wins whenever one passes the checks (owner rule, 2026-11-03: "the brand's page must be the winner at all times"): the brand states what is in its
     // product now, while another source can be an older formula or another version (INKEE Decoder's list for Be Minimalist's SPF 50 has Retinol that the brand's page does not).
@@ -508,7 +512,22 @@ export async function findBrandInci(query: string, brand: string, suppliedUrl?: 
     return alternatives.length ? { ...best.page, alternatives } : best.page;
   };
 
-  const knownReads: Read[] = known.filter((k) => !!k.quote?.trim() && sanitizeInciList(k.ingredients).ok && listPlausibleFor(k.ingredients, query).ok).map((page) => ({ page, supplied: false }));
+  /* A page of another product of the brand is not "a different version of this formula". A search for "minimalist salicylic acid" resolved to Be Minimalist's
+     serum on INKEE Decoder ("Salicylic Acid"), and its Nykaa search found the brand's "Salicylic Acid + LHA 2% Cleanser", whose title passes the name rule
+     (both of the search's words are in it). The cleanser's list was longer, so it won: the page showed the serum's name and picture over the cleanser's list,
+     claims and price, and the serum's list was recorded as another version (2026-12-09). A page whose title names a form or an audience that neither the search
+     nor the anchor names ("Cleanser"), and whose list is a different formula from every page that does fit, is another product: it is left out, and is not
+     recorded as an alternative. When no page fits, nothing is left out. */
+  function sameProduct(reads: Read[]): Read[] {
+    const want = formsOf(query, brand);
+    for (const r of reads) if (r.anchor) for (const t of r.page.pageTitles ?? []) for (const f of formsOf(t, brand)) want.add(f);
+    const extra = (r: Read): boolean => !r.anchor && (r.page.pageTitles ?? []).some((t) => [...formsOf(t, brand)].some((f) => !want.has(f)));
+    const fitting = reads.filter((r) => !extra(r));
+    if (!fitting.length || fitting.length === reads.length) return reads;
+    return reads.filter((r) => !extra(r) || fitting.some((f) => inciSimilarity(components(r.page), components(f.page)) >= SAME_FORMULA));
+  }
+
+  const knownReads: Read[] = known.filter((k) => !!k.quote?.trim() && sanitizeInciList(k.ingredients).ok && listPlausibleFor(k.ingredients, query).ok).map((page) => ({ page, supplied: false, anchor: true }));
   for (const k of known) tried.add(k.source);
 
   let discovered: string[] = [];

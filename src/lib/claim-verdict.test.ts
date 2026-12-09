@@ -44,6 +44,12 @@ describe("a claim is publicly supported only with evidence (owner audit, 2026-12
     expect(verdictOf(withList([claim("Oxybenzone & Omc Free", { primaryType: "free-from" })]))).toBe("Not publicly supported");
   });
 
+  it("a claim that contains an ingredient and works 'without drying' is not a free-from claim (Be Minimalist's salicylic cleanser, 2026-12-09)", () => {
+    const text = "It contains Glycolic Acid in 2 forms, which provide deep cleaning, pore decongestion & sebum reduction without drying out the skin.";
+    const r = withList([claim(text, { evidenceLevel: 3, evidenceNote: "Ingredient-level science only." })]);
+    expect(claimVerdict(r.claimMap[0], r, LIST)).toMatchObject({ decision: "Needs proof", note: "Ingredient-level science only." });
+  });
+
   it("a free-from claim the verified list bears out is supported; a vague one is not", () => {
     expect(verdictOf(withList([claim("Paraben-free", { primaryType: "free-from" })]))).toBe("Publicly supported");
     expect(verdictOf(withList([claim("Free from harmful chemicals and parabens", { primaryType: "free-from" })]))).toBe("Needs proof");
