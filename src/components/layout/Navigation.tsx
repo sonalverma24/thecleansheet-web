@@ -17,6 +17,21 @@ import { GUIDES_OPEN_PARAM } from '@/lib/skin-guide-downloads';
    inside those write-ups. Reviews, Standard, Verify and About live in the footer,
    the mobile tab bar and the "More from The Clean Sheet" row on the home page. */
 
+/* One click to either side of the site: the consumer home or the brand page. */
+function AudienceSwitch({ brands }: { brands: boolean }) {
+  const pill = 'px-3 md:px-3.5 py-1 md:py-1.5 rounded-full text-[12px] md:text-[13px] whitespace-nowrap transition-colors';
+  return (
+    <nav aria-label="Choose your side" className="flex-none flex items-center gap-1 rounded-full bg-white/[0.08] p-[3px]">
+      <Link href="/" aria-current={!brands ? 'page' : undefined} className={`${pill} ${!brands ? 'bg-[#d2ff34] text-[#282828] font-bold' : 'text-[#c2c0c0] hover:text-white'}`}>
+        For consumers
+      </Link>
+      <Link href="/for-brands" aria-current={brands ? 'page' : undefined} className={`${pill} ${brands ? 'bg-[#d2ff34] text-[#282828] font-bold' : 'text-[#c2c0c0] hover:text-white'}`}>
+        For brands
+      </Link>
+    </nav>
+  );
+}
+
 export function Navigation() {
   const pathname = usePathname();
   const { user, loading, signOut, openLoginModal } = useAuth();
@@ -50,14 +65,22 @@ export function Navigation() {
 
   return (
     <>
-      {/* Banner · opens the skin-type guides popup (guides unlock after a Google sign-in) */}
-      <button
-        type="button"
-        onClick={() => setGuidesOpen(true)}
-        className="block w-full bg-[#282828] hover:bg-[#1f1f1f] transition-colors text-white text-center text-[11px] font-bold uppercase tracking-[0.18em] px-4 py-2.5 leading-relaxed"
-      >
-        Download our <span className="text-[#d2ff34] underline underline-offset-[3px]">free guide</span> for your skin type
-      </button>
+      {/* Top bar · the audience switch (one click to the consumer or the brand side)
+          and the free-guide link, which opens the skin-type guides popup. */}
+      <div className="bg-[#282828] text-white">
+        <div className="max-w-[1200px] mx-auto px-3 md:px-8 lg:px-12 h-11 md:h-10 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setGuidesOpen(true)}
+            className="min-w-0 truncate text-left text-[10px] md:text-[11px] font-bold uppercase tracking-[0.16em] md:tracking-[0.18em] hover:text-white/80 transition-colors"
+          >
+            <span className="hidden md:inline">Download our </span>
+            <span className="text-[#d2ff34] underline underline-offset-[3px]">Free guide</span>
+            <span className="hidden md:inline"> for your skin type</span>
+          </button>
+          <AudienceSwitch brands={isUnder(['/for-brands'])} />
+        </div>
+      </div>
       <SkinGuidesPopup open={guidesOpen} onClose={() => setGuidesOpen(false)} />
 
       {/* Desktop header */}

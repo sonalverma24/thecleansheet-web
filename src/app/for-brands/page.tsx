@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { BrandPage, Hero, LegacyAnchorRedirect, Pilot, ThreeWays } from "./brand-sections";
+import {
+  BrandPage, Certification, Community, Faq, Gates, Hero, HowItWorks,
+  LegacyAnchorRedirect, Network, Pilot, Principles, Receive, ThreeWays,
+} from "./brand-sections";
 
 export const metadata: Metadata = {
   title: "For Brands: Certification, Founder Community and Network",
@@ -14,7 +17,15 @@ export default function Page() {
       <LegacyAnchorRedirect />
       <Hero />
       <ThreeWays />
+      <Certification />
+      <Principles />
+      <Gates />
+      <Receive />
+      <HowItWorks />
       <Pilot />
+      <Community />
+      <Network />
+      <Faq />
     </BrandPage>
   );
 }

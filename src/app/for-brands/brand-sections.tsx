@@ -1,8 +1,8 @@
 'use client';
 
 /* ────────────────────────────────────────────────────────────────
-   FOR BRANDS · shared sections for /for-brands and its three pages
-   (/certification, /community, /network), plus the brand sub-nav.
+   FOR BRANDS · one page for brands: certification, the founder community and
+   the founder network, with a sticky bar that jumps between them.
    Certification is a voluntary private scheme that is not yet accredited: the
    wording comes from Disclosures.tsx and links from site-links.ts.
    Content from the "For Brands v2" canvas artboard; design, motion and
@@ -18,7 +18,6 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ACCREDITATION_FULL, FRAMEWORK_DISCLOSURE, PUBLIC_REVIEW_DISCLOSURE } from '@/components/standard/Disclosures';
 import { PACKAGING_VENDOR_FORM_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from '@/lib/site-links';
@@ -365,19 +364,19 @@ const WAYS = [
   {
     n: '01', k: 'TCCS Certification', t: 'Make your product evidence count.',
     d: 'Independent assessment of your formula, testing and claims, turned into a public record shoppers can read.',
-    link: { l: 'Explore certification', href: '/for-brands/certification' },
+    link: { l: 'Explore certification', href: '#certification' },
     img: { src: '/images/brands/certification-seal.webp', alt: 'The Clean Sheet certification seal (sample)', kind: 'seal' as const },
   },
   {
     n: '02', k: 'Founder Community', t: 'Build alongside people who get it.',
     d: 'A private circle of founders trading honest lessons on formulation, claims, testing and distribution.',
-    link: { l: 'See the community', href: '/for-brands/community' },
+    link: { l: 'See the community', href: '#community' },
     img: { src: '/images/brands/founders-blurred.webp', alt: 'Founders in the community, faces blurred', kind: 'founders' as const },
   },
   {
     n: '03', k: 'Founder Network', t: 'Good vendors shouldn’t be hard to find.',
     d: 'A founder-recommended directory of manufacturers, packaging and industry partners. Starting with packaging.',
-    link: { l: 'Explore the network', href: '/for-brands/network' },
+    link: { l: 'Explore the network', href: '#network' },
     img: { src: '/images/brands/manufacturing-line.webp', alt: 'Cosmetics manufacturing line', kind: 'photo' as const },
   },
 ];
@@ -411,9 +410,9 @@ function WayCard({ w, i }: { w: (typeof WAYS)[number]; i: number }) {
           <p className="text-[10.5px] md:text-[11px] font-bold tracking-[0.18em] uppercase mb-2 md:mb-3" style={{ color: TEAL }}>{w.n} · {w.k}</p>
           <h3 className="text-[21px] md:text-[26px] leading-[1.15] tracking-[-0.01em] mb-2 md:mb-3" style={{ fontFamily: SERIF, fontWeight: 300, color: INK }}>{w.t}</h3>
           <p className="text-[13.5px] md:text-[15px] leading-snug md:leading-relaxed text-black/65 mb-4 md:mb-6">{w.d}</p>
-          <Link href={w.link.href} className="mt-auto self-start inline-flex items-center gap-1.5 text-[14px] font-semibold underline underline-offset-[5px] decoration-1 hover:decoration-2 min-h-[36px] after:absolute after:inset-0 after:content-['']" style={{ color: INK }}>
+          <a href={w.link.href} className="mt-auto self-start inline-flex items-center gap-1.5 text-[14px] font-semibold underline underline-offset-[5px] decoration-1 hover:decoration-2 min-h-[36px] after:absolute after:inset-0 after:content-['']" style={{ color: INK }}>
             {w.link.l}
-          </Link>
+          </a>
         </div>
       </motion.article>
     </Reveal>
@@ -486,7 +485,7 @@ export function Certification() {
   return (
     <section
       id="certification"
-      className="relative overflow-hidden scroll-mt-20"
+      className="relative overflow-hidden scroll-mt-[118px] md:scroll-mt-[140px]"
       style={{ background: INK }}
       onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setPos({ x: e.clientX - r.left, y: e.clientY - r.top }); }}
       onMouseLeave={() => setPos({ x: -999, y: -999 })}
@@ -496,9 +495,9 @@ export function Certification() {
         <div className="grid md:grid-cols-[1.3fr_1fr] gap-4 md:gap-10 items-center mb-6 md:mb-10">
           <Reveal>
             <Eyebrow dark>TCCS Certification</Eyebrow>
-            <h1 className="text-[34px] md:text-[60px] leading-[1.05] text-white mb-3 md:mb-5" style={{ fontFamily: SERIF, fontWeight: 300 }}>
+            <h2 className="text-[32px] md:text-[56px] leading-[1.05] text-white mb-3 md:mb-5" style={{ fontFamily: SERIF, fontWeight: 300 }}>
               Proof that <Highlight>sets you apart.</Highlight>
-            </h1>
+            </h2>
             <p className="text-[15px] md:text-[18px] leading-relaxed text-white/75 max-w-[560px]">
               Your manufacturer makes the product. Your lab tests it. Your marketing team sells it. We check that it all adds up.
             </p>
@@ -865,7 +864,7 @@ export function HowItWorks() {
 
 export function Pilot() {
   return (
-    <section id="pilot" className="bg-white pb-10 md:pb-16 scroll-mt-20">
+    <section id="pilot" className="bg-white pb-10 md:pb-16 scroll-mt-[118px] md:scroll-mt-[140px]">
       <div className="max-w-[1160px] mx-auto px-4 md:px-6">
         <Reveal>
           <div className="relative overflow-hidden rounded-2xl md:rounded-3xl px-5 md:px-14 py-8 md:py-14" style={{ background: INK }}>
@@ -963,11 +962,11 @@ function FounderChat() {
 export function Community() {
   const topics = ['Packaging and MOQs', 'Testing budgets and claim wording', 'Distribution'];
   return (
-    <section className="bg-white">
-      <div className={`${SECTION} md:!py-24 grid md:grid-cols-2 gap-6 md:gap-14 items-center`}>
+    <section id="community" className="scroll-mt-[118px] md:scroll-mt-[140px]" style={{ background: CREAM }}>
+      <div className={`${SECTION} grid md:grid-cols-2 gap-6 md:gap-14 items-center`}>
         <Reveal>
           <Eyebrow>Founder community</Eyebrow>
-          <Heading as="h1" className="md:!text-[52px] mb-3 md:mb-4">Build alongside founders who have done it.</Heading>
+          <Heading className="mb-3 md:mb-4">Build alongside founders who have done it.</Heading>
           <p className="text-[14px] md:text-[16px] leading-relaxed text-black/70 mb-4 md:mb-5">An invite-only group for beauty and personal care founders. Membership is separate from certification.</p>
           <div className="flex flex-wrap gap-2 mb-5 md:mb-6">
             {topics.map((t, i) => (
@@ -994,14 +993,14 @@ const CATEGORIES = [
 
 export function Network() {
   return (
-    <section className="bg-white">
-      <div className={`${SECTION} md:!py-24 grid md:grid-cols-2 gap-8 md:gap-14 items-center`}>
+    <section id="network" className="bg-white scroll-mt-[118px] md:scroll-mt-[140px]">
+      <div className={`${SECTION} grid md:grid-cols-2 gap-8 md:gap-14 items-center`}>
         <Reveal>
           <div className="flex flex-wrap items-center gap-2 mb-3 md:mb-4">
             <span className="text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: TEAL }}>Founder network</span>
             <span className="text-[11px] font-medium px-2 py-0.5 rounded-full" style={{ background: '#F4FFCC', color: '#5B6B0F' }}>Coming soon</span>
           </div>
-          <Heading as="h1" className="md:!text-[52px] mb-3 md:mb-4">Vendors founders <span style={{ color: TEAL }}>actually recommend.</span></Heading>
+          <Heading className="mb-3 md:mb-4">Vendors founders <span style={{ color: TEAL }}>actually recommend.</span></Heading>
           <p className="text-[14px] md:text-[17px] leading-relaxed text-black/70 mb-5 md:mb-7 max-w-[480px]">
             A directory built from founder recommendations, starting with packaging. No vendors are endorsed yet.
           </p>
@@ -1037,6 +1036,7 @@ const FAQS = [
   { q: 'Is certification per brand or per product?', a: 'Per product, within the scope assessed.' },
   { q: 'We have a regulatory and quality team. What does this add?', a: 'An independent assessment against a published standard, and a public record shoppers can check.' },
   { q: 'Is our formulation made public?', a: 'No. The quantitative formulation stays off the public record.' },
+  { q: 'Is the community tied to certification?', a: 'No. Membership and certification are separate.' },
   { q: 'Is TCCS accredited?', a: `${ACCREDITATION_FULL} Certification does not replace regulatory approval or legal compliance obligations.` },
   { q: 'How is this different from a public analysis?', a: `${PUBLIC_REVIEW_DISCLOSURE} Certification, by contrast, assesses the confidential dossier under NDA and reaches an independent decision.` },
 ];
@@ -1102,40 +1102,57 @@ export function ScrollProgress() {
   return <div aria-hidden className="fixed top-0 left-0 h-[3px] z-[60] origin-left" style={{ width: '100%', transform: `scaleX(${p})`, background: TEAL }} />;
 }
 
-/* ── brand sub-nav (shared by /for-brands and its pages) ─────── */
+/* ── brand bar: sticky, jumps to each part of the page ────────── */
 
 const SUBNAV = [
-  { l: 'TCCS Certification', href: '/for-brands/certification' },
-  { l: 'Founder Community', href: '/for-brands/community' },
-  { l: 'Founder Network', href: '/for-brands/network' },
-  { l: 'The Standard', href: '/standard' },
+  { l: 'TCCS Certification', id: 'certification' },
+  { l: 'Founder Community', id: 'community' },
+  { l: 'Founder Network', id: 'network' },
 ];
 
 export function BrandSubNav() {
-  const pathname = usePathname();
+  const [active, setActive] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
-  // On a phone the row scrolls: bring the current page's tab into view.
+
+  // Scroll-spy: the part of the page under the bar is the one marked.
+  useEffect(() => {
+    const els = SUBNAV.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (seen.length) setActive(seen[0].target.id);
+        else if (window.scrollY < (els[0]?.offsetTop ?? 0) - 200) setActive(null);
+      },
+      { rootMargin: '-150px 0px -55% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  // On a phone the row scrolls: keep the marked item in view.
   useEffect(() => {
     const nav = navRef.current;
-    const on = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (nav && on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
-  }, [pathname]);
+    const on = nav?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (nav && on) nav.scrollTo({ left: on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+  }, [active]);
+
   return (
-    <div className="border-b bg-white" style={{ borderColor: LINE }}>
+    <div className="sticky top-16 md:top-[81px] z-40 border-b bg-white/95 backdrop-blur" style={{ borderColor: LINE }}>
       <div className="max-w-[1160px] mx-auto px-5 md:px-6 flex items-center gap-4 md:gap-8">
-        <Link href="/for-brands" className="hidden md:block shrink-0 py-3 text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: pathname === '/for-brands' ? TEAL : INK }}>
+        <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hidden md:block shrink-0 py-3 text-[11px] font-bold tracking-[0.18em] uppercase" style={{ color: active ? INK : TEAL }}>
           For brands
-        </Link>
-        <nav ref={navRef} aria-label="For brands" className="relative -mx-5 px-5 md:mx-0 md:px-0 flex-1 flex gap-5 md:gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        </a>
+        <nav ref={navRef} aria-label="On this page" className="relative -mx-5 px-5 md:mx-0 md:px-0 flex-1 flex gap-5 md:gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {SUBNAV.map((n) => {
-            const on = pathname === n.href;
+            const on = active === n.id;
             return (
-              <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined} className="relative shrink-0 py-3 md:py-4 text-[13px] md:text-[14px] whitespace-nowrap transition-colors hover:text-[#248179]" style={{ color: on ? TEAL : '#4A4A4A', fontWeight: on ? 600 : 400 }}>
+              <a key={n.id} href={`#${n.id}`} aria-current={on ? 'true' : undefined} className="relative shrink-0 py-3 md:py-4 text-[13px] md:text-[14px] whitespace-nowrap transition-colors hover:text-[#248179]" style={{ color: on ? TEAL : '#4A4A4A', fontWeight: on ? 600 : 400 }}>
                 {n.l}
                 {on && <motion.span layoutId="brand-subnav" className="absolute left-0 right-0 bottom-[-1px] h-[2px]" style={{ background: TEAL }} />}
-              </Link>
+              </a>
             );
           })}
+          <Link href="/standard" className="shrink-0 py-3 md:py-4 text-[13px] md:text-[14px] whitespace-nowrap text-[#4A4A4A] hover:text-[#248179] transition-colors">The Standard</Link>
         </nav>
         <button type="button" onClick={openForm} className="hidden md:inline-flex shrink-0 items-center rounded-lg px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#1d6b64]" style={{ background: TEAL }}>
           Join the founding pilot
@@ -1145,22 +1162,41 @@ export function BrandSubNav() {
   );
 }
 
-/* Old one-page links (/for-brands#community and so on) land on the new pages. */
-const OLD_ANCHORS: Record<string, string> = {
-  '#certification': '/for-brands/certification',
-  '#pilot': '/for-brands/certification#pilot',
-  '#community': '/for-brands/community',
-  '#directory': '/for-brands/network',
-};
-
+/* Opening /for-brands#community (or any part) from another page lands on that
+   part once the page is ready, and old #directory links land on #network. */
 export function LegacyAnchorRedirect() {
-  const router = useRouter();
   useEffect(() => {
-    const go = () => { const to = OLD_ANCHORS[window.location.hash]; if (to) router.replace(to); };
-    go();
-    window.addEventListener('hashchange', go);
-    return () => window.removeEventListener('hashchange', go);
-  }, [router]);
+    const go = (onLoad: boolean) => {
+      let id = window.location.hash.slice(1);
+      if (id === 'directory') { id = 'network'; window.history.replaceState(null, '', '#network'); }
+      else if (!onLoad) return;
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      if (!onLoad) { el.scrollIntoView({ behavior: 'smooth' }); return; }
+      // The page above is still settling on first load: aim again twice,
+      // unless the reader has started scrolling themselves.
+      const aim = () => { if (!touched) el.scrollIntoView({ behavior: 'auto' }); };
+      requestAnimationFrame(aim);
+      timers.push(setTimeout(aim, 400), setTimeout(aim, 1100));
+    };
+    let touched = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const stop = () => { touched = true; };
+    const opts = { passive: true, once: true } as const;
+    window.addEventListener('wheel', stop, opts);
+    window.addEventListener('touchstart', stop, opts);
+    window.addEventListener('keydown', stop, { once: true });
+    go(true);
+    const onHash = () => go(false);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchstart', stop);
+      window.removeEventListener('keydown', stop);
+    };
+  }, []);
   return null;
 }
 

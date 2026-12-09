@@ -39,7 +39,7 @@ export interface SitemapEntry {
 const PAGES = [
   "/", "/products", "/brands", "/ingredients", "/standard", "/standard/claims",
   "/standard/register", "/verify", "/education", "/learn", "/courses",
-  "/for-brands", "/for-brands/certification", "/for-brands/community", "/for-brands/network", "/spf", "/sunscreens", "/sunscreens/minimalist-multi-vitamin-spf-50",
+  "/for-brands", "/spf", "/sunscreens", "/sunscreens/minimalist-multi-vitamin-spf-50",
   "/blog", "/about", "/contact",
   "/disclaimer", "/privacy-policy", "/terms-of-use",
 ];
