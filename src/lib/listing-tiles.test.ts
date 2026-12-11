@@ -55,7 +55,8 @@ describe("the tiles of the stored reviews", () => {
 
   it("flag on: a review that cannot be turned into a pill still gets its tile, with the standing as before", async () => {
     vi.stubEnv(ANALYSER_FLAGS.pillsPage, "1");
-    const broken = { ...SAMPLE_MINIMALIST_B5, inciIngredients: null as unknown as string[] };
+    // Broken through its scores, not its ingredient list: a review with no list is not listed at all (isListableReview).
+    const broken = { ...SAMPLE_MINIMALIST_B5, scores: null as unknown as typeof SAMPLE_MINIMALIST_B5.scores };
     h.state.rows = [{ product_slug: "tile-broken", reviewed_at: "2026-10-20T00:00:00Z", result: { review: broken, verdict: deriveVerdict(SAMPLE_MINIMALIST_B5) } }];
     const [tile] = await listRepositoryCatalogueProducts(10);
     expect(tile).toBeDefined();

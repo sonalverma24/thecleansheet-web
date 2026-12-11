@@ -25,7 +25,7 @@ import { imageEvidenceBlock } from "@/lib/evidence-images";
 import { brandsOwnName, defaultBrandInciDeps, findBrandInci, recordCandidates, withKnownCandidates } from "@/lib/brand-inci";
 import { findOwnerSupplied } from "@/lib/owner-supplied-inci";
 import type { InciAlternative } from "@/lib/inci-from-page";
-import { reviewInciList } from "@/lib/review-inci";
+import { reviewInciList, isListableReview } from "@/lib/review-inci";
 import { upsertVerifiedProduct, slugify, canonicalizeBrand, brandNameVariants } from "@/lib/verified-store";
 import { isSameProduct, titleIdentifiesProduct, IDENTITY_PLACEHOLDER } from "@/lib/product-identity";
 import { looksLikeInciList } from "@/lib/inci-paste";
@@ -816,6 +816,42 @@ export async function getUnratedSlugs(): Promise<Map<string, UnratedKind>> {
   return kinds;
 }
 
+/* Slugs of stored reviews that may not be listed: no real brand ("Unbranded / Various…", "Unverified Brand") or no ingredient list of at
+   least 3 items (src/lib/review-inci.ts, isListableReview). Their review page still opens from a direct link, but they get no place in a
+   list, the sitemap, the stats or a suggestion. New analyses like this are no longer saved; this keeps the ones saved before out. Read and
+   cached like the unrated slugs; a database error leaves the last answer (or none), so a list shows everything rather than nothing. */
+let UNLISTABLE_SLUGS: { at: number; slugs: Set<string> } | null = null;
+export async function getUnlistableSlugs(): Promise<Set<string>> {
+  if (UNLISTABLE_SLUGS && Date.now() - UNLISTABLE_SLUGS.at < REVIEW_CACHE_TTL_MS) return UNLISTABLE_SLUGS.slugs;
+  const PAGE = 1000;
+  const slugs = new Set<string>();
+  try {
+    const db = createAdminClient();
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await db
+        .from("product_reviews")
+        .select("product_slug, brand, inci:result->review->inciIngredients, reads:result->review->ingredientReads")
+        .order("product_slug", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error || !data) throw error ?? new Error("no data");
+      for (const r of data) {
+        const listable = isListableReview({
+          brand: String(r.brand ?? ""),
+          inciIngredients: Array.isArray(r.inci) ? (r.inci as string[]) : [],
+          ingredientReads: Array.isArray(r.reads) ? (r.reads as unknown as ProductReview["ingredientReads"]) : [],
+        });
+        if (!listable) slugs.add(String(r.product_slug));
+      }
+      if (data.length < PAGE) break;
+    }
+  } catch (e) {
+    console.error("[unlistable] could not read the repository", e instanceof Error ? e.message : e);
+    return UNLISTABLE_SLUGS?.slugs ?? slugs;
+  }
+  UNLISTABLE_SLUGS = { at: Date.now(), slugs };
+  return slugs;
+}
+
 /** The search, when it is only `brand` (or `brand` and a kind of product). The "kind of product only" reading was decided before the model was asked and is not decided again here. */
 const brandOnlyQuery = (q: string, brand: string): NoSpecificProduct | null => {
   const names = queryNamesNoProduct(q, [brand]);
@@ -829,11 +865,12 @@ async function needsProductResult(no: NoSpecificProduct, q: string, catalogue?: 
   const held = catalogue ?? (await getBrandCatalogue());
   const brand = brandTyped(no, q);
   const unrated = brand ? await getUnratedSlugs() : null;
+  const unlistable = brand ? await getUnlistableSlugs() : null;
   return {
     type: "needs-product",
     query: q,
     brand,
-    suggestions: suggestionsFor(held, brand, (row) => isAcceptedRubricRev(row.rubricRev) && !RETRACTED_SLUGS.has(row.slug) && !unrated?.has(row.slug)),
+    suggestions: suggestionsFor(held, brand, (row) => isAcceptedRubricRev(row.rubricRev) && !RETRACTED_SLUGS.has(row.slug) && !unrated?.has(row.slug) && !unlistable?.has(row.slug)),
   };
 }
 
@@ -1012,7 +1049,8 @@ export async function listStoredReviews(limit = 60): Promise<StoredReviewSummary
       .order("reviewed_at", { ascending: false })
       .limit(limit);
     const unrated = await getUnratedSlugs();
-    return (data ?? []).filter((r) => !RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug))).map((r) => ({
+    const unlistable = await getUnlistableSlugs();
+    return (data ?? []).filter((r) => !RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug)) && !unlistable.has(String(r.product_slug))).map((r) => ({
       productSlug: String(r.product_slug),
       productName: String(r.product_name ?? ""),
       brand: String(r.brand ?? ""),
@@ -1041,6 +1079,7 @@ export async function listReviewIndex(): Promise<{ slug: string; productName: st
   try {
     const db = createAdminClient();
     const unrated = await getUnratedSlugs();
+    const unlistable = await getUnlistableSlugs();
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await db
         .from("product_reviews")
@@ -1051,7 +1090,7 @@ export async function listReviewIndex(): Promise<{ slug: string; productName: st
       if (error || !data) break;
       for (const r of data) {
         // Retracted reviews and nutraceuticals / prescription drugs are never listed; of the rest, a page we could not rate is listed but marked out of search.
-        if (!RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug))) {
+        if (!RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug)) && !unlistable.has(String(r.product_slug))) {
           let hidden = false;
           if (pillsFor && outOfSearch) {
             const stored = r.result as ProductReviewResult | null | undefined;
@@ -1087,7 +1126,8 @@ export async function getRepositoryStats(): Promise<{ productCount: number; bran
       .select("product_slug, brand")
       .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS]);
     const unrated = await getUnratedSlugs();
-    const rows = (data ?? []).filter((r) => !RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug)));
+    const unlistable = await getUnlistableSlugs();
+    const rows = (data ?? []).filter((r) => !RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug)) && !unlistable.has(String(r.product_slug)));
     const brandSlugs = new Set(rows.map((r) => slugify(String(r.brand ?? ""), "")));
     return { productCount: rows.length, brandSlugs: [...brandSlugs] };
   } catch {
@@ -1158,6 +1198,8 @@ export async function listRepositoryCatalogueProducts(limit = 60): Promise<impor
       if (!rv?.productName) return [];
       // Not a cosmetic (a nutraceutical, a prescription drug): no tile.
       if (unratedKindOf(unratedInputOf(rv))) return [];
+      // No real brand or no ingredient list of at least 3 items: no tile (saved before the listing gate).
+      if (!isListableReview(rv)) return [];
       // Re-derive the tier AND re-sum the score from current logic so scoring /
       // approval-rule changes apply to already-stored reviews without re-running
       // the batch (this read path bypasses withFreshVerdict).
@@ -1732,8 +1774,12 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   // by design: it falls through to be returned and cached in-process below, never saved.
   if (isURL(q) && !productIdentified) return { type: "unidentified" };
 
+  // A product we could not tie to a real brand and an ingredient list of at least 3 items is still saved (its page
+  // shows the gap), but it is kept out of every list (getUnlistableSlugs) and never joins the approved registry.
+  const listable = productIdentified && isListableReview(review);
+
   // Approved products join the registry (shown as tiles on /review and /brands).
-  if (save && verdict.status === "approved" && productIdentified) {
+  if (save && verdict.status === "approved" && listable) {
     await upsertVerifiedProduct({
       slug: slugify(review.productName, review.brand),
       productName: review.productName,
