@@ -31,7 +31,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildHomeFaqJsonLd(faqs)) }}
       />
-      <HomeHero popular={popularChecks(cards)} />
+      <HomeHero popular={popularChecks(cards)} stats={stats} />
       <ThreeWays />
       {/* Up to five products (the owner's picks, else the newest), so there are no type chips to filter them by. */}
       <Shelf cards={cards} categories={[]} />
