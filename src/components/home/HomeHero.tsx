@@ -27,7 +27,7 @@ export default function HomeHero({ popular, stats }: { popular: { label: string;
           </span>
           <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
             <span className="block animate-title-rise text-[#248179]" style={{ animationDelay: "0.22s" }}>
-              {/* The words fill with teal from left to right, then a light glint passes over them. */}
+              {/* Starts out of focus and sharpens, as if seen through the magnifying glass. */}
               <span className="hero-proof"><T k="home.hero.title2">see the proof.</T></span>
             </span>
           </span>

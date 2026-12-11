@@ -110,28 +110,33 @@ export function TiltCard({
   );
 }
 
-/** Cycles through example phrases, typing and erasing them, for a search placeholder. */
-export function useTypingPlaceholder(phrases: string[], fallback: string, active: boolean) {
+/** True when the media query matches; false on the server and first paint. */
+export function useMedia(query: string) {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia?.(query);
+      mq?.addEventListener("change", cb);
+      return () => mq?.removeEventListener("change", cb);
+    },
+    () => !!window.matchMedia?.(query).matches,
+    () => false,
+  );
+}
+
+/** Types a placeholder out once, letter by letter, then leaves it in place. */
+export function useTypingPlaceholder(phrase: string, active: boolean) {
   const motionOK = useMotionOK();
-  const [text, setText] = useState("");
-  const on = active && motionOK;
+  const [typed, setTyped] = useState<number | null>(null);
+  const on = active && motionOK && typed !== phrase.length;
   useEffect(() => {
     if (!on) return;
-    let cancelled = false;
     const timers: number[] = [];
-    const wait = (ms: number) => new Promise<void>((r) => timers.push(window.setTimeout(r, ms)));
-    (async () => {
-      await wait(1600);
-      for (let i = 0; !cancelled; i = (i + 1) % phrases.length) {
-        const p = phrases[i];
-        for (let k = 1; k <= p.length && !cancelled; k++) { setText(p.slice(0, k)); await wait(55); }
-        await wait(1500);
-        for (let k = p.length; k >= 0 && !cancelled; k--) { setText(p.slice(0, k)); await wait(22); }
-        await wait(300);
-      }
-    })();
-    return () => { cancelled = true; timers.forEach(clearTimeout); };
-  }, [on, phrases]);
-  // Before the first phrase starts typing (and whenever it is off) show the plain placeholder.
-  return on && text ? text : fallback;
+    for (let k = 1; k <= phrase.length; k++) {
+      timers.push(window.setTimeout(() => setTyped(k), 700 + k * 45));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [on, phrase]);
+  if (!motionOK) return phrase; // server render, first paint, reduced motion
+  if (typed === null) return on ? "" : phrase; // about to type: start from empty
+  return phrase.slice(0, typed);
 }

@@ -3,20 +3,20 @@
 import { useState } from "react";
 import ReviewRunStatus from "@/components/scorecards/ReviewRunStatus";
 import { useReviewRunner } from "@/components/scorecards/useReviewRunner";
-import { useTypingPlaceholder } from "./HomeMotion";
+import { useMedia, useTypingPlaceholder } from "./HomeMotion";
 
-const PLACEHOLDER = "Search a product or paste a product link";
-// Example searches the placeholder types out, so people see what they can ask.
-const EXAMPLES = ["Try: niacinamide serum", "Try: mineral sunscreen SPF 50", "Try: BHA liquid exfoliant", "Or paste a product link"];
-
-/* The hero search: runs the review right here and opens the product's review page,
-   with no page in between. On a phone it stacks (input, then a full-width button). */
+const PLACEHOLDER = "What do you plan to buy next? Type it here…";
+// Phones: the full line runs past the box, so the question alone.
+const PLACEHOLDER_SHORT = "What do you plan to buy next?";
 
 export default function HeroSearch({ stacked = false }: { /** Keep the phone layout (input, then a full-width button) at every width, for narrow cards. */ stacked?: boolean }) {
   const { state, run, reset, busy } = useReviewRunner();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
-  const placeholder = useTypingPlaceholder(EXAMPLES, PLACEHOLDER, !focused && !query && !busy);
+  const wide = useMedia("(min-width: 420px)");
+  const prompt = wide ? PLACEHOLDER : PLACEHOLDER_SHORT;
+  // Types the question out once on load, then it stays.
+  const placeholder = useTypingPlaceholder(prompt, !focused && !query && !busy);
 
   return (
     <div>
@@ -38,8 +38,8 @@ export default function HeroSearch({ stacked = false }: { /** Keep the phone lay
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             disabled={busy}
-            aria-label={PLACEHOLDER}
-            placeholder={focused ? PLACEHOLDER : placeholder}
+            aria-label="Search a product or paste a product link"
+            placeholder={focused ? prompt : placeholder}
             className="flex-1 min-w-0 border-0 outline-none text-[16px] md:text-[15px] text-[#282828] bg-transparent placeholder:text-[#b0a8a4] disabled:opacity-60"
           />
         </div>

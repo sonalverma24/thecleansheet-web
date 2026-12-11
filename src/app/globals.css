@@ -282,26 +282,16 @@ body {
 /* Masked line-by-line headline rise. CSS-driven (not JS) so above-the-fold
    headings are painted and animate even before / without hydration, and can
    never sit stranded translated out of their overflow-hidden mask. */
-/* Hero "see the proof.": the words fill with teal from the left, then a glint passes.
-   Ends on plain teal text; without background-clip support it is plain teal from the start. */
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .hero-proof {
-    background-image:
-      linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.75) 50%, transparent 58%),
-      linear-gradient(90deg, #248179 50%, #c9c1b8 50%);
-    background-size: 250% 100%, 200% 100%;
-    background-position: -60% 0, 0 0;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: proof-ink 2.2s var(--ease-smooth) 0.45s both;
-  }
+/* Hero "see the proof.": starts out of focus, as if seen through the glass, and sharpens.
+   Ends as plain teal text (and reduced motion lands on that at once). */
+.hero-proof {
+  display: inline-block;
+  animation: proof-focus 1.3s var(--ease-smooth) 0.55s both;
 }
-@keyframes proof-ink {
-  0%   { background-position: 160% 0, 100% 0; }
-  55%  { background-position: 160% 0, 0 0; }
-  100% { background-position: -60% 0, 0 0; }
+@keyframes proof-focus {
+  0%   { filter: blur(14px); opacity: 0.35; transform: scale(1.06); }
+  60%  { filter: blur(2px);  opacity: 0.9;  transform: scale(0.995); }
+  100% { filter: blur(0);    opacity: 1;    transform: scale(1); }
 }
 @keyframes stamp-in {
   0%   { opacity: 0; transform: scale(1.6) rotate(-8deg); }
