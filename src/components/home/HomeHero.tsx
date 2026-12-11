@@ -27,13 +27,8 @@ export default function HomeHero({ popular, stats }: { popular: { label: string;
           </span>
           <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
             <span className="block animate-title-rise text-[#248179]" style={{ animationDelay: "0.22s" }}>
-              <span className="relative inline-block">
-                <T k="home.hero.title2">see the proof.</T>
-                {/* a hand-drawn underline that draws itself in */}
-                <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute left-0 -bottom-[0.08em] w-full h-[0.16em] overflow-visible">
-                  <path d="M3 9 C 70 3, 150 2, 297 7" fill="none" stroke="#d2ff34" strokeWidth="5" strokeLinecap="round" pathLength={1} className="animate-draw-line" />
-                </svg>
-              </span>
+              {/* The words fill with teal from left to right, then a light glint passes over them. */}
+              <span className="hero-proof"><T k="home.hero.title2">see the proof.</T></span>
             </span>
           </span>
         </h1>
