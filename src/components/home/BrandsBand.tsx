@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import OpenFormButton from "@/components/OpenFormButton";
 import { Reveal } from "@/components/motion/Motion";
+import { TiltCard } from "./HomeMotion";
 import { WHATSAPP_FOUNDER_COMMUNITY_URL } from "@/lib/site-links";
 
 /* For brands. Three offers, shown as three cards from tablet up and, as in the mobile
@@ -47,8 +48,9 @@ const OFFERS: Offer[] = [
 
 export default function BrandsBand() {
   return (
-    <section id="brands" className="scroll-mt-24 bg-[#248179] text-white">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-28 flex flex-col gap-5 md:gap-10">
+    <section id="brands" className="scroll-mt-24 relative overflow-hidden bg-[#248179] text-white">
+      <div aria-hidden className="pointer-events-none absolute -top-1/3 -right-1/4 w-[70%] aspect-square rounded-full bg-[radial-gradient(circle,rgba(210,255,52,0.16),transparent_60%)] animate-glow-drift" />
+      <div className="relative max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-28 flex flex-col gap-5 md:gap-10">
         <div className="flex flex-wrap items-end justify-between gap-5 md:gap-8">
           <div className="flex flex-col gap-3 md:gap-4">
             <span className="text-[10px] md:text-[12px] font-bold tracking-[0.18em] text-white">FOR BRANDS</span>
@@ -92,13 +94,18 @@ export default function BrandsBand() {
         <div className="hidden md:grid grid-cols-2 gap-5 lg:grid-cols-3">
           {OFFERS.map((o, i) => (
             <Reveal key={o.n} delay={i * 0.08}>
-              <article className="h-full bg-white text-[#282828] rounded-[14px] p-7 flex flex-col gap-3.5">
-                <span className="text-[11px] font-bold tracking-[0.18em] text-[#248179]">{o.n} · {o.eyebrow}</span>
-                <span className="font-display font-light text-[28px] leading-[1.1] tracking-[-0.01em]">{o.title}</span>
-                <span className="text-[14px] leading-[1.6] text-[#4a4a4a]">{o.desc}</span>
-                <Points items={o.points} />
-                {o.cta("")}
-              </article>
+              <TiltCard className="rounded-[14px]" max={4}>
+                <article className="h-full bg-white text-[#282828] rounded-[14px] p-7 flex flex-col gap-3.5 transition-shadow duration-300 hover:shadow-[0_24px_50px_rgba(0,0,0,0.22)]">
+                  <span className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold tracking-[0.18em] text-[#248179]">{o.n} · {o.eyebrow}</span>
+                    <span aria-hidden className="font-display font-light text-[44px] leading-none text-[#e3f1ef]">{o.n}</span>
+                  </span>
+                  <span className="font-display font-light text-[28px] leading-[1.1] tracking-[-0.01em]">{o.title}</span>
+                  <span className="text-[14px] leading-[1.6] text-[#4a4a4a]">{o.desc}</span>
+                  <Points items={o.points} />
+                  {o.cta("")}
+                </article>
+              </TiltCard>
             </Reveal>
           ))}
         </div>

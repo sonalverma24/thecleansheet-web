@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/motion/Motion";
+import { TiltCard } from "./HomeMotion";
 import { WHATSAPP_COMMUNITY_URL } from "@/lib/site-links";
 import { T } from "@/components/site-copy/SiteCopy";
 
@@ -50,7 +51,7 @@ export default function ThreeWays() {
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 84px"
-                  className={`${w.fit === "contain" ? "object-contain" : "object-cover"} ${"top" in w && w.top ? "object-top" : ""}`}
+                  className={`${w.fit === "contain" ? "object-contain" : "object-cover"} ${"top" in w && w.top ? "object-top" : ""} transition-transform duration-700 ease-out md:group-hover:scale-[1.06]`}
                 />
               </div>
               <div className="flex-1 min-w-0 flex flex-col gap-1 md:p-6 md:gap-2.5">
@@ -60,7 +61,7 @@ export default function ThreeWays() {
                 <span className="hidden md:block text-[14px] leading-[1.6] text-[#4a4a4a] flex-1"><T k={`home.ways.${w.n}.desc`}>{w.desc}</T></span>
                 <span className="hidden md:flex justify-between pt-3.5 border-t border-[#e5dfd6] text-[13px] font-bold text-[#248179]">
                   <span><T k={`home.ways.${w.n}.cta`}>{w.cta}</T></span>
-                  <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+                  <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
                 </span>
               </div>
               <span aria-hidden className="md:hidden flex-none text-[16px] text-[#248179]">→</span>
@@ -68,11 +69,13 @@ export default function ThreeWays() {
           );
           return (
             <Reveal key={w.n} delay={i * 0.08}>
-              {w.external ? (
-                <a href={w.href} target="_blank" rel="noopener noreferrer" className={CARD}>{body}</a>
-              ) : (
-                <Link href={w.href} className={CARD}>{body}</Link>
-              )}
+              <TiltCard className="rounded-[14px]">
+                {w.external ? (
+                  <a href={w.href} target="_blank" rel="noopener noreferrer" className={CARD}>{body}</a>
+                ) : (
+                  <Link href={w.href} className={CARD}>{body}</Link>
+                )}
+              </TiltCard>
             </Reveal>
           );
         })}

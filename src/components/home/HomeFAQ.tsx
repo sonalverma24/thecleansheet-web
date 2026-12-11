@@ -10,12 +10,12 @@ export default function HomeFAQ({ faqs }: { faqs: { q: string; a: string }[] }) 
         </h2>
         <div className="divide-y divide-[#e5dfd6] border border-[#e5dfd6] rounded-[14px] overflow-hidden bg-white">
           {faqs.map(({ q, a }) => (
-            <details key={q} className="group">
+            <details key={q} className="group faq-smooth">
               <summary className="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer list-none hover:bg-[#e3f1ef]/50 transition-colors">
                 <span className="font-bold text-[15px] sm:text-[16px] text-[#282828]">{q}</span>
                 <ChevronRight size={16} className="text-[#248179] flex-shrink-0 group-open:rotate-90 transition-transform" />
               </summary>
-              <div className="px-6 pb-5 text-[#4a4a4a] leading-relaxed text-[14px] sm:text-[15px]">{a}</div>
+              <div className="px-6 pb-5 text-[#4a4a4a] group-open:animate-fade-in leading-relaxed text-[14px] sm:text-[15px]">{a}</div>
             </details>
           ))}
         </div>

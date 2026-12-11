@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { ShelfCard } from "@/lib/home-shelf";
 import { isTileRoute, tileImage } from "@/lib/tile-image";
 import { GlanceRow } from "@/components/registry/MarketCard";
+import { Reveal } from "@/components/motion/Motion";
 
 /* The product shelf. Cards are real stored reviews with their real standing; the
    category chips are the only client-side state. On a phone the chips and the cards
@@ -60,11 +61,11 @@ export default function Shelf({ cards, categories }: { cards: ShelfCard[]; categ
 
       {shown.length > 0 && (
         <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 no-scrollbar -mx-5 px-5 pb-1 md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-          {shown.map((p) => (
+          {shown.map((p, i) => (
+            <Reveal key={p.slug} delay={i * 0.07} className="flex flex-none w-[236px] snap-start md:w-auto">
             <Link
-              key={p.slug}
               href={p.href}
-              className="group flex flex-col flex-none w-[236px] snap-start md:w-auto bg-white border border-[#e5dfd6] rounded-[14px] overflow-hidden transition-[box-shadow,transform] duration-[240ms] md:hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(40,40,40,0.08),0_18px_40px_rgba(40,40,40,0.10)]"
+              className="group flex flex-col w-full bg-white border border-[#e5dfd6] rounded-[14px] overflow-hidden transition-[box-shadow,transform] duration-[240ms] md:hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(40,40,40,0.08),0_18px_40px_rgba(40,40,40,0.10)]"
             >
               <div className="relative aspect-square border-b border-[#e5dfd6] bg-white">
                 {p.image && (
@@ -74,7 +75,7 @@ export default function Shelf({ cards, categories }: { cards: ShelfCard[]; categ
                     fill
                     sizes="(min-width: 1024px) 280px, (min-width: 768px) 30vw, 236px"
                     unoptimized={isTileRoute(tileImage(p.slug, p.image))}
-                    className="object-contain p-3"
+                    className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.07] group-hover:-rotate-1"
                   />
                 )}
                 {p.category && (
@@ -93,11 +94,12 @@ export default function Shelf({ cards, categories }: { cards: ShelfCard[]; categ
                 <span className="mt-auto flex items-center justify-between gap-2 pt-2.5 border-t border-[#e5dfd6]">
                   <span title={p.price ?? undefined} className={`min-w-0 truncate text-[13px] tabular-nums ${p.price ? "font-bold text-[#282828]" : "text-[#b0a8a4]"}`}>{p.price ?? "Price n/a"}</span>
                   <span className="flex-none inline-flex items-center gap-1 h-8 text-[13px] font-bold text-[#248179]">
-                    View details <span aria-hidden>→</span>
+                    View details <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </span>
                 </span>
               </div>
             </Link>
+            </Reveal>
           ))}
         </div>
       )}

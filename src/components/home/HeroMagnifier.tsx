@@ -10,6 +10,9 @@ import { T } from "@/components/site-copy/SiteCopy";
    photo ticks the matching check and shows its detail. After the pass the glass
    rests with every item ticked, then the checklist clears and it runs again.
 
+   On a desktop the glass follows the pointer while it is over the photo (the
+   sweep carries on underneath and takes over again when the pointer leaves).
+
    Server render and reduced motion show the finished state: lens at rest and
    every item ticked, so nothing depends on the animation running. */
 
@@ -45,6 +48,18 @@ export default function HeroMagnifier() {
   // true once the lens has arrived and settled at the current stop
   const [settled, setSettled] = useState(false);
   const [done, setDone] = useState<boolean[]>([true, true, true]);
+  // where the pointer holds the glass, as shares of the photo; null when the sweep drives it
+  const [hold, setHold] = useState<{ x: number; y: number } | null>(null);
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+    setHold({
+      x: clamp((e.clientX - r.left) / r.width, LENS / 2, 1 - LENS / 2),
+      y: clamp((e.clientY - r.top) / r.height, LENS / RATIO / 2, 1 - LENS / RATIO / 2),
+    });
+  };
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -80,7 +95,7 @@ export default function HeroMagnifier() {
     };
   }, []);
 
-  const at = step < 0 ? REST : STOPS[step];
+  const at = hold ?? (step < 0 ? REST : STOPS[step]);
   const lensStyle = {
     width: `${LENS * 100}%`,
     left: `${(at.x - LENS / 2) * 100}%`,
@@ -95,11 +110,15 @@ export default function HeroMagnifier() {
     top: `${(0.5 - at.y * k * RATIO) * 100}%`,
   };
   const ease = `cubic-bezier(0.65, 0, 0.35, 1)`;
-  const move = `left ${MOVE_MS}ms ${ease}, top ${MOVE_MS}ms ${ease}`;
+  const move = hold ? "left 90ms linear, top 90ms linear" : `left ${MOVE_MS}ms ${ease}, top ${MOVE_MS}ms ${ease}`;
 
   return (
     <>
-      <div className="relative rounded-[22px] overflow-hidden aspect-[1402/1122] bg-[#f3dcc4]">
+      <div
+        className="group/photo relative rounded-[22px] overflow-hidden aspect-[1402/1122] bg-[#f3dcc4] md:cursor-none"
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => setHold(null)}
+      >
         <Image
           src={SRC}
           alt="Skincare bottles, tubes and jars on a sunlit shelf"
@@ -120,7 +139,13 @@ export default function HeroMagnifier() {
               <Image src={SRC} alt="" fill sizes="(min-width: 1024px) 1200px, 100vw" className="object-cover" />
             </div>
             {/* the layer that develops at each stop */}
-            {settled && step >= 0 && (
+            {hold && (
+              <div className="absolute inset-0 animate-lens-develop">
+                <div className="absolute inset-0 bg-[#248179]/10" />
+                <div className="absolute inset-[14%] rounded-full border border-dashed border-white/80" />
+              </div>
+            )}
+            {!hold && settled && step >= 0 && (
               <div key={step} className="absolute inset-0 animate-lens-develop">
                 <div className="absolute inset-0 bg-[#248179]/15" />
                 <div className="absolute inset-x-0 h-[30%] bg-gradient-to-b from-transparent via-white/45 to-transparent animate-lens-scan" />
@@ -131,6 +156,12 @@ export default function HeroMagnifier() {
             <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.45),transparent_45%)]" />
           </div>
         </div>
+
+        {/* Desktop hint: the glass can be moved */}
+        <span aria-hidden className="hidden md:inline-flex absolute bottom-[4%] right-[3%] items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-sm px-3 py-1.5 text-[11px] font-bold text-[#1d6a63] shadow-sm transition-opacity duration-300 group-hover/photo:opacity-0">
+          <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-[#248179] animate-ping opacity-60" /><span className="relative w-2 h-2 rounded-full bg-[#248179]" /></span>
+          Move the glass to inspect
+        </span>
 
         {/* The checklist laid over the right of the photo */}
         <div className="absolute top-[4%] right-[3%] w-[44%] lg:w-[40%] overflow-hidden rounded-[10px] border border-white/70 bg-white/25 backdrop-blur-[2px] [text-shadow:0_0_6px_rgba(255,255,255,0.9)] px-2.5 py-2 lg:px-3.5 lg:py-3">
