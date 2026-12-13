@@ -7,6 +7,8 @@
 ──────────────────────────────────────────────────────────────── */
 
 import { createHash } from "node:crypto";
+import { unstable_cache } from "next/cache";
+import { PRODUCT_REVIEWS_TAG, CATALOGUE_TTL_S, bustCatalogueCache } from "@/lib/data-cache";
 import { stripCiteTags } from "@/lib/strip-cite-tags";
 import { reconcileMissingIngredients } from "@/lib/review-ingredient-state";
 import { unwrapAdRedirect } from "@/lib/retailer-pages";
@@ -918,6 +920,7 @@ async function store(slug: string, raw: ProductReviewResult): Promise<void> {
       },
       { onConflict: "product_slug" },
     );
+    bustCatalogueCache(PRODUCT_REVIEWS_TAG);
   } catch { /* repository unavailable */ }
 }
 
@@ -1128,14 +1131,36 @@ function taxonomyLabelsForFamily(raw: string[], family: "suitability" | "caution
 /** Repository products mapped into the static-catalogue tile format, so live
     reviews sit in the /brands grid exactly like curated products. Tiles link
     to the stored review (there is no static detail page for them). */
-export async function listRepositoryCatalogueProducts(limit = 60): Promise<import("@/data/brands/types").ProductScorecard[]> {
+type CatalogueTile = import("@/data/brands/types").ProductScorecard;
+
+/* Cached across every page and serverless instance (see data-cache.ts). A failed
+   read throws inside the cache so it is never stored; the wrapper turns it into []. */
+let repoCatalogueCache: ((limit: number) => Promise<CatalogueTile[]>) | null = null;
+const cachedRepositoryCatalogue = (limit: number) =>
+  (repoCatalogueCache ??= unstable_cache(
+    (n: number) => buildRepositoryCatalogueProducts(n),
+    ["repo-catalogue-v1"],
+    { tags: [PRODUCT_REVIEWS_TAG], revalidate: CATALOGUE_TTL_S },
+  ))(limit);
+
+export async function listRepositoryCatalogueProducts(limit = 60): Promise<CatalogueTile[]> {
   try {
-    const { data } = await createAdminClient()
+    return await cachedRepositoryCatalogue(limit);
+  } catch {
+    // No Next data cache here (tests, scripts) or the read failed: read directly once.
+    try { return await buildRepositoryCatalogueProducts(limit); } catch { return []; }
+  }
+}
+
+async function buildRepositoryCatalogueProducts(limit: number): Promise<CatalogueTile[]> {
+  {
+    const { data, error } = await createAdminClient()
       .from("product_reviews")
       .select("product_slug, result, reviewed_at")
       .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS])
       .order("reviewed_at", { ascending: false })
       .limit(limit);
+    if (error) throw error;
 
     const tierToLegacy: Record<string, "Excellent" | "Good" | "Fair" | "Concern"> =
       { "approved": "Excellent", "mostly-clean": "Good", "can-do-better": "Fair", "not-recommended": "Concern" };
@@ -1205,8 +1230,6 @@ export async function listRepositoryCatalogueProducts(limit = 60): Promise<impor
         newArrival,
       }];
     });
-  } catch {
-    return [];
   }
 }
 

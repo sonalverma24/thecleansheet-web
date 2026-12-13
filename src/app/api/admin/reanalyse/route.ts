@@ -3,6 +3,7 @@
    The analysis runs fresh (the stored one is ignored) and nothing is saved by the engine. The result is checked the same way the batch re-run checks a
    replacement (scripts/approved-rerun-policy.ts); when it passes, or the admin chose to publish anyway, it replaces the product's own row, so the page
    keeps its address. The typed list is used only when no primary source (Decoder, the brand's page, Nykaa) gives one, and the page says it was owner-supplied. */
+import { bustCatalogueCache } from "@/lib/data-cache";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -110,5 +111,6 @@ export async function POST(req: NextRequest) {
 
   invalidateReviewCache(slug);
   revalidatePath("/", "layout");
+    bustCatalogueCache();
   return NextResponse.json({ published: true, problems: problemText, preview });
 }
