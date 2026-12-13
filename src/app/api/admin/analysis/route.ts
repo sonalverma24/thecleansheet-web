@@ -3,6 +3,7 @@
      POST { slug, colour?, text? }         → save edits (a line equal to the machine's wording is not stored)
      POST { slug, clear: true }            → remove every edit, so the rules' colour and machine wording show again
    Edits live in product_reviews.result.review.adminEdits; a re-run of the analysis replaces them. */
+import { bustCatalogueCache } from "@/lib/data-cache";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -90,5 +91,6 @@ export async function POST(req: NextRequest) {
 
   invalidateReviewCache(slug);
   revalidatePath("/", "layout");
+    bustCatalogueCache();
   return NextResponse.json({ ok: true, slug, edits: adminEdits ?? null });
 }

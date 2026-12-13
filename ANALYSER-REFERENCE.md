@@ -1536,7 +1536,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-concerns.ts` | `90e9d1ba0a11ca7f45d323da56d013aae0f5051bf2a0c7aecacc20c9c8eb8986` |
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
 | `src/lib/ingredient-directory-rows.ts` | `4e1ec28b4104dd883d2a26791ae12f8dca483e457cdbb41f99509f1d46002744` |
-| `src/lib/ingredient-directory.ts` | `d76478c79b60a3fc41c975639df2fc7a40098e8e3d9d78ba79b5d2b425094804` |
+| `src/lib/ingredient-directory.ts` | `29af7b43341bb93ea6ce083b7c8a9b226f297e46d28bbd548b1e60ca7e39a172` |
 | `src/lib/ingredient-intel.ts` | `717a65b33f012c7360c537b035050c1afc51d1a904b966426f4104b837cff78f` |
 | `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
 | `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |
@@ -1554,7 +1554,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `3d2415a072ba44cf3417f1bb4713a1a61d729dba61150837056bb7bedcd93ae1` |
-| `src/lib/product-review-engine.ts` | `40245bac6ee670bc465166b8917087a5cf9e319c7c1f78ecc496fbfdca62e729` |
+| `src/lib/product-review-engine.ts` | `d70742bb522a1dafd25f96ce4da249d2f04ce7913caae949f9a92e8cd44e86f7` |
 | `src/lib/product-review-types.ts` | `88d8b169a2df78a970f2b8dd272573f921d80a0c3e29a25cc8d1c65c8838630f` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |

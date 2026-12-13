@@ -7,6 +7,7 @@
      - POST delete        → remove a review row entirely
    The write happens on the server under the service-role client; the admin only
    supplies the slug + URL from the browser. */
+import { bustCatalogueCache } from "@/lib/data-cache";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -172,6 +173,7 @@ export async function POST(req: NextRequest) {
     invalidateReviewCache(slug);
     // Take it off every page now (product page, listings, home shelf), not at the next redeploy.
     revalidatePath("/", "layout");
+    bustCatalogueCache();
     return NextResponse.json({ ok: true, action, slug });
   }
 

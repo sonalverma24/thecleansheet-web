@@ -9,6 +9,8 @@
    directory, and any new one is added automatically on the next review.
 ──────────────────────────────────────────────────────────────── */
 
+import { unstable_cache } from "next/cache";
+import { INGREDIENTS_TAG, CATALOGUE_TTL_S, bustCatalogueCache } from "@/lib/data-cache";
 import { ALL_INGREDIENTS, toSlug, type Ingredient } from "@/lib/ingredient-utils";
 import { lookupIngredient, normIngredient } from "@/lib/ingredient-db";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -81,22 +83,40 @@ export function discoveredToIngredient(r: DiscoveredRow): Ingredient {
 
 /** Read every discovered ingredient from the table. Pages through it: PostgREST
     silently caps one response at 1,000 rows, and the table is already near that. */
-export async function getDiscoveredIngredients(): Promise<Ingredient[]> {
+async function readDiscoveredRows(): Promise<DiscoveredRow[]> {
   const PAGE = 1000;
   const rows: DiscoveredRow[] = [];
+  const db = createAdminClient();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db
+      .from("ingredients")
+      .select("inci_name, slug, common_names, function, description, concern_level, why_used, why_matters, regulatory_note")
+      .order("inci_name", { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) throw error; // never cache a failed read
+    if (!data) break;
+    rows.push(...(data as DiscoveredRow[]));
+    if (data.length < PAGE) break;
+  }
+  return rows;
+}
+
+/* Cached across every page and serverless instance (see data-cache.ts). */
+let discoveredCache: (() => Promise<DiscoveredRow[]>) | null = null;
+const cachedDiscoveredRows = () =>
+  (discoveredCache ??= unstable_cache(readDiscoveredRows, ["discovered-ingredients-v1"], {
+    tags: [INGREDIENTS_TAG],
+    revalidate: CATALOGUE_TTL_S,
+  }))();
+
+export async function getDiscoveredIngredients(): Promise<Ingredient[]> {
+  let rows: DiscoveredRow[] = [];
   try {
-    const db = createAdminClient();
-    for (let from = 0; ; from += PAGE) {
-      const { data, error } = await db
-        .from("ingredients")
-        .select("inci_name, slug, common_names, function, description, concern_level, why_used, why_matters, regulatory_note")
-        .order("inci_name", { ascending: true })
-        .range(from, from + PAGE - 1);
-      if (error || !data) break;
-      rows.push(...(data as DiscoveredRow[]));
-      if (data.length < PAGE) break;
-    }
-  } catch { /* table unavailable: return what we have */ }
+    rows = await cachedDiscoveredRows();
+  } catch {
+    // No Next data cache here (tests, scripts) or the read failed: read directly once.
+    try { rows = await readDiscoveredRows(); } catch { /* table unavailable */ }
+  }
   return rows.map(discoveredToIngredient);
 }
 
@@ -183,6 +203,7 @@ export async function addDiscoveredNames(names: string[]): Promise<number> {
       if (!e) inserted++;
     }
   }
+  if (inserted) bustCatalogueCache(INGREDIENTS_TAG);
   return inserted;
 }
 
@@ -217,6 +238,7 @@ export async function enrichDiscoveredIngredient(name: string): Promise<boolean>
     const fields = parseEnrich(await generateResilient(ENRICH_PROMPT, `Ingredient (INCI name): ${name}`));
     if (!fields?.function) return false;
     const { error } = await createAdminClient().from("ingredients").update(fields).eq("inci_name", name);
+    if (!error) bustCatalogueCache(INGREDIENTS_TAG);
     return !error;
   } catch {
     return false;
