@@ -1,13 +1,13 @@
 /* The sign-in gate on the product list (/brands).
 
-   Looking at the list is open to everyone. Doing anything with it (opening a product, adding it
-   to a comparison, searching, sorting or narrowing the list) needs a signed-in visitor. This file
+   Looking at the list, searching, sorting, filtering and comparing are open to everyone. Only
+   opening a product needs a signed-in visitor. This file
    holds the two plain facts the gate needs, so they can be tested without a browser: what to do
    with a click, given what is known about the visitor, and the words the sign-in popup uses for
    each thing they tried. The hook that applies them is `useSignInGate`. */
 
 /** What the visitor was trying to do when the popup came up. */
-export type GateReason = "open-product" | "compare" | "filter" | "search" | "sort";
+export type GateReason = "open-product";
 
 /**
  * `allow`: signed in, carry on. `prompt`: not signed in, show the popup.
@@ -26,21 +26,5 @@ export const GATE_COPY: Record<GateReason, { title: string; subtitle: string }> 
   "open-product": {
     title: "Sign in to open this analysis",
     subtitle: "Browsing the list is open to everyone. Sign in to read a product's full analysis.",
-  },
-  compare: {
-    title: "Sign in to compare products",
-    subtitle: "Browsing the list is open to everyone. Sign in to put products side by side.",
-  },
-  filter: {
-    title: "Sign in to filter products",
-    subtitle: "Browsing the list is open to everyone. Sign in to narrow it by rating, type, brand and price.",
-  },
-  search: {
-    title: "Sign in to search",
-    subtitle: "Browsing the list is open to everyone. Sign in to search the analyses by name, brand or ingredient.",
-  },
-  sort: {
-    title: "Sign in to sort products",
-    subtitle: "Browsing the list is open to everyone. Sign in to change the order of the list.",
   },
 };
