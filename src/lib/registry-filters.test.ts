@@ -93,6 +93,12 @@ describe("facets", () => {
 });
 
 describe("search and sort", () => {
+  it("survives a stored product with missing fields, and still finds it by name", () => {
+    const gap = product({ brand: "Gap", productName: "Sun Gel", keyActives: [{ name: "Zinc Oxide" }, {}] as ProductScorecard["keyActives"] });
+    expect(names(filterAndSort([gap, A], { filters: EMPTY_FILTERS, query: "sun gel", sort: "best_match" }))).toEqual(["Sun Gel"]);
+    expect(names(filterAndSort([gap], { filters: EMPTY_FILTERS, query: "zinc", sort: "best_match" }))).toEqual(["Sun Gel"]);
+  });
+
   it("finds by product name and brand, best match first", () => {
     const out = filterAndSort(ALL, { filters: EMPTY_FILTERS, query: "anua heartleaf", sort: "best_match" });
     expect(names(out).slice(0, 2).sort()).toEqual(["Heartleaf Cleansing Oil", "Heartleaf Foam"]);

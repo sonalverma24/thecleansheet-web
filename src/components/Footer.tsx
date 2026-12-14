@@ -29,6 +29,8 @@ const LINKS = {
     { href: "/contact",        label: "Contact"        },
     { href: "/privacy-policy", label: "Privacy Policy" },
     { href: "/terms-of-use",   label: "Terms of Use"   },
+    { href: "/refund-policy",  label: "Refunds and Cancellation" },
+    { href: "/delivery-policy", label: "Shipping and Delivery" },
     { href: "/disclaimer",     label: "Disclaimer"     },
   ],
 };

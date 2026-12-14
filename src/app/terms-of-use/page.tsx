@@ -18,7 +18,7 @@ export default function TermsOfUsePage() {
         <div className="mb-12">
           <p className="text-teal-600 text-xs font-normal uppercase tracking-widest mb-3">Legal</p>
           <h1 className="text-4xl font-medium text-ink-950 tracking-tight mb-4">Terms of Use</h1>
-          <p className="text-ink-400 text-sm">Last updated: April 2026 &nbsp;·&nbsp; Effective: April 2026</p>
+          <p className="text-ink-400 text-sm">Last updated: December 2026 &nbsp;·&nbsp; Effective: December 2026</p>
         </div>
 
         <div className="prose prose-sm max-w-none text-ink-700 leading-relaxed space-y-8">
@@ -71,7 +71,22 @@ export default function TermsOfUsePage() {
             </p>
           </Section>
 
-          <Section title="4. Intellectual Property">
+          <Section title="4. Paid Products and Services">
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>We sell digital products, live sessions and courses, and certification and other services for brands. Prices are in Indian rupees. They vary by product and are shown, or quoted to you in writing, before you pay.</li>
+              <li>You do not need an account to buy from us. Please give a correct email address, because we use it for your receipt and delivery.</li>
+              <li>Payments are handled by a third-party payment provider such as Razorpay, under its own terms. We do not receive or store your full card details.</li>
+              <li>Digital products are for your own use. You may not resell or share them without our written permission.</li>
+            </ul>
+            <p className="mt-3">
+              Refunds are covered by our{" "}
+              <Link href="/refund-policy" className="text-teal-600 hover:underline">Refund and Cancellation Policy</Link>, and
+              delivery by our <Link href="/delivery-policy" className="text-teal-600 hover:underline">Shipping and Delivery Policy</Link>.
+              Both are part of these Terms.
+            </p>
+          </Section>
+
+          <Section title="5. Intellectual Property">
             <p>
               All content on the Platform, including but not limited to the scoring methodology, badge designs,
               the Clean Sheet™ name and logo, written content, and AI outputs, is the intellectual property of
@@ -83,7 +98,7 @@ export default function TermsOfUsePage() {
             </p>
           </Section>
 
-          <Section title="5. Third-Party Content and Links">
+          <Section title="6. Third-Party Content and Links">
             <p>
               The Platform may reference, link to, or display information from third-party sources (brands,
               retailers, databases). We do not endorse or take responsibility for third-party content. Product
@@ -91,19 +106,19 @@ export default function TermsOfUsePage() {
             </p>
           </Section>
 
-          <Section title="6. Limitation of Liability">
+          <Section title="7. Limitation of Liability">
             <p>
               To the fullest extent permitted by law, The Clean Sheet™ shall not be liable for any indirect,
               incidental, consequential, or punitive damages arising from your use of the Platform, including
               reliance on any analysis, score, or certification decision.
             </p>
             <p className="mt-3">
-              Our total liability for any claim arising out of these Terms shall not exceed INR 1,000 (one
-              thousand rupees) or the amount paid by you for the relevant service, whichever is lower.
+              Our total liability for any claim arising out of these Terms shall not exceed the amount you paid
+              us for the relevant product or service or, if you paid nothing, INR 1,000 (one thousand rupees).
             </p>
           </Section>
 
-          <Section title="7. Disclaimer of Warranties">
+          <Section title="8. Disclaimer of Warranties">
             <p>
               The Platform is provided &quot;as is&quot; and &quot;as available&quot; without any warranties, express or implied,
               including warranties of merchantability, fitness for a particular purpose, or non-infringement.
@@ -111,7 +126,7 @@ export default function TermsOfUsePage() {
             </p>
           </Section>
 
-          <Section title="8. User-Generated Content">
+          <Section title="9. User-Generated Content">
             <p>
               If you submit queries, feedback, or other content to the Platform, you grant The Clean Sheet™ a
               non-exclusive, royalty-free licence to use such content to improve our services. You represent
@@ -119,7 +134,7 @@ export default function TermsOfUsePage() {
             </p>
           </Section>
 
-          <Section title="9. Termination">
+          <Section title="10. Termination">
             <p>
               We reserve the right to suspend or terminate your access to the Platform at any time, without
               notice, for conduct that we believe violates these Terms or is harmful to other users, us, or
@@ -127,7 +142,7 @@ export default function TermsOfUsePage() {
             </p>
           </Section>
 
-          <Section title="10. Governing Law and Dispute Resolution">
+          <Section title="11. Governing Law and Dispute Resolution">
             <p>
               These Terms are governed by the laws of India. Any disputes arising out of or in connection with
               these Terms shall be subject to the exclusive jurisdiction of the courts in Hyderabad, Telangana,
@@ -135,14 +150,14 @@ export default function TermsOfUsePage() {
             </p>
           </Section>
 
-          <Section title="11. Changes to Terms">
+          <Section title="12. Changes to Terms">
             <p>
               We may modify these Terms at any time. Continued use of the Platform after changes constitutes
               acceptance of the revised Terms. We recommend checking this page periodically.
             </p>
           </Section>
 
-          <Section title="12. Contact">
+          <Section title="13. Contact">
             <div className="bg-teal-50 border border-teal-100 rounded-2xl p-5 text-sm space-y-1">
               <p className="font-normal text-ink-950">The Clean Sheet™</p>
               <p>Email: <a href="mailto:hello@thecleansheet.in" className="text-teal-600 hover:underline">hello@thecleansheet.in</a></p>
@@ -154,6 +169,8 @@ export default function TermsOfUsePage() {
 
         <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row gap-4 text-sm text-ink-400">
           <Link href="/privacy-policy" className="hover:text-teal-600 transition-colors">Privacy Policy</Link>
+          <Link href="/refund-policy" className="hover:text-teal-600 transition-colors">Refunds and Cancellation</Link>
+          <Link href="/delivery-policy" className="hover:text-teal-600 transition-colors">Shipping and Delivery</Link>
           <Link href="/disclaimer" className="hover:text-teal-600 transition-colors">Disclaimer</Link>
           <Link href="/contact" className="hover:text-teal-600 transition-colors">Contact</Link>
         </div>
