@@ -175,6 +175,7 @@ export default function ContactPage() {
         <div className="bg-ink-50 border border-ink-100 rounded-3xl p-6 text-xs text-ink-400 leading-relaxed">
           <p className="font-normal text-ink-600 mb-1">The Clean Sheet™</p>
           <p>Est. 2025 · India&apos;s first independent beauty and personal care certification body.</p>
+          <p>Address: Gurugram, India</p>
           <p className="mt-2">
             For legal notices, please write to{" "}
             <a href="mailto:hello@thecleansheet.in" className="text-teal-600 hover:underline">hello@thecleansheet.in</a>{" "}
@@ -185,6 +186,8 @@ export default function ContactPage() {
         <div className="mt-12 pt-8 border-t border-ink-100 flex flex-wrap gap-4 text-sm text-ink-400">
           <Link href="/privacy-policy" className="hover:text-teal-600 transition-colors">Privacy Policy</Link>
           <Link href="/terms-of-use" className="hover:text-teal-600 transition-colors">Terms of Use</Link>
+          <Link href="/refund-policy" className="hover:text-teal-600 transition-colors">Refunds and Cancellation</Link>
+          <Link href="/delivery-policy" className="hover:text-teal-600 transition-colors">Shipping and Delivery</Link>
           <Link href="/disclaimer" className="hover:text-teal-600 transition-colors">Disclaimer</Link>
         </div>
 

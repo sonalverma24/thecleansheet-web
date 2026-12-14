@@ -5,6 +5,7 @@ import BackButton from "@/components/BackButton";
 
 export const POLICY_EMAIL = "hello@thecleansheet.in";
 export const POLICY_PHONE = "+91-9704443566";
+export const POLICY_ADDRESS = "Gurugram, India";
 
 const POLICIES = [
   { href: "/terms-of-use", label: "Terms of Use" },
@@ -33,6 +34,7 @@ export default function PolicyPage({ title, updated, current, children }: { titl
           <PolicySection title="Contact">
             <div className="bg-teal-50 border border-teal-100 rounded-2xl p-5 text-sm space-y-1">
               <p className="font-normal text-ink-950">The Clean Sheet™</p>
+              <p>Address: {POLICY_ADDRESS}</p>
               <p>Email: <a href={`mailto:${POLICY_EMAIL}`} className="text-teal-600 hover:underline">{POLICY_EMAIL}</a></p>
               <p>Phone: <a href={`tel:${POLICY_PHONE.replace(/-/g, "")}`} className="text-teal-600 hover:underline">{POLICY_PHONE}</a></p>
             </div>

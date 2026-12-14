@@ -862,6 +862,12 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-14: The business address, Gurugram, India, is shown on the site
+- **Decided by:** the owner, 2026-12-14, in chat: "Name - The Clean Sheet", "Address - Gurugram, India".
+- **Reason:** Razorpay may want the business name and address on the website.
+- **What it touched:** the footer, the contact page, and the contact box of the terms, privacy, refund, delivery and disclaimer pages; the organisation details search engines read (`src/app/layout.tsx`). The contact page also links the refund and delivery policies. The courts named in the terms (Hyderabad) were not changed.
+- **Undo:** revert the pull request.
+
 ### 2026-12-14: A sign-in is asked for in three places only: running an analysis, opening a product from the product list, and downloading a free guide. Refund and delivery policies added
 - **Decided by:** the owner, 2026-12-14, in chat: "Login requirement to be added only if someone is searching a product in analyser tool, or opening a product from the product page.. scrolling should not let them ask for login.. or for free downloads also, let them give login"; on buying, "remove requirement of anyone to login before paying"; on the policies, "Draft all of it and push it live".
 - **Reason:** Razorpay is being added and will test the website as a buyer would.
