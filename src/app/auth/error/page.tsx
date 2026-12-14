@@ -9,14 +9,14 @@ export default function AuthErrorPage() {
           Sign in failed
         </h1>
         <p className="text-[#b0a8a4] mb-6" style={{ fontFamily: "Helvetica, Arial, sans-serif" }}>
-          Something went wrong during sign in. Please try again.
+          Your sign-in link may have expired or already been used. Please try signing in again.
         </p>
         <a
-          href="/"
+          href="/account"
           className="text-[#248179] underline"
           style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
         >
-          Back to home
+          Back to sign in
         </a>
       </div>
     </div>
