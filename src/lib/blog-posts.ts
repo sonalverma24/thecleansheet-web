@@ -59,7 +59,7 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "A new regulatory milestone for cosmetic safety, ingredient transparency and manufacturer accountability.",
     metaDescription: "Learn which cosmetic ingredients Oregon will prohibit from January 2027, the new chemical disclosure requirements and what they mean for Indian beauty brands and consumers.",
     excerpt: "From 1 January 2027, Oregon will prohibit eight chemical groups in cosmetics, limit lead and require online notices for other chemicals of concern. What the law covers, which label names to recognise, and what it means for Indian brands and shoppers.",
-    author: "The Clean Sheet Research Desk",
+    author: "Sonal Verma",
     image: "/images/blog/oregon-toxic-free-cosmetics-act/hero.webp",
     content: [
       { type: "paragraph", text: "From 1 January 2027, the US state of Oregon will implement significant restrictions on chemicals used in cosmetics and personal care products under its Toxic-Free Cosmetics Act (Senate Bill 546)." },
@@ -1386,7 +1386,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Can You Say “Dermatologically Tested” or “Clinically Proven” on an Indian Cosmetic Label?",
     subtitle: "A dermatologist’s signature, a clinical study and a manufacturing licence answer different questions. Here is how to match your label claim to the evidence.",
     excerpt: "“Dermatologically tested” looks reassuring. “Clinically proven” sounds stronger. Both can be used on an Indian cosmetic label, but only when the report supports the exact wording. Here is what the evidence must establish, what the customer will understand, and how to write a claim that fits.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=1600&q=80",
     content: [
       { type: "paragraph", text: "The formula is ready. The packaging is nearly approved. There is space beneath the product name for one more line." },
@@ -1549,7 +1549,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Cosmetic Manufacturing Licence in India: Form 31, COS-5 and the Process Explained",
     subtitle: "Form 31, COS-5, COS-8. The paperwork behind a cosmetic manufacturing licence in India, what each document actually proves, and what a brand should check before trusting it.",
     excerpt: "A manufacturer sends you a licence. It looks reassuring, until someone mentions Form 31, COS-5 and COS-8. Here is what each document does, who issues it, and what a brand should check before accepting the paperwork.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1600&q=80",
     content: [
       { type: "paragraph", text: "You ask a manufacturer for their paperwork. A licence arrives. There is a company name, an address, a government seal and several numbers. It looks reassuring. Then someone mentions Form 31. Someone else asks for COS-5. Your consultant says COS-8." },
@@ -1769,7 +1769,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Why Has My Skin Suddenly Become So Sensitive?",
     subtitle: "Sensitive skin describes how your skin responds, not why. Before you buy another calming serum, it is worth asking what actually changed.",
     excerpt: "You changed your face wash and your cheeks sting. You moved cities and your skin started behaving differently. \"Sensitive skin\" is a real pattern, but it does not tell you the cause. Often the more useful question is: what changed before my skin started reacting?",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=1600&q=80",
     content: [
       { type: "paragraph", text: "You changed your face wash and suddenly your cheeks sting. You added a retinoid and your moisturiser, which never bothered you before, now burns. You spend ten hours a day in air conditioning and your oily skin somehow feels tight. You move cities and your skin starts behaving differently." },
@@ -1917,7 +1917,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Beauty Got Bigger Last Week. Did It Get Better?",
     subtitle: "The Clean Sheet weekly briefing. 12 to 17 July 2026. More shelves, more screens, more investment portfolios, and a widening gap between choice and proof.",
     excerpt: "Luxury fragrance moved deeper into Indian ecommerce. AI entered the beauty mirror. Costco became a serious beauty destination. Investors prepared to bet on K beauty. Every expansion created a matching proof gap.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Sephora_Store_at_Toronto_Eaton_Centre.jpg/1280px-Sephora_Store_at_Toronto_Eaton_Centre.jpg",
     content: [
       {
@@ -2249,7 +2249,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "The Beauty Boom Is Cooling. India Is Where It Gets Interesting.",
     subtitle: "What McKinsey's State of Beauty 2025 report means for a market that's about to become the industry's main character — and why \"does it actually work\" is the only question left that matters.",
     excerpt: "The global beauty industry's golden era is slowing to a crawl. McKinsey projects growth dropping from 7% to 5% annually through 2030. Two shifts explain why India is the exception — and why both point in exactly the direction we've argued for all along.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/skincare-haul-india.jpg",
     content: [
       {
@@ -2380,7 +2380,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Last Week in Beauty",
     subtitle: "May 30 to June 5, 2026. The global signals that matter for India.",
     excerpt: "Beauty news often looks global on the surface. But if you read the signals closely, most of these stories matter for India too. Here is what mattered this week.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/skincare-haul-nykaa.jpg",
     content: [
       {
@@ -2652,7 +2652,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "The Concentration Illusion",
     subtitle: "Why the percentage on your skincare label may not mean what you think it means.",
     excerpt: "A beauty label can make a product feel scientific before you understand a single ingredient. But in skincare, a percentage is not automatically proof. It is only the beginning of a much longer question.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "https://images.unsplash.com/photo-1620916297397-a4a5402a3c6c?auto=format&fit=crop&w=1200&q=80",
     content: [
       {
@@ -2956,7 +2956,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Your 9-Step Routine Is Not a Personality Trait",
     subtitle: "TikTok turned skincare into performance art. Your skin didn't ask for a 9-act production. Here's what the science actually says.",
     excerpt: "Somewhere between 2020 and now, skincare stopped being about skin. It became content. It became identity. Let's have an honest conversation about what's actually happening to your face.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/9-step-routine.png",
     content: [
       {
@@ -3094,7 +3094,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Your Favourite Skincare Brand Is Lying to You (And the Law Just Noticed)",
     subtitle: "How to spot BS claims on Instagram, decode your INCI list, and stop falling for marketing that has literally zero science behind it.",
     excerpt: "\"Chemical-free\" is not a thing. Water is a chemical. You are chemicals. And yet brands keep slapping it on labels because it works. Regulators in India, the EU, and the US are finally done watching from the sidelines.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/favourite-skincare-brand.png",
     imageEffect: "blur-caution",
     content: [
@@ -3218,7 +3218,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "When Regulators Start Editing Your Marketing",
     subtitle: "In 2026, regulators are no longer just approving products, they are editing narratives. A new power shift in beauty no one is talking about.",
     excerpt: "In 2026, regulators are no longer just approving products, they are editing narratives. A new power shift in beauty no one is talking about.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/regulators-marketing.png",
     content: [
       {
@@ -3290,7 +3290,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Cosmetic Regulations: India, EU, US, Practical 2025 Guide",
     subtitle: "A comprehensive guide addressing CDSCO rules, EU Regulation 1223/2009, and US MoCRA requirements across three major markets.",
     excerpt: "A comprehensive guide addressing CDSCO rules, EU Regulation 1223/2009, and US MoCRA requirements across three major markets.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/cosmetic-regulations-world.jpg",
     content: [
       {
@@ -3379,7 +3379,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Baby Skincare Products to Comparative Safety & Effectiveness Report",
     subtitle: "Evaluation analyzing safety, effectiveness, transparency, and regulatory compliance across 50+ baby skincare products sold in India.",
     excerpt: "Evaluation analyzing safety, effectiveness, transparency, and regulatory compliance across 50+ baby skincare products sold in India.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/baby-skincare.jpg",
     content: [
       {
@@ -3458,7 +3458,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "How to Check If Your Skincare Product Is Safe in India",
     subtitle: "Most Indians have no idea what's inside their moisturiser. Here's a step-by-step guide to checking ingredients, reading labels, and using free tools to protect yourself.",
     excerpt: "India has over 100,000 cosmetic products on the market and almost no easy way for consumers to verify what's actually in them. Here's how to change that.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/ingredient-transparency.jpg",
     content: [
       {
@@ -3548,7 +3548,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Parabens in Indian Skincare: The Science, The Fear, and What Actually Matters",
     subtitle: "They're in almost every moisturiser you've ever used. The internet says they cause cancer. The science says something more complicated. Here's what you need to know.",
     excerpt: "Parabens are the most tested preservatives in cosmetic history. They're also one of the most misunderstood. Let's sort out the signal from the noise.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/evidence-over-marketing.jpg",
     content: [
       {
@@ -3628,7 +3628,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "The Best (and Worst) Sunscreen Ingredients in India in 2026",
     subtitle: "Indian summers are brutal. Most sunscreens sold here use filter combinations that the EU banned years ago. Here's what to look for and what to avoid.",
     excerpt: "SPF 50 doesn't tell you anything about which UV filters are actually in your sunscreen. The filter choice matters more than the number on the bottle.",
-    author: "The Clean Sheet Team",
+    author: "Sonal Verma",
     image: "/images/cosmetic-regulations-world.jpg",
     content: [
       {
