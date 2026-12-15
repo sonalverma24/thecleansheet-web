@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-15: Little Labels can be bought without an account; it opens for whoever signs in with the checkout email
+- **Decided by:** the owner, 2026-12-15, in chat: "Pay first, then sign in to view the guide with same email."
+- **Reason:** it matches the decision of 2026-12-14 not to ask for a sign-in before paying, and the Terms ("You do not need an account to buy from us").
+- **What it touched:** the Buy button no longer asks for a sign-in. A paid order opens the guide for the account that was signed in when it was made, if any, and for an account whose confirmed email is the buyer's email; the order then stays with that account. A buyer who is not signed in types that email on our page before checkout opens, because Razorpay checkout asks only for a phone number; it is filled in and locked in checkout. (Typing someone else's email only gives that person the guide the buyer paid for.) If no email was given, the one Razorpay recorded is used. A browser that paid without signing in remembers its order in a cookie, and the guide page says "Payment received" and which email to sign in with, partly hidden (as•••@example.com). `src/lib/guide-purchases.ts`, the order and confirm routes, `BuyGuideButton.tsx`, the guide page, new `GuideSignIn.tsx`. No database change.
+- **Known limit:** a buyer who mistypes their email needs help from us to get access (find the order in Razorpay and set its email in `guide_purchases`).
+- **Undo:** revert the pull request.
+
 ### 2026-12-14: A paid guide, "Little Labels. How conscious parents buy baby care.", is sold on the site and opens only for the account that paid
 - **Decided by:** the owner, 2026-12-14, in chat: "Under learn and downloadable guides. I need to add a paid guide and add this payment button there"; then, with the PDF: "i need someone signed in to be able to read and download this after the payment is done. Any other account should not be able to get this".
 - **Reason:** none was given beyond the words above.
