@@ -37,7 +37,7 @@ export default function HomeHero({ popular, stats }: { popular: { label: string;
             <T k="home.hero.lead">Find out what a skincare product claims, what the evidence actually supports, and whether it meets an independent standard. Less guesswork. Better buying decisions.</T>
           </p>
         </HeroReveal>
-        <HeroReveal delay={0.15}>
+        <HeroReveal delay={0.15} className="relative z-20">
           <HeroSearch />
           {popular.length > 0 && (
             <div className="mt-3 md:mt-4 flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap md:items-center md:gap-x-4 md:gap-y-1 text-[13px] text-[#4a4a4a]">
