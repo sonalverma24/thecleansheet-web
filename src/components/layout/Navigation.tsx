@@ -2,13 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useAuth } from '@/components/auth/AuthProvider';
-import SkinGuidesPopup from '@/components/guides/SkinGuidesPopup';
 import MobileHeader from '@/components/layout/MobileHeader';
 import NavMenu from '@/components/layout/NavMenu';
 import { BRAND_MENU, CONSUMER_MENU } from '@/components/layout/nav-menus';
-import { GUIDES_OPEN_PARAM } from '@/lib/skin-guide-downloads';
 
 /* Site header: a dark guide banner, then a white sticky bar with two collapsible
    menus (For consumers, For brands) and one green Log in button; on a phone, a
@@ -20,21 +18,8 @@ import { GUIDES_OPEN_PARAM } from '@/lib/skin-guide-downloads';
 export function Navigation() {
   const pathname = usePathname();
   const { user, loading, signOut, openLoginModal } = useAuth();
-  const [guidesOpen, setGuidesOpen] = useState(false);
   const [menu, setMenu] = useState<'consumers' | 'brands' | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
-
-  // Coming back from the Google sign-in: reopen the guides popup, then tidy the URL.
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get(GUIDES_OPEN_PARAM) !== 'open') return;
-    const id = window.setTimeout(() => {
-      setGuidesOpen(true);
-      url.searchParams.delete(GUIDES_OPEN_PARAM);
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, []);
 
   if (pathname?.startsWith('/app')) {
     return null;
@@ -50,15 +35,13 @@ export function Navigation() {
 
   return (
     <>
-      {/* Banner · opens the skin-type guides popup (guides unlock after a Google sign-in) */}
-      <button
-        type="button"
-        onClick={() => setGuidesOpen(true)}
+      {/* Banner · links to the downloadable guides section of /education */}
+      <Link
+        href="/education#guides"
         className="block w-full bg-[#282828] hover:bg-[#1f1f1f] transition-colors text-white text-center text-[11px] font-bold uppercase tracking-[0.18em] px-4 py-2.5 leading-relaxed"
       >
         Download our <span className="text-[#d2ff34] underline underline-offset-[3px]">free guide</span> for your skin type
-      </button>
-      <SkinGuidesPopup open={guidesOpen} onClose={() => setGuidesOpen(false)} />
+      </Link>
 
       {/* Desktop header */}
       <header className="hidden md:block sticky top-0 z-50 bg-white border-b border-[#e5dfd6]">
