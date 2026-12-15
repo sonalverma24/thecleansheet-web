@@ -879,7 +879,7 @@ export const BLOG_POSTS: BlogPost[] = [
     metaDescription: "What epidermal growth factors (EGFs) do for skin, how they compare with retinoids and peptides, what the evidence says, and when the price tag is worth it.",
     excerpt: "EGFs, or epidermal growth factors, are the premium-priced protein in a growing number of anti-ageing serums. Here is what they do in skin, how they compare with retinoids and peptides, where the evidence is strongest (recovery after procedures) and where it is thin (intact skin), and when the price tag makes sense.",
     author: "Rhea Sugwekar",
-    authorRole: "Cosmetic Regulatory Research Specialist",
+    authorRole: "Cosmetic Regulatory & Research Specialist",
     image: "/images/blog/egf-skincare-worth-the-investment/hero.webp",
     content: [
       { type: "paragraph", text: "Ah, ageing, that all-too-universal process that brings wisdom…and wrinkles. While the former may be a culmination of one’s individual life experiences, the latter is as certain as the sun rising in the east." },

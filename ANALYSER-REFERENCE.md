@@ -862,6 +862,12 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-15: Every blog article shows its author with a small photo and why they can be trusted
+- **Decided by:** the owner, 2026-12-15, in chat: "we have to ensure, all articles written on the blog have a author and their credibility there witih a v small photo". For Sonal: "Building trust infrastructure to decode marketing claims @ The Clean Sheet". For Rhea: "Cosmetic Regulatory & Research Specialist", with her photo.
+- **Reason:** in the owner's words above; no further reason was given.
+- **What it touched:** new author list `src/lib/blog-authors.ts` (name, tag, credential line, photo, LinkedIn) and `src/components/blog/AuthorByline.tsx`. Each article shows a 32px photo and tag under the subtitle and a short "About the author" note at the end; search engines now get a named person (title, photo, LinkedIn) instead of an organisation for Sonal and Rhea. Rhea's photo is `public/images/authors/rhea-sugwekar.jpg`. Articles bylined "The Clean Sheet Team" or "The Clean Sheet Research Desk" show the logo and a note that the team checked them against the named sources. `src/lib/blog-authors.test.ts` fails if an article's author is not in the list.
+- **Undo:** revert the pull request.
+
 ### 2026-12-15: Little Labels can be bought without an account; it opens for whoever signs in with the checkout email
 - **Decided by:** the owner, 2026-12-15, in chat: "Pay first, then sign in to view the guide with same email."
 - **Reason:** it matches the decision of 2026-12-14 not to ask for a sign-in before paying, and the Terms ("You do not need an account to buy from us").
