@@ -153,6 +153,11 @@ export default async function RootLayout({
                     contactType: "customer support",
                     availableLanguage: ["English", "Hindi"],
                   },
+                  address: {
+                    "@type": "PostalAddress",
+                    addressLocality: "Gurugram",
+                    addressCountry: "IN",
+                  },
                   areaServed: "IN",
                   knowsAbout: [
                     "Clean Beauty",

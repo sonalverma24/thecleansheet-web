@@ -118,7 +118,7 @@ export default function AccountPage() {
     setEmailError(null);
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Faccount` },
     });
     if (error) setEmailError(error.message);
     else setEmailSent(true);

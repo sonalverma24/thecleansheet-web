@@ -140,27 +140,30 @@ function valuesFor(p: ProductScorecard, key: FilterKey): string[] {
 
 // ── Text search ───────────────────────────────────────────────────────────────
 
+/** Stored analyses can lack a field the type promises (an active with no function), and one such product must not break everyone's search. */
+const has = (text: string | null | undefined, term: string) => (text ?? "").toLowerCase().includes(term);
+
 export function searchScore(p: ProductScorecard, terms: string[]): number {
   let s = 0;
-  const name = p.productName.toLowerCase();
-  const brand = p.brand.toLowerCase();
+  const name = (p.productName ?? "").toLowerCase();
+  const brand = (p.brand ?? "").toLowerCase();
   const concern = (p.concern ?? "").toLowerCase();
   const chunks = concern.split(/[,;]+/).map((c) => c.trim()).filter(Boolean);
   for (const t of terms) {
     if (t.length < 2) continue; // one-letter tokens match everything
     if (name.includes(t)) s += 100;
     if (brand.includes(t)) s += 50;
-    if (p.keyActives?.some((a) => a.name.toLowerCase().includes(t))) s += 80;
-    if (p.keyActives?.some((a) => a.function.toLowerCase().includes(t))) s += 40;
+    if (p.keyActives?.some((a) => has(a.name, t))) s += 80;
+    if (p.keyActives?.some((a) => has(a.function, t))) s += 40;
     if (concern.includes(t)) s += 40;
     if (chunks.some((ch) => ch.includes(t) || t.includes(ch))) s += 35;
     if (p.category?.toLowerCase().includes(t)) s += 60;
     if (p.subCategory?.toLowerCase().includes(t)) s += 55;
-    if (p.concernTags?.some((c) => c.toLowerCase().includes(t))) s += 45;
-    if (p.suitabilityTags?.some((c) => c.toLowerCase().includes(t))) s += 35;
-    if (p.skinTypeTags?.some((c) => c.toLowerCase().includes(t))) s += 35;
-    if (p.claimsMade?.some((c) => c.toLowerCase().includes(t))) s += 25;
-    if (p.ingredients?.some((i) => i.name.toLowerCase().includes(t))) s += 15;
+    if (p.concernTags?.some((c) => has(c, t))) s += 45;
+    if (p.suitabilityTags?.some((c) => has(c, t))) s += 35;
+    if (p.skinTypeTags?.some((c) => has(c, t))) s += 35;
+    if (p.claimsMade?.some((c) => has(c, t))) s += 25;
+    if (p.ingredients?.some((i) => has(i.name, t))) s += 15;
   }
   return s;
 }

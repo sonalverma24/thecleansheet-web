@@ -7,10 +7,9 @@ import { track } from "@/lib/analytics";
 import { GATE_COPY, decideGate, type GateReason } from "@/lib/sign-in-gate";
 import { useAuth } from "./AuthProvider";
 
-/* The sign-in gate for an interactive list (see lib/sign-in-gate.ts for the rules).
+/* The sign-in gate for opening a product from a list (see lib/sign-in-gate.ts for the rules).
 
-     const { signedIn, guard, openLink } = useSignInGate();
-     guard("compare", () => addToComparison(id));        // runs now if signed in, else the popup
+     const { openLink } = useSignInGate();
      <Link href={href} onClick={(e) => openLink(e, href)} />   // a link that needs a sign-in
 
    After sign-in the visitor comes back to the page they were on (or, for a link, the product
