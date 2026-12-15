@@ -862,6 +862,12 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-15: The "free guide" banner at the top of every page links to the guides on /education instead of opening a popup
+- **Decided by:** the owner, 2026-12-15, in chat: "The download our free guide on top - it should link to our education page and the section where downloadable guides are present."
+- **Reason:** no reason was given beyond the request above.
+- **What it touched:** `src/components/layout/Navigation.tsx`: the banner is now a link to `/education#guides`; the skin-type guides popup and the code that reopened it after a Google sign-in are no longer used there. `src/components/guides/SkinGuidesPopup.tsx` is kept but unused.
+- **Undo:** revert the change; the banner becomes a button with `onClick={() => setGuidesOpen(true)}` and `<SkinGuidesPopup>` again.
+
 ### 2026-12-15: Every blog article shows its author with a small photo and why they can be trusted
 - **Decided by:** the owner, 2026-12-15, in chat: "we have to ensure, all articles written on the blog have a author and their credibility there witih a v small photo". For Sonal: "Building trust infrastructure to decode marketing claims @ The Clean Sheet". For Rhea: "Cosmetic Regulatory & Research Specialist", with her photo.
 - **Reason:** in the owner's words above; no further reason was given.
