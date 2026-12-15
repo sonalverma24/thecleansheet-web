@@ -2,9 +2,11 @@ import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, BookOpen, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Clock, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { getPostBySlug, getAllSlugs, BLOG_POSTS, type BlogBlock, type RichText } from "@/lib/blog-posts";
 import { LoopVideo, StatRow, BarChart, Steps } from "@/components/blog/AnimatedBlocks";
+import { AuthorByline, AuthorCard } from "@/components/blog/AuthorByline";
+import { getAuthor } from "@/lib/blog-authors";
 
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
@@ -291,7 +293,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
-  const categoryClass = CATEGORY_COLORS[post.category] ?? "bg-ink-100 text-ink-600 border-ink-200";
+  const author = getAuthor(post.author);
+  const authorRole = post.authorRole ?? author.role;
 
   // Related posts (other posts, max 2)
   const related = BLOG_POSTS.filter((p) => p.slug !== slug).slice(0, 2);
@@ -317,11 +320,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         description: post.subtitle,
         image: ogImage,
         datePublished: post.date,
-        author: {
-          "@type": "Organization",
-          name: post.author,
-          url: "https://thecleansheet.in",
-        },
+        author: author.isOrganization
+          ? { "@type": "Organization", name: author.name, url: "https://thecleansheet.in" }
+          : {
+              "@type": "Person",
+              name: author.name,
+              jobTitle: authorRole,
+              ...(author.photo ? { image: `https://thecleansheet.in${author.photo}` } : {}),
+              ...(author.profileUrl ? { sameAs: [author.profileUrl] } : {}),
+              worksFor: { "@type": "Organization", name: "The Clean Sheet", url: "https://thecleansheet.in" },
+            },
         publisher: {
           "@type": "Organization",
           name: "The Clean Sheet",
@@ -412,15 +420,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="py-8 border-b border-teal-100 mb-8">
           <p className="text-xl text-ink-600 leading-relaxed mb-6">{post.subtitle}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-500">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-teal-600 flex items-center justify-center">
-                <BookOpen size={13} className="text-white" />
-              </div>
-              <div className="flex flex-col leading-snug">
-                <span className="font-medium text-ink-700">{post.author}</span>
-                {post.authorRole && <span className="text-xs text-ink-500">{post.authorRole}</span>}
-              </div>
-            </div>
+            <AuthorByline author={author} role={authorRole} />
             <span>{post.date}</span>
             <span>{post.readTime}</span>
           </div>
@@ -446,6 +446,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </div>
             </div>
           )}
+
+          <AuthorCard author={author} role={authorRole} />
         </div>
       </div>
 
