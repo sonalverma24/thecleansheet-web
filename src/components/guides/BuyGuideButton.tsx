@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { priceLabel, type PaidGuide } from "@/lib/paid-guides";
+
+type Checkout = { open: () => void };
+type RazorpayWindow = Window & { Razorpay?: new (options: Record<string, unknown>) => Checkout };
+
+const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
+
+function loadCheckout(): Promise<void> {
+  if ((window as RazorpayWindow).Razorpay) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = CHECKOUT_SRC;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      s.remove();
+      reject(new Error("checkout script"));
+    };
+    document.head.appendChild(s);
+  });
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/* Sign in first, then pay, so the purchase belongs to an account. The server makes the order and
+   decides whether it was paid; this button only opens Razorpay and asks the server afterwards. */
+/** `available` is false while the site has no Razorpay keys: the button then says so instead of failing. */
+export default function BuyGuideButton({ guide, available = true }: { guide: PaidGuide; available?: boolean }) {
+  const { user, loading, openLoginModal } = useAuth();
+  const router = useRouter();
+  const [busy, setBusy] = useState<"" | "opening" | "confirming">("");
+  const [message, setMessage] = useState("");
+
+  function showGuide() {
+    router.push(guide.href);
+    router.refresh();
+  }
+
+  async function confirm() {
+    setBusy("confirming");
+    for (let i = 0; i < 5; i++) {
+      const res = await fetch(`/api/paid-guides/${guide.slug}/confirm`, { method: "POST" }).catch(() => null);
+      if (res?.ok && (await res.json()).owned) {
+        setBusy("");
+        showGuide();
+        return;
+      }
+      await wait(2000);
+    }
+    setBusy("");
+    setMessage("Your payment is still being confirmed. Please don’t pay again. Refresh this page in a few minutes and your guide will open.");
+  }
+
+  async function buy() {
+    setMessage("");
+    if (!user) {
+      openLoginModal({
+        returnPath: guide.href,
+        title: "Sign in to buy the guide",
+        subtitle: "Your guide is saved to this account, so you can read or download it any time.",
+      });
+      return;
+    }
+    setBusy("opening");
+    try {
+      const res = await fetch(`/api/paid-guides/${guide.slug}/order`, { method: "POST" });
+      if (!res.ok) throw new Error(`order ${res.status}`);
+      const order = await res.json();
+      if (order.owned) {
+        setBusy("");
+        showGuide();
+        return;
+      }
+      await loadCheckout();
+      const Razorpay = (window as RazorpayWindow).Razorpay;
+      if (!Razorpay) throw new Error("checkout missing");
+      new Razorpay({
+        key: order.keyId,
+        order_id: order.orderId,
+        amount: order.amount,
+        currency: order.currency,
+        name: "The Clean Sheet",
+        description: guide.title.replace(/\.$/, ""),
+        prefill: { email: user.email ?? "", name: user.user_metadata?.full_name ?? "" },
+        theme: { color: "#248179" },
+        handler: () => void confirm(),
+        modal: { ondismiss: () => setBusy("") },
+      }).open();
+    } catch (e) {
+      console.error("[paid-guides]", e);
+      setBusy("");
+      setMessage("We couldn’t open the payment just now. You have not been charged. Please try again.");
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={buy}
+        disabled={!available || loading || busy !== ""}
+        className="rounded-xl bg-[#248179] hover:bg-[#1d6a63] disabled:opacity-60 text-white text-[15px] px-6 py-3.5 transition-colors"
+      >
+        {!available ? `Available soon · ${priceLabel(guide)}` : busy === "opening" ? "Opening payment…" : busy === "confirming" ? "Confirming payment…" : `Buy the guide · ${priceLabel(guide)}`}
+      </button>
+      <p className="text-[12.5px] leading-[1.5] text-[#8E8B8B]">
+        Instant digital access. Downloads are not refundable, see our{" "}
+        <Link href="/refund-policy" className="underline underline-offset-2 hover:text-[#248179]">refund policy</Link>.
+      </p>
+      <p role="status" className="text-[13px] leading-[1.5] text-[#C0392B] empty:hidden">{message}</p>
+    </div>
+  );
+}
