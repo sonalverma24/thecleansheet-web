@@ -7,6 +7,12 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** new author list `src/lib/blog-authors.ts` (name, tag, credential line, photo, LinkedIn) and `src/components/blog/AuthorByline.tsx`. Each article shows a 32px photo and tag under the subtitle and a short "About the author" note at the end; search engines now get a named person (title, photo, LinkedIn) instead of an organisation for Sonal and Rhea. Rhea's photo is `public/images/authors/rhea-sugwekar.jpg`. Articles bylined "The Clean Sheet Team" or "The Clean Sheet Research Desk" show the logo and a note that the team checked them against the named sources. `src/lib/blog-authors.test.ts` fails if an article's author is not in the list.
 - **Undo:** revert the pull request.
 
+### 2026-12-15: /education opens on "How to read a label"; the hero is removed and the library has a fixed order
+- **Decided by:** the owner, 2026-12-15, in chat: "Remove the hero section of this and start from \"Start here\" How to read a label in a minute. Then the library - that starts with latest reads, then ingredients, standards register, guides, then claims library".
+- **Reason:** no reason was given beyond the request above.
+- **What it touched:** `src/app/education/page.tsx`: the `LabelHero` (ingredient search with the five library tabs) and the three-point "Plain language / Every source linked / Free to read" strip under it are removed; the page now opens on "Start here", whose heading is now the page's `h1`. `src/lib/education-sections.ts`: the library order is fixed (Latest reads, Ingredients, Standards register, Downloadable guides, Claims library) instead of sorted by item count; the sticky index and section numbers follow it. `src/components/education/LabelHero.tsx` is kept but no longer used.
+- **Undo:** revert the change; or put `<LabelHero index={heroIndex(directory)} tabs={heroTabs(sections)} />` and the principles strip back from git history, and restore `.sort((a, b) => b.count - a.count)` in `educationSections`.
+
 ### 2026-12-15: Little Labels can be bought without an account; it opens for whoever signs in with the checkout email
 - **Decided by:** the owner, 2026-12-15, in chat: "Pay first, then sign in to view the guide with same email."
 - **Reason:** it matches the decision of 2026-12-14 not to ask for a sign-in before paying, and the Terms ("You do not need an account to buy from us").

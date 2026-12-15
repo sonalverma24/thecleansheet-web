@@ -2,9 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Reveal, Stagger, Item } from "@/components/motion/Motion";
-import LabelHero, { type HeroIndexEntry, type HeroSpotlight, type HeroTab } from "@/components/education/LabelHero";
 import { getDirectoryIngredients } from "@/lib/ingredient-directory";
-import type { Ingredient } from "@/lib/ingredient-utils";
 import GuideShelf from "@/components/guides/GuideShelf";
 import NewsletterForm from "@/components/NewsletterForm";
 import LabelWalkthrough from "@/components/education/LabelWalkthrough";
@@ -14,16 +12,15 @@ import { GraduationCap, CalendarDays } from "lucide-react";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { CLAIMS, CLAIM_GROUPS, STANDARDS_REGISTER } from "@/data/standard";
 import { ALL_INGREDIENTS, toSlug } from "@/lib/ingredient-utils";
-import { SKIN_TYPE_GUIDES } from "@/lib/skin-guide-downloads";
 import { educationSections, type EducationSection, type EducationSectionId } from "@/lib/education-sections";
 
 /* ────────────────────────────────────────────────────────────────
    EDUCATION · one knowledge hub.
-   1. Hero, with the five library sections down the right.
-   2. How to read a label: an annotated example pack.
-   3. The library: a live preview of each section, in the same
-      most-content-first order, with a sticky index on wide screens.
-   4. Courses & events.
+   1. Start here: how to read a label, an annotated example pack.
+   2. The library: a live preview of each section (latest reads,
+      ingredients, standards register, guides, claims library),
+      with a sticky index on wide screens.
+   3. Courses & events.
 ──────────────────────────────────────────────────────────────── */
 
 /* The ingredient count and search index come from the live directory (curated core +
@@ -299,12 +296,12 @@ const SECTION_BODY: Record<EducationSectionId, { intro: string; body: () => Reac
 function ReadTheLabel() {
   return (
     <section id="read-the-label" className="scroll-mt-24 overflow-hidden" style={{ background: "#F7F7F5" }}>
-      <div className="max-w-[1200px] mx-auto px-4 md:px-16 py-16 md:py-24">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-16 pt-8 md:pt-10 pb-10 md:pb-14">
         <Reveal>
           <p className="text-[11px] uppercase" style={{ letterSpacing: "0.14em", color: TEAL }}>Start here</p>
-          <h2 className="font-display text-[30px] md:text-[44px] leading-[1.06] tracking-[-0.01em] mt-3 max-w-2xl" style={{ ...DISPLAY_LIGHT, color: INK }}>
+          <h1 className="font-display text-[30px] md:text-[44px] leading-[1.06] tracking-[-0.01em] mt-3 max-w-2xl" style={{ ...DISPLAY_LIGHT, color: INK }}>
             How to read a label in a minute.
-          </h2>
+          </h1>
           <p className="mt-4 text-[15px] leading-[1.7] max-w-xl" style={{ color: MUTED }}>
             An example pack, front and back. Four things to check before you trust the bottle.
           </p>
@@ -315,52 +312,6 @@ function ReadTheLabel() {
   );
 }
 
-/* ═══ Hero data ═══ */
-
-/* Must match BAND_ORDER in LabelHero (a client module, so its values can't be imported here). */
-const BAND_INDEX = { low: 0, medium: 1, high: 2, unrated: 3 } as const;
-
-function heroIndex(directory: Ingredient[]): HeroIndexEntry[] {
-  return directory
-    .map((i): HeroIndexEntry => [i.INCI_Name, BAND_INDEX[concernBand(i.Concern_Level_TCS)]])
-    .sort((a, b) => a[0].localeCompare(b[0]));
-}
-
-/** First clause of a regulatory status, short enough for a hero card. */
-function shortStatus(s: string): string {
-  const first = (s || "").split(/ - |;|\(/)[0].trim();
-  if (!first) return "Not listed in our data";
-  return first.length > 60 ? `${first.slice(0, 57)}…` : first;
-}
-
-const SPOTLIGHT = ["Niacinamide", "Phenoxyethanol", "Salicylic Acid", "Zinc Oxide"];
-
-function heroTabs(sections: EducationSection[]): HeroTab[] {
-  const byName = new Map(ALL_INGREDIENTS.map((i) => [i.INCI_Name, i]));
-  const spotlight: HeroSpotlight[] = SPOTLIGHT.map((n) => byName.get(n)).filter((i) => i !== undefined).map((i) => ({
-    name: i.INCI_Name, slug: toSlug(i.INCI_Name), band: concernBand(i.Concern_Level_TCS),
-    fn: i.Function || i.Category_Name, eu: shortStatus(i.EU_Status), india: shortStatus(i.India_Status),
-  }));
-  const claim = CLAIMS.find((c) => /clinically proven/i.test(c.claim)) ?? CLAIMS[0];
-  const post = BLOG_POSTS[0];
-  return sections.map((s): HeroTab => {
-    const base = { label: s.label, count: s.count, unit: s.unit, href: s.href };
-    switch (s.id) {
-      case "ingredients": return { id: "ingredients", ...base, spotlight };
-      case "register": return { id: "register", ...base, rows: STANDARDS_REGISTER.slice(0, 5).map((r) => ({ topic: r.topic, standard: r.standard })) };
-      case "claims": return { id: "claims", ...base, claim: { name: claim.claim, group: claim.group, need: claim.minEvidence, notEnough: claim.doesNotQualify } };
-      case "reads": return { id: "reads", ...base, post: { slug: post.slug, title: post.title, category: post.category, readTime: post.readTime, image: post.image } };
-      case "guides": return { id: "guides", ...base, guides: SKIN_TYPE_GUIDES.map((g) => ({ slug: g.slug, label: g.label, desc: g.desc, accent: g.accent })) };
-    }
-  });
-}
-
-const PRINCIPLES = [
-  { mark: "Aa", title: "Plain language", body: "Every technical term comes with a translation into everyday words." },
-  { mark: "↗", title: "Every source linked", body: `All ${STANDARDS_REGISTER.length} standards in the register link to their official source.` },
-  { mark: "₹0", title: "Free to read", body: "The library and skin-type guides are free. Guide downloads need a Google sign-in. Little Labels is a paid guide." },
-];
-
 /* ═══ Page ═══ */
 
 export default async function EducationPage() {
@@ -369,29 +320,12 @@ export default async function EducationPage() {
 
   return (
     <div className="bg-white">
-      <LabelHero index={heroIndex(directory)} tabs={heroTabs(sections)} />
-
-      {/* ═══ How we teach ═══ */}
-      <section className="border-b" style={{ borderColor: HAIR }}>
-        <div className="max-w-[1200px] mx-auto px-4 md:px-16 py-8 md:py-10 grid sm:grid-cols-3 gap-6 sm:gap-10">
-          {PRINCIPLES.map((p) => (
-            <div key={p.title} className="flex gap-4">
-              <span aria-hidden className="mt-1 w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-[13px]" style={{ background: "#EDF8F7", color: TEAL }}>{p.mark}</span>
-              <div>
-                <h2 className="text-[15.5px]" style={{ color: INK }}>{p.title}</h2>
-                <p className="mt-1 text-[13.5px] leading-[1.6]" style={{ color: MUTED }}>{p.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <ReadTheLabel />
 
       {/* ═══ The library ═══ */}
-      <div className="max-w-[1200px] mx-auto px-4 md:px-16 py-16 md:py-24">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-16 py-10 md:py-14">
         <Reveal>
-          <div className="mb-12 md:mb-16 max-w-2xl">
+          <div className="mb-8 md:mb-10 max-w-2xl">
             <p className="text-[11px] uppercase" style={{ letterSpacing: "0.14em", color: TEAL }}>The library</p>
             <h2 className="font-display text-[30px] md:text-[44px] leading-[1.06] tracking-[-0.01em] mt-3" style={{ ...DISPLAY_LIGHT, color: INK }}>
               Everything we check against, in the open.
@@ -402,7 +336,7 @@ export default async function EducationPage() {
           <aside className="hidden lg:block">
             <EducationIndex entries={sections.map(({ id, label, count }) => ({ id, label, count }))} />
           </aside>
-          <div className="flex flex-col gap-20 md:gap-24 min-w-0">
+          <div className="flex flex-col gap-12 md:gap-16 min-w-0">
             {sections.map((s, i) => {
               const { intro, body: Body } = SECTION_BODY[s.id];
               return (
@@ -417,7 +351,7 @@ export default async function EducationPage() {
       </div>
 
       {/* ═══ Courses & events ═══ */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-16 pb-20 md:pb-28">
+      <section className="max-w-[1200px] mx-auto px-4 md:px-16 pb-14 md:pb-20">
         <Reveal>
           <div className="mb-8 max-w-2xl">
             <p className="text-[11px] uppercase" style={{ letterSpacing: "0.14em", color: TEAL }}>Go further</p>

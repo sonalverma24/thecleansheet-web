@@ -79,7 +79,7 @@ export default function LabelWalkthrough() {
   const choose = (n: number) => { setActive(n); setHeld(true); };
 
   return (
-    <div ref={box} className="mt-12 grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 items-center">
+    <div ref={box} className="mt-8 grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 items-center">
       {/* Collage */}
       <div className="relative">
         <div className="relative lg:h-[540px]">
