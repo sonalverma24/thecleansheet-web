@@ -1,0 +1,169 @@
+import { createHmac } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/* A small in-memory stand-in for the purchases table, the private bucket and Razorpay. */
+type Row = Record<string, unknown>;
+let rows: Row[] = [];
+let payments: Record<string, { id: string; amount: number; currency: string; status: string }[]> = {};
+let nextOrder = 1;
+const getUser = vi.fn();
+const download = vi.fn();
+
+function table() {
+  const filters: [string, unknown][] = [];
+  let patch: Row | null = null;
+  const hit = () => rows.filter((r) => filters.every(([k, v]) => r[k] === v));
+  const q = {
+    select: () => q,
+    order: () => q,
+    limit: () => q,
+    eq: (k: string, v: unknown) => (filters.push([k, v]), q),
+    update: (p: Row) => ((patch = p), q),
+    insert: async (r: Row) => (rows.push({ status: "created", ...r }), { error: null }),
+    maybeSingle: async () => ({ data: hit()[0] ?? null, error: null }),
+    then: (done: (v: unknown) => void) => {
+      const found = hit();
+      if (patch) found.forEach((r) => Object.assign(r, patch));
+      done({ data: found, error: null });
+    },
+  };
+  return q;
+}
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser } }) }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: table, storage: { from: () => ({ download }) } }) }));
+
+import { GET as file } from "@/app/api/paid-guides/[slug]/file/route";
+import { POST as order } from "@/app/api/paid-guides/[slug]/order/route";
+import { POST as confirm } from "@/app/api/paid-guides/[slug]/confirm/route";
+import { POST as webhook } from "@/app/api/razorpay/webhook/route";
+
+const ctx = (slug = "little-labels") => ({ params: Promise.resolve({ slug }) });
+const req = (q = "") => new Request(`http://localhost/x${q}`);
+const as = (id: string | null) => getUser.mockResolvedValue({ data: { user: id ? { id, email: `${id}@example.com` } : null } });
+const pay = (id: string, status = "captured", amount = 19900) => (payments[id] = [{ id: `pay_${id}`, amount, currency: "INR", status }]);
+const buy = async () => (await (await order(req(), ctx())).json()).orderId as string;
+const owned = async () => (await (await confirm(req(), ctx())).json()).owned;
+function hook(orderId: string, secret = "whsec") {
+  const body = JSON.stringify({ payload: { payment: { entity: { order_id: orderId } } } });
+  return webhook(new Request("http://localhost/h", { method: "POST", body, headers: { "x-razorpay-signature": createHmac("sha256", secret).update(body).digest("hex") } }));
+}
+
+beforeEach(() => {
+  rows = [];
+  payments = {};
+  nextOrder = 1;
+  download.mockReset().mockResolvedValue({ data: new Blob(["%PDF-1.7"]), error: null });
+  vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
+  vi.stubEnv("RAZORPAY_KEY_SECRET", "s");
+  vi.stubEnv("RAZORPAY_WEBHOOK_SECRET", "whsec");
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    const list = url.match(/\/orders\/([^/]+)\/payments$/);
+    if (list) return Response.json({ items: payments[list[1]] ?? [] });
+    const capture = url.match(/\/payments\/([^/]+)\/capture$/);
+    if (capture) {
+      const p = Object.values(payments).flat().find((x) => x.id === capture[1])!;
+      p.status = "captured";
+      return Response.json(p);
+    }
+    expect(JSON.parse(String(init?.body)).amount).toBe(19900);
+    return Response.json({ id: `order_${nextOrder++}` });
+  }));
+});
+
+describe("who can get the paid guide", () => {
+  it("refuses signed-out visitors everywhere", async () => {
+    as(null);
+    for (const res of [await file(req(), ctx()), await order(req(), ctx()), await confirm(req(), ctx())]) expect(res.status).toBe(401);
+  });
+
+  it("refuses an account that has not paid, including one with an unpaid order", async () => {
+    as("asha");
+    expect((await file(req(), ctx())).status).toBe(403);
+    await buy();
+    expect(await owned()).toBe(false);
+    expect((await file(req(), ctx())).status).toBe(403);
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it("serves the buyer, and still refuses every other account", async () => {
+    as("asha");
+    pay(await buy());
+    expect(await owned()).toBe(true);
+    const inline = await file(req(), ctx());
+    expect(inline.status).toBe(200);
+    expect(inline.headers.get("cache-control")).toBe("private, no-store");
+    expect(inline.headers.get("content-disposition")).toMatch(/^inline/);
+    expect((await file(req("?download=1"), ctx())).headers.get("content-disposition")).toMatch(/^attachment/);
+    as("ravi");
+    expect(await owned()).toBe(false);
+    expect((await file(req(), ctx())).status).toBe(403);
+  });
+
+  it("does not accept a smaller or failed payment", async () => {
+    as("asha");
+    const id = await buy();
+    pay(id, "captured", 100);
+    expect(await owned()).toBe(false);
+    pay(id, "failed");
+    expect(await owned()).toBe(false);
+  });
+
+  it("captures a payment that is only authorised", async () => {
+    as("asha");
+    pay(await buy(), "authorized");
+    expect(await owned()).toBe(true);
+  });
+
+  it("never charges twice: an unpaid order is reused and an owner is not sold it again", async () => {
+    as("asha");
+    const id = await buy();
+    expect(await buy()).toBe(id);
+    pay(id);
+    expect(await (await order(req(), ctx())).json()).toEqual({ owned: true });
+    expect(rows).toHaveLength(1);
+  });
+
+  it("does not let a test-mode payment unlock the live site", async () => {
+    vi.stubEnv("RAZORPAY_KEY_ID", "rzp_test_x");
+    as("asha");
+    pay(await buy());
+    expect(await owned()).toBe(true);
+    vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
+    expect((await file(req(), ctx())).status).toBe(403);
+  });
+
+  it("answers 404 for an unknown guide and 503 when payments are not set up", async () => {
+    as("asha");
+    expect((await file(req(), ctx("../secrets"))).status).toBe(404);
+    vi.stubEnv("RAZORPAY_KEY_SECRET", "");
+    expect((await order(req(), ctx())).status).toBe(503);
+  });
+});
+
+describe("Razorpay webhook", () => {
+  it("records a purchase when the buyer closed the tab, and removes access after a full refund", async () => {
+    as("asha");
+    const id = await buy();
+    pay(id);
+    expect((await hook(id)).status).toBe(200);
+    expect((await file(req(), ctx())).status).toBe(200);
+    pay(id, "refunded");
+    await hook(id);
+    expect((await file(req(), ctx())).status).toBe(403);
+  });
+
+  it("refuses a forged message and ignores orders that are not ours", async () => {
+    as("asha");
+    const id = await buy();
+    pay(id);
+    expect((await hook(id, "wrong")).status).toBe(400);
+    expect(rows[0].status).toBe("created");
+    expect(await (await hook("order_other")).json()).toEqual({ ok: true, ignored: true });
+  });
+});
+
+it("the paid PDF is not in this public repository", () => {
+  const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" });
+  expect(tracked).not.toMatch(/little[-_ ]labels.*\.pdf/i);
+});

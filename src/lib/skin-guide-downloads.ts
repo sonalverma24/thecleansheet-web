@@ -10,6 +10,14 @@ export const SKIN_TYPE_GUIDES = [
   { slug: "normal-skin", label: "Normal Skin", desc: "Maintain your skin's natural balance and protect from ageing.", accent: "#22c55e", pdf: "Normal_Skin_Care_Guide.pdf" },
 ] as const;
 
+/** The four guides sold as one bundle: shown as worth ₹1,999, free with a Google sign-in. Display only. */
+export const SKIN_GUIDES_BUNDLE = {
+  id: "skincare-by-skin-type",
+  title: "Skincare by skin type.",
+  subtitle: "A plain-language guide for each skin type: what to use, what to avoid, and a simple routine.",
+  worth: "₹1,999",
+} as const;
+
 export type SkinGuideSlug = (typeof SKIN_TYPE_GUIDES)[number]["slug"];
 
 export function findSkinGuide(slug: string) {

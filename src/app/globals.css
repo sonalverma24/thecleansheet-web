@@ -186,6 +186,12 @@ body {
 /* ─────────────────────────────────────────────────────────
    ANIMATIONS
 ───────────────────────────────────────────────────────── */
+/* Little Labels stickers: a slow float, each at its own tilt (--tilt). */
+@keyframes sticker-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-6px) rotate(calc(var(--tilt, 0deg) + 3deg)); }
+}
+
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: translateY(0); }

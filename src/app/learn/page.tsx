@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, XCircle, BookOpen, ArrowRight, FlaskConical, Shield, Microscope } from "lucide-react";
 import BackButton from "@/components/BackButton";
+import GuideShelf from "@/components/guides/GuideShelf";
 import { getSiteStats, fmt } from "@/lib/site-stats";
 
 // Quotes the live ingredient count; refresh every 5 minutes.
@@ -335,41 +336,18 @@ export default async function LearnPage() {
           style={{ background:"radial-gradient(circle,rgba(20,184,166,0.15) 0%,transparent 65%)" }} />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-14">
-            <div className="inline-flex items-center gap-2 text-teal-300 bg-teal-800/60 border border-teal-700 text-xs font-normal px-3 py-1.5 rounded-full mb-5">
-              <BookOpen size={12} /> Free · PDF Download
-            </div>
-            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-2">
-              <h2 className="text-4xl lg:text-5xl font-medium text-white tracking-tight">
-                Download our free guide
-                <br />
-                <span className="text-teal-300">for your skin type.</span>
-              </h2>
-              <p className="text-teal-200/60 text-base leading-relaxed lg:max-w-xs">
-                Science-backed guides for Indian skin. Practical, jargon-free, free to download.
-              </p>
-            </div>
+          <div className="mb-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <h2 className="text-4xl lg:text-5xl font-medium text-white tracking-tight">
+              Downloadable guides
+              <br />
+              <span className="text-teal-300">for your skin, and your baby’s.</span>
+            </h2>
+            <p className="text-teal-200/60 text-base leading-relaxed lg:max-w-xs">
+              Science-backed, practical and jargon-free. Yours to keep.
+            </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { type:"Oily Skin",       desc:"Manage sebum, minimise pores, pick non-comedogenic actives.", href:"/learn/guides/oily-skin",       accent:"#14b8a6" },
-              { type:"Dry Skin",        desc:"Restore the moisture barrier and lock in lasting hydration.",  href:"/learn/guides/dry-skin",        accent:"#3b82f6" },
-              { type:"Combination",     desc:"Balance an oily T-zone and dry cheeks without compromise.",    href:"/learn/guides/combination-skin", accent:"#a855f7" },
-              { type:"Normal Skin",     desc:"Maintain your skin's natural balance and protect from ageing.", href:"/learn/guides/normal-skin",     accent:"#22c55e" },
-            ].map(({ type, desc, href, accent }) => (
-              <Link key={type} href={href}
-                className="group flex flex-col rounded-3xl p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl"
-                style={{ background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.1)", backdropFilter:"blur(4px)" }}>
-                <div className="h-0.5 w-10 rounded-full mb-5" style={{ background:accent }} />
-                <h3 className="text-lg font-normal text-white mb-2">{type}</h3>
-                <p className="text-teal-200/50 text-sm leading-relaxed flex-1">{desc}</p>
-                <div className="mt-5 flex items-center gap-1.5 text-sm font-normal transition-all duration-200 group-hover:gap-2.5" style={{ color:accent }}>
-                  Download guide <ArrowRight size={13} />
-                </div>
-              </Link>
-            ))}
-          </div>
+          <GuideShelf returnTo="#skincare-by-skin-type" />
         </div>
       </section>
 

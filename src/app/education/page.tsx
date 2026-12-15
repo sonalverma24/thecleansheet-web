@@ -5,6 +5,7 @@ import { Reveal, Stagger, Item } from "@/components/motion/Motion";
 import LabelHero, { type HeroIndexEntry, type HeroSpotlight, type HeroTab } from "@/components/education/LabelHero";
 import { getDirectoryIngredients } from "@/lib/ingredient-directory";
 import type { Ingredient } from "@/lib/ingredient-utils";
+import GuideShelf from "@/components/guides/GuideShelf";
 import NewsletterForm from "@/components/NewsletterForm";
 import LabelWalkthrough from "@/components/education/LabelWalkthrough";
 import { CountUp, Cover, GrowBar } from "@/components/education/EduMotion";
@@ -267,21 +268,7 @@ function ReadsPreview() {
 /* ═══ Downloadable guides ═══ */
 
 function GuidesPreview() {
-  return (
-    <Stagger className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4" gap={0.06}>
-      {SKIN_TYPE_GUIDES.map((g) => (
-        <Item key={g.slug}>
-          <Link href={`/learn/guides/${g.slug}`} className="group relative flex flex-col rounded-2xl p-4 sm:p-6 h-full overflow-hidden bg-white transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-teal-900/5" style={{ border: `1px solid ${HAIR}` }}>
-            <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: g.accent }} />
-            <p className="text-[11px] uppercase" style={{ letterSpacing: "0.08em", color: SOFT }}>Skin-type guide</p>
-            <h3 className="font-display text-[19px] sm:text-[22px] leading-tight mt-2" style={{ ...DISPLAY_LIGHT, color: INK }}>{g.label}</h3>
-            <p className="mt-2 text-[13.5px] leading-[1.6] flex-1" style={{ color: MUTED }}>{g.desc}</p>
-            <span className="mt-4 sm:mt-5 text-[13px] sm:text-[13.5px]" style={{ color: TEAL }}>Read or download <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
-          </Link>
-        </Item>
-      ))}
-    </Stagger>
-  );
+  return <GuideShelf returnTo="#skincare-by-skin-type" />;
 }
 
 const SECTION_BODY: Record<EducationSectionId, { intro: string; body: () => ReactNode }> = {
@@ -302,7 +289,7 @@ const SECTION_BODY: Record<EducationSectionId, { intro: string; body: () => Reac
     body: ReadsPreview,
   },
   guides: {
-    intro: "Plain-language guides to caring for oily, dry, combination and normal skin. Read them online or keep the PDF.",
+    intro: "Skincare by skin type, free when you sign up, and Little Labels, our guide for parents choosing baby care.",
     body: GuidesPreview,
   },
 };
@@ -371,7 +358,7 @@ function heroTabs(sections: EducationSection[]): HeroTab[] {
 const PRINCIPLES = [
   { mark: "Aa", title: "Plain language", body: "Every technical term comes with a translation into everyday words." },
   { mark: "↗", title: "Every source linked", body: `All ${STANDARDS_REGISTER.length} standards in the register link to their official source.` },
-  { mark: "₹0", title: "Free to read", body: "Everything here is free. Guide downloads need a Google sign-in." },
+  { mark: "₹0", title: "Free to read", body: "The library and skin-type guides are free. Guide downloads need a Google sign-in. Little Labels is a paid guide." },
 ];
 
 /* ═══ Page ═══ */
