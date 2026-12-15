@@ -103,7 +103,7 @@ export default function Footer() {
           </p>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-[#b0a8a4] tracking-[0.04em]">
             <p className="text-center sm:text-left">
-              © {new Date().getFullYear()} The Clean Sheet™. All rights reserved.
+              © {new Date().getFullYear()} The Clean Sheet™, Gurugram, India. All rights reserved.
             </p>
             <p className="text-center">www.thecleansheet.in</p>
             <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 sm:gap-6">

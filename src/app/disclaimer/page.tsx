@@ -118,6 +118,7 @@ export default function DisclaimerPage() {
             <p>If you have questions about this disclaimer:</p>
             <div className="mt-3 bg-teal-50 border border-teal-100 rounded-2xl p-5 text-sm space-y-1">
               <p className="font-normal text-ink-950">The Clean Sheet™</p>
+              <p>Address: Gurugram, India</p>
               <p>Email: <a href="mailto:hello@thecleansheet.in" className="text-teal-600 hover:underline">hello@thecleansheet.in</a></p>
               <p>Phone: <a href="tel:+919704443566" className="text-teal-600 hover:underline">+91-9704443566</a></p>
             </div>
