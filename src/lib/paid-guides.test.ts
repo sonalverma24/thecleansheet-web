@@ -7,6 +7,7 @@ type Row = Record<string, unknown>;
 let rows: Row[] = [];
 let payments: Record<string, { id: string; amount: number; currency: string; status: string; email?: string }[]> = {};
 let nextOrder = 1;
+let emails: { to: string; subject: string; attachments: { filename: string; content: string }[]; key: string | null }[] = [];
 const getUser = vi.fn();
 const download = vi.fn();
 
@@ -66,11 +67,17 @@ beforeEach(() => {
   jar = "";
   payments = {};
   nextOrder = 1;
+  emails = [];
+  vi.stubEnv("RESEND_API_KEY", "re_x");
   download.mockReset().mockResolvedValue({ data: new Blob(["%PDF-1.7"]), error: null });
   vi.stubEnv("RAZORPAY_KEY_ID", "rzp_live_x");
   vi.stubEnv("RAZORPAY_KEY_SECRET", "s");
   vi.stubEnv("RAZORPAY_WEBHOOK_SECRET", "whsec");
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === "https://api.resend.com/emails") {
+      emails.push({ ...JSON.parse(String(init?.body)), key: new Headers(init?.headers).get("idempotency-key") });
+      return Response.json({ id: "email_1" });
+    }
     const list = url.match(/\/orders\/([^/]+)\/payments$/);
     if (list) return Response.json({ items: payments[list[1]] ?? [] });
     const capture = url.match(/\/payments\/([^/]+)\/capture$/);
@@ -91,7 +98,6 @@ describe("who can get the paid guide", () => {
     pay(await buy());
     expect(await state()).toEqual({ owned: false, paidAs: "as•••@example.com" });
     expect((await file(req(), ctx())).status).toBe(401);
-    expect(download).not.toHaveBeenCalled();
   });
 
   it("refuses an account that has not paid, including one with an unpaid order", async () => {
@@ -244,6 +250,39 @@ describe("Razorpay webhook", () => {
     expect((await hook(id, "wrong")).status).toBe(400);
     expect(rows[0].status).toBe("created");
     expect(await (await hook("order_other")).json()).toEqual({ ok: true, ignored: true });
+  });
+});
+
+describe("the guide by email", () => {
+  it("emails the PDF once to the buyer's email, however many times the payment is confirmed", async () => {
+    as(null);
+    const id = await buy("Asha@Example.com");
+    expect(await state()).toMatchObject({ paidAs: null });
+    expect(emails).toHaveLength(0);
+    pay(id);
+    await state();
+    await state();
+    await hook(id);
+    expect(emails).toHaveLength(1);
+    expect(emails[0]).toMatchObject({ to: "asha@example.com", subject: "Your guide: Little Labels", key: `guide-${id}` });
+    expect(emails[0].attachments[0].filename).toMatch(/\.pdf$/);
+    expect(Buffer.from(emails[0].attachments[0].content, "base64").toString()).toBe("%PDF-1.7");
+  });
+
+  it("sends nothing for an unpaid, short or refunded order, and a failed email does not block access", async () => {
+    as("asha");
+    const id = await buy();
+    pay(id, "captured", 100);
+    await state();
+    pay(id, "refunded");
+    await hook(id);
+    expect(emails).toHaveLength(0);
+
+    rows = [];
+    download.mockResolvedValueOnce({ data: null, error: { message: "gone" } });
+    pay(await buy());
+    expect(await owned()).toBe(true);
+    expect(emails).toHaveLength(0);
   });
 });
 

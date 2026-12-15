@@ -1,6 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { PaidGuide } from "@/lib/paid-guides";
+import { findPaidGuide, type PaidGuide } from "@/lib/paid-guides";
+import { sendGuideEmail } from "@/lib/guide-email";
 import { capturePayment, createOrder, isLiveMode, orderPayments, RazorpayError, razorpayKeyId } from "@/lib/razorpay";
 
 /* Who has bought which guide. Each row is one Razorpay order, made by our server. Anyone can pay,
@@ -12,8 +13,8 @@ import { capturePayment, createOrder, isLiveMode, orderPayments, RazorpayError, 
 
 const TABLE = "guide_purchases";
 type Status = "created" | "paid" | "refunded";
-type Row = { razorpay_order_id: string; user_id: string | null; email: string | null; amount: number; currency: string; status: Status };
-const COLUMNS = "razorpay_order_id, user_id, email, amount, currency, status";
+type Row = { razorpay_order_id: string; user_id: string | null; email: string | null; guide_slug: string; amount: number; currency: string; status: Status };
+const COLUMNS = "razorpay_order_id, user_id, email, guide_slug, amount, currency, status";
 
 const db = () => createAdminClient().from(TABLE);
 function check<T>({ data, error }: { data: T; error: { message: string } | null }): T {
@@ -69,10 +70,17 @@ async function syncRow(row: Row): Promise<Row> {
   const payment = paid ?? matching.find((p) => p.status === "refunded");
   if (!payment) return row;
   const next: Row = { ...row, status: paid ? "paid" : "refunded", email: row.email ?? normalEmail(payment.email) };
-  if (next.status !== row.status || next.email !== row.email) {
-    check(await db()
+  const before = row.status;
+  if (next.status !== before || next.email !== row.email) {
+    // Only the call that moves the row out of its old status gets it back, so the email below goes once.
+    const changed = check(await db()
       .update({ status: next.status, email: next.email, razorpay_payment_id: payment.id, updated_at: new Date().toISOString() })
-      .eq("razorpay_order_id", row.razorpay_order_id));
+      .eq("razorpay_order_id", row.razorpay_order_id).eq("status", before)
+      .select("razorpay_order_id")) as unknown[] | null;
+    const guide = findPaidGuide(row.guide_slug);
+    if (changed?.length && before === "created" && next.status === "paid" && next.email && guide) {
+      await sendGuideEmail(guide, next.email, row.razorpay_order_id);
+    }
   }
   return next;
 }

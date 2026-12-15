@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-15: Buyers of a paid guide are emailed the PDF once their payment is confirmed
+- **Decided by:** the owner, 2026-12-15, in chat: "after someone pays for it, an email with the pdf guide is sent to their email ID".
+- **Reason:** none given beyond the request.
+- **What it touched:** `src/lib/guide-email.ts` (new) sends one email through Resend with the guide attached, to the buyer's email, when an order first becomes paid (`syncRow` in `src/lib/guide-purchases.ts`, whichever of the page, the confirm call or the webhook sees it first; only the call that changes the row sends, and Resend's idempotency key stops a repeat). The guide page stays the way in: a failed email is logged and never blocks access. Sender `The Clean Sheet <hello@thecleansheet.in>` (override with `GUIDE_EMAIL_FROM`), replies to hello@thecleansheet.in; the domain must be verified in Resend.
+- **Known limit:** a failed email is not retried; the buyer can still read and download from the guide page.
+- **Undo:** revert the pull request.
+
 ### 2026-12-15: The "free guide" banner at the top of every page links to the guides on /education instead of opening a popup
 - **Decided by:** the owner, 2026-12-15, in chat: "The download our free guide on top - it should link to our education page and the section where downloadable guides are present."
 - **Reason:** no reason was given beyond the request above.
