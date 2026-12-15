@@ -11,6 +11,12 @@ describe("safeNextPath: where a sign-in sends the visitor back to", () => {
     expect(safeNextPath("/", ORIGIN)).toBe("/");
   });
 
+  it("never sends a visitor back into the sign-in pages, so signing in from the error page does not land on it again", () => {
+    expect(safeNextPath("/auth/error", ORIGIN)).toBe("/account");
+    expect(safeNextPath("/auth/callback?next=%2F", ORIGIN)).toBe("/account");
+    expect(safeNextPath("/authors", ORIGIN)).toBe("/authors");
+  });
+
   it("uses the fallback when there is no address", () => {
     expect(safeNextPath(null, ORIGIN)).toBe("/account");
     expect(safeNextPath(undefined, ORIGIN)).toBe("/account");
