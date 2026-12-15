@@ -82,6 +82,12 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  // Site ownership verification for the business profile listing.
+  verification: {
+    other: {
+      "business-profile-verification": "fW9tSdgcboiqjkNJeysz6cf3SsgvNg39dPu311JPs4U",
+    },
+  },
 };
 
 export default async function RootLayout({
