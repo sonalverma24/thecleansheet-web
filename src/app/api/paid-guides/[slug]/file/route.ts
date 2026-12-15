@@ -9,8 +9,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const ctx = await paidGuideRequest(params);
   if (ctx instanceof Response) return ctx;
   const { guide, user } = ctx;
+  if (!user) return refuse("signin_required", 401);
   try {
-    if (!(await ownsGuide(user.id, guide.slug))) return refuse("purchase_required", 403);
+    if (!(await ownsGuide(user, guide.slug))) return refuse("purchase_required", 403);
   } catch (e) {
     console.error("[paid-guides] file", e);
     return refuse("unavailable", 502);

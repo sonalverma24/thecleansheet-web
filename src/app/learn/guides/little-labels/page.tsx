@@ -6,7 +6,10 @@ import GuidePrice from "@/components/guides/GuidePrice";
 import LittleLabelsCover from "@/components/guides/LittleLabelsCover";
 import PagePeek from "@/components/guides/PagePeek";
 import { MODULE_PHOTOS } from "@/lib/little-labels-art";
-import { confirmOwnership } from "@/lib/guide-purchases";
+import { cookies } from "next/headers";
+import GuideSignIn from "@/components/guides/GuideSignIn";
+import { purchaseState } from "@/lib/guide-purchases";
+import { guestOrderCookie } from "@/lib/paid-guide-request";
 import { LITTLE_LABELS } from "@/lib/paid-guides";
 import { razorpayKeyId } from "@/lib/razorpay";
 import { createClient } from "@/lib/supabase/server";
@@ -30,20 +33,23 @@ const MODULES = [
   { q: "Build your baby’s personal care system", takeaway: "One product per job, a record of how your baby responds, and a 10-minute monthly check every caregiver can follow.", mins: 3, sheets: 5 },
 ];
 
-async function access(): Promise<{ email: string | null; owned: boolean; failed: boolean }> {
+async function access(): Promise<{ email: string | null; owned: boolean; paidAs: string | null; failed: boolean }> {
   const { data } = await (await createClient()).auth.getUser();
-  if (!data.user) return { email: null, owned: false, failed: false };
-  const email = data.user.email ?? "your account";
+  const email = data.user ? (data.user.email ?? "your account") : null;
+  const guestOrder = (await cookies()).get(guestOrderCookie(LITTLE_LABELS.slug))?.value;
+  if (!data.user && !guestOrder) return { email, owned: false, paidAs: null, failed: false };
   try {
-    return { email, owned: await confirmOwnership(data.user.id, LITTLE_LABELS.slug), failed: false };
+    return { email, ...(await purchaseState(data.user, LITTLE_LABELS, guestOrder)), failed: false };
   } catch (e) {
     console.error("[paid-guides] page", e);
-    return { email, owned: false, failed: true };
+    return { email, owned: false, paidAs: null, failed: true };
   }
 }
 
+const LINK_BUTTON = "underline underline-offset-2 text-[#248179] hover:text-[#1d6a63]";
+
 export default async function LittleLabelsPage() {
-  const { email, owned, failed } = await access();
+  const { email, owned, paidAs, failed } = await access();
   return (
     <div className="bg-white min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
@@ -76,17 +82,34 @@ export default async function LittleLabelsPage() {
               </div>
               <p className="mt-4 text-[14px] leading-[1.6] text-[#5f5c5c]">Bought by {email}. To fill in the worksheets, download the PDF. Please keep it for your own use.</p>
             </>
+          ) : paidAs !== null ? (
+            <>
+              <p className="text-[20px] leading-[1.4] text-[#262525]">Payment received. Thank you!</p>
+              <p className="mt-2 text-[15px] leading-[1.6] text-[#5f5c5c]">
+                {email
+                  ? `You paid as ${paidAs}, but you’re signed in as ${email}. Sign out from the menu, then sign in with ${paidAs} to read and download your guide.`
+                  : `Sign in with ${paidAs}, the email you gave at checkout, to read and download your guide.`}
+              </p>
+              {!email && (
+                <GuideSignIn guide={LITTLE_LABELS} email={paidAs} label="Sign in to open your guide" className="mt-4 rounded-xl bg-[#248179] hover:bg-[#1d6a63] text-white text-[15px] px-6 py-3.5 transition-colors" />
+              )}
+            </>
           ) : failed ? (
             <p className="text-[15px] leading-[1.6] text-[#262525]">We couldn’t check your purchase just now. If you have already paid, please don’t pay again. Refresh this page in a minute.</p>
           ) : (
             <>
               <GuidePrice guide={LITTLE_LABELS} className="mb-4" />
               <BuyGuideButton guide={LITTLE_LABELS} available={razorpayKeyId() !== null} />
-              <p className="mt-4 text-[14px] leading-[1.6] text-[#5f5c5c]">
-                {email
-                  ? `The guide will be saved to ${email}. Bought it with another account? Sign in with that one to open it.`
-                  : "Sign in to buy. Already bought it? Sign in with the same account to open it."}
-              </p>
+              {email ? (
+                <p className="mt-4 text-[14px] leading-[1.6] text-[#5f5c5c]">
+                  The guide will open on this account, {email}. Bought it with another email? Sign in with that one to open it.
+                </p>
+              ) : (
+                <p className="mt-4 text-[14px] leading-[1.6] text-[#5f5c5c]">
+                  No account needed to pay. Afterwards, sign in with the email you gave at checkout to read and download it.
+                  Already bought it? <GuideSignIn guide={LITTLE_LABELS} label="Sign in with that email" className={LINK_BUTTON} />.
+                </p>
+              )}
             </>
           )}
         </div>

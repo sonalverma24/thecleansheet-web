@@ -27,12 +27,15 @@ function loadCheckout(): Promise<void> {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/* Sign in first, then pay, so the purchase belongs to an account. The server makes the order and
-   decides whether it was paid; this button only opens Razorpay and asks the server afterwards. */
+/* Pay first, no account needed: a visitor who is not signed in gives the email to open the guide with,
+   because Razorpay checkout may ask only for a phone number. The server makes the order and decides
+   whether it was paid; this button only opens Razorpay and asks the server afterwards. */
 /** `available` is false while the site has no Razorpay keys: the button then says so instead of failing. */
 export default function BuyGuideButton({ guide, available = true }: { guide: PaidGuide; available?: boolean }) {
-  const { user, loading, openLoginModal } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
+  const [askEmail, setAskEmail] = useState(false);
+  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState<"" | "opening" | "confirming">("");
   const [message, setMessage] = useState("");
 
@@ -45,7 +48,8 @@ export default function BuyGuideButton({ guide, available = true }: { guide: Pai
     setBusy("confirming");
     for (let i = 0; i < 5; i++) {
       const res = await fetch(`/api/paid-guides/${guide.slug}/confirm`, { method: "POST" }).catch(() => null);
-      if (res?.ok && (await res.json()).owned) {
+      const state = res?.ok ? await res.json() : null;
+      if (state && (state.owned || state.paidAs !== null)) {
         setBusy("");
         showGuide();
         return;
@@ -58,20 +62,25 @@ export default function BuyGuideButton({ guide, available = true }: { guide: Pai
 
   async function buy() {
     setMessage("");
-    if (!user) {
-      openLoginModal({
-        returnPath: guide.href,
-        title: "Sign in to buy the guide",
-        subtitle: "Your guide is saved to this account, so you can read or download it any time.",
-      });
+    if (!user && !askEmail) {
+      setAskEmail(true);
       return;
     }
     setBusy("opening");
     try {
-      const res = await fetch(`/api/paid-guides/${guide.slug}/order`, { method: "POST" });
+      const res = await fetch(`/api/paid-guides/${guide.slug}/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(user ? {} : { email }),
+      });
+      if (res.status === 400) {
+        setBusy("");
+        setMessage("Please check your email address.");
+        return;
+      }
       if (!res.ok) throw new Error(`order ${res.status}`);
       const order = await res.json();
-      if (order.owned) {
+      if (order.owned || order.paidAs !== null) {
         setBusy("");
         showGuide();
         return;
@@ -86,7 +95,8 @@ export default function BuyGuideButton({ guide, available = true }: { guide: Pai
         currency: order.currency,
         name: "The Clean Sheet",
         description: guide.title.replace(/\.$/, ""),
-        prefill: { email: user.email ?? "", name: user.user_metadata?.full_name ?? "" },
+        prefill: { email: order.email },
+        readonly: { email: Boolean(order.email) },
         theme: { color: "#248179" },
         handler: () => void confirm(),
         modal: { ondismiss: () => setBusy("") },
@@ -99,20 +109,40 @@ export default function BuyGuideButton({ guide, available = true }: { guide: Pai
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void buy();
+      }}
+    >
+      {askEmail && !user && (
+        <label className="flex flex-col gap-1.5 text-[14px] text-[#262525]">
+          Your email, to open the guide after paying
+          <input
+            type="email"
+            required
+            autoFocus
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="rounded-xl border border-[#248179]/30 focus:border-[#248179] outline-none bg-white px-4 py-3 text-[15px]"
+          />
+        </label>
+      )}
       <button
-        type="button"
-        onClick={buy}
+        type="submit"
         disabled={!available || loading || busy !== ""}
         className="rounded-xl bg-[#248179] hover:bg-[#1d6a63] disabled:opacity-60 text-white text-[15px] px-6 py-3.5 transition-colors"
       >
-        {!available ? `Available soon · ${priceLabel(guide)}` : busy === "opening" ? "Opening payment…" : busy === "confirming" ? "Confirming payment…" : `Buy the guide · ${priceLabel(guide)}`}
+        {!available ? `Available soon · ${priceLabel(guide)}` : busy === "opening" ? "Opening payment…" : busy === "confirming" ? "Confirming payment…" : askEmail && !user ? `Continue to payment · ${priceLabel(guide)}` : `Buy the guide · ${priceLabel(guide)}`}
       </button>
       <p className="text-[12.5px] leading-[1.5] text-[#8E8B8B]">
         Instant digital access. Downloads are not refundable, see our{" "}
         <Link href="/refund-policy" className="underline underline-offset-2 hover:text-[#248179]">refund policy</Link>.
       </p>
       <p role="status" className="text-[13px] leading-[1.5] text-[#C0392B] empty:hidden">{message}</p>
-    </div>
+    </form>
   );
 }

@@ -4,7 +4,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const API = "https://api.razorpay.com/v1";
 
-export type RazorpayPayment = { id: string; amount: number; currency: string; status: string };
+/** `email` is what the buyer typed at checkout. */
+export type RazorpayPayment = { id: string; amount: number; currency: string; status: string; email?: string | null };
 
 export class RazorpayError extends Error {
   constructor(readonly status: number) {

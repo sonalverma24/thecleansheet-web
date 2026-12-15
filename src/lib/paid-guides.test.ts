@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 /* A small in-memory stand-in for the purchases table, the private bucket and Razorpay. */
 type Row = Record<string, unknown>;
 let rows: Row[] = [];
-let payments: Record<string, { id: string; amount: number; currency: string; status: string }[]> = {};
+let payments: Record<string, { id: string; amount: number; currency: string; status: string; email?: string }[]> = {};
 let nextOrder = 1;
 const getUser = vi.fn();
 const download = vi.fn();
@@ -19,8 +19,9 @@ function table() {
     order: () => q,
     limit: () => q,
     eq: (k: string, v: unknown) => (filters.push([k, v]), q),
+    is: (k: string, v: unknown) => (filters.push([k, v]), q),
     update: (p: Row) => ((patch = p), q),
-    insert: async (r: Row) => (rows.push({ status: "created", ...r }), { error: null }),
+    insert: async (r: Row) => (rows.push({ status: "created", razorpay_payment_id: null, ...r }), { error: null }),
     maybeSingle: async () => ({ data: hit()[0] ?? null, error: null }),
     then: (done: (v: unknown) => void) => {
       const found = hit();
@@ -39,11 +40,22 @@ import { POST as confirm } from "@/app/api/paid-guides/[slug]/confirm/route";
 import { POST as webhook } from "@/app/api/razorpay/webhook/route";
 
 const ctx = (slug = "little-labels") => ({ params: Promise.resolve({ slug }) });
-const req = (q = "") => new Request(`http://localhost/x${q}`);
-const as = (id: string | null) => getUser.mockResolvedValue({ data: { user: id ? { id, email: `${id}@example.com` } : null } });
-const pay = (id: string, status = "captured", amount = 19900) => (payments[id] = [{ id: `pay_${id}`, amount, currency: "INR", status }]);
-const buy = async () => (await (await order(req(), ctx())).json()).orderId as string;
-const owned = async () => (await (await confirm(req(), ctx())).json()).owned;
+/* The browser's cookie jar, so a visitor who is not signed in keeps their order between calls. */
+let jar = "";
+const req = (q = "", body?: unknown) =>
+  new Request(`http://localhost/x${q}`, { method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined, headers: jar ? { cookie: jar } : {} });
+const as = (id: string | null, confirmed = true) =>
+  getUser.mockResolvedValue({ data: { user: id ? { id, email: `${id}@example.com`, email_confirmed_at: confirmed ? "2026-12-01" : null } : null } });
+const pay = (id: string, status = "captured", amount = 19900, email = "asha@example.com") =>
+  (payments[id] = [{ id: `pay_${id}`, amount, currency: "INR", status, email }]);
+async function buy(email = "Asha@Example.com ") {
+  const res = await order(req("", { email }), ctx());
+  const cookie = res.headers.get("set-cookie");
+  if (cookie) jar = cookie.split(";")[0];
+  return (await res.json()).orderId as string;
+}
+const state = async () => (await confirm(req(), ctx())).json();
+const owned = async () => (await state()).owned;
 function hook(orderId: string, secret = "whsec") {
   const body = JSON.stringify({ payload: { payment: { entity: { order_id: orderId } } } });
   return webhook(new Request("http://localhost/h", { method: "POST", body, headers: { "x-razorpay-signature": createHmac("sha256", secret).update(body).digest("hex") } }));
@@ -51,6 +63,7 @@ function hook(orderId: string, secret = "whsec") {
 
 beforeEach(() => {
   rows = [];
+  jar = "";
   payments = {};
   nextOrder = 1;
   download.mockReset().mockResolvedValue({ data: new Blob(["%PDF-1.7"]), error: null });
@@ -72,9 +85,13 @@ beforeEach(() => {
 });
 
 describe("who can get the paid guide", () => {
-  it("refuses signed-out visitors everywhere", async () => {
+  it("never gives the file to a visitor who is not signed in, paid or not", async () => {
     as(null);
-    for (const res of [await file(req(), ctx()), await order(req(), ctx()), await confirm(req(), ctx())]) expect(res.status).toBe(401);
+    expect((await file(req(), ctx())).status).toBe(401);
+    pay(await buy());
+    expect(await state()).toEqual({ owned: false, paidAs: "as•••@example.com" });
+    expect((await file(req(), ctx())).status).toBe(401);
+    expect(download).not.toHaveBeenCalled();
   });
 
   it("refuses an account that has not paid, including one with an unpaid order", async () => {
@@ -120,7 +137,7 @@ describe("who can get the paid guide", () => {
     const id = await buy();
     expect(await buy()).toBe(id);
     pay(id);
-    expect(await (await order(req(), ctx())).json()).toEqual({ owned: true });
+    expect(await (await order(req(), ctx())).json()).toEqual({ owned: true, paidAs: null });
     expect(rows).toHaveLength(1);
   });
 
@@ -141,7 +158,74 @@ describe("who can get the paid guide", () => {
   });
 });
 
+describe("paying without an account, then signing in", () => {
+  it("opens the guide for the account with the checkout email, and keeps it with that account", async () => {
+    as(null);
+    const id = await buy();
+    expect(rows[0]).toMatchObject({ user_id: null, email: "asha@example.com" });
+    pay(id, "captured", 19900, "");
+    expect((await state()).paidAs).toBe("as•••@example.com");
+    as("asha");
+    expect(await owned()).toBe(true);
+    expect((await file(req(), ctx())).status).toBe(200);
+    expect(rows[0]).toMatchObject({ user_id: "asha", email: "asha@example.com", status: "paid" });
+  });
+
+  it("refuses any other account, and an account that has not confirmed the email", async () => {
+    as(null);
+    pay(await buy());
+    as("ravi");
+    expect(await state()).toEqual({ owned: false, paidAs: "as•••@example.com" });
+    expect((await file(req(), ctx())).status).toBe(403);
+    jar = "";
+    as("asha", false);
+    expect((await file(req(), ctx())).status).toBe(403);
+    expect(rows[0].user_id).toBeNull();
+  });
+
+  it("asks for an email first, and opens the guide for that email even if checkout had another", async () => {
+    as(null);
+    expect((await order(req("", { email: "not-an-email" }), ctx())).status).toBe(400);
+    expect((await order(req(), ctx())).status).toBe(400);
+    expect(rows).toHaveLength(0);
+    pay(await buy("ravi@example.com"), "captured", 19900, "asha@example.com");
+    expect((await state()).paidAs).toBe("ra•••@example.com");
+    as("asha");
+    expect((await file(req(), ctx())).status).toBe(403);
+    as("ravi");
+    expect((await file(req(), ctx())).status).toBe(200);
+  });
+
+  it("does not charge the same browser twice, and does not sell it again once paid", async () => {
+    as(null);
+    const id = await buy();
+    expect(await buy()).toBe(id);
+    pay(id);
+    expect(await (await order(req(), ctx())).json()).toEqual({ owned: false, paidAs: "as•••@example.com" });
+    expect(rows).toHaveLength(1);
+  });
+
+  it("a cookie naming someone else's account order reveals nothing", async () => {
+    as("asha");
+    pay(await buy());
+    jar = `guide_order_little-labels=${rows[0].razorpay_order_id}`;
+    as(null);
+    expect(await state()).toEqual({ owned: false, paidAs: null });
+  });
+});
+
 describe("Razorpay webhook", () => {
+  it("records the checkout email when a buyer without an account closed the tab", async () => {
+    as(null);
+    const id = await buy();
+    jar = "";
+    pay(id);
+    await hook(id);
+    expect(rows[0]).toMatchObject({ status: "paid", email: "asha@example.com" });
+    as("asha");
+    expect((await file(req(), ctx())).status).toBe(200);
+  });
+
   it("records a purchase when the buyer closed the tab, and removes access after a full refund", async () => {
     as("asha");
     const id = await buy();
