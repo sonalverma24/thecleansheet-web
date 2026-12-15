@@ -16,6 +16,8 @@ export function safeNextPath(next: string | null | undefined, origin: string, fa
   // The address is read the way a browser reads it (it drops tabs and line breaks and treats "\" as "/"),
   // so "/\t/other.com" and "/\\other.com" come out as another site and are refused here.
   if (url.origin !== origin) return fallback;
+  // Never back into the sign-in pages themselves: signing in from "Sign in failed" must not land on it again.
+  if (url.pathname === "/auth" || url.pathname.startsWith("/auth/")) return fallback;
   const path = `${url.pathname}${url.search}${url.hash}`;
   return path.startsWith("//") ? fallback : path;
 }
