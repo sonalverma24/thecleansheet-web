@@ -18,6 +18,21 @@ export const metadata = {
   title: "Little Labels: how conscious parents buy baby care",
   description: "A paid handbook and workbook for parents of babies from birth to age three: how to judge any baby care product yourself.",
   alternates: { canonical: `https://thecleansheet.in${LITTLE_LABELS.href}` },
+  // Share previews show the guide, not the site-wide card. Images: ./opengraph-image.tsx and ./twitter-image.tsx
+  openGraph: {
+    title: "Little Labels: every bottle says gentle. Here is how to know.",
+    description: "A baby care guide for parents of babies from birth to age three. Judge any baby product yourself in about a minute.",
+    url: `https://thecleansheet.in${LITTLE_LABELS.href}`,
+    siteName: "The Clean Sheet",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Little Labels: every bottle says gentle. Here is how to know.",
+    description: "A baby care guide for parents of babies from birth to age three.",
+    site: "@thecleansheet",
+  },
 };
 
 /* Each module's question and what a parent can do after it, taken from the module's own opening
