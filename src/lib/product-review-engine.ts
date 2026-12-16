@@ -851,15 +851,42 @@ function withFreshVerdict(r: ProductReviewResult): ProductReviewResult {
   return { ...r, review, verdict: deriveVerdict(review) };
 }
 
+type StoredRow = { result: unknown; rubric_rev: string | null } | null;
+
+/** One product's stored row, straight from the database. Throws on a database error so a failure is never cached. */
+async function readStoredRow(slug: string): Promise<StoredRow> {
+  const { data, error } = await createAdminClient()
+    .from("product_reviews").select("result, rubric_rev")
+    .eq("product_slug", slug).maybeSingle();
+  if (error) throw error;
+  return (data as StoredRow) ?? null;
+}
+
+/* The row is cached across every page and serverless instance (see data-cache.ts), so a crawler walking the
+   /analysis pages no longer pulls each ~13 KB analysis out of Supabase on every regeneration. Saving a review,
+   or any admin edit, busts PRODUCT_REVIEWS_TAG; invalidateReviewCache busts the one slug. */
+let storedRowCache: ((slug: string) => Promise<StoredRow>) | null = null;
+const cachedStoredRow = (slug: string) =>
+  (storedRowCache ??= unstable_cache(readStoredRow, ["stored-review-row-v1"], {
+    tags: [PRODUCT_REVIEWS_TAG],
+    revalidate: CATALOGUE_TTL_S,
+  }))(slug);
+
+async function getStoredRow(slug: string): Promise<StoredRow> {
+  try {
+    return await cachedStoredRow(slug);
+  } catch {
+    // No Next data cache here (tests, scripts) or the read failed: read directly once.
+    return readStoredRow(slug);
+  }
+}
+
 async function getStored(slug: string, strict = false): Promise<ProductReviewResult | null> {
   if (RETRACTED_SLUGS.has(slug)) return null;
   const mem = REVIEW_CACHE.get(slug);
   if (mem && Date.now() - mem.at < REVIEW_CACHE_TTL_MS) return withFreshVerdict(mem.result);
   try {
-    const { data, error } = await createAdminClient()
-      .from("product_reviews").select("result, rubric_rev")
-      .eq("product_slug", slug).maybeSingle();
-    if (error && strict) throw error;
+    const data = await getStoredRow(slug);
     if (data?.result && isAcceptedRubricRev(data.rubric_rev)) {
       const r = data.result as ProductReviewResult;
       REVIEW_CACHE.set(slug, { result: r, at: Date.now() });
@@ -900,6 +927,7 @@ async function getPinnedImage(slug: string): Promise<string | null> {
     redeploy (within the same server instance). */
 export function invalidateReviewCache(slug: string): void {
   REVIEW_CACHE.delete(slug);
+  bustCatalogueCache(PRODUCT_REVIEWS_TAG);
 }
 
 async function store(slug: string, raw: ProductReviewResult): Promise<void> {
