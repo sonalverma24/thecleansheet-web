@@ -267,6 +267,10 @@ describe("the guide by email", () => {
     expect(emails[0]).toMatchObject({ to: "asha@example.com", subject: "Your guide: Little Labels", key: `guide-${id}` });
     expect(emails[0].attachments[0].filename).toMatch(/\.pdf$/);
     expect(Buffer.from(emails[0].attachments[0].content, "base64").toString()).toBe("%PDF-1.7");
+    const html = (emails[0] as unknown as { html: string }).html;
+    expect(html).toContain("https://thecleansheet.in/email/logo.png");
+    expect(html).toContain("https://thecleansheet.in/learn/guides/little-labels");
+    expect(html).not.toContain("localhost");
   });
 
   it("sends nothing for an unpaid, short or refunded order, and a failed email does not block access", async () => {

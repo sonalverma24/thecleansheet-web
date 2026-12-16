@@ -862,6 +862,12 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-16: The guide email is in the site's branding
+- **Decided by:** the owner, 2026-12-16, in chat: "Can we do it in my branding?"
+- **Reason:** none given beyond the request.
+- **What it touched:** `guideEmailHtml` in `src/lib/guide-email.ts`: logo and wordmark, a soft-teal band with the guide's title and cover, the "Read it online" button in brand teal, a three-step "Where to start", and a footer with the refund policy, contact and address. Headings use Cooper BT where the mail app loads web fonts, Georgia elsewhere. New email-safe images `public/email/logo.png` and `public/email/little-labels-cover.jpg`.
+- **Undo:** revert the pull request.
+
 ### 2026-12-15: Buyers of a paid guide are emailed the PDF once their payment is confirmed
 - **Decided by:** the owner, 2026-12-15, in chat: "after someone pays for it, an email with the pdf guide is sent to their email ID".
 - **Reason:** none given beyond the request.
