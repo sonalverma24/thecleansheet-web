@@ -862,6 +862,12 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-16: A "free from" claim's Gaps line asks for the brand's exclusion list, not finished-product evidence
+- **Decided by:** the owner, 2026-12-16, in chat: "Yes, change it", when asked whether "free from" claims should ask for the brand's list of excluded substances instead of "finished-product evidence".
+- **Reason:** no reason was given beyond the request. Context: the Simple Kind To Skin Refreshing Facial Wash page listed "Finished-product evidence for \"Free from 2000+ harsh chemicals.\"", and no test of a finished product can show that thousands of unnamed substances are absent; what makes such a claim checkable is the list of what it excludes.
+- **What it touched:** the wording only, through `missingProofLine` in `src/lib/review-to-scorecard.ts`. A high-risk claim with evidence at level 2 or below that reads as an exclusion statement (`isExclusionStatement`: it starts "free from / free of / without / no / zero" or ends "-free", 90 characters at most) now reads: The brand's list of what "<claim>" excludes, so it can be checked against the ingredient list. Every other claim keeps "Finished-product evidence for …". Tests: `src/lib/missing-proof-line.test.ts`. Not changed: which claims are listed, the rating (this line never moves the pill), `caution.free_from_unverified` and its wording, and stored analyses (nothing rerun).
+- **Undo:** revert the pull request; or make `missingProofLine` return the "Finished-product evidence for" line for every claim.
+
 ### 2026-12-16: The four free skin-type guide PDFs are replaced with the new "guide + workbook" editions
 - **Decided by:** the owner, 2026-12-16, in chat: "update the existing free skintype guides to this one, delete those from the cloud, wherever they are stored."
 - **Reason:** none given beyond the request.
@@ -1640,7 +1646,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
 | `src/lib/review-ingredient-state.ts` | `352d258d2b1c7e82288d8eb82fbd8ecb783d65742031834179ec6706ef0ef471` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
-| `src/lib/review-to-scorecard.ts` | `a2739c8764d3c6133ddadc62a002835bdc38ea66339d30f25154428d9419e654` |
+| `src/lib/review-to-scorecard.ts` | `c7b682c973ab8beb9ee8756faba6569442c5d2b73b9b36bf32a831db615ab50d` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |
 | `src/lib/review.fixtures.ts` | `b859d8feed2c4320cd50142a50b2e2d6fb646e8d8c07e1ed2796e830ca78fd12` |
