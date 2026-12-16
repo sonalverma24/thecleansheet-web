@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { pixel, rememberCheckout, reportPurchase } from "@/lib/guide-pixel";
 import { priceLabel, type PaidGuide } from "@/lib/paid-guides";
 
 type Checkout = { open: () => void };
@@ -26,30 +27,6 @@ function loadCheckout(): Promise<void> {
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-type FbqWindow = Window & { fbq?: (...args: unknown[]) => void };
-
-/* Standard Meta Pixel events for ad optimisation. eventID is the Razorpay order id, so a later
-   server-side Conversions API event with the same id is de-duplicated rather than counted twice. */
-function pixel(event: "InitiateCheckout" | "Purchase", guide: PaidGuide, orderId: string) {
-  try {
-    (window as FbqWindow).fbq?.(
-      "track",
-      event,
-      {
-        value: guide.amount / 100,
-        currency: guide.currency,
-        content_ids: [guide.slug],
-        content_name: guide.title.replace(/\.$/, ""),
-        content_type: "product",
-        num_items: 1,
-      },
-      { eventID: `${event}-${orderId}` },
-    );
-  } catch {
-    /* pixel blocked or not loaded */
-  }
-}
 
 /* Pay first, no account needed: a visitor who is not signed in gives the email to open the guide with,
    because Razorpay checkout may ask only for a phone number. The server makes the order and decides
@@ -75,7 +52,7 @@ export default function BuyGuideButton({ guide, available = true }: { guide: Pai
       const state = res?.ok ? await res.json() : null;
       if (state && (state.owned || state.paidAs !== null)) {
         // Only reached from Razorpay's success handler, so this is a new payment the server has confirmed.
-        pixel("Purchase", guide, orderId);
+        reportPurchase(guide, orderId);
         setBusy("");
         showGuide();
         return;
@@ -114,6 +91,7 @@ export default function BuyGuideButton({ guide, available = true }: { guide: Pai
       await loadCheckout();
       const Razorpay = (window as RazorpayWindow).Razorpay;
       if (!Razorpay) throw new Error("checkout missing");
+      rememberCheckout(guide, order.orderId);
       pixel("InitiateCheckout", guide, order.orderId);
       new Razorpay({
         key: order.keyId,

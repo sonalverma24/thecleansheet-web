@@ -5,6 +5,7 @@ import BuyGuideButton from "@/components/guides/BuyGuideButton";
 import GuidePrice from "@/components/guides/GuidePrice";
 import LittleLabelsCover from "@/components/guides/LittleLabelsCover";
 import PagePeek from "@/components/guides/PagePeek";
+import PurchasePixel from "@/components/guides/PurchasePixel";
 import { MODULE_PHOTOS } from "@/lib/little-labels-art";
 import { cookies } from "next/headers";
 import GuideSignIn from "@/components/guides/GuideSignIn";
@@ -85,6 +86,7 @@ export default async function LittleLabelsPage() {
         </div>
 
         <div className="md:[grid-area:buy] self-start rounded-3xl bg-[#EDF8F7] p-6 sm:p-8">
+          {(owned || paidAs !== null) && <PurchasePixel guide={LITTLE_LABELS} />}
           {owned ? (
             <>
               <div className="flex flex-wrap gap-3">
