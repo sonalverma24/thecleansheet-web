@@ -862,6 +862,12 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-16: Product page titles say "Review"; the rest of the page still says "analysis"
+- **Decided by:** the owner, 2026-12-16, in chat: "Use \"review\" in titles", when asked whether product page titles and descriptions should say "review" or keep "analysis" everywhere.
+- **Reason:** no reason was given beyond the request. Context: it came from a conversation about being cited by Google and Gemini for product review searches; people search "<product> review", and the title is the first thing a search engine matches against.
+- **What it touched:** the `<title>` only. `src/app/analysis/[slug]/page.tsx`: `<Product> Analysis · <Tier>` becomes `<Product> Review · <Tier>`, and on the pills page `<Brand Product>: Ingredients & Claims Analysed` becomes `<Brand Product> Review: Ingredients & Claims Analysed`. `src/app/brands/[brand]/[product]/page.tsx`: `<Product> Analysis · <Tier>` becomes `<Product> Review · <Tier>`, and "<product> review" is added to its keywords. `src/lib/pills-page-wiring.test.tsx` follows. The wording rule in `CLAUDE.md` now allows "review" in product page titles. Not changed: descriptions, Open Graph titles, page headings and body copy (still "analysis"); `/analyzed/[slug]` (never indexed); the SPF evidence records under `/sunscreens`.
+- **Undo:** revert the change; or put "Analysis" back in place of "Review" in the two `title:` lines and the test, and drop the exception from the wording rule.
+
 ### 2026-12-16: The guide email is in the site's branding
 - **Decided by:** the owner, 2026-12-16, in chat: "Can we do it in my branding?"
 - **Reason:** none given beyond the request.
@@ -1504,7 +1510,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | Source | SHA-256 |
 |---|---|
 | `next.config.ts` | `bfe14d3886581c8318821f609c8ea4f5530608ac9035ddbdaa98ad45ce4269e4` |
-| `src/app/analysis/[slug]/page.tsx` | `b459972c0a3a39f6fccea30817437e7357499389d1bf5f623f777a34b017c6c5` |
+| `src/app/analysis/[slug]/page.tsx` | `2a9e37cf2f2ecff508c1cc587c6dcbf5f0347b9b2c68001838f717349a54dc1a` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `21af87b8f3470d9c9fac3fc7add64d4de7cac23269a417f393479b1e850c3b78` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |

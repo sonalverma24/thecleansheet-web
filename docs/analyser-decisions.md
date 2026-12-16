@@ -1,6 +1,12 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-16: Product page titles say "Review"; the rest of the page still says "analysis"
+- **Decided by:** the owner, 2026-12-16, in chat: "Use \"review\" in titles", when asked whether product page titles and descriptions should say "review" or keep "analysis" everywhere.
+- **Reason:** no reason was given beyond the request. Context: it came from a conversation about being cited by Google and Gemini for product review searches; people search "<product> review", and the title is the first thing a search engine matches against.
+- **What it touched:** the `<title>` only. `src/app/analysis/[slug]/page.tsx`: `<Product> Analysis · <Tier>` becomes `<Product> Review · <Tier>`, and on the pills page `<Brand Product>: Ingredients & Claims Analysed` becomes `<Brand Product> Review: Ingredients & Claims Analysed`. `src/app/brands/[brand]/[product]/page.tsx`: `<Product> Analysis · <Tier>` becomes `<Product> Review · <Tier>`, and "<product> review" is added to its keywords. `src/lib/pills-page-wiring.test.tsx` follows. The wording rule in `CLAUDE.md` now allows "review" in product page titles. Not changed: descriptions, Open Graph titles, page headings and body copy (still "analysis"); `/analyzed/[slug]` (never indexed); the SPF evidence records under `/sunscreens`.
+- **Undo:** revert the change; or put "Analysis" back in place of "Review" in the two `title:` lines and the test, and drop the exception from the wording rule.
+
 ### 2026-12-16: The guide email is in the site's branding
 - **Decided by:** the owner, 2026-12-16, in chat: "Can we do it in my branding?"
 - **Reason:** none given beyond the request.

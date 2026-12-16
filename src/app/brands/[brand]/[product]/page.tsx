@@ -104,9 +104,11 @@ export async function generateMetadata({
 
   const tierLabel = TIER_STYLES[resolveTier(product)].label;
   return {
-    title: `${product.productName} Analysis · ${tierLabel}`,
+    // Owner, 2026-12-16: titles say "Review", the word people search ("X review"); see docs/analyser-decisions.md.
+    title: `${product.productName} Review · ${tierLabel}`,
     description: clipDescription(`Is ${product.productName} safe? Science-backed analysis: ingredient safety, regulatory compliance, and formulation analysis. Targets ${product.concern.toLowerCase()}.`),
     keywords: [
+      `${product.productName} review`,
       `${product.productName} analysis`,
       `${product.productName} India`,
       `is ${product.productName} safe`,

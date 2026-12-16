@@ -15,7 +15,7 @@ The owner-approved analyser baseline is `X1-approved-2026-10-28`. Read `docs/ANA
 - The repository is public. Never commit keys, the `.env*` files, database exports, or the private `analyser/` folder.
 
 ## Wording
-- Site copy says "analyse" and "analysis" for our own work. Keep "review" only in URLs, citations and regulator names.
+- Site copy says "analyse" and "analysis" for our own work. Keep "review" only in URLs, citations, regulator names, and product page `<title>`s (owner decision, 2026-12-16: titles match what people search, "<product> review").
 
 ## Giving the analyser to another reader
 - Use `ANALYSER-REFERENCE.md` from `origin/main`, not a local branch (local branches can be far behind).
