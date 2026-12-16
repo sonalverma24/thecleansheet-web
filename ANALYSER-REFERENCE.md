@@ -862,6 +862,12 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-16: The four free skin-type guide PDFs are replaced with the new "guide + workbook" editions
+- **Decided by:** the owner, 2026-12-16, in chat: "update the existing free skintype guides to this one, delete those from the cloud, wherever they are stored."
+- **Reason:** none given beyond the request.
+- **What it touched:** `private/guides/`: the old `Oily_Skin_Care_Revised_v2.pdf`, `Dry_Skin_Care_Guide.pdf`, `Combination_Skin_Care_Guide.pdf` and `Normal_Skin_Care_Guide.pdf` are removed; `Oily_Skin_Guide_TCS.pdf`, `Dry_Skin_Guide_TCS.pdf`, `Combination_Skin_Guide_TCS.pdf` and `Normal_Skin_Guide_TCS.pdf` (55–56 pages each, fillable) replace them, still served only through the Google-sign-in route `/api/guides/[slug]`. `src/lib/skin-guide-downloads.ts` points at the new files. The card picture (`public/images/skin-guides/cover-*.webp`) is redrawn from the new first pages, which are taller (640×1140), and `SkinGuidesCover.tsx` follows (stack narrowed from 132px to 112px so the taller pages fit the card). The old guides were not stored anywhere else (not in Supabase Storage or Google Drive); they stay in git history and in old Vercel deployments. Not changed: the online guide pages under `/learn/guides/[slug]`, and the redirects from the old public PDF URLs.
+- **Undo:** revert the pull request.
+
 ### 2026-12-16: Product page titles say "Review"; the rest of the page still says "analysis"
 - **Decided by:** the owner, 2026-12-16, in chat: "Use \"review\" in titles", when asked whether product page titles and descriptions should say "review" or keep "analysis" everywhere.
 - **Reason:** no reason was given beyond the request. Context: it came from a conversation about being cited by Google and Gemini for product review searches; people search "<product> review", and the title is the first thing a search engine matches against.

@@ -4,10 +4,10 @@ import type { User } from "@supabase/supabase-js";
     `pdf` is the file name inside /private/guides: it is NOT in /public, so the only way to
     get it is the Google-checked route at /api/guides/[slug]. */
 export const SKIN_TYPE_GUIDES = [
-  { slug: "oily-skin", label: "Oily Skin", desc: "Manage sebum, minimise pores, pick non-comedogenic actives.", accent: "#14b8a6", pdf: "Oily_Skin_Care_Revised_v2.pdf" },
-  { slug: "dry-skin", label: "Dry Skin", desc: "Restore the moisture barrier and lock in lasting hydration.", accent: "#3b82f6", pdf: "Dry_Skin_Care_Guide.pdf" },
-  { slug: "combination-skin", label: "Combination", desc: "Balance an oily T-zone and dry cheeks without compromise.", accent: "#a855f7", pdf: "Combination_Skin_Care_Guide.pdf" },
-  { slug: "normal-skin", label: "Normal Skin", desc: "Maintain your skin's natural balance and protect from ageing.", accent: "#22c55e", pdf: "Normal_Skin_Care_Guide.pdf" },
+  { slug: "oily-skin", label: "Oily Skin", desc: "Manage sebum, minimise pores, pick non-comedogenic actives.", accent: "#14b8a6", pdf: "Oily_Skin_Guide_TCS.pdf" },
+  { slug: "dry-skin", label: "Dry Skin", desc: "Restore the moisture barrier and lock in lasting hydration.", accent: "#3b82f6", pdf: "Dry_Skin_Guide_TCS.pdf" },
+  { slug: "combination-skin", label: "Combination", desc: "Balance an oily T-zone and dry cheeks without compromise.", accent: "#a855f7", pdf: "Combination_Skin_Guide_TCS.pdf" },
+  { slug: "normal-skin", label: "Normal Skin", desc: "Maintain your skin's natural balance and protect from ageing.", accent: "#22c55e", pdf: "Normal_Skin_Guide_TCS.pdf" },
 ] as const;
 
 /** The four guides sold as one bundle: shown as worth ₹1,999, free with a Google sign-in. Display only. */
