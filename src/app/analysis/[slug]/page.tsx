@@ -53,7 +53,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ...(pills && keepOutOfSearch(pills.pill.key) ? { robots: { index: false, follow: true } } : {}),
     // Search Console, Nov 2026: these pages sat at positions 3 to 5 with a 0.3 to 0.5% CTR. The title now says what the page
     // gives (its ingredients and claims checked), and the snippet opens with the takeaway instead of repeating the title's name.
-    title: pills ? `${withBrand(review.brand, review.productName)}: Ingredients & Claims Analysed` : `${review.productName} Analysis · ${tierLabel}`,
+    // Owner, 2026-12-16: titles say "Review", the word people search ("X review"); see docs/analyser-decisions.md.
+    title: pills ? `${withBrand(review.brand, review.productName)} Review: Ingredients & Claims Analysed` : `${review.productName} Review · ${tierLabel}`,
     description: clipDescription(`${pills ? "" : `${tierLabel}. `}${review.verdict?.cleanSheetTakeaway ?? `${withBrand(review.brand, review.productName)}: every marketing claim checked against real evidence.`} Ingredient safety and claim evidence, independently analysed.`),
     alternates: { canonical: `https://thecleansheet.in${cataloguePathFor(review.brand, review.productName) ?? `/analysis/${slug}`}` },
     openGraph: {
