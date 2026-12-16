@@ -2,6 +2,7 @@ import type { User } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { findPaidGuide, type PaidGuide } from "@/lib/paid-guides";
 import { sendGuideEmail } from "@/lib/guide-email";
+import { reportPurchase } from "@/lib/meta-capi";
 import { capturePayment, createOrder, isLiveMode, orderPayments, RazorpayError, razorpayKeyId } from "@/lib/razorpay";
 
 /* Who has bought which guide. Each row is one Razorpay order, made by our server. Anyone can pay,
@@ -78,7 +79,11 @@ async function syncRow(row: Row): Promise<Row> {
       .eq("razorpay_order_id", row.razorpay_order_id).eq("status", before)
       .select("razorpay_order_id")) as unknown[] | null;
     const guide = findPaidGuide(row.guide_slug);
-    if (changed?.length && before === "created" && next.status === "paid" && next.email && guide) {
+    const newSale = Boolean(changed?.length && before === "created" && next.status === "paid" && guide);
+    if (newSale && guide && isLiveMode()) {
+      await reportPurchase({ guide, orderId: row.razorpay_order_id, email: next.email, userId: row.user_id });
+    }
+    if (newSale && next.email && guide) {
       await sendGuideEmail(guide, next.email, row.razorpay_order_id);
     }
   }
