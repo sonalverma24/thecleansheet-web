@@ -20,6 +20,7 @@ import { analysisWording } from "@/lib/analysis-wording";
 import { RETINOID_RE } from "@/lib/pregnancy-screen";
 import { isListReadWithoutQuote, isSourceBackedInci } from "@/lib/inci-source-backing";
 import { disputedTicksOf } from "@/lib/disputed-ticks";
+import { isExclusionStatement } from "@/lib/analyser-x/claimflags";
 import type { GlobalScreen, IngredientEntry, KeyActive, PregnancyIngredientFlag, PregnancyScreen, VeganScreen } from "@/data/brands/types";
 
 const FRAGRANCE_RE = /^(parfum|fragrance|parfum\/fragrance|aroma)$/i;
@@ -192,6 +193,17 @@ function buildIndiaContext(review: ProductReview): string {
   return bits.join(" ").trim();
 }
 
+/** One "Gaps" line for a claim that needs proof. A "free from" claim cannot be shown by testing the finished product
+    (no test proves 2,000 unnamed things are absent), so it asks for the brand's list of what it excludes
+    (owner decision, 2026-12-16). Every other claim asks for finished-product evidence. */
+export function missingProofLine(text: string): string {
+  const shown = `${text.slice(0, 80)}${text.length > 80 ? "…" : ""}`;
+  if (isExclusionStatement(text)) {
+    return `The brand's list of what "${shown.replace(/[.!\s]+$/, "")}" excludes, so it can be checked against the ingredient list`;
+  }
+  return `Finished-product evidence for "${shown}"`;
+}
+
 export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict): {
   product: ProductScorecard;
   brand: Brand;
@@ -224,7 +236,7 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
   const missingProof = claims
     .filter((c) => c.evidenceLevel <= 2 && (c.riskLevel === "high" || c.riskLevel === "very-high" || c.riskLevel === "red-flag"))
     .slice(0, 6)
-    .map((c) => `Finished-product evidence for "${c.text.slice(0, 80)}${c.text.length > 80 ? "…" : ""}"`);
+    .map((c) => missingProofLine(c.text));
 
   /* Plum-depth detail. Prefer the engine's own reads (authored from the real
      INCI). The ingredient DB is only a fallback, and only for a clean, safe

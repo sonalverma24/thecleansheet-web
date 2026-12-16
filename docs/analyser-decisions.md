@@ -1,6 +1,12 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-16: A "free from" claim's Gaps line asks for the brand's exclusion list, not finished-product evidence
+- **Decided by:** the owner, 2026-12-16, in chat: "Yes, change it", when asked whether "free from" claims should ask for the brand's list of excluded substances instead of "finished-product evidence".
+- **Reason:** no reason was given beyond the request. Context: the Simple Kind To Skin Refreshing Facial Wash page listed "Finished-product evidence for \"Free from 2000+ harsh chemicals.\"", and no test of a finished product can show that thousands of unnamed substances are absent; what makes such a claim checkable is the list of what it excludes.
+- **What it touched:** the wording only, through `missingProofLine` in `src/lib/review-to-scorecard.ts`. A high-risk claim with evidence at level 2 or below that reads as an exclusion statement (`isExclusionStatement`: it starts "free from / free of / without / no / zero" or ends "-free", 90 characters at most) now reads: The brand's list of what "<claim>" excludes, so it can be checked against the ingredient list. Every other claim keeps "Finished-product evidence for …". Tests: `src/lib/missing-proof-line.test.ts`. Not changed: which claims are listed, the rating (this line never moves the pill), `caution.free_from_unverified` and its wording, and stored analyses (nothing rerun).
+- **Undo:** revert the pull request; or make `missingProofLine` return the "Finished-product evidence for" line for every claim.
+
 ### 2026-12-16: The four free skin-type guide PDFs are replaced with the new "guide + workbook" editions
 - **Decided by:** the owner, 2026-12-16, in chat: "update the existing free skintype guides to this one, delete those from the cloud, wherever they are stored."
 - **Reason:** none given beyond the request.
