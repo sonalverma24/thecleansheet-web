@@ -862,6 +862,18 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-17: The online skin-type guide pages match the corrected guide PDFs
+- **Decided by:** the owner, 2026-12-17, in chat: "Yes both, thanks", when asked whether to also update the online guide pages, which still carried advice the new PDFs correct.
+- **Reason:** no reason was given beyond the request. Context: the pages and the downloadable PDFs would otherwise contradict each other.
+- **What it touched:** the content of `SKIN_GUIDES` in `src/lib/skin-guides.ts` (all four pages under `/learn/guides/[slug]`, their print views and `llms.txt`). Removed: "skip sunscreen with severe active acne", "oily skin ages slower", showers "under 2 minutes", slugging "over the eyes", patch tests "never overnight", "kojic must be mixed with moisturiser", fixed indoor reapplication times, and diet rules stated as fact. Added: the PDFs' causes, habits, mistakes, ingredient guidance with strength and frequency, routines and checklists. Not changed: slugs, titles, taglines, accents, page layout.
+- **Undo:** revert the pull request.
+
+### 2026-12-17: The four skin-type guide PDFs are replaced with the compact edition
+- **Decided by:** the owner, 2026-12-17, in chat: "let's replace the website pdfs with this one", then "Yes both" to merging.
+- **Reason:** the owner asked for a more compact format that shows more value on each page, plus safety fixes: pause only new or optional over-the-counter actives and contact the prescriber about a prescription; sunscreen reapplication tied to actual sun exposure; rinse-off patch tests follow the product's directions; tappable navigation.
+- **What it touched:** the four files in `private/guides/` (same names, now 28–29 pages each, still fillable and still served only through `/api/guides/[slug]`). Pull request #160. The card covers in `public/images/skin-guides/` are unchanged: the first page design did not change.
+- **Undo:** revert pull request #160.
+
 ### 2026-12-16: A "free from" claim's Gaps line asks for the brand's exclusion list, not finished-product evidence
 - **Decided by:** the owner, 2026-12-16, in chat: "Yes, change it", when asked whether "free from" claims should ask for the brand's list of excluded substances instead of "finished-product evidence".
 - **Reason:** no reason was given beyond the request. Context: the Simple Kind To Skin Refreshing Facial Wash page listed "Finished-product evidence for \"Free from 2000+ harsh chemicals.\"", and no test of a finished product can show that thousands of unnamed substances are absent; what makes such a claim checkable is the list of what it excludes.
