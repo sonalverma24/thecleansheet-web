@@ -33,6 +33,18 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/guides/[slug]": ["./private/guides/**/*"],
   },
+  async headers() {
+    return [
+      // Private retailer pitch demo (src/app/x): never indexed, never cached by intermediaries.
+      {
+        source: "/x/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       // The skin-type guide PDFs moved behind a Google sign-in (/api/guides/[slug]). Old direct
