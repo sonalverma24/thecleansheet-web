@@ -862,6 +862,12 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-18: Analysis pages without a rating are marked up as an Article about the product
+- **Decided by:** the owner, 2026-12-18, in chat: "can you go and fix this?", about the Rich Results Test critical issue on `/analysis/jahn-beauty-honestly-blurring-lipstick`: "Either 'offers', 'review' or 'aggregateRating' should be specified".
+- **Reason:** no reason was given beyond the request. Context: with the pills page on, no rating is published (owner rule: a rating not on the page must not be in the structured data), which left a top-level `Product` with none of the three properties Google requires.
+- **What it touched:** the JSON-LD in `src/app/analysis/[slug]/page.tsx` only. When there is no rating, the page emits an `Article` (author and publisher The Clean Sheet) whose `about` is the `Product`. With a rating, the `Product` + `Review` markup is unchanged. Not changed: titles, descriptions, indexing, the page itself.
+- **Undo:** revert the pull request.
+
 ### 2026-12-17: The online skin-type guide pages match the corrected guide PDFs
 - **Decided by:** the owner, 2026-12-17, in chat: "Yes both, thanks", when asked whether to also update the online guide pages, which still carried advice the new PDFs correct.
 - **Reason:** no reason was given beyond the request. Context: the pages and the downloadable PDFs would otherwise contradict each other.
@@ -1534,7 +1540,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | Source | SHA-256 |
 |---|---|
 | `next.config.ts` | `bfe14d3886581c8318821f609c8ea4f5530608ac9035ddbdaa98ad45ce4269e4` |
-| `src/app/analysis/[slug]/page.tsx` | `2a9e37cf2f2ecff508c1cc587c6dcbf5f0347b9b2c68001838f717349a54dc1a` |
+| `src/app/analysis/[slug]/page.tsx` | `79c314a7fb308d4fa8d3bd32488d1d3bfc2d5f2d182b2d7ad6597683630c8f74` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `21af87b8f3470d9c9fac3fc7add64d4de7cac23269a417f393479b1e850c3b78` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |

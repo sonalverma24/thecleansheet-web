@@ -1,6 +1,12 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-18: Analysis pages without a rating are marked up as an Article about the product
+- **Decided by:** the owner, 2026-12-18, in chat: "can you go and fix this?", about the Rich Results Test critical issue on `/analysis/jahn-beauty-honestly-blurring-lipstick`: "Either 'offers', 'review' or 'aggregateRating' should be specified".
+- **Reason:** no reason was given beyond the request. Context: with the pills page on, no rating is published (owner rule: a rating not on the page must not be in the structured data), which left a top-level `Product` with none of the three properties Google requires.
+- **What it touched:** the JSON-LD in `src/app/analysis/[slug]/page.tsx` only. When there is no rating, the page emits an `Article` (author and publisher The Clean Sheet) whose `about` is the `Product`. With a rating, the `Product` + `Review` markup is unchanged. Not changed: titles, descriptions, indexing, the page itself.
+- **Undo:** revert the pull request.
+
 ### 2026-12-17: The online skin-type guide pages match the corrected guide PDFs
 - **Decided by:** the owner, 2026-12-17, in chat: "Yes both, thanks", when asked whether to also update the online guide pages, which still carried advice the new PDFs correct.
 - **Reason:** no reason was given beyond the request. Context: the pages and the downloadable PDFs would otherwise contradict each other.
