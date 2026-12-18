@@ -104,25 +104,41 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
           { "@type": "ListItem", position: 3, name: product.productName, item: url },
         ],
       },
-      {
-        "@type": "Product",
-        name: product.productName,
-        brand: { "@type": "Brand", name: brand.name },
-        image: product.image,
-        description: product.summary,
-        // Licensed drugs carry no cosmetic rating, so they emit no Review node.
-        ...(rating
-          ? {
-              review: {
-                "@type": "Review",
-                author: { "@type": "Organization", name: "The Clean Sheet" },
-                reviewBody: product.summary,
-                datePublished: product.analyzedAt,
-                reviewRating: rating,
-              },
-            }
-          : {}),
-      },
+      // The pills page publishes no rating, and a top-level Product with no offers, review or aggregateRating is a critical
+      // error in Google's Product snippets ("Either 'offers', 'review' or 'aggregateRating' should be specified"). We sell
+      // nothing and, there, rate nothing, so the page is marked up as what it is: our analysis (an Article) about the product.
+      rating
+        ? {
+            "@type": "Product",
+            name: product.productName,
+            brand: { "@type": "Brand", name: brand.name },
+            image: product.image,
+            description: product.summary,
+            review: {
+              "@type": "Review",
+              author: { "@type": "Organization", name: "The Clean Sheet" },
+              reviewBody: product.summary,
+              datePublished: product.analyzedAt,
+              reviewRating: rating,
+            },
+          }
+        : {
+            "@type": "Article",
+            "@id": `${url}#analysis`,
+            headline: `${withBrand(brand.name, product.productName)}: Ingredients & Claims Analysed`,
+            description: product.summary,
+            image: product.image,
+            datePublished: product.analyzedAt,
+            mainEntityOfPage: url,
+            author: { "@type": "Organization", name: "The Clean Sheet", url: "https://thecleansheet.in" },
+            publisher: { "@type": "Organization", name: "The Clean Sheet", url: "https://thecleansheet.in" },
+            about: {
+              "@type": "Product",
+              name: product.productName,
+              brand: { "@type": "Brand", name: brand.name },
+              image: product.image,
+            },
+          },
     ],
   };
 
