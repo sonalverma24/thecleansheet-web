@@ -1,6 +1,11 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
+- **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.
+- **Scope:** One duplicate product review was removed from the registry. The redirect mapping and the permanent redirect in next.config.ts target the retained Aqua Gel review. No scoring changes.
+- **Undo:** Revert the route and remove the matching redirect mapping before restoring the deleted review from a database backup if available.
+
 ### 2026-12-21: Reuse an existing analysis before outside searches
 - **Decision:** The owner asked that a "new search should not be run" for the same product. Check the saved catalogue first for a unique branded name or matching product URL. Preserve variants and the existing fresh analysis and missing evidence rules.
 - **Scope:** Product review engine, catalogue identity fields and review lookup. The owner also requested removal of the specific Re'equil Oil Free Moisturiser 100 g listing. The separate 50 g listing stays distinct. No additional reason was given.

@@ -50,6 +50,328 @@ export type BlogBlock =
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    "slug": "indian-sunscreen-market-review",
+    "category": "Skincare",
+    "readTime": "5 min read",
+    "date": "December 21, 2026",
+    "author": "Sonal Verma",
+    "authorRole": "Founder, The Clean Sheet",
+    "title": "We reviewed 50 sunscreen listings in India. Why is it easier to find out how they look than how they hold up in water?",
+    "seoTitle": "50 Sunscreen Listings in India Reviewed",
+    "subtitle": "Forty addressed white cast. Five put a number on how long the sunscreen resists water or how long it was tested in water.",
+    "excerpt": "We read the claims behind 50 sunscreens sold in India. Here’s what we could find out before buying a tube for a day at the pool.",
+    "metaDescription": "The Clean Sheet reviewed 50 sunscreen listings in India for white cast, SPF testing, blue light claims and water resistance. See the counts and product examples.",
+    "image": "/images/blog/indian-sunscreen-market-review/cover.webp",
+    "content": [
+      {
+        "type": "paragraph",
+        "text": "You can find out how many seconds a sunscreen takes to blend into your skin. Try finding out how much protection it retains after 40 minutes in a swimming pool."
+      },
+      {
+        "type": "paragraph",
+        "text": "We went through every sunscreen listing in The Clean Sheet’s registry. We were looking for the answers you could get before paying for a tube, whether you were buying it for the walk to the metro or a holiday in Goa."
+      },
+      {
+        "type": "paragraph",
+        "text": "Of the 40 listings that addressed white cast, 29 had no mention of water or sweat resistance in the claims we recorded. If you were packing for that holiday, you’d still have a fair bit of homework to do."
+      },
+      {
+        "type": "bar-chart",
+        "title": "What came up in 50 sunscreen reviews?",
+        "unit": "",
+        "rows": [
+          {
+            "label": "No or reduced white cast",
+            "value": 40
+          },
+          {
+            "label": "PA++++",
+            "value": 38
+          },
+          {
+            "label": "Lightweight feel",
+            "value": 27
+          },
+          {
+            "label": "In vivo testing",
+            "value": 16
+          },
+          {
+            "label": "Blue light protection",
+            "value": 14
+          },
+          {
+            "label": "Water or sweat resistance",
+            "value": 14
+          },
+          {
+            "label": "Time stated for resistance or immersion",
+            "value": 5
+          }
+        ],
+        "source": "The Clean Sheet • December 2026. Number of listings mentioning each claim. One listing can appear in several rows."
+      },
+      {
+        "type": "paragraph",
+        "text": "We counted public claims captured in our reviews. We didn’t take these sunscreens into a lab or a swimming pool. A missing claim tells us what we couldn’t establish from the review, and leaves the product’s actual performance an open question."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Three seconds to blend. How much sunscreen did you use?"
+      },
+      {
+        "type": "paragraph",
+        "text": [
+          "If you’ve ever caught sight of yourself in the lift mirror and wondered why your face looks two shades greyer than your neck, you’ll understand why ",
+          {
+            "bold": "80% of the listings addressed white cast."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": [
+          {
+            "text": "Be Bodywise Ultra Light Sunscreen",
+            "href": "/analysis/be-bodywise-ultra-light-sunscreen"
+          },
+          " promises to blend in three seconds and suit all Indian skin tones. We’d love to see what that looks like across a range of deeper skin tones, using the full recommended amount."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "A tiny dab rubbed into the back of a hand makes a convincing five second video. Show us the whole face in daylight. Then show us what happens when you apply the second layer at lunchtime."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "What does “water resistant” buy you?"
+      },
+      {
+        "type": "paragraph",
+        "text": "Blue light protection came up just as often as water or sweat resistance. Fourteen listings mentioned each. Only five gave a time alongside a water resistance claim or described how long the product spent in water during testing."
+      },
+      {
+        "type": "table",
+        "stackOnMobile": true,
+        "headers": [
+          "Sunscreen",
+          "What our review recorded"
+        ],
+        "rows": [
+          [
+            "Re’equil Ultra Matte Dry Touch",
+            "Water resistant"
+          ],
+          [
+            "Re’equil Oil Free Aquagel",
+            "Very water resistant, effective for up to 80 minutes"
+          ],
+          [
+            "Deconstruct Invisible Water",
+            "Up to 80 minutes of water resistance"
+          ],
+          [
+            "Garnier Super UV Cooling Water Gel",
+            "Sweat resistant formula"
+          ],
+          [
+            "Heliocare 360 Sport Transparent Stick",
+            "The claim reports SPF 79.9 when dry and SPF 51.3 after 40 minutes of water immersion."
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": [
+          "Compare ",
+          {
+            "text": "Re’equil Ultra Matte",
+            "href": "/analysis/reequil-ultra-matte-dry-touch-sunscreen-gel"
+          },
+          " with ",
+          {
+            "text": "Re’equil Aquagel",
+            "href": "/analysis/re-equil-oil-free-aquagel-sunscreen"
+          },
+          ". Even within the same brand, one review gives you a duration and the other leaves you guessing."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": [
+          "The ",
+          {
+            "text": "Deconstruct Invisible Water",
+            "href": "/analysis/deconstruct-deconstruct-invisible-water-sunscreen-spf-50-pa"
+          },
+          " review shows why we separate the promise from the proof. We recorded the 80 minute claim and marked it as needing supporting evidence."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Heliocare’s wording answers a different question. It tells you the SPF the brand reports after a particular test. Forty minutes in a test tank and a promise of 40 minutes of protection are different pieces of information. We counted both kinds of wording in the five."
+      },
+      {
+        "type": "callout",
+        "text": "For a day at the pool, check the water resistance instructions on the pack. Reapply after swimming or sweating, and at least every two hours outdoors."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "38 listings said PA++++. What else could we check?"
+      },
+      {
+        "type": "paragraph",
+        "text": [
+          "SPF tells you about protection against sunburn. PA describes UVA protection. Sixteen listings explicitly mentioned in vivo testing, which means testing on people. The next question is what the researchers measured. ",
+          {
+            "text": "Our guide to sunscreen testing",
+            "href": "/blog/sunscreen-testing-what-spf-50-really-means"
+          },
+          " explains how the methods differ."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": [
+          {
+            "text": "Minimalist’s Multi Vitamin SPF 50",
+            "href": "https://beminimalist.co/products/multi-vitamin-spf-50"
+          },
+          " gives shoppers a useful example. The company publishes a measured SPF of 56.6, identifies the method as ISO 24444:2019 and lists a study reference number."
+        ]
+      },
+      {
+        "type": "image",
+        "src": "/images/blog/sunscreen-testing-spf-50/human-spf-test.webp",
+        "alt": "Illustration of sunscreen applied to marked areas of a volunteer’s back during an SPF test",
+        "caption": "An illustration of a human SPF test. A separate assessment is needed to answer questions about water resistance."
+      },
+      {
+        "type": "paragraph",
+        "text": "That study number gives anyone with questions a specific report to ask for. We’d like to see the same information for UVA protection and water resistance, alongside a way to check which version of the formula was tested."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Would you pay extra for the niacinamide?"
+      },
+      {
+        "type": "paragraph",
+        "text": "Say you’re choosing between two SPF 50 gels. The more expensive one contains niacinamide and promises to fade dark spots. You look up niacinamide, find studies on pigmentation and add the gel to your cart."
+      },
+      {
+        "type": "paragraph",
+        "text": "There’s still one question worth asking before you pay the difference. Did anyone measure how much those spots faded in people who used this particular sunscreen?"
+      },
+      {
+        "type": "paragraph",
+        "text": "We saw similar promises around vitamin C, glycolic acid and peptides. A study on a single ingredient can explain why a formulator chose it. To judge the promise on the tube, we want to see how the finished formula performed."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Ten reviews had an empty ingredient list"
+      },
+      {
+        "type": "paragraph",
+        "text": "Imagine trying to avoid a fragrance that irritated your skin the last time. The product page gives you a list of hero ingredients. You need the rest of the list."
+      },
+      {
+        "type": "paragraph",
+        "text": "Our system captured no ingredient list in 10 of the 50 reviews. That includes possible gaps in our own collection process. We can’t conclude that the brand omitted it from the pack or that it was unavailable elsewhere."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "What we’d check before spending ₹300 or ₹2,000"
+      },
+      {
+        "type": "steps",
+        "items": [
+          {
+            "title": "Start with your day",
+            "text": [
+              "For outdoor use, look for broad spectrum protection, SPF 30 or higher and water resistance. For a swim, check the stated time and reapplication directions."
+            ]
+          },
+          {
+            "title": "Check the exact variant",
+            "text": [
+              "Match the name on the test report with the tube in your basket. A gel and a fluid from the same range can have different formulas."
+            ]
+          },
+          {
+            "title": "Work out what you can afford to use",
+            "text": [
+              "Compare equal pack sizes. If a ₹2,000 tube makes you ration every drop, consider a less expensive option you’ll happily reapply."
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "We’d like every sunscreen page to put the measured SPF, UVA result, water resistance test where relevant, laboratory, method, date and formula reference together, with a link to the report. Shoppers could glance at the numbers. Anyone who wanted to dig further would know where to start."
+      },
+      {
+        "type": "paragraph",
+        "text": "We’d happily wait another three seconds for it to blend."
+      },
+      {
+        "type": "cta",
+        "text": "Have a sunscreen in your shopping basket? See what evidence we found for its claims.",
+        "href": "/products",
+        "label": "Check your sunscreen"
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "How we counted"
+      },
+      {
+        "type": "paragraph",
+        "text": "On 21 December 2026 we reviewed all 50 sunscreen listings in our registry after removing a duplicate. We counted listings, so two versions of a product may share a formula. This is a snapshot of our registry. It doesn’t represent every sunscreen sold in India."
+      },
+      {
+        "type": "paragraph",
+        "text": "We counted each claim once per listing, including spelling variations. We looked for explicit wording such as “white cast”, “lightweight” and “in vivo”. We grouped claims about water or sweat resistance and checked the wording for durations. A time for hydration or freshness didn’t qualify. We counted claims even when we couldn’t verify them."
+      },
+      {
+        "type": "sources",
+        "items": [
+          {
+            "text": "The Clean Sheet product registry",
+            "href": "https://thecleansheet.in/products"
+          },
+          {
+            "text": "Minimalist • Multi Vitamin SPF 50 test details",
+            "href": "https://beminimalist.co/products/multi-vitamin-spf-50"
+          },
+          {
+            "text": "Re’equil • Oil Free Aquagel",
+            "href": "https://www.reequil.com/products/oil-free-aqua-gel-sunscreen"
+          },
+          {
+            "text": "American Academy of Dermatology • How to apply sunscreen",
+            "href": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen"
+          }
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How many sunscreen listings mentioned water resistance or sweat resistance?",
+        "a": "Fourteen of 50 listings mentioned one or both. Five included a duration for water resistance or time spent in water during a test."
+      },
+      {
+        "q": "Does SPF 50 PA++++ tell me how long a sunscreen lasts in water?",
+        "a": "No. Look for a separate water resistance claim, its duration and instructions for reapplication."
+      }
+    ]
+  },
+  {
     slug: "baby-skincare-information-gap-india",
     category: "Health",
     readTime: "12 min read",
