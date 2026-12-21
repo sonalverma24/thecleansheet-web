@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/analysis/the-derma-co-1-hyaluronic-sunscreen-aqua-gel-with-spf-50-pa-for-broad-spectrum", destination: "/analysis/dermaco-1-hyaluronic-sunscreen-aqua-gel-in-vivo-tested", permanent: true },
       // The skin-type guide PDFs moved behind a Google sign-in (/api/guides/[slug]). Old direct
       // links land on the guide page, where signing in unlocks the download.
       { source: "/guides/Oily_Skin_Care_Revised_v2.pdf", destination: "/learn/guides/oily-skin", permanent: true },
