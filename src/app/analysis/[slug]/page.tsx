@@ -56,7 +56,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // Owner, 2026-12-16: titles say "Review", the word people search ("X review"); see docs/analyser-decisions.md.
     title: pills ? `${withBrand(review.brand, review.productName)} Review: Ingredients & Claims Analysed` : `${review.productName} Review · ${tierLabel}`,
     description: clipDescription(`${pills ? "" : `${tierLabel}. `}${review.verdict?.cleanSheetTakeaway ?? `${withBrand(review.brand, review.productName)}: every marketing claim checked against real evidence.`} Ingredient safety and claim evidence, independently analysed.`),
-    alternates: { canonical: `https://thecleansheet.in${cataloguePathFor(review.brand, review.productName) ?? `/analysis/${slug}`}` },
+    alternates: {
+      canonical: `https://thecleansheet.in${cataloguePathFor(review.brand, review.productName) ?? `/analysis/${slug}`}`,
+      ...(!cataloguePathFor(review.brand, review.productName) && !(pills && keepOutOfSearch(pills.pill.key))
+        ? { types: { "text/plain": `https://thecleansheet.in/analysis/${slug}/text` } }
+        : {}),
+    },
     openGraph: {
       title: pills ? `${review.productName} | The Clean Sheet` : `${review.productName} · ${tierLabel} | The Clean Sheet`,
       description: review.verdict?.cleanSheetTakeaway ?? "",
