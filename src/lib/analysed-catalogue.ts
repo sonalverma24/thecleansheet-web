@@ -1,6 +1,6 @@
 /* The brands, and the products we have analysed under each, as a search needs them (src/lib/specific-product.ts).
 
-   Read only. One read of the saved analyses (slug, name, brand and revision, not the large result) and one of the brands table, kept for five minutes like the
+   Read only. One read of the saved analyses (slug, name, brand revision and two identity fields, not the large result) and one of the brands table, kept for five minutes like the
    review cache, so a search costs the database nothing most of the time. A database error never reaches the shopper: the last answer is used, or none, and the built-in
    list of brands (src/data/brands/known-names.ts) still stands. Which of the rows may be offered as a suggestion (current rubric, not retracted, a cosmetic) is
    decided by the engine, which knows those rules; see suggestionsFor. */
@@ -16,6 +16,8 @@ export interface CatalogueRow {
   name: string;
   brand: string;
   rubricRev: string;
+  quantity?: string;
+  pageUrl?: string;
 }
 
 export interface BrandCatalogue {
@@ -31,6 +33,11 @@ const PAGE = 1000; // PostgREST returns at most this many rows in one response
 
 let cache: { at: number; value: BrandCatalogue; failed: boolean } | null = null;
 
+/** A successful save must be visible to the next lookup in this process. */
+export function invalidateBrandCatalogue(): void {
+  cache = null;
+}
+
 export async function getBrandCatalogue(): Promise<BrandCatalogue> {
   if (cache && Date.now() - cache.at < (cache.failed ? RETRY_AFTER_ERROR_MS : TTL_MS)) return cache.value;
   try {
@@ -39,11 +46,11 @@ export async function getBrandCatalogue(): Promise<BrandCatalogue> {
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await db
         .from("product_reviews")
-        .select("product_slug, product_name, brand, rubric_rev")
+        .select("product_slug, product_name, brand, rubric_rev, quantity:result->review->>quantity, page_url:result->review->>productPageUrl")
         .order("product_slug", { ascending: true })
         .range(from, from + PAGE - 1);
       if (error || !data) throw error ?? new Error("no data");
-      for (const r of data) rows.push({ slug: String(r.product_slug), name: String(r.product_name ?? ""), brand: String(r.brand ?? ""), rubricRev: String(r.rubric_rev ?? "") });
+      for (const r of data) rows.push({ slug: String(r.product_slug), name: String(r.product_name ?? ""), brand: String(r.brand ?? ""), rubricRev: String(r.rubric_rev ?? ""), quantity: String(r.quantity ?? ""), pageUrl: String(r.page_url ?? "") });
       if (data.length < PAGE) break;
     }
     const { data: brands, error: brandsError } = await db.from("brands").select("name");
