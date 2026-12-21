@@ -35,7 +35,7 @@ How indexing is controlled on thecleansheet.in, and the rules for keeping it tha
 | `pages` | Home, tools, hubs, standard, verify, about, legal |
 | `editorial` | Blog posts, skin-type guides |
 | `brands` | Brand pages and catalogue product pages |
-| `reviews` | Live-reviewed products (`/reviews/[slug]`) that have no catalogue page |
+| `reviews` | Live-reviewed products (`/analysis/[slug]`) that have no catalogue page |
 | `ingredients` | Every indexable ingredient profile: curated core plus discovered profiles that have been enriched (de-duplicated; stubs excluded) |
 | `directory` | Sourcing directory hubs, packaging family pages that list at least one supplier offering (empty families are noindex), and supplier pages |
 
@@ -62,3 +62,36 @@ node scripts/seo-audit.ts --csv seo.csv --fail-on high   # CI gate
 ```
 
 Needs Node 22.6+ (native TypeScript). No dependencies. See the header of the script for all flags. It requests pages as Googlebot on purpose: Next.js places metadata differently per user agent.
+
+
+## AI search accessibility
+
+The public analysis sitemap, `/products/all` (plain HTML links), and
+`/llms-full.txt` now use the same live repository eligibility rules. The text
+feed indexes all canonical, indexable analyses and links to a separate
+`/analysis/<slug>/text` extract for each. This keeps a single product's evidence
+independently retrievable without one huge response or hundreds of database
+lookups per request. The extract checks eligibility again, uses the published
+scorecard/page model, and carries an HTTP canonical Link to the actual analysis.
+The canonical HTML is authoritative; no new assessment or certification is made.
+When adding a hand-authored editorial page, ensure its text companion uses the
+editorial content rather than the replaced machine assessment.
+
+```sh
+node scripts/ai-crawl-audit.mjs --sample 5         # smoke test
+node scripts/ai-crawl-audit.mjs --json ai-crawl-report.json
+node scripts/ai-crawl-audit.mjs --all-bots         # every URL for every tested crawler
+node scripts/ai-crawl-audit.mjs --base http://localhost:3000 --sample 5
+```
+
+The daily GitHub Actions workflow runs at 03:15 UTC and retains its JSON report
+for 30 days. It checks robots rules for the named search crawlers, sitemap/feed
+parity, plain HTML index and brand-page links, HTTP status, canonical metadata
+in the head, noindex flags, recognisable analysis text without JS, and text
+extracts. All sitemap analyses are checked with the OAI-SearchBot user agent;
+five spread-out analyses are checked with each secondary bot by default.
+The report is a delivery check, not proof that Google or AI engines indexed
+the pages or that the crawler's actual published IP range is allowed by the
+firewall. Temporarily different cache refresh times can also cause parity
+warnings; rerun after one hour. The sitemap and indexes share a repository
+reader, so independent DB-to-sitemap reconciliation is still recommended.
