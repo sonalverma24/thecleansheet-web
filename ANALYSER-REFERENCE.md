@@ -862,6 +862,11 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
+- **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.
+- **Scope:** One duplicate product review was removed from the registry. The redirect mapping and the permanent redirect in next.config.ts target the retained Aqua Gel review. No scoring changes.
+- **Undo:** Revert the route and remove the matching redirect mapping before restoring the deleted review from a database backup if available.
+
 ### 2026-12-21: Reuse an existing analysis before outside searches
 - **Decision:** The owner asked that a "new search should not be run" for the same product. Check the saved catalogue first for a unique branded name or matching product URL. Preserve variants and the existing fresh analysis and missing evidence rules.
 - **Scope:** Product review engine, catalogue identity fields and review lookup. The owner also requested removal of the specific Re'equil Oil Free Moisturiser 100 g listing. The separate 50 g listing stays distinct. No additional reason was given.
@@ -1544,7 +1549,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 
 | Source | SHA-256 |
 |---|---|
-| `next.config.ts` | `bfe14d3886581c8318821f609c8ea4f5530608ac9035ddbdaa98ad45ce4269e4` |
+| `next.config.ts` | `024cafd6c4d460fcf8eeb5a1644fe41894353bf9e349afd8d163f4f63cabf71f` |
 | `src/app/analysis/[slug]/page.tsx` | `79c314a7fb308d4fa8d3bd32488d1d3bfc2d5f2d182b2d7ad6597683630c8f74` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `21af87b8f3470d9c9fac3fc7add64d4de7cac23269a417f393479b1e850c3b78` |
