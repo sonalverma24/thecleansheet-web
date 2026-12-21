@@ -57,7 +57,7 @@ export const BLOG_POSTS: BlogPost[] = [
     "author": "Sonal Verma",
     "authorRole": "Founder, The Clean Sheet",
     "title": "We reviewed 50 sunscreen listings in India. Why is it easier to find out how they look than how they hold up in water?",
-    "seoTitle": "50 Sunscreen Listings in India Reviewed | The Clean Sheet",
+    "seoTitle": "50 Sunscreen Listings in India Reviewed",
     "subtitle": "Forty addressed white cast. Five put a number on how long the sunscreen resists water or how long it was tested in water.",
     "excerpt": "We read the claims behind 50 sunscreens sold in India. Here’s what we could find out before buying a tube for a day at the pool.",
     "metaDescription": "The Clean Sheet reviewed 50 sunscreen listings in India for white cast, SPF testing, blue light claims and water resistance. See the counts and product examples.",
@@ -220,7 +220,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         "type": "heading",
         "level": 2,
-        "text": "Thirty eight listings said PA++++. What else could we check?"
+        "text": "38 listings said PA++++. What else could we check?"
       },
       {
         "type": "paragraph",
