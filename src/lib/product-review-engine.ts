@@ -31,7 +31,8 @@ import { reviewInciList } from "@/lib/review-inci";
 import { upsertVerifiedProduct, slugify, canonicalizeBrand, brandNameVariants } from "@/lib/verified-store";
 import { isSameProduct, titleIdentifiesProduct, IDENTITY_PLACEHOLDER } from "@/lib/product-identity";
 import { looksLikeInciList } from "@/lib/inci-paste";
-import { getBrandCatalogue, knownBrandNames, suggestionsFor, type BrandCatalogue } from "@/lib/analysed-catalogue";
+import { savedMatch } from "@/lib/review-lookup";
+import { getBrandCatalogue, invalidateBrandCatalogue, knownBrandNames, suggestionsFor, type BrandCatalogue } from "@/lib/analysed-catalogue";
 import { brandTyped, namesStoredProduct, queryNamesNoProduct, resultNamesNoProduct, type NeedsProductResult, type NoSpecificProduct } from "@/lib/specific-product";
 import { evidenceForReview, isAnchored, makeInciEvidence } from "@/lib/review-verifier";
 import { buildProductPageChecks } from "@/lib/web-shopper-checks";
@@ -921,6 +922,7 @@ async function store(slug: string, raw: ProductReviewResult): Promise<void> {
       { onConflict: "product_slug" },
     );
     bustCatalogueCache(PRODUCT_REVIEWS_TAG);
+    invalidateBrandCatalogue();
   } catch { /* repository unavailable */ }
 }
 
@@ -1311,10 +1313,18 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
 
   // A search that is only a brand ("Cetaphil") or a kind of product ("Sunscreen") asks which product, before anything is looked up, analysed or saved: left to the model it
   // names a product of its own ("M .Y Sunscreen"), and that was saved and listed. The exception is a search that is exactly the name of a product we hold.
-  if (!opts.fresh && !isURL(q) && !looksLikeInciList(q)) {
+  if (!opts.fresh && (isURL(q) || !looksLikeInciList(q))) {
     const held = await getBrandCatalogue();
-    const names = queryNamesNoProduct(q, knownBrandNames(held));
-    if (names && !namesStoredProduct(q, held.rows)) return needsProductResult(names, q, held);
+    const match = savedMatch(q, held.rows.filter(row => isAcceptedRubricRev(row.rubricRev) && !RETRACTED_SLUGS.has(row.slug)));
+    if (match && !resultNamesNoProduct(match.name, match.brand)) {
+      // Return before any retailer fetch, ingredient search, image retry or paid analysis.
+      const stored = await getReusableStored(match.slug);
+      if (stored) return servedAsStored(stored);
+    }
+    if (!isURL(q)) {
+      const names = queryNamesNoProduct(q, knownBrandNames(held));
+      if (names && !namesStoredProduct(q, held.rows)) return needsProductResult(names, q, held);
+    }
   }
 
   // The same pasted list (or typed text) asked again within minutes: it was analysed but not saved, so it is not in the repository to be found there.

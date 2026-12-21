@@ -862,6 +862,11 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-21: Reuse an existing analysis before outside searches
+- **Decision:** The owner asked that a "new search should not be run" for the same product. Check the saved catalogue first for a unique branded name or matching product URL. Preserve variants and the existing fresh analysis and missing evidence rules.
+- **Scope:** Product review engine, catalogue identity fields and review lookup. The owner also requested removal of the specific Re'equil Oil Free Moisturiser 100 g listing. The separate 50 g listing stays distinct. No additional reason was given.
+- **Undo:** Revert this change to restore the old lookup order. The separate listing removal would require restoring the original row from a database backup if available.
+
 ### 2026-12-18: Analysis pages without a rating are marked up as an Article about the product
 - **Decided by:** the owner, 2026-12-18, in chat: "can you go and fix this?", about the Rich Results Test critical issue on `/analysis/jahn-beauty-honestly-blurring-lipstick`: "Either 'offers', 'review' or 'aggregateRating' should be specified".
 - **Reason:** no reason was given beyond the request. Context: with the pills page on, no rating is published (owner rule: a rating not on the page must not be in the structured data), which left a top-level `Product` with none of the three properties Google requires.
@@ -1655,7 +1660,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `3d2415a072ba44cf3417f1bb4713a1a61d729dba61150837056bb7bedcd93ae1` |
-| `src/lib/product-review-engine.ts` | `d70742bb522a1dafd25f96ce4da249d2f04ce7913caae949f9a92e8cd44e86f7` |
+| `src/lib/product-review-engine.ts` | `eaa3d4a88131a3acb6ac2453ef0c59309a2f3ff7e830cacc4ffc9e7cdde128e9` |
 | `src/lib/product-review-types.ts` | `88d8b169a2df78a970f2b8dd272573f921d80a0c3e29a25cc8d1c65c8838630f` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
@@ -1663,6 +1668,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-engine.ts` | `d971f574d0e493587957020904f507c6cb33e46a3230cfab97d0054f9480c4a1` |
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
 | `src/lib/review-ingredient-state.ts` | `352d258d2b1c7e82288d8eb82fbd8ecb783d65742031834179ec6706ef0ef471` |
+| `src/lib/review-lookup.ts` | `2a157d991673e77fe94fab60ea37e3c9e7c6bfe56ab3fa40a2ac185f251c3e39` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
 | `src/lib/review-to-scorecard.ts` | `c7b682c973ab8beb9ee8756faba6569442c5d2b73b9b36bf32a831db615ab50d` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |

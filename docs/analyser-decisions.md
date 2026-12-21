@@ -1,6 +1,11 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-21: Reuse an existing analysis before outside searches
+- **Decision:** The owner asked that a "new search should not be run" for the same product. Check the saved catalogue first for a unique branded name or matching product URL. Preserve variants and the existing fresh analysis and missing evidence rules.
+- **Scope:** Product review engine, catalogue identity fields and review lookup. The owner also requested removal of the specific Re'equil Oil Free Moisturiser 100 g listing. The separate 50 g listing stays distinct. No additional reason was given.
+- **Undo:** Revert this change to restore the old lookup order. The separate listing removal would require restoring the original row from a database backup if available.
+
 ### 2026-12-18: Analysis pages without a rating are marked up as an Article about the product
 - **Decided by:** the owner, 2026-12-18, in chat: "can you go and fix this?", about the Rich Results Test critical issue on `/analysis/jahn-beauty-honestly-blurring-lipstick`: "Either 'offers', 'review' or 'aggregateRating' should be specified".
 - **Reason:** no reason was given beyond the request. Context: with the pills page on, no rating is published (owner rule: a rating not on the page must not be in the structured data), which left a top-level `Product` with none of the three properties Google requires.
