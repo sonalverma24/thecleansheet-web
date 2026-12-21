@@ -20,8 +20,7 @@ import { toSlug } from "@/lib/ingredient-utils";
 import { getDirectoryIngredients, isPlaceholderIngredient } from "@/lib/ingredient-directory";
 import { getAllBrandSummaries, getBrandBySlug } from "@/data/brands";
 import { getBrandDirectory } from "@/lib/brand-directory";
-import { listReviewIndex } from "@/lib/product-review-engine";
-import { cataloguePathFor } from "@/lib/catalogue-dedupe";
+import { listPublicAnalyses } from "@/lib/public-analysis-index";
 import { PACKAGING_CATALOGUE } from "@/data/packaging";
 import { isFamilyIndexable } from "@/lib/packaging-catalogue";
 
@@ -37,7 +36,7 @@ export interface SitemapEntry {
     /certified, /certification, /consumers and /methodology 308 to the pages
     below and must NOT be listed.) */
 const PAGES = [
-  "/", "/products", "/brands", "/ingredients", "/standard", "/standard/claims",
+  "/", "/products", "/products/all", "/brands", "/ingredients", "/standard", "/standard/claims",
   "/standard/register", "/verify", "/education", "/learn", "/courses",
   "/for-brands", "/spf", "/sunscreens", "/sunscreens/minimalist-multi-vitamin-spf-50",
   "/blog", "/about", "/contact",
@@ -86,9 +85,8 @@ export async function getSitemapEntries(section: SitemapSection): Promise<Sitema
       // Reviews of products that also have a catalogue page canonicalise to that
       // page, so they are not their own canonical and must not be listed. A page kept
       // out of search (a rating we could not give it) is noindex, so it is not listed either.
-      return (await listReviewIndex())
-        .filter((r) => !cataloguePathFor(r.brand, r.productName) && !r.outOfSearch)
-        .map((r) => ({ url: absoluteUrl(`/analysis/${r.slug}`), lastModified: validDate(r.reviewedAt) }));
+      return (await listPublicAnalyses())
+        .map((r) => ({ url: r.url, lastModified: validDate(r.reviewedAt) }));
 
     case "ingredients": {
       // Every indexable profile: the curated core plus discovered ingredients that
