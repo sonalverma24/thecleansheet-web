@@ -1665,7 +1665,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `3d2415a072ba44cf3417f1bb4713a1a61d729dba61150837056bb7bedcd93ae1` |
-| `src/lib/product-review-engine.ts` | `eaa3d4a88131a3acb6ac2453ef0c59309a2f3ff7e830cacc4ffc9e7cdde128e9` |
+| `src/lib/product-review-engine.ts` | `2f836d02585406801b25135d55600f561b54a7192994ce8c54a97f9586e137e9` |
 | `src/lib/product-review-types.ts` | `88d8b169a2df78a970f2b8dd272573f921d80a0c3e29a25cc8d1c65c8838630f` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |

@@ -852,15 +852,42 @@ function withFreshVerdict(r: ProductReviewResult): ProductReviewResult {
   return { ...r, review, verdict: deriveVerdict(review) };
 }
 
+type StoredRow = { result: unknown; rubric_rev: string | null } | null;
+
+/** One product's stored row, straight from the database. Throws on a database error so a failure is never cached. */
+async function readStoredRow(slug: string): Promise<StoredRow> {
+  const { data, error } = await createAdminClient()
+    .from("product_reviews").select("result, rubric_rev")
+    .eq("product_slug", slug).maybeSingle();
+  if (error) throw error;
+  return (data as StoredRow) ?? null;
+}
+
+/* The row is cached across every page and serverless instance (see data-cache.ts), so crawlers walking the
+   /analysis pages no longer pull each ~13 KB analysis out of Supabase on every regeneration. Saving a review,
+   or any admin edit, busts PRODUCT_REVIEWS_TAG. */
+let storedRowCache: ((slug: string) => Promise<StoredRow>) | null = null;
+const cachedStoredRow = (slug: string) =>
+  (storedRowCache ??= unstable_cache(readStoredRow, ["stored-review-row-v1"], {
+    tags: [PRODUCT_REVIEWS_TAG],
+    revalidate: CATALOGUE_TTL_S,
+  }))(slug);
+
+async function getStoredRow(slug: string): Promise<StoredRow> {
+  try {
+    return await cachedStoredRow(slug);
+  } catch {
+    // No Next data cache here (tests, scripts) or the read failed: read directly once.
+    return readStoredRow(slug);
+  }
+}
+
 async function getStored(slug: string, strict = false): Promise<ProductReviewResult | null> {
   if (RETRACTED_SLUGS.has(slug)) return null;
   const mem = REVIEW_CACHE.get(slug);
   if (mem && Date.now() - mem.at < REVIEW_CACHE_TTL_MS) return withFreshVerdict(mem.result);
   try {
-    const { data, error } = await createAdminClient()
-      .from("product_reviews").select("result, rubric_rev")
-      .eq("product_slug", slug).maybeSingle();
-    if (error && strict) throw error;
+    const data = await getStoredRow(slug);
     if (data?.result && isAcceptedRubricRev(data.rubric_rev)) {
       const r = data.result as ProductReviewResult;
       REVIEW_CACHE.set(slug, { result: r, at: Date.now() });
@@ -901,6 +928,7 @@ async function getPinnedImage(slug: string): Promise<string | null> {
     redeploy (within the same server instance). */
 export function invalidateReviewCache(slug: string): void {
   REVIEW_CACHE.delete(slug);
+  bustCatalogueCache(PRODUCT_REVIEWS_TAG);
 }
 
 async function store(slug: string, raw: ProductReviewResult): Promise<void> {
@@ -1035,15 +1063,32 @@ export async function listStoredReviews(limit = 60): Promise<StoredReviewSummary
     the table because PostgREST silently caps one response at 1,000 rows, so a
     single `.limit(5000)` would quietly truncate the sitemap once the repository
     grows past that. Same gating as listStoredReviews (current rubric, not retracted). */
-export async function listReviewIndex(): Promise<{ slug: string; productName: string; brand: string; reviewedAt: string; outOfSearch?: boolean }[]> {
+type ReviewIndexEntry = { slug: string; productName: string; brand: string; reviewedAt: string; outOfSearch?: boolean };
+
+/* The site stats and sitemaps read this on every regeneration, and with the pills page on it pulls every stored
+   analysis (~2 MB). Cached across pages and instances (see data-cache.ts); a failed read is never stored. */
+let reviewIndexCache: (() => Promise<ReviewIndexEntry[]>) | null = null;
+export async function listReviewIndex(): Promise<ReviewIndexEntry[]> {
+  try {
+    return await (reviewIndexCache ??= unstable_cache(buildReviewIndex, ["review-index-v1"], {
+      tags: [PRODUCT_REVIEWS_TAG],
+      revalidate: CATALOGUE_TTL_S,
+    }))();
+  } catch {
+    // No Next data cache here (tests, scripts) or the read failed: read directly once.
+    try { return await buildReviewIndex(); } catch { return []; }
+  }
+}
+
+async function buildReviewIndex(): Promise<ReviewIndexEntry[]> {
   const PAGE = 1000;
-  const out: { slug: string; productName: string; brand: string; reviewedAt: string; outOfSearch?: boolean }[] = [];
+  const out: ReviewIndexEntry[] = [];
   // With the pills page on, a page we could not rate is kept out of search (noindex), so the sitemap must not list it: a listed URL that says noindex is a
   // contradiction search engines report as an error. Reading each review is only done then.
   const pills = isFlagOn(ANALYSER_FLAGS.pillsPage);
   const outOfSearch = pills ? (await import("@/lib/pills-for-review")).keepOutOfSearch : null;
   const pillsFor = pills ? (await import("@/lib/pills-for-review")).pillsFor : null;
-  try {
+  {
     const db = createAdminClient();
     const unrated = await getUnratedSlugs();
     for (let from = 0; ; from += PAGE) {
@@ -1053,7 +1098,8 @@ export async function listReviewIndex(): Promise<{ slug: string; productName: st
         .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS])
         .order("product_slug", { ascending: true })
         .range(from, from + PAGE - 1);
-      if (error || !data) break;
+      if (error) throw error; // never cache a failed or partial read
+      if (!data) break;
       for (const r of data) {
         // Retracted reviews and nutraceuticals / prescription drugs are never listed; of the rest, a page we could not rate is listed but marked out of search.
         if (!RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug))) {
@@ -1075,7 +1121,7 @@ export async function listReviewIndex(): Promise<{ slug: string; productName: st
       }
       if (data.length < PAGE) break;
     }
-  } catch { /* repository unavailable: return what we have */ }
+  }
   return out;
 }
 
