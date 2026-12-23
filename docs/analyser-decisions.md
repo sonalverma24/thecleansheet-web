@@ -1,6 +1,14 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: /brands is redesigned around one dot per product, a large search and an A to Z
+- **Decided by:** the owner, 2026-12-23, in chat: "Create new https://thecleansheet.in/brands", naming five design skills (top design, microinteractions, web typography, lean UX, motion design). The changes below were chosen by Claude from those skills.
+- **Reason:** no reason was given beyond the request.
+- **What it does:** the headline is unchanged and much larger. Every analysed product is one dot, in rating order; searching, or choosing Green, Yellow, Red or Not rated, lights up the matching dots and lists the matching brands. Brands with a portfolio standing (3+ rated products) are large rows with up to four of their pack shots; all others are in one A to Z with each product's rating. Search now ignores accents and apostrophes ("loreal" finds L'Oréal Paris), Enter opens the first result, and the search is kept in the page address, so Back returns to it. The four ratings are explained in the owner's approved Rating Key titles.
+- **Removed from the page:** the three highlight cards (the leading Mostly Green, Mostly Red and most analysed brand), the filter by portfolio standing (replaced by the filter by product rating), the sort menu ("A to Z" and "Greenest first"), and brand logos in the list (still on each brand's page).
+- **What it touched:** `src/app/brands/page.tsx`, `BrandDirectoryClient.tsx`, `brand-directory-shared.ts`, new `brands.module.css` and `brand-search.test.ts`; `brand-insights.ts` and its test deleted. Not changed: any rating, standing rule or count, the brand pages, and anything the analyser does or says.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: A fourth claim label, "Ingredient-supported", for everyday claims the ingredients fit but no test was found for
 - **Decided by:** the owner, 2026-12-23, in chat, on WishCare's 5% Niacinamide Oil Balance Fluid Sunscreen: "Light & Matte - supported by tapioca starch and silica (not tested) - but no need of saying it nedes proof. Balances oil & Brightens - (not tested) - ingredient level support. How can we channel and categorise this". Then "Build it", on the four labels, their order and the half point as proposed by Claude.
 - **Reason:** in the owner's words above. Context: both claims read "Needs proof" beside a sentence that said "Formulated with silica, tapioca starch..." and "Supported by...", so the label and its reason seemed to disagree.
