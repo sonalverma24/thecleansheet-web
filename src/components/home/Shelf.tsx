@@ -18,6 +18,9 @@ export default function Shelf({ cards, categories, heading }: { cards: ShelfCard
   const [filter, setFilter] = useState("All");
   const shown = filter === "All" ? cards : cards.filter((c) => c.category === filter);
 
+  // The home shelf is up to five products (HOME_SHELF_MAX): five sit in one row on desktop, not four and a stray one.
+  const fiveUp = shown.length === 5;
+
   return (
     <section id="shelf" className="scroll-mt-24 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-14 sm:pb-28 flex flex-col gap-5 md:gap-9">
       <div className="mx-auto w-full max-w-[1104px]">{heading}</div>
@@ -48,7 +51,7 @@ export default function Shelf({ cards, categories, heading }: { cards: ShelfCard
       )}
 
       {shown.length > 0 && (
-        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 no-scrollbar -mx-5 px-5 pb-1 md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-3 md:gap-5 xl:grid-cols-5">
+        <div className={`flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 no-scrollbar -mx-5 px-5 pb-1 md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-3 md:gap-5 ${fiveUp ? "lg:grid-cols-5 lg:gap-4" : "lg:grid-cols-4"}`}>
           {shown.map((p, i) => (
             <Reveal key={p.slug} delay={i * 0.07} className="flex flex-none w-[236px] snap-start md:w-auto">
             <Link
@@ -56,7 +59,7 @@ export default function Shelf({ cards, categories, heading }: { cards: ShelfCard
               className="group flex flex-col w-full bg-white border border-[#e5dfd6] rounded-[14px] overflow-hidden transition-[box-shadow,transform] duration-[240ms] md:hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(40,40,40,0.08),0_18px_40px_rgba(40,40,40,0.10)]"
             >
               <div className="relative aspect-square border-b border-[#e5dfd6] bg-white">
-                {p.image && (
+                {p.image ? (
                   <Image
                     src={tileImage(p.slug, p.image) ?? p.image}
                     alt={`${p.brand} ${p.name}`}
@@ -65,6 +68,11 @@ export default function Shelf({ cards, categories, heading }: { cards: ShelfCard
                     unoptimized={isTileRoute(tileImage(p.slug, p.image))}
                     className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.07] group-hover:-rotate-1"
                   />
+                ) : (
+                  <span aria-hidden className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-5 text-center bg-[#fbf8f4]">
+                    <span className="font-display font-light text-[22px] leading-[1.15] text-[#282828]">{p.brand}</span>
+                    <span className="text-[11px] text-[#4a4a4a]">No photo yet</span>
+                  </span>
                 )}
                 {p.category && (
                   <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-56px)] truncate text-[9px] md:text-[10px] tracking-[0.12em] text-[#4a4a4a] border border-[#e5dfd6] rounded-[4px] px-1.5 md:px-[7px] py-[3px] bg-white">
@@ -77,10 +85,10 @@ export default function Shelf({ cards, categories, heading }: { cards: ShelfCard
                 <span className="text-[10px] md:text-[11px] font-bold tracking-[0.18em] text-[#4a4a4a] uppercase truncate">{p.brand}</span>
                 <span className="font-bold text-[14px] md:text-[15px] leading-[1.3] text-[#282828] line-clamp-2">{p.name}</span>
                 <span className="self-start py-0.5 pl-0.5"><RatingDot marker={p.marker} size={14} /></span>
-                {p.glance && <GlanceRow items={p.glance} />}
+                {p.glance && <GlanceRow items={p.glance} showAll />}
                 <span className={`hidden md:block text-[13px] text-[#4a4a4a] leading-[1.5] flex-1 ${p.glance ? "line-clamp-2" : "line-clamp-3"}`}>{p.note}</span>
-                <span className="mt-auto flex items-center justify-between gap-2 pt-2.5 border-t border-[#e5dfd6]">
-                  <span title={p.price ?? undefined} className={`min-w-0 truncate text-[13px] tabular-nums ${p.price ? "font-bold text-[#282828]" : "text-[#b0a8a4]"}`}>{p.price ?? "Price n/a"}</span>
+                <span className={`mt-auto flex items-center justify-between gap-2 ${fiveUp ? "lg:flex-col lg:items-start lg:gap-0" : ""} pt-2.5 border-t border-[#e5dfd6]`}>
+                  <span title={p.price ?? undefined} className={`min-w-0 truncate text-[13px] tabular-nums ${p.price ? "font-bold text-[#282828]" : "text-[#4a4a4a]"}`}>{p.price ?? "Price n/a"}</span>
                   <span className="flex-none inline-flex items-center gap-1 h-8 text-[13px] font-bold text-[#248179]">
                     View details <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </span>

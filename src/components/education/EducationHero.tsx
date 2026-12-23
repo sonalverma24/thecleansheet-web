@@ -21,7 +21,9 @@ export default function EducationHero({ heading = "h1", priority = false }: { he
           className="object-cover"
           sizes="(max-width: 1024px) 100vw, 1120px"
         />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(11,36,34,0.94) 0%, rgba(11,36,34,0.66) 38%, rgba(11,36,34,0.18) 66%, rgba(11,36,34,0) 100%)" }} />
+        {/* On phones and tablets the text runs the full width of the photo, so the shade covers all of it; on desktop it fades out past the text. */}
+        <div className="absolute inset-0 lg:hidden bg-[rgba(11,36,34,0.8)]" />
+        <div className="absolute inset-0 hidden lg:block" style={{ background: "linear-gradient(90deg, rgba(11,36,34,0.94) 0%, rgba(11,36,34,0.8) 45%, rgba(11,36,34,0.3) 70%, rgba(11,36,34,0) 100%)" }} />
         <div className="relative px-7 md:px-16 py-14 max-w-2xl">
           <p className="text-[12px] uppercase" style={{ letterSpacing: "0.16em", color: "#80d5cc" }}>Education · Read the label</p>
           <Heading className="font-display text-white text-[38px] md:text-[58px] leading-[1.04] tracking-[-0.02em] mt-5" style={DISPLAY_LIGHT}>

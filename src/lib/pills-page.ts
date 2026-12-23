@@ -42,7 +42,11 @@ export type RowMarker = MarkerName | null;
 
 /** `caution` marks a "no" that names an ingredient in the formula (a flagged ingredient, or fragrance, parabens or drying alcohol present): it draws as an
     orange caution triangle, not a red cross (owner rule, 2026-12-06). A contradicted brand claim stays a red cross. State and ordering are unchanged. */
-export interface Highlight { label: string; state: "yes" | "no" | "unknown"; detail?: string; caution?: boolean }
+/** `label` is the check's fixed name: the FAQ, the comparison and the disputed-tick rule find a check by it. `text` is what a chip prints instead, set when the
+    name would say the opposite of the finding: "Fragrance free" beside a warning triangle reads as fragrance free, so the chip says "Contains fragrance"
+    (owner decision, 2026-12-23). Draw a chip with `chipText`. */
+export interface Highlight { label: string; text?: string; state: "yes" | "no" | "unknown"; detail?: string; caution?: boolean }
+export const chipText = (h: Pick<Highlight, "label" | "text">): string => h.text ?? h.label;
 export interface BuyLink { name: string; url: string | null; price: string | null; /** True when the address is the product's own page; false when it is a search for it. */ direct: boolean }
 /** What the Regulatory check block shows for each authority. A search of its prohibited list ends one of three ways. */
 export interface RegulatoryPanel {
@@ -367,11 +371,13 @@ export function verifiedChecks(product: ProductScorecard, inci: string[], preg?:
   out.push({ label: "Fragrance free", state: fragranceState, detail: fragranceState === "unknown"
     ? "A complete ingredient list is unavailable, or an aromatic botanical needs review; no fragrance-free conclusion is made."
     : fragranceState === "yes" ? "Derived from a complete ingredient list. Explicit fragrance declarations and essential oils are treated as not fragrance-free."
-    : "The complete ingredient list contains an explicit fragrance declaration or an essential oil.", ...(fragranceState === "no" ? { caution: true } : {}) });
+    : "The complete ingredient list contains an explicit fragrance declaration or an essential oil.",
+    // An essential oil is not a declared fragrance, so on its own it does not earn "Contains fragrance".
+    ...(fragranceState === "no" ? { caution: true, text: named(FRAGRANCE_RE) ? "Contains fragrance" : "Not fragrance free" } : {}) });
   const parabens = have && named(/paraben/i);
   const alcohol = have && named(DRYING_ALCOHOL_RE);
-  out.push({ label: "Paraben free", state: !have ? "unknown" : parabens ? "no" : "yes", ...(parabens ? { caution: true } : {}) });
-  out.push({ label: "Alcohol free", state: !have ? "unknown" : alcohol ? "no" : "yes", ...(alcohol ? { caution: true } : {}) });
+  out.push({ label: "Paraben free", state: !have ? "unknown" : parabens ? "no" : "yes", ...(parabens ? { caution: true, text: "Contains parabens" } : {}) });
+  out.push({ label: "Alcohol free", state: !have ? "unknown" : alcohol ? "no" : "yes", ...(alcohol ? { caution: true, text: "Contains drying alcohol" } : {}) });
   if (product.productType === "sunscreen") {
     const minerals = inci.filter((i) => MINERAL_FILTER_RE.test(i.trim()));
     if (minerals.length && !inci.some((i) => CHEMICAL_FILTER_RE.test(i))) out.push({ label: "Mineral filters only", state: "yes", detail: `The only UV filters listed are ${joinAnd(minerals.map((m) => m.toLowerCase()))}.` });
@@ -382,7 +388,7 @@ export function verifiedChecks(product: ProductScorecard, inci: string[], preg?:
   const handled = /^(fragrance free|alcohol free|paraben free|spf verified)$/i;
   for (const t of buildAtAGlance(product)) {
     if (handled.test(t.label)) continue;
-    out.push({ label: t.label, state: t.value ? "yes" : "no", ...(t.value ? {} : { caution: true }) });
+    out.push({ label: t.label, state: t.value ? "yes" : "no", ...(t.value ? {} : { caution: true, ...(t.label === "Essential oil free" ? { text: "Contains essential oil" } : {}) }) });
   }
   // A tick the analysis's own text says is contradicted is not drawn, and the FAQ does not answer from it (src/lib/disputed-ticks.ts).
   const shown = out.map((h): Highlight => h.state === "yes" && isDisputedTick(h.label, product.disputedTicks)

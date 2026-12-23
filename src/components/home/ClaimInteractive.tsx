@@ -84,7 +84,7 @@ export function ClaimCard() {
             <Image src="/images/home/sample-product-blurred.webp" alt="A sample product pack, blurred on purpose" fill sizes="88px" className="object-cover" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-bold tracking-[0.06em] text-[#6f6965]">THE PRODUCT LABEL SAYS</span>
+            <span className="text-[12px] font-bold tracking-[0.06em] text-[#4a4a4a]">THE PRODUCT LABEL SAYS</span>
             <span className="font-bold text-[17px] text-[#282828]">
               “Makes the pores <mark className={`bg-transparent text-inherit transition-[background-size] duration-700 bg-no-repeat bg-left-bottom [background-image:linear-gradient(#ffe6e4,#ffe6e4)] ${step >= 2 ? "[background-size:100%_45%]" : "[background-size:0%_45%]"}`}>appear</mark> smaller.”
             </span>
@@ -97,7 +97,7 @@ export function ClaimCard() {
 
       <Row shown={step >= 2}>
         <div className="p-4 sm:p-6 border-b border-[#e5dfd6] flex flex-col gap-1.5">
-          <span className="text-[12px] font-bold tracking-[0.06em] text-[#6f6965]">THE EVIDENCE SUPPLIED IN THIS EXAMPLE</span>
+          <span className="text-[12px] font-bold tracking-[0.06em] text-[#4a4a4a]">THE EVIDENCE SUPPLIED IN THIS EXAMPLE</span>
           <span className="font-bold text-[17px] text-[#282828]">4 week self assessment, 30 adults</span>
           <span className="text-[15px] text-[#4a4a4a] leading-[1.5]">
             Shows people felt their pores looked smaller. It does not measure pore size, and no control group was used.

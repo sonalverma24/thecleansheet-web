@@ -146,7 +146,8 @@ export type ProductScorecard = {
       page's own order. Both come from the same decision as the page (src/lib/listing-pill.ts), so a card and its page cannot disagree. Absent when
       the flag is off and for a product with no stored review (the static catalogue): the card then shows the standing as before. */
   pill?: { key: string; marker: "green" | "yellow" | "red" | null };
-  glance?: { label: string; state: "yes" | "no" | "unknown" }[];
+  /** `text` is what the chip prints when it differs from the check's name, and `caution` draws the triangle, both as on the product page (pills-page.ts, Highlight). */
+  glance?: { label: string; text?: string; state: "yes" | "no" | "unknown"; caution?: boolean }[];
   /** Licensed-drug products (reviewTier "not-assessed"): the drug active(s) that
       make it a medicine, used to explain why it is not scored as a cosmetic. */
   drugActives?: string[];

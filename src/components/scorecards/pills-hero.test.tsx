@@ -61,7 +61,7 @@ describe.each(FIXTURES)("the pills page, %s", (_name, review) => {
     if (model.highlights.length === 0) return;
     const section = between(html, 'id="at-a-glance"', 'id="fit"', 'id="where-to-buy"');
     for (const h of model.highlights) {
-      expect(section, h.label).toContain(esc(h.label));
+      expect(section, h.label).toContain(esc(h.text ?? h.label));
       if (h.detail) expect(section, `explainer for ${h.label}`).not.toContain(esc(h.detail));
     }
   });

@@ -873,11 +873,25 @@ Entry format: **date, what was decided.** Reason (in the owner's words where we 
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
 ### 2026-12-23: The home page opens with "brand or consumer", and is rebuilt for shoppers
-- **Decided by:** the owner, 2026-12-23, in chat: "when someone opens www.thecleansheet.in - it should open to a pop up saying brand or consumer.. then open the page for consumer". Asked whether visitors arriving from Google should skip the opening screen: "Yes, skip it". Then "Open the pull request" after seeing the sample on localhost.
+- **Decided by:** the owner, 2026-12-23, in chat: "when someone opens www.thecleansheet.in - it should open to a pop up saying brand or consumer.. then open the page for consumer". Asked whether visitors arriving from Google should skip the opening screen: "Yes, skip it". Then "Open the pull request" after seeing the sample on localhost, and "Combine and open it" when that pull request had been merged into another branch instead of `main`.
 - **Reason:** no reason was given by the owner. Context for skipping it: Google can rank a page lower when a full-screen pop-up greets people arriving from search.
 - **The rule:** the opening screen shows on the home page only, once per browser. "I make skincare" goes to `/for-brands`; "I buy skincare", Skip and Escape go to the consumer page underneath. It stays shut for visitors from a search engine, for links to a section (`/#community`), and when the browser blocks storage. `/?choose=1` always opens it.
-- **What it touched:** `src/lib/doorway.ts`, the home page and its sections, and the shared search box (also on `/products`): the button is no longer faded while the box is empty, and the text is larger. Removed from the home page: the sample community chats with made-up names and reply counts (replaced by example questions), the "Three ways" section, and the large section for brands (now one line). Kept: the headline, the photo with the magnifying glass, the sample claim card, the shelf, the questions and their structured data. Not changed: anything the analyser does or says, ratings, stored analyses.
+- **What it touched:** `src/lib/doorway.ts`, the home page and its sections, and the shared search box (also on `/products`): the button is no longer faded while the box is empty, and the text is larger. Removed from the home page: the example community conversations (labelled as examples earlier the same day, see below; now three questions under the label "Examples of what you can ask"), the "Three ways" section, and the large section for brands (now one line). Kept: the headline, the photo with the magnifying glass, the sample claim card, the shelf, the questions and their structured data. Not changed: anything the analyser does or says, ratings, stored analyses.
 - **Undo:** revert the pull request. The old sections' components are still in `src/components/home/`.
+
+### 2026-12-23: The page counts every claim in both places, and a chip says "Contains fragrance", not "Fragrance free" with a warning
+- **Decided by:** the owner, 2026-12-23, in chat: "Fix both", after a conversion audit of the analysis page found the two problems.
+- **Reason:** no reason was given beyond the request. Context: the Claim check card counted only the first ten claims while the Claims evidence row counted all of them, so 90 of the 238 stored analyses showed two different totals (Foxtale's sunscreen: "2 of 10" and "3 of 14"). And a product with fragrance showed a caution triangle beside the words "Fragrance free", which reads as the opposite.
+- **What it touched:** (1) `src/lib/review-to-scorecard.ts` no longer cuts `claimsCheck` at ten, so the Claim check card, its list, the FAQ "Does it do what it says?" and the Claims evidence row all cover every claim. (2) `src/lib/pills-page.ts`: a check that finds the ingredient keeps its name (the FAQ, the comparison and the disputed-tick rule use it) and gains the words to print: "Contains fragrance", "Contains parabens", "Contains drying alcohol", "Contains essential oil", and "Not fragrance free" when the only reason is an essential oil. (3) The product cards (`MarketCard.tsx`, also on the home shelf) print the same words with the same orange triangle in place of a red cross, for these and for flagged ingredients.
+- **Measured on all 238 stored analyses, before and after:** pages with two totals 90 to 0; no colour, rated row, gap or fit line changes, and no chip is added or removed. Nothing is written to the database.
+- **Not changed:** a brand claim that is contradicted still shows a red cross ("not supported"). The comparison page still has a "Fragrance free" row with a tick or a cross under each product. A Claim check line edited by hand at /admin keeps the edited words.
+- **Undo:** revert the pull request.
+
+### 2026-12-23: The home page community conversations are labelled as examples
+- **Decided by:** the owner, 2026-12-23, in chat: "Fix them", when asked whether to fix the home page review's findings, "labelling the community conversations as examples and removing the names, reply counts and badges".
+- **Reason:** no reason was given beyond the request. Context: the review found that three sample threads written in the code were shown as real ones, with invented members, reply counts and "Matches the evidence" badges.
+- **What it touched:** `CommunityIllustrative.tsx`: the three names, reply counts and badges are removed, the block is labelled "EXAMPLES", the text beside the heading says they are not posts from real members, and the link reads "Ask your own question on WhatsApp". The questions and answers themselves are unchanged. In the same change, display only: the featured products sit in one row of five on desktop with every ingredient tick visible from tablet up, and show the brand name when there is no photo; the education banner is darker behind its text; the search box shows when it is selected; faint notes are darker; the WhatsApp card can no longer be reached while hidden, and on phones its button waits until the reader is past the first screen of the home page. No analysis, rating or product choice changes.
+- **Undo:** revert the pull request.
 
 ### 2026-12-23: PROPOSED: search the web in a separate step before a new analysis
 - **Decided by:** the owner has decided how tests published by others are shown (below); turning the step on is not decided. Built for the owner to review; it is off (`ANALYSER_RESEARCH_STEP`), so nothing the analyser says changes until the owner turns it on.
@@ -1601,7 +1615,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/HeroActions.tsx` | `a43e86f016df7511e283bb06c3cb83575064208bf66fa65f97154c81ba09b376` |
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
-| `src/components/scorecards/PillsHero.tsx` | `bd50fbfc486714daa2281ee4f62f97c8f384e701ac1f61f63c0b86e8b93d8704` |
+| `src/components/scorecards/PillsHero.tsx` | `8f6c947b538590ff52d88512fecd4e773ce869e9c49e99255136c3185cf277b5` |
 | `src/components/scorecards/PillsPage.tsx` | `72c11da3a0ecc84357ea7b53fb496f8c6e62517cb3274952690d4aba8ee9baeb` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
@@ -1691,14 +1705,14 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
 | `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |
 | `src/lib/ingredient-utils.ts` | `21cbd5b85fbae39279498e9eadc5dbe3d9ba1c9f6d1ac166297d2c7bdb79675d` |
-| `src/lib/listing-pill.ts` | `c996f63bf601fc20b37e88f84463e952cb6bcc6e6a011ff0472aed07fc410818` |
+| `src/lib/listing-pill.ts` | `7de8696921803762eda5e478304afdce6db3d43069663c8bdacbad3107fb7e4c` |
 | `src/lib/nykaa-inci.ts` | `25b27eac885d53df8cce6c5b422d58d6b5883743f0189bf409e4bcf0e40d286a` |
 | `src/lib/owner-supplied-inci.ts` | `27904ab93e5cda3564c149eab948533249e2df9d288b8eacf9c7be7795bb62b3` |
 | `src/lib/pillar-display.ts` | `39adb1db50a2f79f585ece4f07de70cbef438719da90e896e34fe39639ff6522` |
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `371406fd3d2e7b5cd3adf5bf8a0168e78d6a4cb28eddeae88d5ffc5ce82a7d39` |
+| `src/lib/pills-page.ts` | `2bc457d1954072de93f224c2fdb557c7945dbbc802c89dd31b90d5f523164026` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
@@ -1715,7 +1729,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-lookup.ts` | `2a157d991673e77fe94fab60ea37e3c9e7c6bfe56ab3fa40a2ac185f251c3e39` |
 | `src/lib/review-research.ts` | `5dc787fde29720690687b7e4750192e350bafaad39164a070747e4e0fa56d76d` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
-| `src/lib/review-to-scorecard.ts` | `c7b682c973ab8beb9ee8756faba6569442c5d2b73b9b36bf32a831db615ab50d` |
+| `src/lib/review-to-scorecard.ts` | `4c009b5338419210853a466217dd73a4f239f4edfae08621c714269338515bb0` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |
 | `src/lib/review.fixtures.ts` | `b859d8feed2c4320cd50142a50b2e2d6fb646e8d8c07e1ed2796e830ca78fd12` |

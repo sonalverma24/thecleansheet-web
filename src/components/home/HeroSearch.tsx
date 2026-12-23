@@ -74,9 +74,9 @@ export default function HeroSearch({ stacked = false }: { /** Keep the phone lay
           setDismissed(true);
           void run(query);
         }}
-        className={`flex flex-col gap-2.5 ${stacked ? "" : "md:flex-row md:items-center md:gap-3 md:border md:border-[#248179] md:rounded-[14px] md:py-2 md:pl-[18px] md:pr-2 md:max-w-[540px] md:bg-white md:transition-shadow md:duration-300 md:focus-within:shadow-[0_0_0_4px_rgba(36,129,121,0.15)]"}`}
+        className={`flex flex-col gap-2.5 ${stacked ? "" : "md:flex-row md:items-center md:gap-3 md:border md:border-[#248179] md:rounded-[14px] md:py-2 md:pl-[18px] md:pr-2 md:max-w-[540px] md:bg-white md:transition-shadow md:duration-300 md:focus-within:shadow-[0_0_0_4px_rgba(36,129,121,0.35)]"}`}
       >
-        <div className={`relative flex items-center gap-2.5 h-[52px] px-3.5 border border-[#248179] rounded-[14px] bg-white ${stacked ? "" : "md:flex-1 md:h-auto md:border-0 md:rounded-none md:px-0 md:bg-transparent"}`}>
+        <div className={`relative flex items-center gap-2.5 h-[52px] px-3.5 border border-[#248179] rounded-[14px] bg-white transition-shadow duration-300 focus-within:shadow-[0_0_0_4px_rgba(36,129,121,0.35)] ${stacked ? "" : "md:focus-within:shadow-none md:flex-1 md:h-auto md:border-0 md:rounded-none md:px-0 md:bg-transparent"}`}>
           <span aria-hidden className={`text-[#248179] text-[18px] transition-transform duration-300 ${focused ? "scale-125 -rotate-12" : ""}`}>⌕</span>
           <input
             ref={inputRef}

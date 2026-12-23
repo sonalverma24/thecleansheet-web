@@ -2,34 +2,32 @@ import Image from "next/image";
 import { Item, Reveal, Stagger } from "@/components/motion/Motion";
 import { WHATSAPP_COMMUNITY_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from "@/lib/site-links";
 
-/* Community block: sample threads in the format of the real conversation,
-   the shelfie-check card, and the two WhatsApp communities. */
+/* Community block: example questions and answers, labelled as examples (owner
+   decision 2026-12-23: no invented names, reply counts or evidence badges), the
+   shelfie-check card, and the two WhatsApp communities. */
 
 const COMMUNITY_LINKS = [
   { href: WHATSAPP_COMMUNITY_URL, eyebrow: "CONSUMER COMMUNITY", title: "Ask, compare and learn together", note: "For shoppers checking products and building routines." },
   { href: WHATSAPP_FOUNDER_COMMUNITY_URL, eyebrow: "FOUNDER COMMUNITY", title: "Build with founders who care", note: "For brands making evidence-led personal care." },
 ];
 
-const THREADS = [
+const EXAMPLES = [
   {
     q: "Is the BHA liquid purging me or breaking me out?",
-    meta: "Exfoliants · 38 replies",
+    meta: "Exfoliants",
     a: "Purging shows up where you usually break out and clears in 4 to 6 weeks. New spots in new places usually mean it isn’t for you.",
-    by: "Top answer · Riya, oily skin",
     img: "/images/home/products/cosrx-bha-liquid.webp",
   },
   {
     q: "Does heartleaf actually do anything in a rinse-off cleanser?",
-    meta: "Cleansers · 21 replies",
+    meta: "Cleansers",
     a: "Not much. It’s on your skin for under a minute. Buy the foam for how it cleans, not for the extract.",
-    by: "Top answer · Kabir, sensitive skin",
     img: "/images/home/products/anua-heartleaf-foam.webp",
   },
   {
     q: "Do pimple patches work on the deep, painful ones?",
-    meta: "Spot care · 54 replies",
+    meta: "Spot care",
     a: "They’re for whiteheads with fluid to absorb. For deep cysts, see a dermatologist instead.",
-    by: "Top answer · Meera, acne-prone",
     img: "/images/home/products/cosrx-master-patch.webp",
   },
 ];
@@ -47,15 +45,18 @@ export default function CommunityIllustrative() {
           </h2>
         </div>
         <p className="text-[15px] leading-[1.6] text-[#4a4a4a] max-w-[380px]">
-          Real experiences, side by side with the evidence. Answers that match a proof record are marked, so opinion and
-          fact never blur.
+          Bring your question to our WhatsApp community. The ones below are examples of what you can ask, not posts from
+          real members.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 items-start">
         <Reveal>
           <Stagger gap={0.15} className="flex flex-col border border-[#e5dfd6] rounded-[14px] overflow-hidden bg-white">
-            {THREADS.map((t) => (
+            <p className="px-4 sm:px-6 py-3 border-b border-[#e5dfd6] bg-[#fbf8f4] text-[12px] text-[#4a4a4a]">
+              <span className="font-bold tracking-[0.12em] text-[#282828]">EXAMPLES</span> · Written to show the kind of questions you can ask.
+            </p>
+            {EXAMPLES.map((t) => (
               <Item key={t.q} y={16}>
               <div className="group/thread px-4 sm:px-6 py-4 md:py-[22px] border-b border-[#e5dfd6] flex flex-col gap-3 md:gap-3.5 bg-white transition-colors duration-300 hover:bg-[#fbf8f4]">
                 <div className="flex gap-3.5 items-start">
@@ -69,12 +70,7 @@ export default function CommunityIllustrative() {
                 </div>
                 <div className="ml-0 md:ml-[70px] border-l-2 border-[#248179] pl-3.5 flex flex-col gap-1.5 transition-[border-color,padding] duration-300 group-hover/thread:pl-4 group-hover/thread:border-[#d2ff34]">
                   <span className="text-[13px] md:text-[14px] leading-[1.55] text-[#282828]">{t.a}</span>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                    <span className="text-[12px] text-[#4a4a4a]">{t.by}</span>
-                    <span className="bg-[#e3f1ef] text-[#248179] text-[10px] font-bold tracking-[0.1em] px-2 py-[3px] rounded-full">
-                      ✓ MATCHES THE EVIDENCE
-                    </span>
-                  </div>
+                  <span className="text-[12px] text-[#4a4a4a]">Example answer</span>
                 </div>
               </div>
               </Item>
@@ -85,7 +81,7 @@ export default function CommunityIllustrative() {
               rel="noopener noreferrer"
               className="group px-5 sm:px-6 py-4 text-[13px] font-bold text-[#248179] flex justify-between hover:bg-[#e3f1ef] transition-colors"
             >
-              <span>See the real conversation on WhatsApp</span>
+              <span>Ask your own question on WhatsApp</span>
               <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
             </a>
           </Stagger>

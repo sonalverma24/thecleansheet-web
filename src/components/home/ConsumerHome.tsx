@@ -127,7 +127,8 @@ function Community() {
         <Reveal className="px-5 py-14 sm:px-8 lg:max-w-[600px] lg:px-16 lg:py-28">
           <H2><T k="consumer.community.title">Ask people who’ve used it.</T></H2>
           <p className={`${BODY} mt-5`}><T k="consumer.community.lead">Our WhatsApp community is for the questions a label can’t answer. Post your shelf, compare notes, and hear from other shoppers.</T></p>
-          <ul className="mt-7">
+          <p className="mt-8 pb-3 text-[15px] text-ink-700"><T k="consumer.community.examples">Examples of what you can ask</T></p>
+          <ul>
             {ASKS.map((q) => <li key={q} className="border-t border-ink-200 py-3.5 pl-[0.42em] -indent-[0.42em] font-display text-[22px] font-light leading-tight md:text-[25px]">“{q}”</li>)}
           </ul>
           <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className="group mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-lg bg-teal-600 px-7 text-[16px] font-bold text-white transition-[background-color,transform] hover:bg-teal-700 active:scale-[0.98] sm:w-auto">
