@@ -231,6 +231,12 @@ function render(data, query) {
   if (data.error === "busy") {
     return showMessage("The analyser is busy", "A lot of products are being reviewed right now. Give it a few seconds and try again.");
   }
+  if (data.error === "daily_limit") {
+    return showMessage("You've used today's new analyses", "You can run more after midnight, India time. Products we've already analysed are always open and don't count.", {
+      label: "Browse analysed products",
+      onClick: () => chrome.tabs.create({ url: `${SITE}/products` }),
+    });
+  }
   if (data.error === "rate_limited") {
     return showMessage("Slow down a touch", "You've run several analyses in a row. Wait a moment before the next one.");
   }

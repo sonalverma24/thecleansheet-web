@@ -1,0 +1,12 @@
+/* Two equal halves with one fill that slides between them. Each half is a full 44px tap target. */
+.switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: none; }
+.switch::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 0; width: 50%; border-radius: 999px; background: #d6ff3e; transition: transform 0.32s cubic-bezier(0.25, 1, 0.5, 1); }
+.switch[data-side="brand"]::before { transform: translateX(100%); }
+.side { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; color: #fff; transition: color 0.2s cubic-bezier(0.25, 1, 0.5, 1); -webkit-tap-highlight-color: transparent; }
+.side[data-on="true"] { color: #0a0a0a; }
+.side[data-on="false"]:hover { text-decoration: underline; text-underline-offset: 4px; }
+.side:active { opacity: 0.75; }
+.side:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.side[data-on="true"]:focus-visible { outline-color: #0a0a0a; outline-offset: -9px; }
+@media (prefers-reduced-motion: reduce) { .switch::before, .side { transition: none; } }
+@media (forced-colors: active) { .side[data-on="true"] { text-decoration: underline; } }

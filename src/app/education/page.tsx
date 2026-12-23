@@ -307,6 +307,9 @@ function ReadTheLabel() {
           </p>
         </Reveal>
         <LabelWalkthrough />
+        <p className="mt-8 text-[15px] leading-[1.7]" style={{ color: INK }}>
+          Know this already? <Link href="/shelf-score" className="underline underline-offset-4" style={{ color: TEAL }}>Get your Smart Shelf Score</Link> in about 2 minutes.
+        </p>
       </div>
     </section>
   );

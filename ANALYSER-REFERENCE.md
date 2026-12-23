@@ -878,6 +878,66 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
 - **Undo:** revert the pull request.
 
+### 2026-12-23: The shoppers' home page shows real products first, remembers what you opened, and is shorter
+- **Decided by:** the owner, 2026-12-23, in chat: "I need the consumers home page to also be designed with" seven named design skills (lean UX, hooked UX, retention, Refactoring UI, Design of Everyday Things, web typography, top design). The changes below were chosen by Claude from those skills.
+- **Reason:** no reason was given beyond the request.
+- **What it does:** the shelf of analysed products now follows the search box. A returning shopper sees "Pick up where you left off" (the last 4 analyses they opened, with Clear and Undo) and how many analyses were added or updated since their last visit. With no product in mind, a link under the search opens a finished analysis. In "Five things a pack says", the phrases are now larger than the heading.
+- **Privacy:** the list and the date of the last visit are kept in the browser's own storage, never on our servers. No rating is kept, because it could be out of date. No reminders, streaks or countdowns.
+- **Removed from the home page:** the large education banner (it stays on `/education`; the latest reads stay) and the four "More from The Clean Sheet" boxes (all four pages are in the footer).
+- **What it touched:** `src/components/home/` (`ConsumerHome.tsx`, `PackDecoder.tsx`, new `PickUp.tsx` and `RememberProduct.tsx`), `src/lib/recent-products.ts`, `src/app/page.tsx`, and the analysis page, which now notes the opened product in the browser and looks the same. Not changed: anything the analyser does or says.
+- **Analytics events:** `home_recent_open`, `home_recent_clear`, `home_new_since_open`.
+- **Undo:** revert the commit. `EducationSection.tsx` and `MoreFromTcs.tsx` are still in `src/components/home/`.
+
+### 2026-12-23: The site has two sides, "For consumers" and "For brands", with a switch at the top
+- **Decided by:** the owner, 2026-12-23, in chat: "Make it For consumers / For brands. Then inside the for consumers page there should be things only for consumers and one option on the top - switch to 'For Brands' something like that and vice versa."
+- **Reason:** no reason was given beyond the request.
+- **What it does:** the opening screen's doors read "For consumers" and "For brands" (they said "I buy skincare" and "I make skincare"), under "Which one is for you?". The strip above the header holds the switch: both names, the current one filled. The header, phone menu, footer and WhatsApp button show only that side's links. The page address decides the side; pages that serve both (`/standard`, `/verify`, `/about`, `/contact`, legal pages) keep the side the visitor came from.
+- **What it touched:** `src/lib/audience.ts`, `src/lib/use-side.ts`, `src/components/layout/`, `Footer.tsx`, `WhatsAppBubble.tsx` (brands get the founder community), `Doorway.tsx`. Removed from the home page: the line for brands at the end, and the sentence about applying for certification in one answer (and its structured data). The free guide link no longer shows to brands. The menu item "Brands" is now "Browse brands". Not changed: anything the analyser does or says.
+- **Undo:** revert the commit.
+
+### 2026-12-23: The home page opens with "brand or consumer", and is rebuilt for shoppers
+- **Decided by:** the owner, 2026-12-23, in chat: "when someone opens www.thecleansheet.in - it should open to a pop up saying brand or consumer.. then open the page for consumer". Asked whether visitors arriving from Google should skip the opening screen: "Yes, skip it". Then "Open the pull request" after seeing the sample on localhost, and "Combine and open it" when that pull request had been merged into another branch instead of `main`.
+- **Reason:** no reason was given by the owner. Context for skipping it: Google can rank a page lower when a full-screen pop-up greets people arriving from search.
+- **The rule:** the opening screen shows on the home page only, once per browser. The brand door goes to `/for-brands`; the consumer door, Skip and Escape go to the consumer page underneath. It stays shut for visitors from a search engine, for links to a section (`/#community`), and when the browser blocks storage. `/?choose=1` always opens it.
+- **What it touched:** `src/lib/doorway.ts`, the home page and its sections, and the shared search box (also on `/products`): the button is no longer faded while the box is empty, and the text is larger. Removed from the home page: the example community conversations (labelled as examples earlier the same day, see below; now three questions under the label "Examples of what you can ask"), the "Three ways" section, and the large section for brands (now one line). Kept: the headline, the photo with the magnifying glass, the sample claim card, the shelf, the Smart Shelf Score band (now after the shelf), the questions and their structured data. Not changed: anything the analyser does or says, ratings, stored analyses.
+- **Undo:** revert the pull request. The old sections' components are still in `src/components/home/`.
+
+### 2026-12-23: Five new analyses a day per account; saved products stay unlimited; nothing is charged
+- **Decided by:** the owner, 2026-12-23, in chat: "Build the cap", after asking whether to allow 2 free analyses a day and charge ₹49 for each one after that.
+- **Reason:** no reason was given beyond the request. Context: the recommendation accepted was a cap of 5 without a charge, because few people pass 2 a day (10 in the last 30 days) and they are the keenest readers, while nothing stopped one account from running dozens in a day (the highest was about 42).
+- **What it touched:** `src/lib/analysis-cap.ts` (new; the number is `DAILY_NEW_ANALYSES`), `/api/review`, a gate in `runProductReview` just before the paid work, the message under the search boxes, the browser extension's message, and a new table `analysis_usage` (migration `20261223090000_analysis_usage.sql`). The day starts at midnight, India time.
+- **What does not count:** a product already analysed, a failed search, a "which product?" reply, and a product we do not rate. Accounts in `ADMIN_EMAILS` are not capped.
+- **"Need more today? Tell us":** the button only sends the analytics event `analysis_limit_want_more`; reaching the limit sends `analysis_limit_reached`. Nothing is sold.
+- **Known limits:** if the table cannot be read the analysis is allowed, so a database fault lifts the cap rather than stopping the site. The table was created in production on 2026-12-23 with the owner's go-ahead ("Yes, do both"), empty, before the code went live. A search that fails is not counted although it may have cost something. `/api/analyze` and `/api/claim-check` are separate endpoints and are not covered.
+- **Not changed:** no rating, prompt or analysis wording.
+- **Undo:** revert the pull request; the table can stay.
+
+### 2026-12-23: Both scorecards ask for a sign-in before showing the score
+- **Decided by:** the owner, 2026-12-23, in chat: "Publish both, but one thing i think we should get users to sign in please."
+- **Reason:** none given beyond the request. This replaces the skippable email in the two entries below, and is an exception to the 2026-12-14 decision to limit where a sign-in is asked for.
+- **What it does:** the questions stay open to everyone. The start screen says a sign-in is coming, and after the last question the person signs in (Google or an email link) to see the score. The score is saved to their account and emailed to that address. A shopper who takes it again sees how the score moved, and the start screen reminds them of the habit they were given. The brand form no longer asks for an email.
+- **Answers before sign-in:** kept in the browser for a day and held in `scorecard_leads` without an email, because a sign-in link often opens in another browser. Unclaimed ones are deleted after 7 days. For a brand this includes the name and phone number it typed. Someone who never signs in is therefore not a lead we can contact by email.
+- **Design:** both scorecards were redrawn at the same time (large headline, one question per screen, and a dark screen the score appears on). Still no green, amber or red.
+- **What it touched:** `src/components/scorecard/`, `src/app/shelf-score/`, `src/app/for-brands/readiness/`, `src/app/api/scorecard/`, `src/lib/scorecards/`, the migration, `/privacy-policy`, a link on `/account`. On `/for-brands` the scorecard is now one line under the page's own "What could you send us today?" check, in place of the hero button and band. Not changed: the analyser and every analysis.
+- **Undo:** revert the pull request.
+
+### 2026-12-23: Shoppers can take a Smart Shelf Score at /shelf-score
+- **Decided by:** the owner, 2026-12-23, in chat: "Now, create the consumer one as well", after the brand scorecard.
+- **Reason:** none given beyond the request.
+- **What it does:** 10 scored questions in four areas (reading the label, questioning claims, choosing for you, spending well), then who they shop for and their skin type. The result shows a score from 0 to 100, one habit to change, and one next step: how to read a label (0 to 44), checking a product (45 to 74) or comparing two (75 and over). It scores shopping habits only, says so, and uses no green, amber or red. The skin guide follows their skin type; Little Labels is shown only to people shopping for a child.
+- **The email can be skipped,** as the plan recommended, in keeping with the 2026-12-14 decision to limit where a sign-in is asked for. Someone who skips is scored in their browser and no answer is saved. The newsletter box is separate and unticked.
+- **What it touched:** new `src/app/shelf-score/`, `src/app/api/scorecard/shopper/`, `src/lib/scorecards/shelf-*`; code shared with the brand scorecard in `src/components/scorecard/` and `src/lib/scorecards/`. The home page gets a band after "Three ways we help you buy better" (its wording is editable on the page), /education a line under the label walkthrough; the sitemap and `/privacy-policy` follow. It uses the same `scorecard_leads` table. Not changed: the analyser and every analysis.
+- **Undo:** revert the pull request.
+
+### 2026-12-23: Brands can take a Claim Readiness Score at /for-brands/readiness
+- **Decided by:** the owner, 2026-12-23, in chat: "Build brand scorecard", after being shown a plan for it.
+- **Reason:** none given beyond the request. Context: the plan noted that /for-brands mainly offers a pilot application, with nothing for a brand that is interested but not ready.
+- **What it does:** 12 scored questions in five areas and three unscored ones, about one product. The result shows a score from 0 to 100, a bar per area, the gaps in order, and one next step: the founder community (0 to 39), a 20-minute call (40 to 74) or the founding pilot (75 and over). It scores only what the brand says about itself, says so on the page and in the email, uses no green, amber or red, and never predicts a certification decision. A missing legality check or safety assessment is flagged first without changing the score. The call explains requirements only and does not advise on fixing a file, to keep certification independent.
+- **What it touched:** new `src/lib/scorecards/`, `src/app/for-brands/readiness/`, `src/app/api/scorecard/brand/` and the table `scorecard_leads` (`supabase/migrations/20261223140000_scorecard_leads.sql`). `/for-brands` gets a second hero button and a band after the 20 gates; the brand menu gets "Readiness score"; the sitemap and `/privacy-policy` follow. Not changed: the analyser and every analysis.
+- **Different from the plan:** the result has no private link. It is shown once and emailed in full, because page addresses are sent to the analytics tools.
+- **Still to do:** someone who knows the 20 gates should confirm the questions. Follow-up emails are not built; consent for them is recorded.
+- **Undo:** revert the pull request. The table can stay or be dropped separately.
+
 ### 2026-12-23: The page counts every claim in both places, and a chip says "Contains fragrance", not "Fragrance free" with a warning
 - **Decided by:** the owner, 2026-12-23, in chat: "Fix both", after a conversion audit of the analysis page found the two problems.
 - **Reason:** no reason was given beyond the request. Context: the Claim check card counted only the first ten claims while the Claims evidence row counted all of them, so 90 of the 238 stored analyses showed two different totals (Foxtale's sunscreen: "2 of 10" and "3 of 14"). And a product with fragrance showed a caution triangle beside the words "Fragrance free", which reads as the opposite.
@@ -1602,9 +1662,9 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | Source | SHA-256 |
 |---|---|
 | `next.config.ts` | `d8c5d71e2062b65a9f54b6b2ccb0e355d17f20bd29b7b8247a3f20f5d9184a11` |
-| `src/app/analysis/[slug]/page.tsx` | `79c314a7fb308d4fa8d3bd32488d1d3bfc2d5f2d182b2d7ad6597683630c8f74` |
+| `src/app/analysis/[slug]/page.tsx` | `7b8c2d877c6f70b74557d8364d4e80237b8eeba22df44e24fac43933b5179e1a` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
-| `src/app/api/review/route.ts` | `21af87b8f3470d9c9fac3fc7add64d4de7cac23269a417f393479b1e850c3b78` |
+| `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |
 | `src/components/scorecards/BadgeGroup.tsx` | `cd862de9f3f75787f1d3f2e712d4b919bab723c5efe0a8db5251d6266dbbea9d` |
 | `src/components/scorecards/BrandProductCard.tsx` | `285869cee38fa65fe35206a191e98836056de2d0f0cb406a6abc0aaddd27ed4e` |
@@ -1622,7 +1682,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/ProductScorecardView.tsx` | `519e514e3a34c60fc5b0c5776d6c7e6e02cb95e9bee342f1dc48ef69c6b279ed` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
 | `src/components/scorecards/RatingKey.tsx` | `87649384182c57d6717668098a7b048b271cadd54b4d0cd58db28302c698d747` |
-| `src/components/scorecards/ReviewRunStatus.tsx` | `46b66877e0e849f0a3784c4400cf254e2fc37a48d63ac87bbf541b489a90440d` |
+| `src/components/scorecards/ReviewRunStatus.tsx` | `1fc8e660c28140d99330398c89d8ace150d99bb3bec883cf367585109cc1b0d4` |
 | `src/components/scorecards/ScoreRing.tsx` | `70d2f9e5c4e91493297c33f2f1991e5ea79a8992d4ade6e11d90febc319eefe5` |
 | `src/components/scorecards/ScorecardBadge.tsx` | `ac3beafbed835890200c81e3d33fe0f6acf79436793e57cf774b1478771caade` |
 | `src/components/scorecards/ScorecardTabs.tsx` | `5f642c36c562ec2c69545f91a116ecd5b620f1ffa2e3019048a5e4cb6566c72e` |
@@ -1634,7 +1694,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/pills-badge.css` | `c8efe24353e8c887f36648b8a6e27f882a11968002968b690739f68bd639dee5` |
 | `src/components/scorecards/pills-page.css` | `40fbb23a7b47de1912bab27d442145e598d61ae2d85b8017a4a197e06eaf640c` |
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
-| `src/components/scorecards/useReviewRunner.ts` | `8107f398febc057c60678b9f9c53d7edc9f3a442e81d9223009c2b59ba8730b1` |
+| `src/components/scorecards/useReviewRunner.ts` | `5fc62c0bf590f5b4c80532bf50f4673b601c98c3df4d6c594375607a76c684a1` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
 | `src/data/badges/taxonomy.ts` | `8c5ca46b0eb138650cfbb4dbdc9cb8fc2def5428890c1910087f19efa854d49b` |
 | `src/data/ingredient-aliases.ts` | `d428faa6ba2be4f561581c0348566a158e605efb9476681d975a5c20e4f445b8` |
@@ -1668,6 +1728,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-x/types.ts` | `16753986af9231b18fe0037a18b9444be733149606dbc9e2db3b4aa4e160ab7a` |
 | `src/lib/analyser-x/verifier.ts` | `2aba0b3ec3b2b08f3ca4990e77c895802a63166bd2c8c84251c4ede6cd989c7c` |
 | `src/lib/analyser-x/version.ts` | `f5420b59fae65a7f27e0a4156721f8b60f2b4ef46d3c2fd4ceb478d5a09072d2` |
+| `src/lib/analysis-cap.ts` | `51798c6d9a8c1b5ac1e1f384a1113bdcc15533cf25e2701929ff5bff9bc1d09c` |
 | `src/lib/analysis-engine.ts` | `e424ed7b7ccd7f85afdaeca5be7fa497212524434e8831a8e853f1d5f7e62519` |
 | `src/lib/analysis-types.ts` | `68b9913ed3febf24d683c43b7c1d7ab7c2474ca136edd437cc36171514db2b17` |
 | `src/lib/analysis-wording.ts` | `e0212e3450a750e3be7852c351ca8de2f1ec677dbf9bdac7b477a7803f7d1324` |
@@ -1717,7 +1778,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `1b49411aaae013faeca04e3017203e1cfc0812f34db81a6e14d7977a3ecceab7` |
-| `src/lib/product-review-engine.ts` | `790842222d20b1f70d6077f0dcff3102908b7c98017bffa6dd5bd48214e6b1a8` |
+| `src/lib/product-review-engine.ts` | `f374ae67fe2161e71c0b8a63fb953c9a0963ac5b5c7994873498e42658d0ca59` |
 | `src/lib/product-review-types.ts` | `2fa9195f4c2541519bc8726c9cdc2b91b812b2d8512406604700f17f56dfbe65` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
@@ -1727,7 +1788,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-ingredient-state.ts` | `352d258d2b1c7e82288d8eb82fbd8ecb783d65742031834179ec6706ef0ef471` |
 | `src/lib/review-lookup.ts` | `2a157d991673e77fe94fab60ea37e3c9e7c6bfe56ab3fa40a2ac185f251c3e39` |
 | `src/lib/review-research.ts` | `5dc787fde29720690687b7e4750192e350bafaad39164a070747e4e0fa56d76d` |
-| `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
+| `src/lib/review-run.ts` | `59926c8a31171739f3c3f60f90a4e3199a8d157f7e047fa63f5ec01cbb11a44f` |
 | `src/lib/review-to-scorecard.ts` | `4c009b5338419210853a466217dd73a4f239f4edfae08621c714269338515bb0` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |

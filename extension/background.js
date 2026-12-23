@@ -32,7 +32,11 @@ async function runReview(query) {
   }
 
   if (res.status === 401) return { error: "auth_required" };
-  if (res.status === 429) return { error: "rate_limited" };
+  if (res.status === 429) {
+    // Two different limits: today's new analyses are used up, or too many requests in a minute.
+    const limited = await res.json().catch(() => null);
+    return { error: limited?.type === "daily-limit" ? "daily_limit" : "rate_limited" };
+  }
   if (res.status === 503) return { error: "busy" };
 
   let data;

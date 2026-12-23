@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { MESSAGES } from "@/lib/analyser-x/copy";
-import { REVIEW_ERROR_MESSAGE, REVIEW_STEPS } from "@/lib/review-run";
+import { track } from "@/lib/analytics";
+import { DAILY_LIMIT_COPY, REVIEW_ERROR_MESSAGE, REVIEW_STEPS } from "@/lib/review-run";
 import type { ReviewRunnerState } from "./useReviewRunner";
 import UnratedNotice from "./UnratedNotice";
 
@@ -13,6 +15,34 @@ const TONES = {
   light: { text: "#282828", muted: "#4a4a4a", accent: "#248179", track: "rgba(40,40,40,0.15)", option: "border-[#e5dfd6] hover:bg-[#e3f1ef]", err: "#c23d35" },
   dark: { text: "#ffffff", muted: "rgba(255,255,255,0.7)", accent: "#72cec8", track: "rgba(255,255,255,0.2)", option: "border-white/20 hover:bg-white/10", err: "#fec4c0" },
 } as const;
+
+/** Today's new analyses are used up. The button only counts who wants more; nothing is sold. */
+function DailyLimitNotice({ t }: { t: (typeof TONES)[keyof typeof TONES] }) {
+  const [asked, setAsked] = useState(false);
+  return (
+    <div className="mt-4" role="status" aria-live="polite">
+      <p className="text-[15px] font-semibold" style={{ color: t.text }}>{DAILY_LIMIT_COPY.title}</p>
+      <p className="mt-1.5 text-[14px]" style={{ color: t.text }}>{DAILY_LIMIT_COPY.body}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Link href="/products" className={`rounded-xl border px-4 py-3 text-[14px] transition-colors ${t.option}`} style={{ color: t.text }}>
+          {DAILY_LIMIT_COPY.browse} <span aria-hidden style={{ color: t.accent }}>→</span>
+        </Link>
+        {asked ? (
+          <p className="text-[14px]" style={{ color: t.muted }}>{DAILY_LIMIT_COPY.thanks}</p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => { track("analysis_limit_want_more"); setAsked(true); }}
+            className={`rounded-xl border px-4 py-3 text-[14px] transition-colors ${t.option}`}
+            style={{ color: t.text }}
+          >
+            {DAILY_LIMIT_COPY.more}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function ReviewRunStatus({
   state,
@@ -96,6 +126,8 @@ export default function ReviewRunStatus({
     // Keyed by the product, so a second search for another product opens its own popup.
     return <UnratedNotice key={state.productName} kind={state.unrated} productName={state.productName} brand={state.brand} onClose={onDismiss} />;
   }
+
+  if (state.phase === "daily-limit") return <DailyLimitNotice t={t} />;
 
   if (state.phase === "error") {
     return (

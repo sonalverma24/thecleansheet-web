@@ -1,21 +1,32 @@
-import type { NavMenuItem } from './NavMenu';
+import type { Side } from '@/lib/audience';
 
-/* The two header menus, shared by the desktop bar and the phone drawer.
+/* The header menu for each side of the site, shared by the desktop bar and the phone drawer.
    Each Community item scrolls to that page's community write-up; the WhatsApp
    join buttons live inside those write-ups. */
 
-export const CONSUMER_MENU: NavMenuItem[] = [
-  { label: 'Products', href: '/products#registry' },
-  { label: 'Brands', href: '/brands' },
-  { label: 'Ingredients', href: '/ingredients' },
-  { label: 'Community', href: '/#community' },
-  { label: 'Education', href: '/education' },
-];
+export type NavMenuItem = { label: string; href: string };
 
-export const BRAND_MENU: NavMenuItem[] = [
-  { label: 'Certification', href: '/for-brands' },
-  { label: 'Community', href: '/for-brands#community' },
-  { label: 'Directory', href: '/for-brands#directory' },
-  { label: 'Standard', href: '/standard' },
-  { label: 'Standards register', href: '/standard/register' },
-];
+export const MENUS: Record<Side, NavMenuItem[]> = {
+  consumer: [
+    { label: 'Products', href: '/products#registry' },
+    // Not just "Brands": it would sit under the "For brands" switch and read as the same thing.
+    { label: 'Browse brands', href: '/brands' },
+    { label: 'Ingredients', href: '/ingredients' },
+    { label: 'Education', href: '/education' },
+    { label: 'Community', href: '/#community' },
+  ],
+  brand: [
+    { label: 'Certification', href: '/for-brands' },
+    { label: 'Readiness score', href: '/for-brands/readiness' },
+    { label: 'Standard', href: '/standard' },
+    { label: 'Standards register', href: '/standard/register' },
+    { label: 'Directory', href: '/for-brands#directory' },
+    { label: 'Community', href: '/for-brands#community' },
+  ],
+};
+
+/* A menu link to the page you are already on (no #part) goes back to its top:
+   Next.js does not scroll on a same-page link, so do it here. */
+export function scrollTopIfSamePage(href: string) {
+  if (!href.includes('#') && href === window.location.pathname) window.scrollTo({ top: 0, behavior: 'smooth' });
+}

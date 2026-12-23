@@ -364,6 +364,9 @@ function Readiness() {
             <p className="font-display font-light text-[28px] leading-tight text-ink-950">{result.h}</p>
             <p className="mt-2 text-[15px] leading-[1.55] text-ink-800 md:min-h-[72px]">{result.p}</p>
             <button type="button" onClick={openForm} className={`${BTN_PRIMARY} mt-5 w-full sm:w-auto`}>Apply with one product <Go /></button>
+            <p className="mt-5 border-t border-teal-600/20 pt-4 text-[15px] leading-[1.55] text-ink-800">
+              Want a fuller answer? <Link href="/for-brands/readiness" className="font-bold text-teal-700 underline underline-offset-4">Get your Claim Readiness Score</Link>. 15 questions, about 4 minutes.
+            </p>
           </div>
         </div>
         <fieldset className="min-w-0">

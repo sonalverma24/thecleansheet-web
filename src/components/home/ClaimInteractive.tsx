@@ -69,7 +69,7 @@ export function ClaimCard() {
   return (
     <div ref={ref} className="relative border border-[#e5dfd6] rounded-[22px] overflow-hidden bg-white shadow-[0_1px_2px_rgba(40,40,40,0.06),0_8px_24px_rgba(40,40,40,0.06)]">
       <div className="relative bg-[#248179] text-white px-4 sm:px-6 py-3.5 md:py-[18px] flex flex-wrap justify-between items-center gap-x-4 gap-y-1 overflow-hidden">
-        <span className="text-[10px] font-bold tracking-[0.18em] flex items-center gap-2">
+        <span className="text-[12px] font-bold tracking-[0.08em] flex items-center gap-2">
           <span className={`w-1.5 h-1.5 rounded-full ${scanning ? "bg-[#d2ff34] animate-pulse" : "bg-white/70"}`} />
           {scanning ? "ANALYSING…" : "SAMPLE CLAIM ANALYSIS"}
         </span>
@@ -84,11 +84,11 @@ export function ClaimCard() {
             <Image src="/images/home/sample-product-blurred.webp" alt="A sample product pack, blurred on purpose" fill sizes="88px" className="object-cover" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-bold tracking-[0.18em] text-[#4a4a4a]">THE PRODUCT LABEL SAYS</span>
-            <span className="font-bold text-[16px] text-[#282828]">
+            <span className="text-[12px] font-bold tracking-[0.06em] text-[#4a4a4a]">THE PRODUCT LABEL SAYS</span>
+            <span className="font-bold text-[17px] text-[#282828]">
               “Makes the pores <mark className={`bg-transparent text-inherit transition-[background-size] duration-700 bg-no-repeat bg-left-bottom [background-image:linear-gradient(#ffe6e4,#ffe6e4)] ${step >= 2 ? "[background-size:100%_45%]" : "[background-size:0%_45%]"}`}>appear</mark> smaller.”
             </span>
-            <span className="text-[13px] text-[#4a4a4a] leading-[1.5]">
+            <span className="text-[15px] text-[#4a4a4a] leading-[1.5]">
               A visual promise that sounds measurable, but depends on how and when it was measured.
             </span>
           </div>
@@ -97,9 +97,9 @@ export function ClaimCard() {
 
       <Row shown={step >= 2}>
         <div className="p-4 sm:p-6 border-b border-[#e5dfd6] flex flex-col gap-1.5">
-          <span className="text-[10px] font-bold tracking-[0.18em] text-[#4a4a4a]">THE EVIDENCE SUPPLIED IN THIS EXAMPLE</span>
-          <span className="font-bold text-[16px] text-[#282828]">4 week self assessment, 30 adults</span>
-          <span className="text-[13px] text-[#4a4a4a] leading-[1.5]">
+          <span className="text-[12px] font-bold tracking-[0.06em] text-[#4a4a4a]">THE EVIDENCE SUPPLIED IN THIS EXAMPLE</span>
+          <span className="font-bold text-[17px] text-[#282828]">4 week self assessment, 30 adults</span>
+          <span className="text-[15px] text-[#4a4a4a] leading-[1.5]">
             Shows people felt their pores looked smaller. It does not measure pore size, and no control group was used.
           </span>
         </div>
@@ -109,8 +109,8 @@ export function ClaimCard() {
         <div className="px-4 sm:px-6 py-3.5 md:py-5 bg-[#ffe6e4] flex gap-3.5 items-start">
           <span aria-hidden className={`text-[#fd6158] font-bold text-[18px] leading-none ${step >= 3 ? "animate-lens-pop" : ""}`}>✗</span>
           <div className="flex-1 flex flex-col gap-1">
-            <span className="font-bold text-[14px] text-[#c23d35]">Perception only, not measured</span>
-            <span className="text-[12px] text-[#4a4a4a]">
+            <span className="font-bold text-[16px] text-[#c23d35]">Perception only, not measured</span>
+            <span className="text-[14px] leading-[1.45] text-[#4a4a4a]">
               Instrument measurement against a control is needed under the TCCS framework.
             </span>
           </div>
@@ -122,15 +122,15 @@ export function ClaimCard() {
         </div>
       </Row>
 
-      <div className="px-4 sm:px-6 py-3 bg-white border-t border-[#e5dfd6] flex items-center justify-between gap-3">
-        <p className="text-[11px] text-[#4a4a4a]">
+      <div className="px-4 sm:px-6 py-1.5 bg-white border-t border-[#e5dfd6] flex items-center justify-between gap-3">
+        <p className="text-[13px] leading-[1.4] text-[#4a4a4a]">
           <span className="font-bold tracking-[0.12em] text-[#282828]">SAMPLE</span> · An illustrative example, not an analysis of any real product.
         </p>
         <button
           type="button"
           onClick={() => { setPlayed(0); setRun((r) => r + 1); }}
           disabled={scanning}
-          className="flex-none text-[12px] font-bold text-[#248179] hover:underline underline-offset-[3px] disabled:opacity-40 disabled:no-underline"
+          className="flex-none min-h-[44px] -mr-2 px-2 text-[14px] font-bold text-[#1d6a63] hover:underline underline-offset-[3px] disabled:opacity-40 disabled:no-underline"
         >
           ↻ Run it again
         </button>
