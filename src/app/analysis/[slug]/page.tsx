@@ -21,7 +21,7 @@ import { tileImage } from "@/lib/tile-image";
 import { clipDescription } from "@/lib/seo";
 import { renderEditorialPage } from "@/components/editorial";
 
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 
 /** "Pilgrim" + "Pilgrim Korean Rice Water ..." must not read "Pilgrim Pilgrim Korean ..." in the search snippet. */
 function withBrand(brand: string | undefined, name: string): string {

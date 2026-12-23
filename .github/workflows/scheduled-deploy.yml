@@ -1,0 +1,60 @@
+# Publishes main to production twice a day instead of on every merge, to keep Vercel build costs down.
+# Vercel's own Git deploys are switched off in vercel.json. Needs the repository secret VERCEL_DEPLOY_HOOK:
+# a Deploy Hook for the main branch (Vercel → Project → Settings → Git → Deploy Hooks).
+# To publish straight away: Actions → "Scheduled deploy" → Run workflow (tick "force").
+name: Scheduled deploy
+
+on:
+  schedule:
+    - cron: "17 0,12 * * *" # 05:47 and 17:47 IST
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Deploy even if nothing changed since the last deploy"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # moves the `deployed` tag
+
+concurrency:
+  group: scheduled-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check for changes since the last deploy
+        id: changes
+        run: |
+          head=$(git rev-parse HEAD)
+          last=$(git rev-parse -q --verify refs/tags/deployed^{commit} || echo none)
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          if [ "$head" = "$last" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "Nothing new since $last; skipping."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Deploying $head (last deployed: $last)."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger the Vercel deploy hook
+        if: steps.changes.outputs.deploy == 'true'
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::Repository secret VERCEL_DEPLOY_HOOK is not set."; exit 1; fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Deploy started for ${{ steps.changes.outputs.head }}."
+
+      - name: Remember what was deployed
+        if: steps.changes.outputs.deploy == 'true'
+        run: |
+          git tag -f deployed "${{ steps.changes.outputs.head }}"
+          git push -f origin refs/tags/deployed

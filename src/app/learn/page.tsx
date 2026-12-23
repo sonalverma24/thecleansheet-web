@@ -5,7 +5,7 @@ import GuideShelf from "@/components/guides/GuideShelf";
 import { getSiteStats, fmt } from "@/lib/site-stats";
 
 // Quotes the live ingredient count; refresh every 5 minutes.
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 
 export const metadata = {
   alternates: { canonical: "https://thecleansheet.in/learn" },

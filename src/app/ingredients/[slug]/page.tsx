@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { RatingDot } from "@/components/scorecards/RatingDot";
 
 // Core ingredients prebuild; ingredients discovered from scans render on-demand.
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 export function generateStaticParams() {
   return getAllIngredientSlugs().map((slug) => ({ slug }));
 }

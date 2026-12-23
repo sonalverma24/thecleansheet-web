@@ -4,7 +4,7 @@ import { getBrandDirectory } from "@/lib/brand-directory";
 /* /for-brands · metadata lives in layout.tsx. The analysed-product and brand counts
    are read live, the same way /brands reads them; if they cannot be read, the page
    leaves those two figures out rather than showing a stale number. */
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 
 async function analysedCounts() {
   try {

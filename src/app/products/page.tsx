@@ -8,7 +8,7 @@ import { listRepositoryCatalogueProducts } from "@/lib/product-review-engine";
 import { getSiteStats } from "@/lib/site-stats";
 
 /* Live repository products are listed here, separately from brand profiles. */
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 
 export const metadata: Metadata = {
   title: "Browse Products · India's Independent Product Analyses",
