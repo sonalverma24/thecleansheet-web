@@ -35,10 +35,15 @@ export function Navigation() {
 
   return (
     <>
+      {/* First Tab stop: jump past the banner and the menus. SiteChrome puts the id on <main>. */}
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[300] focus:rounded-lg focus:bg-[#248179] focus:px-4 focus:py-3 focus:text-[14px] focus:font-bold focus:text-white">
+        Skip to content
+      </a>
+
       {/* Banner · links to the downloadable guides section of /education */}
       <Link
         href="/education#guides"
-        className="block w-full bg-[#282828] hover:bg-[#1f1f1f] transition-colors text-white text-center text-[11px] font-bold uppercase tracking-[0.18em] px-4 py-2.5 leading-relaxed"
+        className="block w-full bg-[#282828] hover:bg-[#1f1f1f] transition-colors text-white text-center text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.18em] whitespace-nowrap max-[340px]:text-[10px] px-2 sm:px-4 py-2.5 leading-relaxed"
       >
         Download our <span className="text-[#d2ff34] underline underline-offset-[3px]">free guide</span> for your skin type
       </Link>
@@ -48,7 +53,7 @@ export function Navigation() {
         <div className="max-w-[1200px] mx-auto px-8 lg:px-12 py-4 flex items-center gap-6">
           <Link href="/" className="flex items-center gap-3 flex-none" aria-label="The Clean Sheet home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="" width={48} height={48} className="w-12 h-12 rounded-full" />
+            <img src="/logo-144.webp" alt="" width={48} height={48} className="w-12 h-12 rounded-full" />
             <span className="flex flex-col gap-0.5">
               <span className="font-display font-light text-[22px] leading-none tracking-[-0.01em] text-[#282828] whitespace-nowrap">
                 The Clean Sheet

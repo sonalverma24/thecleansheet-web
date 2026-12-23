@@ -115,7 +115,7 @@ function IngredientSearch({ entries }: { entries: HeroIndexEntry[] }) {
           onFocus={() => setOpen(true)}
           onKeyDown={onKey}
           placeholder={`Search ${index.length.toLocaleString("en-IN")} ingredients`}
-          className="flex-1 min-w-0 bg-transparent py-2.5 text-[16px] text-[#262525] placeholder:text-[#8E8B8B] outline-none"
+          className="flex-1 min-w-0 bg-transparent py-2.5 text-[16px] text-[#262525] placeholder:text-[#6f6c6c] outline-none"
         />
         <button
           type="button"
@@ -189,7 +189,7 @@ function IngredientsPanel({ tab }: { tab: Extract<HeroTab, { id: "ingredients" }
   const b = BAND[s.band];
   return (
     <div className="flex flex-col h-full min-w-0">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-[#8E8B8B]">On the label</p>
+      <p className="text-[11px] uppercase tracking-[0.12em] text-[#6f6c6c]">On the label</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {tab.spotlight.map((x, k) => (
           <button
@@ -212,9 +212,9 @@ function IngredientsPanel({ tab }: { tab: Extract<HeroTab, { id: "ingredients" }
           </span>
         </div>
         <dl className="mt-4 grid grid-cols-[72px_1fr] gap-x-3 gap-y-2 text-[13px]">
-          <dt className="text-[#8E8B8B]">Does</dt><dd className="text-[#343232]">{s.fn}</dd>
-          <dt className="text-[#8E8B8B]">EU</dt><dd className="text-[#343232]">{s.eu}</dd>
-          <dt className="text-[#8E8B8B]">India</dt><dd className="text-[#343232]">{s.india}</dd>
+          <dt className="text-[#6f6c6c]">Does</dt><dd className="text-[#343232]">{s.fn}</dd>
+          <dt className="text-[#6f6c6c]">EU</dt><dd className="text-[#343232]">{s.eu}</dd>
+          <dt className="text-[#6f6c6c]">India</dt><dd className="text-[#343232]">{s.india}</dd>
         </dl>
       </div>
       <div className="mt-5 flex items-center justify-between gap-3">
@@ -228,7 +228,7 @@ function IngredientsPanel({ tab }: { tab: Extract<HeroTab, { id: "ingredients" }
 function RegisterPanel({ tab }: { tab: Extract<HeroTab, { id: "register" }> }) {
   return (
     <div className="flex flex-col h-full min-w-0">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-[#8E8B8B]">The rules we test against</p>
+      <p className="text-[11px] uppercase tracking-[0.12em] text-[#6f6c6c]">The rules we test against</p>
       <ul className="mt-3 flex-1">
         {tab.rows.map((r) => (
           <li key={r.standard} className="flex items-baseline justify-between gap-4 py-3 border-b border-black/[0.07] last:border-b-0">
@@ -246,7 +246,7 @@ function ClaimsPanel({ tab }: { tab: Extract<HeroTab, { id: "claims" }> }) {
   const c = tab.claim;
   return (
     <div className="flex flex-col h-full min-w-0">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-[#8E8B8B]">On the front of the pack</p>
+      <p className="text-[11px] uppercase tracking-[0.12em] text-[#6f6c6c]">On the front of the pack</p>
       <h3 className="font-display text-[30px] leading-[1.1] text-[#262525] mt-3" style={{ fontWeight: 300 }}>&ldquo;{c.name}&rdquo;</h3>
       <div className="mt-5 grid gap-3 flex-1">
         <div className="rounded-2xl p-4" style={{ background: "#EDF8F7" }}>
@@ -267,7 +267,7 @@ function ReadsPanel({ tab }: { tab: Extract<HeroTab, { id: "reads" }> }) {
   const p = tab.post;
   return (
     <div className="flex flex-col h-full min-w-0">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-[#8E8B8B]">Latest</p>
+      <p className="text-[11px] uppercase tracking-[0.12em] text-[#6f6c6c]">Latest</p>
       <Link href={`/blog/${p.slug}`} className="group mt-3 block rounded-2xl overflow-hidden flex-1" style={{ background: "#F7F7F5" }}>
         <div className="relative aspect-[16/8] overflow-hidden">
           <Image src={p.image} alt="" fill className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" sizes="380px" />
@@ -285,7 +285,7 @@ function ReadsPanel({ tab }: { tab: Extract<HeroTab, { id: "reads" }> }) {
 function GuidesPanel({ tab }: { tab: Extract<HeroTab, { id: "guides" }> }) {
   return (
     <div className="flex flex-col h-full min-w-0">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-[#8E8B8B]">Free skin-type guides</p>
+      <p className="text-[11px] uppercase tracking-[0.12em] text-[#6f6c6c]">Free skin-type guides</p>
       <ul className="mt-3 flex-1 grid grid-cols-[minmax(0,1fr)] gap-2">
         {tab.guides.map((g) => (
           <li key={g.slug}>

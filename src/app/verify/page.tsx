@@ -14,7 +14,7 @@ export const metadata = {
 
 const INK = "#282828";
 const CREAM = "#fcf9f8";
-const WARM = "#b0a8a4";
+const WARM_ON_DARK = "#b0a8a4";
 const HAIR_LIGHT = "rgba(40,40,40,0.12)";
 
 export default function VerifyPage() {
@@ -53,7 +53,7 @@ export default function VerifyPage() {
         <Reveal>
           <div className="rounded-2xl p-5 md:p-6" style={{ background: "#f9f8f7", border: `1px solid ${HAIR_LIGHT}` }}>
             <p className="text-[14px] leading-[1.7] text-[var(--color-charcoal)]/90">
-              <strong>This is not the same as a product analysis.</strong> Certification is based on
+              <strong>This is not the same as a product analysis.</strong>{" "}Certification is based on
               a brand&apos;s confidential formula, test reports and manufacturing records, and an
               independent decision. Our free <Link href="/products" className="text-[var(--color-primary)] hover:underline">product analyses</Link> are
               different: they only use information anyone can see, and they are not certification.
@@ -91,7 +91,7 @@ export default function VerifyPage() {
             <h2 className="font-display mt-6 text-[30px] md:text-[42px] leading-[1.12]" style={{ color: CREAM }}>
               Sixteen things, in plain sight.
             </h2>
-            <p className="mt-5 text-[16px] leading-[1.7] max-w-2xl pb-10" style={{ color: WARM }}>
+            <p className="mt-5 text-[16px] leading-[1.7] max-w-2xl pb-10" style={{ color: WARM_ON_DARK }}>
               A certificate is only worth something if you can see what is behind it. Every proof
               page publishes all of this. What stays private is the confidential formula and the
               commercial detail behind it.

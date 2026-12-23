@@ -95,8 +95,8 @@ function FactList({ facts }: { facts: Fact[] }) {
   return (
     <dl className="grid sm:grid-cols-[minmax(0,11rem)_1fr] gap-x-4 gap-y-2.5 text-sm">
       {facts.map((f) => (
-        <div key={f.label} className="contents">
-          <dt className="text-ink-400">{f.label}</dt>
+        <div key={f.label} className="sm:contents">
+          <dt className="text-ink-600">{f.label}</dt>
           <dd className="text-ink-800">{f.text}</dd>
         </div>
       ))}
@@ -106,7 +106,7 @@ function FactList({ facts }: { facts: Fact[] }) {
 
 function Section({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
   return (
-    <section className="border border-ink-100 rounded-2xl p-6">
+    <section className="border border-ink-100 rounded-2xl p-5 sm:p-6">
       <h2 className="text-lg font-medium text-ink-900 mb-4 flex items-center gap-2">{icon}{title}</h2>
       {children}
     </section>
@@ -194,7 +194,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
           </Link>
 
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 text-xs text-teal-400 mb-5">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-teal-400 mb-5">
             <Link href="/" className="hover:text-teal-200 transition-colors">Home</Link>
             <span>/</span>
             <Link href="/ingredients" className="hover:text-teal-200 transition-colors">Ingredients</Link>
@@ -219,7 +219,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
             )}
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-medium text-white tracking-tight mb-2">
+          <h1 className="text-3xl sm:text-4xl font-medium text-white tracking-tight mb-2 break-words">
             {ing.INCI_Name}
           </h1>
           {ing.Chemical_Name && (
@@ -229,10 +229,11 @@ export default async function IngredientDetailPage({ params }: { params: Promise
       </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
-        <div className="grid lg:grid-cols-3 gap-8">
+        {/* grid-cols-1 + min-w-0: without them the column grows to its widest content and the cards run off a phone screen. */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
           {/* ── Main column ── */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="min-w-0 lg:col-span-2 space-y-8">
 
             {/* Flags alert: only when a flag actually records something (a stored "No" or "None identified" is not a flag) */}
             {flags && (
@@ -297,9 +298,9 @@ export default async function IngredientDetailPage({ params }: { params: Promise
               <Section title={`Rules for ${name} in India, the EU, the US and Korea`} icon={<Globe size={18} className="text-teal-600" />}>
                 {profile.rules.rows.length > 0 && (
                   <div className="overflow-x-auto -mx-1">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="text-left text-xs text-ink-400 uppercase tracking-wider">
+                    <table className="w-full text-sm max-sm:block [&_tbody]:max-sm:block">
+                      <thead className="max-sm:sr-only">
+                        <tr className="text-left text-xs text-ink-600 uppercase tracking-wider">
                           <th className="font-normal pb-2 px-1">Market</th>
                           <th className="font-normal pb-2 px-1">Status</th>
                           <th className="font-normal pb-2 px-1">Maximum concentration</th>
@@ -307,25 +308,25 @@ export default async function IngredientDetailPage({ params }: { params: Promise
                       </thead>
                       <tbody>
                         {profile.rules.rows.map((r) => (
-                          <tr key={r.market} className="border-t border-ink-50 align-top">
-                            <td className="py-2.5 px-1 text-ink-600 whitespace-nowrap">
+                          <tr key={r.market} className="border-t border-ink-100 align-top max-sm:block max-sm:py-3">
+                            <td className="py-2.5 px-1 text-ink-700 whitespace-nowrap max-sm:block max-sm:py-0 max-sm:font-bold">
                               <span className="inline-flex items-center gap-1.5"><StatusIcon status={r.status} />{r.market}</span>
                             </td>
-                            <td className="py-2.5 px-1 text-ink-800">{r.status}</td>
-                            <td className="py-2.5 px-1 text-ink-700">{r.limit || "-"}</td>
+                            <td className="py-2.5 px-1 text-ink-800 max-sm:block max-sm:py-0 max-sm:mt-1">{r.status}</td>
+                            <td className={`py-2.5 px-1 text-ink-700 max-sm:py-0 max-sm:mt-1 ${r.limit ? "max-sm:block" : "max-sm:hidden"}`}><span className="sm:hidden">Maximum: </span>{r.limit || "-"}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
                 )}
-                {profile.rules.notes.map((t) => <p key={t} className="text-sm text-ink-500 mt-3">{t}</p>)}
+                {profile.rules.notes.map((t) => <p key={t} className="text-sm text-ink-600 mt-3">{t}</p>)}
               </Section>
             )}
 
             {/* FAQ section */}
             {faqs.length > 0 && (
-              <div className="border border-ink-100 rounded-2xl p-6">
+              <div className="border border-ink-100 rounded-2xl p-5 sm:p-6">
                 <h2 className="text-lg font-medium text-ink-900 mb-5">Frequently Asked Questions</h2>
                 <div className="space-y-5">
                   {faqs.map(({ q, a }, i) => (
@@ -340,7 +341,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
 
             {/* Sources */}
             {(profile.sources.refs.length > 0 || profile.sources.notes || profile.sources.updated) && (
-              <div className="text-sm text-ink-500 border-t border-ink-100 pt-5">
+              <div className="text-sm text-ink-600 border-t border-ink-100 pt-5">
                 <h2 className="text-sm font-medium text-ink-700 uppercase tracking-wider mb-2">Sources for this profile</h2>
                 {profile.sources.refs.length > 0 && (
                   <ul className="list-disc pl-5 space-y-1 mb-2">
@@ -398,11 +399,11 @@ export default async function IngredientDetailPage({ params }: { params: Promise
             <h2 className="text-xl font-medium text-ink-900 mb-1">
               Products containing {ing.INCI_Name}
             </h2>
-            <p className="text-sm text-ink-500 mb-5">
+            <p className="text-sm text-ink-600 mb-5">
               {profile.products}
               {summary.total > productsWithIngredient.length && ` The ${productsWithIngredient.length} most recent are below.`}
             </p>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {productsWithIngredient.map((p) => {
                 return (
                   <Link
@@ -415,7 +416,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
                         {p.productName}
                       </div>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-ink-400">{p.brandName}</span>
+                        <span className="text-xs text-ink-600">{p.brandName}</span>
                         <RatingDot marker={p.marker} size={11} />
                       </div>
                     </div>
@@ -448,7 +449,7 @@ export default async function IngredientDetailPage({ params }: { params: Promise
                       </div>
                       <div className="flex items-center gap-1.5 mt-1">
                         <span className={`w-1.5 h-1.5 rounded-full ${rc.dot}`} />
-                        <span className="text-xs text-ink-400">{rc.label}</span>
+                        <span className="text-xs text-ink-600">{rc.label}</span>
                       </div>
                     </div>
                     <ArrowRight size={14} className="text-ink-300 group-hover:text-teal-500 transition-colors flex-shrink-0" />

@@ -1,6 +1,12 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: Site-wide improvement pass: lighter pages, readable text, a contact form that sends, a new ingredient directory layout
+- **Decided by:** the owner, 2026-12-23, in chat, about the live site: "Improve this, take it as far as you can go." The individual changes below were chosen from an audit, not named by the owner.
+- **Reason:** none given beyond the request.
+- **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
+- **Undo:** revert the pull request.
+
 ### 2026-12-23: The page counts every claim in both places, and a chip says "Contains fragrance", not "Fragrance free" with a warning
 - **Decided by:** the owner, 2026-12-23, in chat: "Fix both", after a conversion audit of the analysis page found the two problems.
 - **Reason:** no reason was given beyond the request. Context: the Claim check card counted only the first ten claims while the Claims evidence row counted all of them, so 90 of the 238 stored analyses showed two different totals (Foxtale's sunscreen: "2 of 10" and "3 of 14"). And a product with fragrance showed a caution triangle beside the words "Fragrance free", which reads as the opposite.

@@ -15,9 +15,9 @@ import {
 
 export const metadata = {
   alternates: { canonical: "https://thecleansheet.in/standard" },
-  title: "The Standard",
+  title: "The Standard: How We Check Beauty Products",
   description:
-    "The Clean Sheet Product Standards Framework 2026: the checks every product must pass, the rules for each kind of product, what every claim has to prove, and a live list of the standards we use.",
+    "The Clean Sheet Product Standards Framework 2026: the checks every product must pass, what each claim has to prove, and the standards we use.",
 };
 
 const INK = "#282828";
@@ -25,7 +25,7 @@ const CREAM = "#fcf9f8";
 const TEAL_SOFT = "#80d5cc";
 const CORAL = "#fd6158";
 const LIME = "#d2ff34";
-const WARM = "#b0a8a4";
+const WARM_ON_DARK = "#b0a8a4";
 const HAIR_DARK = "rgba(252,249,248,0.14)";
 const HAIR_LIGHT = "rgba(40,40,40,0.15)";
 
@@ -125,7 +125,7 @@ export default function StandardPage() {
             <h2 className="font-display mt-6 text-[32px] md:text-[44px] leading-[1.12]" style={{ color: CREAM }}>
               One product. One stack of rules.
             </h2>
-            <p className="mt-5 text-[16px] leading-[1.7] max-w-2xl pb-12" style={{ color: WARM }}>
+            <p className="mt-5 text-[16px] leading-[1.7] max-w-2xl pb-12" style={{ color: WARM_ON_DARK }}>
               Every product goes through the same six steps. Keeping them separate means a rule
               written for sunscreen never gets misapplied to a face wash.
             </p>
@@ -136,7 +136,7 @@ export default function StandardPage() {
                 <p className="font-display text-[30px] leading-none" style={{ color: LIME }}>{n}</p>
                 <div>
                   <p className="text-[17px] leading-snug pb-1.5" style={{ color: CREAM }}>{label}</p>
-                  <p className="text-[14px] leading-[1.65]" style={{ color: WARM }}>{body}</p>
+                  <p className="text-[14px] leading-[1.65]" style={{ color: WARM_ON_DARK }}>{body}</p>
                 </div>
               </Item>
             ))}
@@ -153,7 +153,7 @@ export default function StandardPage() {
       {/* ═══ Core requirements: 20 gates in 5 families ═══ */}
       <section id="gates" className="max-w-[1200px] mx-auto px-4 md:px-16 py-12 md:py-16 scroll-mt-24">
         <Reveal>
-          <p className="text-[12px] uppercase text-[var(--color-coral)]" style={{ letterSpacing: "0.14em" }}>Core requirements</p>
+          <p className="text-[12px] uppercase text-[var(--color-coral-700)]" style={{ letterSpacing: "0.14em" }}>Core requirements</p>
           <h2 className="font-display mt-6 text-[32px] md:text-[44px] leading-[1.12] text-[var(--color-charcoal)]">
             Twenty gates. All must pass.
           </h2>

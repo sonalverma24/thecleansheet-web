@@ -2,7 +2,7 @@
 export default function PriceTag({ worth, price, note, className = "" }: { worth: string; price: string; note?: string; className?: string }) {
   return (
     <p className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 ${className}`}>
-      <span className="text-[14px] text-[#8E8B8B]">
+      <span className="text-[14px] text-ink-600">
         Worth <s className="decoration-[#C0392B]/70">{worth}</s>
       </span>
       <span className="font-display text-[32px] leading-none text-[#262525]">{price}</span>

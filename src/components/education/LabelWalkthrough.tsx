@@ -14,7 +14,7 @@ import { Cover } from "@/components/education/EduMotion";
 const TEAL = "#248179";
 const INK = "#262525";
 const MUTED = "#767373";
-const SOFT = "#A7A5A5";
+const SOFT = "#6f6c6c";
 
 const NOTES = [
   { n: 1, title: "Read from the top", body: "Ingredients are listed from most to least. The first few make up most of what's in the bottle, which is usually water and a humectant like glycerin." },
