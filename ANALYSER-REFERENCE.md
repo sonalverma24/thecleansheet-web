@@ -871,6 +871,13 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: Brinton UV Doux Junior Mineral Fluid Sunscreen is analysed from the ingredient list on its pack
+- **Decided by:** the owner, 2026-12-23, in chat: "add these ingredients and analyse this product and add it to the page", with the 30-ingredient list; asked where the list came from and whether to go ahead: "Yes, from the pack".
+- **Reason:** none given beyond the request. Context: the page was Grey with no ingredients, because neither Brinton's sites nor INKEE Decoder print this product's list.
+- **What it touched:** the first entry in `src/data/inci/owner-supplied.ts`, so a later re-run keeps the list. `uvdoux.com` is added to `OWN_SHOP_HOSTS` in `src/lib/brand-inci.ts` as Brinton's own site (its footer names Brinton Pharmaceuticals Ltd.). Two full stops between names in the owner's text are written as commas. The product's stored row is replaced by a fresh analysis, separately from this change.
+- **Known limit:** uvdoux.com's Junior page shows the product but its text describes another one (D-TAN Aqua Sunscreen Lotion, with chemical filters), so it does not confirm the list.
+- **Undo:** revert the pull request; restore the earlier row from the owner's backup (`before.json` in `~/Backups/cleansheet/brinton-uv-doux-junior-2026-12-23/`).
+
 ### 2026-12-23: The product line says what a product really is, in plain words
 - **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."
 - **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").
@@ -1635,7 +1642,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analysis-engine.ts` | `e424ed7b7ccd7f85afdaeca5be7fa497212524434e8831a8e853f1d5f7e62519` |
 | `src/lib/analysis-types.ts` | `68b9913ed3febf24d683c43b7c1d7ab7c2474ca136edd437cc36171514db2b17` |
 | `src/lib/analysis-wording.ts` | `e0212e3450a750e3be7852c351ca8de2f1ec677dbf9bdac7b477a7803f7d1324` |
-| `src/lib/brand-inci.ts` | `fbf773b65b00216e8c053cc8e7907a8eee9b9a6c6a743267711f27701591891c` |
+| `src/lib/brand-inci.ts` | `e7afe7b45adb03a44d0fbfe24f0e0ae405e4495e38f9145202bd8cfee4beea51` |
 | `src/lib/capture-evidence.ts` | `8257e6d83e6469a1528151042d196d402cf166713abc827a432d8fa332b949d1` |
 | `src/lib/claim-evidence-display.ts` | `332e01cbda652ac4f815bdde5d0248a341764a2f25280ceab85578f949d9b900` |
 | `src/lib/claim-ontology.ts` | `3106538b8631e6ce7b26e88a8a6acae539edebb6f9e1b9c705333ed15ed193bd` |

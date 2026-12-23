@@ -22,4 +22,14 @@
  */
 import type { OwnerSuppliedEntry } from "@/lib/owner-supplied-inci";
 
-export const OWNER_SUPPLIED_INCI: OwnerSuppliedEntry[] = [];
+export const OWNER_SUPPLIED_INCI: OwnerSuppliedEntry[] = [
+  {
+    brands: ["Brinton", "UV Doux"],
+    productNames: ["UV Doux Junior Mineral Fluid Sunscreen SPF 50 PA++++"],
+    // The page shows the product, but its text describes another one (D-TAN Aqua Sunscreen Lotion) and prints no ingredient list.
+    sourceUrl: "https://www.uvdoux.com/uvdouxjunior",
+    quote: "Zinc Oxide, Aqua, Dimethicone, C15-19 Alkane, Glycerin, Neopentyl Glycol Diheptanoate, Silica, Triisostearin, Isododecane, Lauryl PEG-9 Polydimethylsiloxyethyl Dimethicone, Cetyl Dimethicone, Magnesium Sulfate, Panthenol, Polyhydroxystearic Acid, Sodium Chloride, Triethoxycaprylylsilane, Dimethicone/PEG-10/15 Crosspolymer, Glyceryl Heptanoate, Propanediol, Disteardimonium Hectorite, Dimethicone/Vinyl Dimethicone Crosspolymer, Propylene Carbonate, Xanthan Gum, Glycine soja Oil, Caprylhydroxamic Acid, Trisodium Ethylenediamine Disuccinate, Dipropylene Glycol, Calendula officinalis Flower Extract, Sodium Citrate, Tocopherol.",
+    suppliedOn: "2026-12-23",
+    note: "Typed by the owner from the product's pack, 2026-12-23. Two full stops between names (after Triisostearin and after Lauryl PEG-9 Polydimethylsiloxyethyl Dimethicone) are written as commas.",
+  },
+];
