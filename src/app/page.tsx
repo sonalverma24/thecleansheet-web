@@ -1,15 +1,7 @@
-import BrandsBand from "@/components/home/BrandsBand";
-import ClaimSample from "@/components/home/ClaimSample";
-import ClosingCta from "@/components/home/ClosingCta";
-import CommunityIllustrative from "@/components/home/CommunityIllustrative";
-import EducationSection from "@/components/home/EducationSection";
-import HomeFAQ from "@/components/home/HomeFAQ";
-import HomeHero from "@/components/home/HomeHero";
-import MoreFromTcs from "@/components/home/MoreFromTcs";
-import Shelf from "@/components/home/Shelf";
-import ShelfScoreBand from "@/components/home/ShelfScoreBand";
-import ThreeWays from "@/components/home/ThreeWays";
+import ConsumerHome from "@/components/home/ConsumerHome";
+import Doorway from "@/components/home/Doorway";
 import { buildHomeFaqJsonLd, buildHomeFaqs } from "@/components/home/home-faqs";
+import { doorwayScript } from "@/lib/doorway";
 import { buildShelf, popularChecks } from "@/lib/home-shelf";
 import { listRepositoryCatalogueProducts } from "@/lib/product-review-engine";
 import { getSiteStats } from "@/lib/site-stats";
@@ -32,18 +24,9 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildHomeFaqJsonLd(faqs)) }}
       />
-      <HomeHero popular={popularChecks(cards)} stats={stats} />
-      <ThreeWays />
-      <ShelfScoreBand />
-      {/* Up to five products (the owner's picks, else the newest), so there are no type chips to filter them by. */}
-      <Shelf cards={cards} categories={[]} />
-      <ClaimSample />
-      <CommunityIllustrative />
-      <EducationSection />
-      <BrandsBand />
-      <MoreFromTcs />
-      <ClosingCta />
-      <HomeFAQ faqs={faqs} />
+      <Doorway />
+      <script dangerouslySetInnerHTML={{ __html: doorwayScript }} />
+      <ConsumerHome popular={popularChecks(cards)} stats={stats} cards={cards} faqs={faqs} />
     </>
   );
 }

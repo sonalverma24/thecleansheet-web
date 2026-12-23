@@ -1,0 +1,54 @@
+/* The brand-or-consumer doorway. Two doors that part when a shopper walks in. */
+.dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden auto; overscroll-behavior: contain; }
+.leaving { overflow: hidden; }
+.dialog > form { min-height: 100dvh; }
+.dialog::backdrop { background: transparent; }
+.dialog:focus { outline: none; }
+:global(html):has(.dialog[open]) { overflow: hidden; }
+
+/* Clear of the notch and the home bar. If the words need more room than the screen has (large text,
+   a phone on its side), the photos give way first, then the screen scrolls. */
+.safeTop { padding-top: max(1rem, env(safe-area-inset-top)); padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+.block { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+.door:last-child .block { padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.75rem)); }
+@media (min-width: 768px) {
+  .safeTop { padding: 1.5rem max(2.5rem, env(safe-area-inset-right)) 1.5rem max(2.5rem, env(safe-area-inset-left)); }
+  .block, .door:last-child .block { padding: 2rem 2.5rem max(2.5rem, calc(env(safe-area-inset-bottom) + 0.75rem)); }
+}
+@media (min-width: 768px) and (max-height: 520px) {
+  .safeTop { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .block, .door:last-child .block { padding: 1rem 2rem max(1rem, env(safe-area-inset-bottom)); }
+}
+
+/* Pressed: an answer to the tap before the doors move. */
+.door { -webkit-tap-highlight-color: transparent; }
+.door:active .block { filter: brightness(0.88); }
+.door:active .photo { transform: scale(1.03); }
+
+.door { min-width: 0; flex-basis: 0; transition: flex-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.87, 0, 0.13, 1); }
+.photo { transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.question { transition: opacity 0.2s cubic-bezier(0.25, 1, 0.5, 1); }
+
+.line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.line > span { display: block; animation: up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.door:nth-child(2) .line > span { animation-delay: 0.09s; }
+@keyframes up { from { transform: translateY(105%); } to { transform: none; } }
+
+@media (hover: hover) and (min-width: 768px) {
+  .door:hover, .door:focus-visible { flex-grow: 1.22; }
+  .door:hover .photo, .door:focus-visible .photo { transform: scale(1.05); }
+}
+
+/* Leaving: apart sideways on a wide screen, up and down on a phone. */
+.leaving .question { opacity: 0; }
+.leaving .door:first-child { transform: translateY(-101%); }
+.leaving .door:last-child { transform: translateY(101%); }
+@media (min-width: 768px) {
+  .leaving .door:first-child { transform: translateX(-101%); }
+  .leaving .door:last-child { transform: translateX(101%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door, .photo, .question { transition: none; }
+  .line > span { animation: none; }
+}

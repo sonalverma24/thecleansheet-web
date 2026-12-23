@@ -2,9 +2,17 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { WHATSAPP_COMMUNITY_URL as WA_LINK } from "@/lib/site-links";
+import { WHATSAPP_COMMUNITY_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from "@/lib/site-links";
+import { useSide } from "@/lib/use-side";
+
+/* Each side of the site has its own community. */
+const COMMUNITY = {
+  consumer: { link: WHATSAPP_COMMUNITY_URL, name: "The Clean Sheet WhatsApp Community", title: "Join The Clean Sheet™ community", note: "Science-backed beauty tips, ingredient alerts, and early access. Straight to your WhatsApp." },
+  brand: { link: WHATSAPP_FOUNDER_COMMUNITY_URL, name: "The Clean Sheet founder community on WhatsApp", title: "Join the founder community", note: "For founders making evidence-led personal care." },
+};
 
 export default function WhatsAppBubble() {
+  const community = COMMUNITY[useSide()];
   const [expanded, setExpanded] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   // On mobile the bubble tucks away while the reader scrolls down through
@@ -63,10 +71,10 @@ export default function WhatsAppBubble() {
     >
       {/* Floating button */}
       <a
-        href={WA_LINK}
+        href={community.link}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Join The Clean Sheet WhatsApp Community"
+        aria-label={`Join ${community.name}`}
         ref={button}
         className="pointer-events-auto relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-xl shadow-green-500/30 transition-transform duration-200 hover:scale-110 active:scale-95"
         style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}
@@ -104,13 +112,13 @@ export default function WhatsAppBubble() {
           {/* Body */}
           <div className="px-4 py-3.5">
             <p className="text-ink-800 text-[13px] font-normal leading-snug mb-1">
-              Join The Clean Sheet™ community
+              {community.title}
             </p>
             <p className="text-ink-400 text-[11px] leading-relaxed mb-3.5">
-              Science-backed beauty tips, ingredient alerts, and early access. Straight to your WhatsApp.
+              {community.note}
             </p>
             <a
-              href={WA_LINK}
+              href={community.link}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-medium py-2.5 rounded-xl transition-colors"

@@ -20,7 +20,7 @@ export default function EducationSection() {
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h3 className="font-display font-light text-[28px] sm:text-[34px] leading-[1.1] tracking-[-0.01em] text-white"><T k="home.reads.title">Latest reads</T></h3>
-            <Link href="/blog" className="text-[14px] text-white/80 hover:text-white underline underline-offset-[3px] transition-colors">
+            <Link href="/blog" className="inline-flex min-h-[44px] items-center text-[16px] text-white/80 hover:text-white underline underline-offset-[3px] transition-colors">
               <T k="home.reads.all">All articles</T>
             </Link>
           </div>
