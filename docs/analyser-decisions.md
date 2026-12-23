@@ -1,6 +1,12 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-24: 144 stored product lines are replaced with the plain-words version
+- **Decided by:** the owner, 2026-12-24, in chat: "Publish the 144", after being given the before-and-after list of 171 drafted lines.
+- **Reason:** no new reason was given; it carries out the 2026-12-23 decision that the line says what a product really is, in plain words.
+- **What it touched:** `verdict.cleanSheetTakeaway` on 144 rows of `product_reviews`, and nothing else on those rows (every row was compared with the backup afterwards). It shows on the product cards and in the analysis page's description. **Not changed:** 27 drafted lines held until the pack, the stored list or the listing is checked (some say a claim does not match the ingredient list), and the products with no verified ingredient list, which keep their notice.
+- **Undo:** restore that one field on those rows from the backup taken just before the change (`product-reviews-2026-12-23T18-59-46Z.json`, kept outside the repository; the file name is in UTC).
+
 ### 2026-12-23: /products is redesigned around one search box, a filter bar that stays in view, and lighter cards
 - **Decided by:** the owner, 2026-12-23, in chat: "I need you to design wise first fix", naming six pages and five design skills (top design, microinteractions, web typography, lean UX, motion design), then "Start with Products" after being shown a plan for all six. The changes below were chosen by Claude from that plan.
 - **Reason:** no reason was given beyond the request. Measured before the change: two search boxes competed, results began about a screen down on a phone, and 54% of the text on a phone was under 13px.
