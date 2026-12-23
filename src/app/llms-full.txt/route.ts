@@ -112,7 +112,7 @@ export async function GET() {
   );
   lines.push("");
   lines.push(
-    `Full scoring methodology: ${BASE}/standard. A claim marked "Not publicly supported" means we could not find public evidence for it, not that it is necessarily false.`,
+    `Full scoring methodology: ${BASE}/standard. A claim marked "Not publicly supported" means we could not find public evidence for it, not that it is necessarily false. "Ingredient-supported" means the ingredient list has ingredients that fit an everyday claim, but we found no test on the finished product.`,
   );
   lines.push("");
 

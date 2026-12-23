@@ -10,7 +10,7 @@
 ──────────────────────────────────────────────────────────────── */
 
 import { unstable_cache } from "next/cache";
-import { INGREDIENTS_TAG, CATALOGUE_TTL_S, bustCatalogueCache } from "@/lib/data-cache";
+import { INGREDIENTS_TAG, CATALOGUE_TTL_S, bustCatalogueCache, sharedRead } from "@/lib/data-cache";
 import { ALL_INGREDIENTS, toSlug, type Ingredient } from "@/lib/ingredient-utils";
 import { lookupIngredient, normIngredient } from "@/lib/ingredient-db";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -81,16 +81,20 @@ export function discoveredToIngredient(r: DiscoveredRow): Ingredient {
   } as Ingredient;
 }
 
+const DISCOVERED_COLS = "inci_name, slug, common_names, function, description, concern_level, why_used, why_matters, regulatory_note";
+
 /** Read every discovered ingredient from the table. Pages through it: PostgREST
     silently caps one response at 1,000 rows, and the table is already near that. */
-async function readDiscoveredRows(): Promise<DiscoveredRow[]> {
+const readDiscoveredRows = () => sharedRead("discovered-ingredients", INGREDIENTS_TAG, readDiscoveredPages);
+
+async function readDiscoveredPages(): Promise<DiscoveredRow[]> {
   const PAGE = 1000;
   const rows: DiscoveredRow[] = [];
   const db = createAdminClient();
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await db
       .from("ingredients")
-      .select("inci_name, slug, common_names, function, description, concern_level, why_used, why_matters, regulatory_note")
+      .select(DISCOVERED_COLS)
       .order("inci_name", { ascending: true })
       .range(from, from + PAGE - 1);
     if (error) throw error; // never cache a failed read
@@ -109,15 +113,22 @@ const cachedDiscoveredRows = () =>
     revalidate: CATALOGUE_TTL_S,
   }))();
 
-export async function getDiscoveredIngredients(): Promise<Ingredient[]> {
-  let rows: DiscoveredRow[] = [];
+/** Every discovered row. Throws when the table cannot be read. */
+async function discoveredRows(): Promise<DiscoveredRow[]> {
   try {
-    rows = await cachedDiscoveredRows();
+    return await cachedDiscoveredRows();
   } catch {
     // No Next data cache here (tests, scripts) or the read failed: read directly once.
-    try { rows = await readDiscoveredRows(); } catch { /* table unavailable */ }
+    return readDiscoveredRows();
   }
-  return rows.map(discoveredToIngredient);
+}
+
+export async function getDiscoveredIngredients(): Promise<Ingredient[]> {
+  try {
+    return (await discoveredRows()).map(discoveredToIngredient);
+  } catch {
+    return []; // table unavailable
+  }
 }
 
 /** The full directory: curated core (rich) + discovered (deduped by INCI name).
@@ -128,8 +139,6 @@ export async function getDirectoryIngredients(): Promise<Ingredient[]> {
   const extras = discovered.filter((d) => !coreKeys.has(normIngredient(d.INCI_Name)));
   return [...ALL_INGREDIENTS, ...extras];
 }
-
-const DISCOVERED_COLS = "inci_name, slug, common_names, function, description, concern_level, why_used, why_matters, regulatory_note";
 
 /** One ingredient by URL slug, from the curated core first, then the discovered
     table (matched on the stored slug, then on toSlug of the name as a fallback so
@@ -145,10 +154,9 @@ export async function getDirectoryIngredientBySlug(slug: string, opts?: { strict
     const { data: exact, error: e1 } = await db.from("ingredients").select(DISCOVERED_COLS).eq("slug", slug).maybeSingle();
     if (e1 && opts?.strict) throw e1;
     if (exact) return discoveredToIngredient(exact as DiscoveredRow);
-    const { data: all, error: e2 } = await db.from("ingredients").select(DISCOVERED_COLS).range(0, 4999);
-    if (e2 && opts?.strict) throw e2;
-    const hit = (all ?? []).find((r) => toSlug(String((r as DiscoveredRow).inci_name)) === slug);
-    return hit ? discoveredToIngredient(hit as DiscoveredRow) : null;
+    // The cached full list, not a read of its own: every unknown address lands here.
+    const hit = (await discoveredRows()).find((r) => toSlug(r.inci_name) === slug);
+    return hit ? discoveredToIngredient(hit) : null;
   } catch (e) {
     if (opts?.strict) throw e;
     return null;
@@ -165,7 +173,9 @@ export async function unknownIngredients(names: string[]): Promise<string[]> {
     ...ALL_INGREDIENTS.map((i) => normIngredient(i.INCI_Name)),
     ...discovered.map((d) => normIngredient(d.INCI_Name)),
   ]);
-  for (const name of names) {
+  for (const raw of names) {
+    // A list copied from a shop page can end with the page's own "Show more" or "Read more" button and whatever follows it.
+    const name = raw.replace(/\s*\b(?:show (?:more|less)|read more)\b.*$/i, "");
     const key = normIngredient(name);
     if (!key || key.length < 2 || known.has(key) || seen.has(key)) continue;
     // Also skip if the ingredient DB accessor resolves it to a core row via a variant.

@@ -14,7 +14,7 @@ import type { DerivedVerdict, ProductReview } from "@/lib/product-review-types";
 const args = process.argv.slice(2);
 const NOW = "2026-12-01T12:00:00.000Z";
 
-type Line = { slug: string; name: string; key: string; label: string; adminColour: string | null; rows: Record<string, string | null>; scores: Record<string, number | null>; claims: { total: number; shown: number; supported: number; needProof: number; unsupported: number }; reasons: string[] };
+type Line = { slug: string; name: string; key: string; label: string; adminColour: string | null; rows: Record<string, string | null>; scores: Record<string, number | null>; claims: { total: number; shown: number; supported: number; ingredient: number; needProof: number; unsupported: number }; reasons: string[] };
 
 if (args[0] === "--diff") {
   const a = JSON.parse(readFileSync(resolve(args[1]), "utf8")) as Line[];
@@ -42,6 +42,7 @@ for (const r of rows) {
     const sec = reviewSections(review, pct);
     const cs = product.claimsCheck ?? [];
     const sup = cs.filter((c) => c.decision === "Publicly supported").length;
+    const ing = cs.filter((c) => c.decision === "Ingredient-supported").length;
     const uns = cs.filter((c) => c.decision === "Not publicly supported").length;
     const m = model as unknown as { decision: { key: string; label: string; reasons: { text: string }[] } };
     lines.push({
@@ -49,7 +50,7 @@ for (const r of rows) {
       adminColour: (review as unknown as { adminEdits?: { colour?: string } }).adminEdits?.colour ?? null,
       rows: { formula: sec.formula, claims: sec.claims, claimsPct: pct === null ? null : String(pct), tests: sec.tests, clarity: sec.clarity },
       scores: { formulaLogic: review.scores?.formulaLogic ?? null, claimEvidence: review.scores?.claimEvidence ?? null, claimClarity: review.scores?.claimClarity ?? null },
-      claims: { total: review.claimMap?.length ?? 0, shown: cs.length, supported: sup, needProof: cs.length - sup - uns, unsupported: uns },
+      claims: { total: review.claimMap?.length ?? 0, shown: cs.length, supported: sup, ingredient: ing, needProof: cs.length - sup - ing - uns, unsupported: uns },
       reasons: m.decision.reasons.map((x) => x.text),
     });
   } catch (e) { console.error(`skip ${r.product_slug}: ${e instanceof Error ? e.message : e}`); }

@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
   // Some static pages (/brands, /ingredients, /learn, /) read a lot of data at build time and
   // went past Next's 60s default on Vercel, failing whole production deploys. Give them longer.
   staticPageGenerationTimeout: 300,
+  // Build all pages in one worker. Each worker is its own process and makes its own read of every analysis (about 5 MB), and nine
+  // asking at once made Supabase time out, for live visitors too (2026-12-23). In one worker the pages share a single read (sharedRead).
+  experimental: { staticGenerationMinPagesPerWorker: 100_000 },
   // Allows CI/sandbox builds to write outside the project dir (defaults to .next)
   distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {
@@ -54,6 +57,11 @@ const nextConfig: NextConfig = {
       { source: "/reviews/conscious-chemist-100-mineral-sunscreen-ultra-light-fluid-spf-50-pa", destination: "/analysis/conscious-chemist-100-mineral-sunscreen-spf-50-pa-ultra-light-fluid", permanent: true },
       { source: "/reviews/conscious-chemist-conscious-chemist-100-mineral-sunscreen-spf-50-pa-ultra-light-", destination: "/analysis/conscious-chemist-100-mineral-sunscreen-spf-50-pa-ultra-light-fluid", permanent: true },
       { source: "/reviews/conscious-chemist-mineral-sunscreen", destination: "/analysis/conscious-chemist-100-mineral-sunscreen-spf-50-pa-ultra-light-fluid", permanent: true },
+      // Ingredient entries that were a shop page's text copied along with the name, and one that was a whole list of oils.
+      { source: "/ingredients/12-hexanediol-show-more-customer", destination: "/ingredients/12-hexanediol", permanent: true },
+      { source: "/ingredients/ci-77492-show-more-customer", destination: "/ingredients/ci-77492", permanent: true },
+      { source: "/ingredients/fragrance-read-more-why-its-essential-uva", destination: "/ingredients/fragrance", permanent: true },
+      { source: "/ingredients/essential-oils-of-lavender-geranium-:rest", destination: "/ingredients", permanent: true },
       // Legacy pages retired into the new information architecture (Standard | Education | Verify | About).
       { source: "/certification", destination: "/standard", permanent: true },
       { source: "/methodology", destination: "/standard", permanent: true },

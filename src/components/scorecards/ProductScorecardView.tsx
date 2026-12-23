@@ -8,7 +8,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, HelpCircle, MapPin, Pill, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, FlaskConical, HelpCircle, MapPin, Pill, TriangleAlert } from "lucide-react";
 import type { ProductScorecard, ScorePillar, Brand } from "@/data/brands/types";
 import { buildAtAGlance, fragranceFromCompleteInci } from "@/lib/at-a-glance";
 import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
@@ -27,6 +27,7 @@ import { applyClaimEvidenceDisplay } from "@/lib/claim-evidence-display";
 type ProofStatus =
   | "verified"
   | "supported"
+  | "ingredient"
   | "not-found"
   | "not-verified"
   | "needs-context";
@@ -48,6 +49,8 @@ function proofStatusStyles(status: ProofStatus) {
       return { dot: "bg-[#248179]", accent: "#248179", label: "Verified", labelCls: "text-[#248179]" };
     case "supported":
       return { dot: "bg-blue-500", accent: "#3b82f6", label: "Supported", labelCls: "text-blue-600" };
+    case "ingredient":
+      return { dot: "bg-[#7fa9c6]", accent: "#2d5b7a", label: "Ingredient-supported", labelCls: "text-[#2d5b7a]" };
     case "needs-context":
       return { dot: "bg-amber-500", accent: "#f59e0b", label: "Needs context", labelCls: "text-amber-700" };
     case "not-verified":
@@ -257,12 +260,14 @@ function claimsCheckToProofCards(product: ProductScorecard): ProofCard[] {
     if (c.evidenceStatus === "Brand claim — TCS evidence not reviewed") status = "needs-context";
     else if (c.decision === "Publicly supported" && c.evidenceStatus === "Evidence visible") status = "verified";
     else if (c.decision === "Publicly supported") status = "supported";
+    else if (c.decision === "Ingredient-supported") status = "ingredient";
     else if (c.decision === "Needs proof") status = "needs-context";
     else if (c.evidenceStatus === "Missing") status = "not-found";
     else status = "not-verified";
 
     const evidenceType = c.evidenceStatus === "Brand claim — TCS evidence not reviewed" ? "Brand claim · TCS evidence not reviewed" :
       c.evidenceStatus === "Evidence visible" ? "Published evidence" :
+      c.evidenceStatus === "Ingredient-level only" ? "Ingredient-level only" :
       c.evidenceStatus === "Mentioned only" ? "Brand claim" :
       "Not found";
 
@@ -595,8 +600,9 @@ function buildMobileTabs({
                     <div className="pl-[46px] pt-1 space-y-1.5">
                       {claimRows.map((c, i) => {
                         const ok = c.decision === "Publicly supported";
+                        const fromIngredients = c.decision === "Ingredient-supported";
                         const needs = c.decision === "Needs proof";
-                        const dot = ok ? "#248179" : needs ? "#E08A3C" : "#fd6158";
+                        const dot = ok ? "#248179" : fromIngredients ? "#7fa9c6" : needs ? "#E08A3C" : "#fd6158";
                         return (
                           <div key={i} className="flex items-start gap-2">
                             <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5" style={{ background: dot }} />
@@ -758,10 +764,11 @@ function buildMobileTabs({
         <div className="p-4 space-y-2.5">
             {displayedClaims.map((c) => {
             const isSupported = c.decision === "Publicly supported";
+            const isIngredient = c.decision === "Ingredient-supported";
             const isNeedsProof = c.decision === "Needs proof";
-            const accent = isSupported ? "#248179" : isNeedsProof ? "#f59e0b" : "#fd6158";
-            const bgClass = isSupported ? "bg-[#248179]/[0.04]" : isNeedsProof ? "bg-amber-50/60" : "bg-[#fd6158]/[0.04]";
-            const Icon = isSupported ? CheckCircle2 : isNeedsProof ? HelpCircle : AlertCircle;
+            const accent = isSupported ? "#248179" : isIngredient ? "#2d5b7a" : isNeedsProof ? "#f59e0b" : "#fd6158";
+            const bgClass = isSupported ? "bg-[#248179]/[0.04]" : isIngredient ? "bg-[#f0f5f9]" : isNeedsProof ? "bg-amber-50/60" : "bg-[#fd6158]/[0.04]";
+            const Icon = isSupported ? CheckCircle2 : isIngredient ? FlaskConical : isNeedsProof ? HelpCircle : AlertCircle;
             return (
               <div key={c.claim} className={`rounded-xl border border-[#efe9e0] p-4 ${bgClass}`}>
                 <div className="flex items-start gap-3">
@@ -1106,8 +1113,9 @@ export function ProductScorecardView({
                       <div className="pl-[46px] pt-1 space-y-1.5">
                         {claimRows.map((c, i) => {
                           const ok = c.decision === "Publicly supported";
+                          const fromIngredients = c.decision === "Ingredient-supported";
                           const needs = c.decision === "Needs proof";
-                          const dot = ok ? "#248179" : needs ? "#E08A3C" : "#fd6158";
+                          const dot = ok ? "#248179" : fromIngredients ? "#7fa9c6" : needs ? "#E08A3C" : "#fd6158";
                           return (
                             <div key={i} className="flex items-start gap-2">
                               <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5" style={{ background: dot }} />
@@ -1312,10 +1320,11 @@ export function ProductScorecardView({
               <div className="p-4 space-y-2.5">
           {displayedClaims.map((c) => {
                   const isSupported  = c.decision === "Publicly supported";
+                  const isIngredient = c.decision === "Ingredient-supported";
                   const isNeedsProof = c.decision === "Needs proof";
-                  const accent  = isSupported ? "#248179" : isNeedsProof ? "#f59e0b" : "#fd6158";
-                  const bgClass = isSupported ? "bg-[#248179]/[0.04]" : isNeedsProof ? "bg-amber-50/60" : "bg-[#fd6158]/[0.04]";
-                  const Icon    = isSupported ? CheckCircle2 : isNeedsProof ? HelpCircle : AlertCircle;
+                  const accent  = isSupported ? "#248179" : isIngredient ? "#2d5b7a" : isNeedsProof ? "#f59e0b" : "#fd6158";
+                  const bgClass = isSupported ? "bg-[#248179]/[0.04]" : isIngredient ? "bg-[#f0f5f9]" : isNeedsProof ? "bg-amber-50/60" : "bg-[#fd6158]/[0.04]";
+                  const Icon    = isSupported ? CheckCircle2 : isIngredient ? FlaskConical : isNeedsProof ? HelpCircle : AlertCircle;
                   return (
                     <div key={c.claim} className={`rounded-xl border border-[#efe9e0] p-4 ${bgClass}`}>
                       <div className="flex items-start gap-3">

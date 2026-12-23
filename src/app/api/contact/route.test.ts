@@ -20,6 +20,8 @@ describe("/api/contact", () => {
     expect((await send(good)).status).toBe(200);
     const mail = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(mail.reply_to).toBe("asha@example.com");
+    // Our own domain: Resend refuses its shared onboarding@resend.dev address for anyone but the account's owner.
+    expect(mail.from).toBe("The Clean Sheet <hello@thecleansheet.in>");
     expect(mail.subject).toBe("Contact form: Press & media · Asha");
     expect(mail.html).toContain("Hello &lt;b&gt;there&lt;/b&gt;");
   });

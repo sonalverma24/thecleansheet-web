@@ -65,12 +65,15 @@ a.pp-pill:hover { border-color: #248179; color: #1d6761; }
 .pp-rate[data-marker="green"] { color: #256b3e; background: #f2f9f4; border-color: #cde6d5; }
 .pp-rate[data-marker="yellow"] { color: #7a5c0f; background: #fdf9e9; border-color: #eddfa9; }
 .pp-rate[data-marker="red"] { color: #a3302a; background: #fcf1ef; border-color: #f0cfcb; }
+/* Ingredient-supported: a claim label only, never a rating, so it is outside the three marker colours. */
+.pp-rate[data-marker="ingredient"] { color: #2d5b7a; background: #f0f5f9; border-color: #c9dbe8; }
 .pp-rate[data-marker="none"] { color: #55504d; background: #f1ece3; border-color: #e8e1d6; }
 .pp-rate[data-marker="none"]::before { display: none; }
 
 /* ── The claim bar: one segment per claim ── */
 .pp-seg { flex: 1; height: 8px; border-radius: 4px; }
 .pp-seg[data-k="y"] { background: #2f8a52; }
+.pp-seg[data-k="i"] { background: #7fa9c6; }
 .pp-seg[data-k="n"] { background: #fff; border: 1.5px dashed #d9a514; }
 .pp-seg[data-k="u"] { background: #fff; border: 1.5px dashed #b83f37; }
 
