@@ -9,6 +9,9 @@ vi.mock("@/lib/brand-directory", async (importOriginal) => ({
   getBrandDirectory: async () => [],
 }));
 
+// A static render has no app router; the directory only uses it to open a brand on Enter.
+vi.mock("next/navigation", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/navigation")>()), useRouter: () => ({ push: () => {} }) }));
+
 // The marketplace asks the sign-in gate (it needs an AuthProvider, which a static render does not have); these tests are about the empty state, not the gate.
 vi.mock("@/components/auth/useSignInGate", () => ({
   useSignInGate: () => ({ signedIn: false, guard: (_reason: string, action: () => void) => { action(); return true; }, openLink: () => {} }),
