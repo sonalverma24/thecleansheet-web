@@ -17,6 +17,8 @@ export default async function HomePage() {
   const [stats, tiles] = await Promise.all([getSiteStats(), listRepositoryCatalogueProducts(1000)]);
   const faqs = buildHomeFaqs(stats);
   const cards = buildShelf(tiles);
+  // Dates only, for "since your last visit". Someone away longer than the newest 100 sees 100.
+  const times = tiles.map((t) => Date.parse(t.analyzedAt)).filter((t) => t > 0).sort((a, b) => b - a).slice(0, 100);
 
   return (
     <>
@@ -26,7 +28,7 @@ export default async function HomePage() {
       />
       <Doorway />
       <script dangerouslySetInnerHTML={{ __html: doorwayScript }} />
-      <ConsumerHome popular={popularChecks(cards)} stats={stats} cards={cards} faqs={faqs} />
+      <ConsumerHome popular={popularChecks(cards)} stats={stats} cards={cards} faqs={faqs} times={times} />
     </>
   );
 }

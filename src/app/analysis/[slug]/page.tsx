@@ -16,6 +16,8 @@ import { unratedInputOf, unratedKindOf } from "@/lib/unrated-kind";
 import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
 import { keepOutOfSearch, layoutFor, pillsFor } from "@/lib/pills-for-review";
 import { TIER_STYLES, tierToRating } from "@/components/scorecards/pillar-ui";
+import RememberProduct from "@/components/home/RememberProduct";
+import { tileImage } from "@/lib/tile-image";
 import { clipDescription } from "@/lib/seo";
 import { renderEditorialPage } from "@/components/editorial";
 
@@ -152,6 +154,7 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
       ) : (
         <ProductScorecardView product={product} brand={brand} brandSlug={brandSlug} brandPageExists={!!getBrandBySlug(brandSlug)} analysis={runAnalysis(result.review)} />
       )}
+      <RememberProduct slug={slug} name={product.productName} brand={brand.name} image={tileImage(slug, product.image)} />
     </>
   );
 }
