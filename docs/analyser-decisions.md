@@ -1,6 +1,12 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: The home page community conversations are labelled as examples
+- **Decided by:** the owner, 2026-12-23, in chat: "Fix them", when asked whether to fix the home page review's findings, "labelling the community conversations as examples and removing the names, reply counts and badges".
+- **Reason:** no reason was given beyond the request. Context: the review found that three sample threads written in the code were shown as real ones, with invented members, reply counts and "Matches the evidence" badges.
+- **What it touched:** `CommunityIllustrative.tsx`: the three names, reply counts and badges are removed, the block is labelled "EXAMPLES", the text beside the heading says they are not posts from real members, and the link reads "Ask your own question on WhatsApp". The questions and answers themselves are unchanged. In the same change, display only: the featured products sit in one row of five on desktop with every ingredient tick visible from tablet up, and show the brand name when there is no photo; the education banner is darker behind its text; the search box shows when it is selected; faint notes are darker; the WhatsApp card can no longer be reached while hidden, and on phones its button waits until the reader is past the first screen of the home page. No analysis, rating or product choice changes.
+- **Undo:** revert the pull request.
+
 ### 2026-12-23: The product line says what a product really is, in plain words
 - **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."
 - **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").
