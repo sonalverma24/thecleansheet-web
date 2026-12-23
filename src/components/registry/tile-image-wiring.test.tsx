@@ -23,7 +23,9 @@ describe("a product tile's picture", () => {
     expect(html).not.toContain("/api/tile/");
   });
 
-  it("is a 'No photo' box when there is no picture", () => {
-    expect(draw("")).toContain("No photo");
+  it("is the brand's name when there is no picture", () => {
+    const tile = draw("").split("No photo yet")[0];
+    expect(tile).toContain("Example Co");
+    expect(tile).not.toContain("<img");
   });
 });

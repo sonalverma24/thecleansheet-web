@@ -6,6 +6,7 @@ import { RatingDot } from "@/components/scorecards/RatingDot";
 import { PILL_COLOURS } from "@/components/scorecards/pill-palette";
 import { dayText } from "@/lib/pills-page";
 import { isTileRoute, tileImage } from "@/lib/tile-image";
+import { NoPhoto } from "@/components/registry/NoPhoto";
 import { ROW_IDS, displayName, type CompareCheck, type CompareFacts, type Comparison, type RowId } from "@/lib/compare-products";
 
 /* ────────────────────────────────────────────────────────────────
@@ -37,7 +38,7 @@ function Pack({ f, size = 96 }: { f: CompareFacts; size?: number }) {
       {f.image ? (
         <Image src={tileImage(f.slug, f.image) ?? f.image} alt="" fill sizes={`${size}px`} unoptimized={isTileRoute(tileImage(f.slug, f.image))} className="object-contain p-2" />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-[10px] uppercase tracking-[0.12em] text-[#b0a8a4]">No photo</span>
+        <NoPhoto brand={f.brand} name={f.name} size="small" />
       )}
     </div>
   );

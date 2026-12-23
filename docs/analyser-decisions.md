@@ -1,6 +1,12 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: A product with no photo shows its brand name everywhere
+- **Decided by:** the owner, 2026-12-23, in chat: "the products that don't have a photo on home page have a very nice written thumbnail, can we scale it to the products section too for thumbnials with no photo?"
+- **Reason:** the owner likes how it looks on the home page.
+- **What it touched:** one shared thumbnail, `src/components/registry/NoPhoto.tsx`, used on the home page, `/products`, the brand pages' product cards, the compare page and the compare tray (which shows the brand's first letter, in place of a bottle emoji). Not changed: products with a photo, and anything the analyser does or says.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: The shoppers' home page shows real products first, remembers what you opened, and is shorter
 - **Decided by:** the owner, 2026-12-23, in chat: "I need the consumers home page to also be designed with" seven named design skills (lean UX, hooked UX, retention, Refactoring UI, Design of Everyday Things, web typography, top design). The changes below were chosen by Claude from those skills.
 - **Reason:** no reason was given beyond the request.
