@@ -125,10 +125,14 @@ describe("runProductReview", () => {
 
 describe("what was stored earlier is left out of every list", () => {
   // One row shape for every query: each function reads only the fields it asks for.
-  const row = (slug: string, productName: string, category: string, listing: Listing = []) => ({
-    product_slug: slug, product_name: productName, brand: "B", reviewed_at: "2026-10-23T00:00:00Z", tier: "good", image_url: null, category, listing,
-    result: { review: makeReview({ productName, category, priceAcrossPlatforms: listing, brand: "B" }), verdict: {} },
-  });
+  const row = (slug: string, productName: string, category: string, listing: Listing = []) => {
+    const review = makeReview({ productName, category, priceAcrossPlatforms: listing, brand: "B" });
+    return {
+      product_slug: slug, product_name: productName, brand: "B", reviewed_at: "2026-10-23T00:00:00Z", tier: "good", image_url: null, category, listing,
+      inci: review.inciIngredients, reads: review.ingredientReads,
+      result: { review, verdict: {} },
+    };
+  };
   const ROWS = [
     row("alpha-cleanser", "Alpha Cleanser", "Face Wash"),
     row("h2glow-drink-mix", "H2Glow Beauty Hydration Electrolyte Drink Mix", "Oral Supplement / Beauty Drink Mix"),

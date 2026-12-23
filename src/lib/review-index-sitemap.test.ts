@@ -20,7 +20,7 @@ import { deriveVerdict, listReviewIndex } from "@/lib/product-review-engine";
 import { getSitemapEntries } from "@/lib/sitemap-data";
 
 const NO_LIST: ProductReview = rv({ productName: "Face Cream Without A List", brand: "Unlisted Co", category: "Moisturizer", inciIngredients: [], ingredientReads: [], claimMap: [] }, evidence.model());
-const row = (slug: string, review: ProductReview) => ({ product_slug: slug, product_name: review.productName, brand: review.brand, rubric_rev: "r7", reviewed_at: "2026-10-20T00:00:00Z", result: { type: "product-review", review, verdict: deriveVerdict(review) } });
+const row = (slug: string, review: ProductReview) => ({ product_slug: slug, product_name: review.productName, brand: review.brand, rubric_rev: "r7", reviewed_at: "2026-10-20T00:00:00Z", inci: review.inciIngredients, reads: review.ingredientReads, result: { type: "product-review", review, verdict: deriveVerdict(review) } });
 
 beforeEach(() => {
   h.state.rows = [row("rated-clean", SAMPLE_MINIMALIST_B5), row("rated-mineral", SAMPLE_EXAMPLE_MINERAL_SUNSCREEN), row("could-not-rate", NO_LIST)];
@@ -28,19 +28,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the review index and the reviews sitemap", () => {
-  it("flag off: every review is listed, nothing is marked, and the result is not read", async () => {
+  it("flag off: every review with an ingredient list is listed, nothing is marked, and the result is not read", async () => {
     vi.stubEnv(ANALYSER_FLAGS.pillsPage, "0");
     const index = await listReviewIndex();
-    expect(index.map((r) => r.slug)).toEqual(["rated-clean", "rated-mineral", "could-not-rate"]);
+    // A review with no ingredient list is not listed (isListableReview), flag or no flag.
+    expect(index.map((r) => r.slug)).toEqual(["rated-clean", "rated-mineral"]);
     for (const r of index) expect("outOfSearch" in r).toBe(false);
     const urls = (await getSitemapEntries("reviews")).map((e) => e.url);
-    expect(urls.some((u) => u.endsWith("/analysis/could-not-rate"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/analysis/could-not-rate"))).toBe(false);
   });
 
-  it("flag on: a page kept out of search is marked, and the sitemap leaves it out", async () => {
+  it("flag on: a page with no ingredient list is left out of the index and the sitemap", async () => {
     vi.stubEnv(ANALYSER_FLAGS.pillsPage, "1");
     const index = await listReviewIndex();
-    expect(index.find((r) => r.slug === "could-not-rate")?.outOfSearch).toBe(true);
+    expect(index.find((r) => r.slug === "could-not-rate")).toBeUndefined();
     expect(index.find((r) => r.slug === "rated-mineral")?.outOfSearch).toBeUndefined();
     const urls = (await getSitemapEntries("reviews")).map((e) => e.url);
     expect(urls.some((u) => u.endsWith("/analysis/could-not-rate"))).toBe(false);
@@ -49,7 +50,7 @@ describe("the review index and the reviews sitemap", () => {
 
   it("flag on: a row whose review cannot be read stays listed, as before", async () => {
     vi.stubEnv(ANALYSER_FLAGS.pillsPage, "1");
-    h.state.rows = [{ product_slug: "unreadable", product_name: "X", brand: "Y", rubric_rev: "r7", reviewed_at: "2026-10-20T00:00:00Z", result: { type: "product-review", review: null } }];
+    h.state.rows = [{ product_slug: "unreadable", product_name: "X", brand: "Y", rubric_rev: "r7", reviewed_at: "2026-10-20T00:00:00Z", inci: ["Aqua", "Glycerin", "Niacinamide"], reads: [], result: { type: "product-review", review: null } }];
     const index = await listReviewIndex();
     expect(index.map((r) => r.slug)).toEqual(["unreadable"]);
     expect(index[0].outOfSearch).toBeUndefined();

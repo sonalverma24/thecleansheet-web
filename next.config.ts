@@ -33,6 +33,18 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/guides/[slug]": ["./private/guides/**/*"],
   },
+  async headers() {
+    return [
+      // Private retailer pitch demo (src/app/x): never indexed, never cached by intermediaries.
+      {
+        source: "/x/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/analysis/the-derma-co-1-hyaluronic-sunscreen-aqua-gel-with-spf-50-pa-for-broad-spectrum", destination: "/analysis/dermaco-1-hyaluronic-sunscreen-aqua-gel-in-vivo-tested", permanent: true },
