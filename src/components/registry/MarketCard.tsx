@@ -11,6 +11,7 @@ import { getDisplayPrice } from "@/lib/product-card-helpers";
 import { productGroup } from "@/lib/registry-filters";
 import { seedImageFor, shelfNote } from "@/lib/home-shelf";
 import { isTileRoute, tileImage } from "@/lib/tile-image";
+import { NoPhoto } from "@/components/registry/NoPhoto";
 import { track } from "@/lib/analytics";
 
 /* One product in the /brands marketplace. Same card as the home shelf: a clean pack
@@ -108,7 +109,7 @@ export default function MarketCard({
             className="object-contain p-3"
           />
         ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-[11px] tracking-[0.12em] text-[#b0a8a4] uppercase">No photo</span>
+          <NoPhoto brand={product.brand} name={product.productName} />
         )}
         {category !== "Other" && (
           <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-56px)] truncate text-[9px] md:text-[10px] tracking-[0.12em] text-[#4a4a4a] border border-[#e5dfd6] rounded-[4px] px-1.5 md:px-[7px] py-[3px] bg-white">

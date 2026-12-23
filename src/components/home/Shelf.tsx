@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { ShelfCard } from "@/lib/home-shelf";
 import { isTileRoute, tileImage } from "@/lib/tile-image";
+import { NoPhoto } from "@/components/registry/NoPhoto";
 import { GlanceRow } from "@/components/registry/MarketCard";
 import { Reveal } from "@/components/motion/Motion";
 
@@ -69,10 +70,7 @@ export default function Shelf({ cards, categories, heading }: { cards: ShelfCard
                     className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.07] group-hover:-rotate-1"
                   />
                 ) : (
-                  <span aria-hidden className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-5 text-center bg-[#fbf8f4]">
-                    <span className="font-display font-light text-[22px] leading-[1.15] text-[#282828]">{p.brand}</span>
-                    <span className="text-[11px] text-[#4a4a4a]">No photo yet</span>
-                  </span>
+                  <NoPhoto brand={p.brand} name={p.name} />
                 )}
                 {p.category && (
                   <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-56px)] truncate text-[9px] md:text-[10px] tracking-[0.12em] text-[#4a4a4a] border border-[#e5dfd6] rounded-[4px] px-1.5 md:px-[7px] py-[3px] bg-white">

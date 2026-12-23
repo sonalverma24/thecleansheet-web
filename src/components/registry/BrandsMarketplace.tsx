@@ -350,7 +350,7 @@ export default function BrandsMarketplace({ products }: { products: ProductScore
         />
       )}
       <CompareTray
-        items={comparingProducts.map((p) => ({ id: productId(p), slug: p.slug, name: p.productName, image: seedImageFor(p) ?? p.image ?? null }))}
+        items={comparingProducts.map((p) => ({ id: productId(p), slug: p.slug, brand: p.brand, name: p.productName, image: seedImageFor(p) ?? p.image ?? null }))}
         type={compareType}
         onRemove={toggleCompare}
         onClearAll={() => { setComparingIds([]); setCompareNotice(null); }}
