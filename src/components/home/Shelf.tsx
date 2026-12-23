@@ -3,7 +3,7 @@
 import { RatingDot } from "@/components/scorecards/RatingDot";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { ShelfCard } from "@/lib/home-shelf";
 import { isTileRoute, tileImage } from "@/lib/tile-image";
 import { GlanceRow } from "@/components/registry/MarketCard";
@@ -14,25 +14,13 @@ import { Reveal } from "@/components/motion/Motion";
    swipe sideways (snap to each card), as in the mobile design; from tablet up the
    cards sit in a grid. */
 
-export default function Shelf({ cards, categories }: { cards: ShelfCard[]; categories: string[] }) {
+export default function Shelf({ cards, categories, heading }: { cards: ShelfCard[]; categories: string[]; heading: ReactNode }) {
   const [filter, setFilter] = useState("All");
   const shown = filter === "All" ? cards : cards.filter((c) => c.category === filter);
 
   return (
-    <section id="shelf" className="scroll-mt-24 max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 pb-14 sm:pb-28 flex flex-col gap-5 md:gap-9">
-      <div className="flex flex-wrap items-end justify-between gap-3 md:gap-8">
-        <div className="flex flex-col gap-3 md:gap-4">
-          <span className="text-[10px] md:text-[12px] font-bold tracking-[0.18em] text-[#248179]">01 · THE ANALYSER</span>
-          <h2 className="font-display font-light text-[clamp(36px,4.6vw,60px)] leading-[1.05] md:leading-[1.02] tracking-[-0.02em] text-[#282828]">
-            Find products worth
-            <br className="hidden md:block" /> a closer look.
-          </h2>
-        </div>
-        <p className="text-[14px] md:text-[15px] leading-[1.55] md:leading-[1.6] text-[#4a4a4a] max-w-[380px]">
-          Browse by what matters to you. Public claim analyses and independent certification are clearly separated, so
-          you always know what was actually checked.
-        </p>
-      </div>
+    <section id="shelf" className="scroll-mt-24 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-14 sm:pb-28 flex flex-col gap-5 md:gap-9">
+      <div className="mx-auto w-full max-w-[1104px]">{heading}</div>
 
       {cards.length > 0 && categories.length > 1 && (
         <div
@@ -60,7 +48,7 @@ export default function Shelf({ cards, categories }: { cards: ShelfCard[]; categ
       )}
 
       {shown.length > 0 && (
-        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 no-scrollbar -mx-5 px-5 pb-1 md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 no-scrollbar -mx-5 px-5 pb-1 md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:grid md:grid-cols-3 md:gap-5 xl:grid-cols-5">
           {shown.map((p, i) => (
             <Reveal key={p.slug} delay={i * 0.07} className="flex flex-none w-[236px] snap-start md:w-auto">
             <Link
@@ -104,15 +92,15 @@ export default function Shelf({ cards, categories }: { cards: ShelfCard[]; categ
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="mx-auto flex w-full max-w-[1104px] flex-wrap items-center gap-x-6 gap-y-3">
         <Link
           href="/products"
           className="inline-flex items-center justify-center gap-2 w-full md:w-auto h-12 md:h-auto rounded-lg border border-[#282828] px-[18px] md:py-[11px] text-[14px] font-bold text-[#282828] hover:bg-[#e3f1ef] transition-colors"
         >
           Browse all products
         </Link>
-        <p className="text-[12px] text-[#b0a8a4]">
-          Standings come from the Clean Sheet analyser. They are not certifications.
+        <p className="text-[14px] text-ink-700">
+          Ratings come from the Clean Sheet analyser. They are not certifications.
         </p>
       </div>
     </section>
