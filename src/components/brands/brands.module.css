@@ -1,0 +1,73 @@
+/* /brands. One curve for everything that arrives or moves, three speeds: 120ms for a press, 260ms for a change of state, 900ms for the opening. */
+.page {
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page ::selection { background: #d6ff3e; color: #262525; }
+
+/* ── The headline: two lines, each rising out of its own edge ── */
+.headline {
+  font-size: clamp(42px, 10.4vw, 120px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.line { display: block; overflow: hidden; padding: 0.06em 0.04em 0.2em 0; margin-bottom: -0.2em; }
+.line > span { display: block; animation: rise 0.9s var(--out) both; }
+.line:nth-of-type(2) > span { animation-delay: 0.08s; }
+@keyframes rise { from { transform: translateY(108%); } }
+
+/* ── The field: one dot, one product ── */
+.field {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cell, 16px), 1fr));
+}
+.dot {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.dot::before {
+  content: "";
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  background: var(--c);
+  animation: land 0.5s var(--out) backwards;
+  animation-delay: calc(0.2s + var(--i) * 0.3s);
+  transition: transform 0.26s var(--out), opacity 0.26s var(--out);
+}
+/* Not rated is an outline, so it never reads as a colour we gave. */
+.dot[data-c="unrated"]::before { background: transparent; border: 1.5px solid #a39c96; }
+.dot[data-off]::before { transform: scale(0.34); opacity: 0.4; }
+.dot[data-on]::before { transform: scale(1.22); }
+@keyframes land { from { transform: scale(0); opacity: 0; } }
+
+/* ── Search ── */
+.search { border-bottom: 2px solid #282828; transition: border-color 0.2s var(--out); }
+.search:focus-within { border-color: #248179; }
+.search input::-webkit-search-cancel-button { display: none; }
+
+/* ── A brand with pack shots ── */
+.row { position: relative; }
+.name { transition: transform 0.26s var(--out), color 0.12s var(--out); }
+.shot { transition: transform 0.36s var(--out); }
+.row:active .name { transform: translateX(3px); }
+@media (hover: hover) {
+  .row:hover .name { transform: translateX(10px); color: #248179; }
+  /* The overlapped pack shots fan apart, so each one can be seen. */
+  .row:hover .shot { transform: translateX(calc(var(--from-end) * -16px)); }
+}
+.row:focus-visible .shot { transform: translateX(calc(var(--from-end) * -16px)); }
+
+.swap { animation: settle 0.26s var(--out); }
+@keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+
+@media (min-width: 640px) { .field { --cell: 25px; } }
+.dense { --cell: 12px; }
+@media (min-width: 640px) { .dense { --cell: 17px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span, .dot::before, .swap { animation: none; }
+  .dot::before, .name, .shot, .search { transition: none; }
+  .row:hover .name, .row:active .name, .row:hover .shot, .row:focus-visible .shot { transform: none; }
+}
