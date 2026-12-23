@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { WHATSAPP_COMMUNITY_URL as WA_LINK } from "@/lib/site-links";
 
@@ -10,11 +11,17 @@ export default function WhatsAppBubble() {
   // content and returns when they scroll up or reach the top, so it never
   // permanently occludes the page. (Desktop keeps it always visible.)
   const [hidden, setHidden] = useState(false);
+  // On the home page the first screen holds the product search, so on mobile the
+  // bubble waits until the reader has scrolled past it.
+  const [atTop, setAtTop] = useState(true);
+  const waiting = usePathname() === "/" && atTop;
   const lastY = useRef(0);
+  const button = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
+      setAtTop(y < window.innerHeight);
       const goingDown = y > lastY.current;
       // Ignore tiny jitters; always show near the very top.
       if (Math.abs(y - lastY.current) > 6) {
@@ -23,23 +30,57 @@ export default function WhatsAppBubble() {
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    // The browser may have restored a scroll position before this ran.
+    const first = requestAnimationFrame(onScroll);
+    return () => {
+      cancelAnimationFrame(first);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   if (dismissed) return null;
 
   return (
     <div
-      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-2 transition-all duration-300 ${
-        hidden ? "translate-y-24 opacity-0 pointer-events-none sm:translate-y-0 sm:opacity-100 sm:pointer-events-auto" : ""
+      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col-reverse items-end pointer-events-none transition-all duration-300 ${
+        hidden || waiting ? "translate-y-24 opacity-0 invisible sm:translate-y-0 sm:opacity-100 sm:visible" : ""
       }`}
       style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
+      onFocus={(e) => {
+        // Keyboard focus only: a tap on the button should go straight to WhatsApp.
+        if (e.target.matches(":focus-visible")) setExpanded(true);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !expanded) return;
+        button.current?.focus();
+        setExpanded(false);
+      }}
     >
-      {/* Expanded card */}
+      {/* Floating button */}
+      <a
+        href={WA_LINK}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Join The Clean Sheet WhatsApp Community"
+        ref={button}
+        className="pointer-events-auto relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-xl shadow-green-500/30 transition-transform duration-200 hover:scale-110 active:scale-95"
+        style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}
+      >
+        {/* Pulse ring */}
+        <span className="absolute inset-0 rounded-full animate-ping opacity-20"
+          style={{ background: "#25D366" }} />
+        <WhatsAppIcon size={26} className="text-white relative z-10" />
+      </a>
+
+      {/* Expanded card. Inert while closed, so its links cannot be reached unseen. It follows the button in the page order, so Tab goes button, then card. */}
       <div
-        className={`transition-all duration-300 origin-bottom-right ${
+        inert={!expanded}
+        className={`pb-2 transition-all duration-300 origin-bottom-right ${
           expanded
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
             : "opacity-0 scale-95 translate-y-2 pointer-events-none"
@@ -80,21 +121,6 @@ export default function WhatsAppBubble() {
           </div>
         </div>
       </div>
-
-      {/* Floating button */}
-      <a
-        href={WA_LINK}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Join The Clean Sheet WhatsApp Community"
-        className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-xl shadow-green-500/30 transition-transform duration-200 hover:scale-110 active:scale-95"
-        style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}
-      >
-        {/* Pulse ring */}
-        <span className="absolute inset-0 rounded-full animate-ping opacity-20"
-          style={{ background: "#25D366" }} />
-        <WhatsAppIcon size={26} className="text-white relative z-10" />
-      </a>
     </div>
   );
 }
