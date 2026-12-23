@@ -1,6 +1,6 @@
 "use client";
 
-/* The opening screen: "What brings you here?" with two doors. A shopper's doors part to show the
+/* The opening screen: "Which one is for you?" with two doors. A shopper's doors part to show the
    home page, which is already loaded underneath (so search engines and slow phones get the page
    either way). A brand goes to /for-brands. Escape and "Skip" mean "just show me the page". */
 
@@ -14,8 +14,8 @@ import css from "./doorway.module.css";
 const PART_MS = 780;
 
 const DOORS = [
-  { audience: "consumer", label: "For consumers", title: "I buy skincare", note: "See what a product’s claims are really worth.", img: "/images/creatives/hero-hand.jpg", focus: "object-[50%_38%]", block: "bg-teal-600" },
-  { audience: "brand", label: "For brands", title: "I make skincare", note: "Prove your claims with independent certification.", img: "/images/creatives/dropper-drop.jpg", focus: "object-[30%_60%]", block: "bg-ink-950" },
+  { audience: "consumer", title: "For consumers", note: "See what a product’s claims are really worth before you buy.", img: "/images/creatives/hero-hand.jpg", focus: "object-[50%_38%]", block: "bg-teal-600" },
+  { audience: "brand", title: "For brands", note: "Prove your product’s claims with independent certification.", img: "/images/creatives/dropper-drop.jpg", focus: "object-[30%_60%]", block: "bg-ink-950" },
 ] as const;
 
 export default function Doorway() {
@@ -50,7 +50,7 @@ export default function Doorway() {
     >
       <form method="dialog" onSubmit={walkIn} className="relative flex min-h-full flex-col font-sans">
         <div className={`${css.question} ${css.safeTop} flex flex-none items-center justify-between gap-4 bg-white pb-4 text-ink-950`}>
-          <h2 id="doorway-title" className="font-display text-[25px] font-light leading-none tracking-[-0.025em] md:text-[40px]">What brings you here?</h2>
+          <h2 id="doorway-title" className="font-display text-[25px] font-light leading-none tracking-[-0.025em] md:text-[40px]">Which one is for you?</h2>
           <button type="submit" className="-mr-2 min-h-[44px] flex-none px-2 text-[17px] font-bold underline underline-offset-4 hover:text-teal-600">
             Skip
           </button>
@@ -65,8 +65,7 @@ export default function Doorway() {
                   <Image src={d.img} alt="" fill sizes="(min-width: 768px) 60vw, 100vw" className={`${css.photo} object-cover ${d.focus}`} />
                 </span>
                 <span className={`${d.block} ${css.block} block w-full flex-none pb-6 pt-5`}>
-                  <span className="block text-[16px]">{d.label}</span>
-                  <span className={`${css.line} mt-1 whitespace-nowrap font-display text-[clamp(40px,11.5vw,56px)] font-light leading-[1.02] tracking-[-0.04em] md:text-[clamp(44px,5.6vw,92px)]`}>
+                  <span className={`${css.line} whitespace-nowrap font-display text-[clamp(40px,11.5vw,56px)] font-light leading-[1.02] tracking-[-0.04em] md:text-[clamp(44px,5.6vw,92px)]`}>
                     <span>{d.title}</span>
                   </span>
                   <span className="mt-2 flex items-center justify-between gap-4 md:mt-4">

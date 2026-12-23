@@ -504,3 +504,9 @@ body {
   --color-white: #ffffff;
   --color-surface-subtle: #f9f8f7;
 }
+
+/* The header menu when the visitor changes sides: the new pages settle in, once. */
+@media (prefers-reduced-motion: no-preference) {
+  .side-menu { animation: side-menu-in 0.32s cubic-bezier(0.25, 1, 0.5, 1); }
+  @keyframes side-menu-in { from { opacity: 0; transform: translateY(4px); } }
+}

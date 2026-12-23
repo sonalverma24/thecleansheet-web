@@ -3,62 +3,26 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
-import { BRAND_MENU, CONSUMER_MENU } from './nav-menus';
-import { scrollTopIfSamePage, type NavMenuItem } from './NavMenu';
+import { SIDES, currentItem, type Side } from '@/lib/audience';
+import { useSide } from '@/lib/use-side';
+import { MENUS, scrollTopIfSamePage } from './nav-menus';
 
-/* Phone header, following the mobile design: a sticky 64px bar (logo, name,
-   one-line tagline, hamburger) and a drawer under it. The drawer has the same two
-   collapsible groups as the desktop bar (For consumers, For brands, one open at a
-   time) and one green Log in button (Sign out once signed in). */
-
-function Group({
-  label, items, open, onToggle, onNavigate,
-}: {
-  label: string;
-  items: NavMenuItem[];
-  open: boolean;
-  onToggle: () => void;
-  onNavigate: () => void;
-}) {
-  return (
-    <div className="border-b border-[#e5dfd6]">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="w-full flex items-center justify-between min-h-[52px] text-left"
-      >
-        <span className={`font-display font-light text-[24px] ${open ? 'text-[#248179]' : 'text-[#282828]'}`}>{label}</span>
-        <ChevronDown size={18} aria-hidden className={`text-[#248179] transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <ul className="pb-2">
-          {items.map((it) => (
-            <li key={it.href}>
-              <Link
-                href={it.href}
-                onClick={() => { scrollTopIfSamePage(it.href); onNavigate(); }}
-                className="flex items-center justify-between min-h-[48px] pl-1 text-[15px] text-[#282828] active:bg-[#e3f1ef]"
-              >
-                {it.label}
-                <span aria-hidden className="text-[#248179]">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
+/* Phone and tablet header: a sticky 64px bar (logo, name, one-line tagline, hamburger) and a
+   drawer under it with the pages of the side you are on, one tap to the other side (the strip
+   with the switch has scrolled away by then), and one green Log in button (Sign out once
+   signed in). */
 
 export default function MobileHeader() {
   const pathname = usePathname();
   const { user, loading, signOut, openLoginModal } = useAuth();
   const [open, setOpen] = useState(false);
-  const [group, setGroup] = useState<'consumers' | 'brands' | null>(null);
-  const close = useCallback(() => { setOpen(false); setGroup(null); }, []);
+  const close = useCallback(() => setOpen(false), []);
+  const side = useSide();
+  const other: Side = side === 'brand' ? 'consumer' : 'brand';
+  const items = MENUS[side];
+  const current = currentItem(pathname ?? '/', items);
 
   useEffect(() => {
     if (!open) return;
@@ -82,9 +46,9 @@ export default function MobileHeader() {
   };
 
   return (
-    <div className="md:hidden sticky top-0 z-50 bg-white border-b border-[#e5dfd6] pt-safe">
+    <div className="lg:hidden sticky top-0 z-50 bg-white border-b border-[#e5dfd6] pt-safe">
       <div className="flex items-center gap-2.5 h-16 px-4">
-        <Link href="/" onClick={close} aria-label="The Clean Sheet home" className="flex items-center gap-2.5 flex-1 min-w-0">
+        <Link href={SIDES[side].home} onClick={close} aria-label="The Clean Sheet home" className="flex items-center gap-2.5 flex-1 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={38} height={38} className="w-[38px] h-[38px] rounded-full flex-none" />
           <span className="flex flex-col gap-0.5 min-w-0">
@@ -110,25 +74,30 @@ export default function MobileHeader() {
             aria-label="Menu"
             className="absolute left-0 right-0 top-full bg-white border-b border-[#e5dfd6] shadow-[0_2px_4px_rgba(40,40,40,0.08),0_18px_40px_rgba(40,40,40,0.10)] px-4 pt-2 pb-5 flex flex-col max-h-[calc(100dvh-4rem)] overflow-y-auto"
           >
-            <Group
-              label="For consumers"
-              items={CONSUMER_MENU}
-              open={group === 'consumers'}
-              onToggle={() => setGroup(group === 'consumers' ? null : 'consumers')}
-              onNavigate={close}
-            />
-            <Group
-              label="For brands"
-              items={BRAND_MENU}
-              open={group === 'brands'}
-              onToggle={() => setGroup(group === 'brands' ? null : 'brands')}
-              onNavigate={close}
-            />
+            <p className="pt-3 text-[14px] text-[#4a4a4a]">{SIDES[side].label}</p>
+            <ul>
+              {items.map((it) => (
+                <li key={it.href} className="border-b border-[#e5dfd6]">
+                  <Link
+                    href={it.href}
+                    aria-current={it === current ? 'page' : undefined}
+                    onClick={() => { scrollTopIfSamePage(it.href); close(); }}
+                    className="flex min-h-[52px] items-center font-display font-light text-[24px] text-[#282828] active:bg-[#e3f1ef] aria-[current=page]:text-[#248179]"
+                  >
+                    {it.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href={SIDES[other].home} onClick={close} className="mt-3 flex min-h-[48px] items-center justify-between text-[16px] font-bold text-[#282828] active:bg-[#e3f1ef]">
+              Switch to {other === 'brand' ? 'brands' : 'consumers'}
+              <ArrowRight size={18} aria-hidden className="text-[#248179]" />
+            </Link>
             {!loading && (
               <button
                 type="button"
                 onClick={user ? () => { close(); void signOut(); } : login}
-                className="mt-5 h-[52px] rounded-lg bg-[#248179] active:scale-[0.98] text-white text-[16px] font-bold transition-transform"
+                className="mt-3 flex-none h-[52px] rounded-lg bg-[#248179] active:scale-[0.98] text-white text-[16px] font-bold transition-transform"
               >
                 {user ? 'Sign out' : 'Log in'}
               </button>

@@ -19,7 +19,7 @@ import ShelfScoreBand from "./ShelfScoreBand";
 import css from "./consumer.module.css";
 
 /* The home page, for people who buy skincare. One message: before you buy, see the proof.
-   Brands have their own page (/for-brands), so here they get one line.
+   Nothing here is for brands: they have their own side (/for-brands), one tap away in the strip at the top.
 
    Honesty rules kept from the earlier page: the worked claim is a labelled sample, ratings are
    real stored analyses, and nothing here says "certified". The rating colour key stays off this
@@ -175,10 +175,6 @@ function Close() {
         </CheckLink>
         <p className="mt-6 text-[16px]">
           <Link href="/products" className="inline-flex min-h-[44px] items-center font-bold underline underline-offset-4">Or browse what we’ve analysed</Link>
-        </p>
-        <p className="text-[16px]">
-          Do you make skincare?{" "}
-          <Link href="/for-brands" className="inline-flex min-h-[44px] items-center font-bold underline underline-offset-4">See certification for brands</Link>
         </p>
       </div>
     </section>
