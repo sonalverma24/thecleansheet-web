@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { ALL_BRANDS } from "@/data/brands";
-import { HeroReveal } from "@/components/motion/Motion";
-import HeroSearch from "@/components/home/HeroSearch";
 import BrandsMarketplace from "@/components/registry/BrandsMarketplace";
 import Link from "next/link";
+import css from "@/components/registry/products.module.css";
 import { listRepositoryCatalogueProducts } from "@/lib/product-review-engine";
 import { getSiteStats } from "@/lib/site-stats";
 
@@ -68,69 +67,31 @@ export default async function ProductsPage() {
   const allProducts = [...freshProducts, ...staticProducts];
 
   // Live counts come from one shared helper so every page quotes the same numbers.
-  const stats = [
-    { label: "Products analysed", value: siteStats.products.toLocaleString("en-IN") },
-    { label: "Brands scored", value: siteStats.brands.toLocaleString("en-IN") },
-    { label: "Ingredients in directory", value: siteStats.ingredients.toLocaleString("en-IN") },
-  ];
+  const n = (v: number) => v.toLocaleString("en-IN");
+  const intro = `${n(siteStats.products)} products from ${n(siteStats.brands)} brands. Not here? Paste its link and we’ll analyse it, free.`;
 
   return (
-    <div className="bg-white min-h-screen">
+    // The menu opens /products#registry: the anchor is the whole page, so the headline, the search and the first products are all in view.
+    <div id="registry" className={`${css.page} scroll-mt-32 min-h-screen bg-white`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }} />
 
-      <section className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 pt-4 sm:pt-6 lg:pt-8 pb-8 sm:pb-10 lg:pb-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-8 lg:gap-16 lg:items-end">
-        <div className="flex flex-col gap-4 md:gap-6">
-          <HeroReveal>
-            <p className="text-[10px] md:text-[12px] font-bold tracking-[0.18em] text-[#248179] uppercase">Browse products</p>
-          </HeroReveal>
-          <HeroReveal delay={0.05}>
-            <h1 className="font-display font-light text-[clamp(38px,4.6vw,60px)] leading-[1.05] tracking-[-0.02em] text-[#282828] text-balance">
-              Find products worth
-              <br />
-              <span className="text-[#248179]">a closer look.</span>
-            </h1>
-          </HeroReveal>
-          <HeroReveal delay={0.1}>
-            <p className="text-[15px] md:text-[17px] leading-[1.55] md:leading-[1.6] text-[#4a4a4a] max-w-[520px] text-pretty">
-              Every marketing claim graded against real evidence, every formula read ingredient by ingredient. Search,
-              filter and compare the products we have analysed.
-            </p>
-          </HeroReveal>
-          <HeroReveal delay={0.15}>
-            <dl className="flex flex-wrap gap-x-8 gap-y-3 pt-1">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col">
-                  <dd className="font-display font-light text-[28px] md:text-[34px] leading-none text-[#282828] tabular-nums">{s.value}</dd>
-                  <dt className="text-[12px] md:text-[13px] text-[#4a4a4a] mt-1.5">{s.label}</dt>
-                </div>
-              ))}
-            </dl>
-          </HeroReveal>
-        </div>
+      <header className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 pt-7 sm:pt-10 pb-2 sm:pb-4">
+        <h1 className={`${css.headline} font-display font-light text-[#282828]`}>
+          <span className={css.line}><span>Find products worth</span></span>{" "}
+          <span className={css.line}><span className="text-[#248179]">a closer look.</span></span>
+        </h1>
+      </header>
 
-        <HeroReveal delay={0.15}>
-          <div className="rounded-[18px] border border-[#e5dfd6] bg-[#f4faf9] p-5 md:p-7 flex flex-col gap-3 md:gap-4">
-            <span className="text-[10px] md:text-[11px] font-bold tracking-[0.18em] text-[#248179] uppercase">Not listed yet?</span>
-            <h2 className="font-display font-light text-[26px] md:text-[30px] leading-[1.1] text-[#282828]">Analyse any product, free.</h2>
-            <p className="text-[14px] leading-[1.55] text-[#4a4a4a]">
-              Paste a product name or link. If we have not analysed it yet, we will check it now and open the result.
-            </p>
-            <HeroSearch stacked />
-          </div>
-        </HeroReveal>
-      </section>
-
-      <BrandsMarketplace products={allProducts} />
+      <BrandsMarketplace products={allProducts} intro={allProducts.length ? intro : undefined} />
 
       {/* Every product is also listed on its brand's page (/brands/<brand>), with plain links search engines can follow; the old
           brand-grouped list of every product here repeated that, without the brand pages' merging of name variants ("Dot and Key"). */}
-      <section className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-12 border-t border-[#efe9e0] flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display font-light text-[24px] sm:text-[28px] text-[#282828]">Looking for a brand?</h2>
-          <p className="text-[14px] text-[#6b6764] mt-1">See every product we have analysed from one brand, with its background.</p>
-        </div>
-        <Link href="/brands" className="inline-flex h-11 items-center rounded-lg border border-[#248179] px-5 text-[14px] font-medium text-[#248179] hover:bg-[#f4faf9]">
-          Browse by brand <span aria-hidden className="ml-1">→</span>
+      <section className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 pb-20 lg:pb-28">
+        <Link href="/brands" className="group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t-2 border-[#282828] pt-6 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#248179]">
+          <span className="font-display font-light text-[clamp(32px,5vw,60px)] leading-[1.02] tracking-[-0.03em] text-[#282828] transition-colors duration-100 group-hover:text-[#248179]">Or start with a brand.</span>
+          <span className="inline-flex min-h-11 items-center gap-2 text-[17px] font-semibold text-[#1d6b64]">
+            Browse all {n(siteStats.brands)} brands <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+          </span>
         </Link>
       </section>
     </div>

@@ -17,6 +17,9 @@ vi.mock("@/components/auth/useSignInGate", () => ({
   useSignInGate: () => ({ signedIn: false, guard: (_reason: string, action: () => void) => { action(); return true; }, openLink: () => {} }),
 }));
 
+// The search box can run an analysis, which also asks who is signed in.
+vi.mock("@/components/scorecards/useReviewRunner", () => ({ useReviewRunner: () => ({ state: { phase: "idle" }, run: async () => {}, reset: () => {}, busy: false }) }));
+
 /* The owner may delete every stored analysis and rebuild them. While there are none, /brands and /products must say so, not show an empty search box
    with "No brands match" / "No products match", and /brands must not print "0 covered brands". */
 
@@ -54,6 +57,12 @@ describe("/products with no analysed products", () => {
     expect(html).toContain("Products appear here as we analyse them");
     expect(html).not.toContain("No products match");
     expect(html).not.toContain("Filters");
+  });
+
+  it("still has the one search box, which analyses a product", () => {
+    const html = renderToStaticMarkup(<BrandsMarketplace products={[]} />);
+    expect(html.match(/type="search"/g)).toHaveLength(1);
+    expect(html).toContain("we’ll analyse it, free");
   });
 });
 

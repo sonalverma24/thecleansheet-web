@@ -872,6 +872,16 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: /products is redesigned around one search box, a filter bar that stays in view, and lighter cards
+- **Decided by:** the owner, 2026-12-23, in chat: "I need you to design wise first fix", naming six pages and five design skills (top design, microinteractions, web typography, lean UX, motion design), then "Start with Products" after being shown a plan for all six. The changes below were chosen by Claude from that plan.
+- **Reason:** no reason was given beyond the request. Measured before the change: two search boxes competed, results began about a screen down on a phone, and 54% of the text on a phone was under 13px.
+- **What it does:** one search box looks through the analysed products as you type. When nothing matches, or a link is pasted, the same box offers to analyse it; when there are matches it still offers, on one line. Filters are a bar under the header (the four ratings as circles, then Product type, Brand, Price and More) and a sheet on phones. Products move to their new places when the list changes. No text is under 14px and every button is at least 44px high.
+- **Cards** (also on each brand's page, which uses the same card): no box; the pack shot on a quiet tile with the rating circle on it; the ticks are one line on every screen, and anything to watch for ("Contains fragrance", "Flagged ingredient") now comes before the ticks. All of them are still on the product's page.
+- **Removed from the page:** the separate "Analyse any product, free" box, the paragraph under the headline, the three large counts (products and brands are now in the line under the search; the ingredient count is gone from this page), the filter column on the left, and the product type label on each picture (it is a filter).
+- **What to compare before and after:** `scorecard_opened`, and the new `product_search_no_match` and `product_search_analyse` events, which do not send what was typed.
+- **What it touched:** `src/app/products/page.tsx`; `BrandsMarketplace.tsx`, `FilterPanel.tsx`, `MarketCard.tsx`, `NoPhoto.tsx`, new `ProductSearch.tsx`, `useRearrange.ts` and `products.module.css` in `src/components/registry/`; new `src/lib/product-link.ts`. Not changed: which products are listed, how search, filters and sorting work, the sign-in rules, any rating, and anything the analyser does or says.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: Both sides of the site invite people to join: as a volunteer, or on the Scientific Committee
 - **Decided by:** the owner, 2026-12-23, in chat: "Want something like this on both consumer and brand side - Build but write better", with the draft "Like what we are building? Come join us", "Join as a volunteer & help change the way the world looks at beauty claims" and "Join the Scientific Committee that helped shape the standard".
 - **Reason:** none given beyond the request. The final wording was written by Claude.
