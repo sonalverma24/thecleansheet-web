@@ -22,8 +22,8 @@ export type KeyActive = {
 
 export type ClaimsCheckItem = {
   claim: string;
-  evidenceStatus: "Evidence visible" | "Mentioned only" | "Missing" | "Brand claim — TCS evidence not reviewed";
-  decision: "Publicly supported" | "Needs proof" | "Not publicly supported";
+  evidenceStatus: "Evidence visible" | "Mentioned only" | "Ingredient-level only" | "Missing" | "Brand claim — TCS evidence not reviewed";
+  decision: "Publicly supported" | "Ingredient-supported" | "Needs proof" | "Not publicly supported";
   note: string;
   sourceUrl?: string;
 };

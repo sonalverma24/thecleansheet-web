@@ -59,7 +59,7 @@ describe("a claim is publicly supported only with evidence (owner audit, 2026-12
 describe("the Claims evidence row is the claim verdicts, not the model's score", () => {
   it("scores every claim: supported 1, needs proof ½, not supported 0", () => {
     const r = withList([claim("Lightweight", { evidenceLevel: 4 }), claim("AWARD-WINNING"), claim("Oxybenzone & Omc Free", { primaryType: "free-from" }), claim("Glowing skin")]);
-    expect(tallyOf(claimVerdicts(r))).toEqual({ total: 4, supported: 1, needProof: 2, unsupported: 1 });
+    expect(tallyOf(claimVerdicts(r))).toEqual({ total: 4, supported: 1, ingredient: 0, needProof: 2, unsupported: 1 });
     expect(claimEvidencePct(r)).toBe(50);
   });
 

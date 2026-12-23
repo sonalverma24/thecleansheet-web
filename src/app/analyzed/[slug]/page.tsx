@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, HelpCircle, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, FlaskConical, HelpCircle, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { ProductScorecard, ScorePillar } from "@/data/brands/types";
 import { ProductHero } from "@/components/scorecards/ProductHero";
@@ -64,6 +64,7 @@ export async function generateMetadata({
 type ProofStatus =
   | "verified"
   | "supported"
+  | "ingredient"
   | "not-found"
   | "not-verified"
   | "needs-context";
@@ -85,6 +86,8 @@ function proofStatusStyles(status: ProofStatus) {
       return { dot: "bg-[#248179]", accent: "#248179", label: "Verified", labelCls: "text-[#248179]" };
     case "supported":
       return { dot: "bg-blue-500", accent: "#3b82f6", label: "Supported", labelCls: "text-blue-600" };
+    case "ingredient":
+      return { dot: "bg-[#7fa9c6]", accent: "#2d5b7a", label: "Ingredient-supported", labelCls: "text-[#2d5b7a]" };
     case "needs-context":
       return { dot: "bg-amber-500", accent: "#f59e0b", label: "Needs context", labelCls: "text-amber-700" };
     case "not-verified":
@@ -194,12 +197,14 @@ function claimsCheckToProofCards(product: ProductScorecard): ProofCard[] {
     let status: ProofStatus;
     if (c.decision === "Publicly supported" && c.evidenceStatus === "Evidence visible") status = "verified";
     else if (c.decision === "Publicly supported") status = "supported";
+    else if (c.decision === "Ingredient-supported") status = "ingredient";
     else if (c.decision === "Needs proof") status = "needs-context";
     else if (c.evidenceStatus === "Missing") status = "not-found";
     else status = "not-verified";
 
     const evidenceType = c.evidenceStatus === "Brand claim — TCS evidence not reviewed" ? "Brand claim · TCS evidence not reviewed" :
       c.evidenceStatus === "Evidence visible" ? "Published evidence" :
+      c.evidenceStatus === "Ingredient-level only" ? "Ingredient-level only" :
       c.evidenceStatus === "Mentioned only" ? "Brand claim" :
       "Not found";
 
@@ -591,10 +596,11 @@ export default async function AnalyzedProductPage({
               {product.claimsCheck.map((raw) => {
                 const c = applyClaimEvidenceDisplay(raw, product);
                 const isSupported  = c.decision === "Publicly supported";
+                const isIngredient = c.decision === "Ingredient-supported";
                 const isNeedsProof = c.decision === "Needs proof";
-                const accent  = isSupported ? "#248179" : isNeedsProof ? "#f59e0b" : "#fd6158";
-                const bgClass = isSupported ? "bg-[#248179]/[0.04]" : isNeedsProof ? "bg-amber-50/60" : "bg-[#fd6158]/[0.04]";
-                const Icon    = isSupported ? CheckCircle2 : isNeedsProof ? HelpCircle : AlertCircle;
+                const accent  = isSupported ? "#248179" : isIngredient ? "#2d5b7a" : isNeedsProof ? "#f59e0b" : "#fd6158";
+                const bgClass = isSupported ? "bg-[#248179]/[0.04]" : isIngredient ? "bg-[#f0f5f9]" : isNeedsProof ? "bg-amber-50/60" : "bg-[#fd6158]/[0.04]";
+                const Icon    = isSupported ? CheckCircle2 : isIngredient ? FlaskConical : isNeedsProof ? HelpCircle : AlertCircle;
                 return (
                   <div key={c.claim} className={`rounded-xl border border-[#efe9e0] p-4 ${bgClass}`}>
                     <div className="flex items-start gap-3">
