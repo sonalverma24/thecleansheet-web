@@ -11,6 +11,11 @@ describe("interpretReviewResponse", () => {
     expect(interpretReviewResponse(401, { error: "auth_required" }, "x")).toEqual({ kind: "auth" });
   });
 
+  it("says today's analyses are used up, and does not confuse it with too many requests in a minute", () => {
+    expect(interpretReviewResponse(429, { type: "daily-limit" }, "x")).toEqual({ kind: "daily-limit" });
+    expect(interpretReviewResponse(429, { error: "Too many requests." }, "x")).toEqual({ kind: "error", error: "fail" });
+  });
+
   it("offers the options when the product name is ambiguous", () => {
     const out = interpretReviewResponse(200, { type: "disambiguation", query: "cerave", options: [{ name: "CeraVe Moisturising Cream" }, { name: "CeraVe SA Cleanser" }] }, "cerave");
     expect(out).toEqual({ kind: "disambig", query: "cerave", options: [{ name: "CeraVe Moisturising Cream" }, { name: "CeraVe SA Cleanser" }] });
