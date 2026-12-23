@@ -9,6 +9,9 @@
    "reduces wrinkles"), or, for what the ingredient list itself can settle, the verified list: a "free from X" claim whose list names no X, and a
    "formulated with X" claim whose list names X. The Claims evidence row is these verdicts over every claim (not only the ten the page lists):
    supported counts 1, needs proof ½, not supported 0 (owner decision, 2026-12-02).
+
+   "Ingredient-supported" (owner decision, 2026-12-23): an everyday claim with no test found, whose ingredients are on the verified list
+   (ingredient-support.ts). It counts ½, the same as needs proof, so moving between the two never changes a rating.
 ──────────────────────────────────────────────────────────────── */
 
 import type { ClaimAnalysis, ClaimRiskLevel, ProductReview } from "@/lib/product-review-types";
@@ -17,6 +20,7 @@ import { evidenceForReview } from "@/lib/review-verifier";
 import { isSourceBackedInci } from "@/lib/inci-source-backing";
 import { reviewInciList } from "@/lib/review-inci";
 import { inciContainsConcept, resolveConcepts } from "@/lib/ingredient-intel";
+import { ingredientSupport } from "@/lib/ingredient-support";
 import { contradictions, excludedConcepts } from "@/lib/analyser-x/claimflags";
 
 /** Whether a claim's support is the formula's make-up ("the presence of", "contains", "incorporates", "formulated with"), not a test or the brand's own proof. */
@@ -92,6 +96,8 @@ export function claimVerdict(c: ClaimAnalysis, review: ProductReview, ingredient
   }
 
   const supported = c.evidenceLevel >= LEVEL_NEEDED[c.riskLevel];
+  const fromIngredients = !supported && fullList ? ingredientSupport(c, review, ingredients) : null;
+  if (fromIngredients) return { claim: short(c.text), decision: "Ingredient-supported", evidenceStatus: "Ingredient-level only", note: fromIngredients, sourceUrl };
   return {
     claim: short(c.text),
     decision: supported ? "Publicly supported" : "Needs proof",
@@ -100,7 +106,7 @@ export function claimVerdict(c: ClaimAnalysis, review: ProductReview, ingredient
   };
 }
 
-export interface ClaimTally { total: number; supported: number; needProof: number; unsupported: number }
+export interface ClaimTally { total: number; supported: number; ingredient: number; needProof: number; unsupported: number }
 
 /** Every claim's verdict, in the stored order. */
 export function claimVerdicts(review: ProductReview): ClaimsCheckItem[] {
@@ -111,11 +117,12 @@ export function claimVerdicts(review: ProductReview): ClaimsCheckItem[] {
 export function tallyOf(items: readonly ClaimsCheckItem[]): ClaimTally {
   const supported = items.filter((i) => i.decision === "Publicly supported").length;
   const unsupported = items.filter((i) => i.decision === "Not publicly supported").length;
-  return { total: items.length, supported, needProof: items.length - supported - unsupported, unsupported };
+  const ingredient = items.filter((i) => i.decision === "Ingredient-supported").length;
+  return { total: items.length, supported, ingredient, needProof: items.length - supported - ingredient - unsupported, unsupported };
 }
 
-/** The Claims evidence row as a percentage of every claim: supported 1, needs proof ½, not supported 0. Null with no claims (nothing to rate). */
+/** The Claims evidence row as a percentage of every claim: supported 1, ingredient-supported and needs proof ½, not supported 0. Null with no claims (nothing to rate). */
 export function claimEvidencePct(review: ProductReview): number | null {
   const t = tallyOf(claimVerdicts(review));
-  return t.total ? Math.round((100 * (t.supported + 0.5 * t.needProof)) / t.total) : null;
+  return t.total ? Math.round((100 * (t.supported + 0.5 * (t.ingredient + t.needProof))) / t.total) : null;
 }

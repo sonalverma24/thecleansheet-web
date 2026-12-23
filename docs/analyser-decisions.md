@@ -1,12 +1,16 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
-### 2026-12-23: On phones, the WhatsApp button shows only at the end of the page
-- **Decided by:** the owner, 2026-12-23, in chat: "ok, go ahead", after being told that the button covers some text on phones. Where it shows instead was chosen by Claude.
-- **Reason:** it covered text.
-- **What it touched:** `WhatsAppBubble.tsx`. On phones it used to show at the top of most pages and when scrolling up; it now sits over the empty space at the bottom of the footer. Wider screens are unchanged. Also, an ingredient name copied with a shop page's "Show more" or "Read more" text is now cleaned before it is added to the directory (`ingredient-directory.ts`), and four old addresses forward to the right page (`next.config.ts`).
-- **Removed from the directory:** four broken entries, approved by the owner the same day ("Yes, go ahead"), to be deleted from the `ingredients` table once this is live: "1,2-Hexanediol Show more Customer", "CI 77492 Show more Customer", "Fragrance Read more Why it’s essential UVA" and one that was a whole list of essential oils. The first three duplicated correct entries. A copy of the rows is in the private `analyser/backups/`. No rating, claim wording or analysis changed.
-- **Undo:** revert the commit, and put the rows back from the backup.
+### 2026-12-23: A fourth claim label, "Ingredient-supported", for everyday claims the ingredients fit but no test was found for
+- **Decided by:** the owner, 2026-12-23, in chat, on WishCare's 5% Niacinamide Oil Balance Fluid Sunscreen: "Light & Matte - supported by tapioca starch and silica (not tested) - but no need of saying it nedes proof. Balances oil & Brightens - (not tested) - ingredient level support. How can we channel and categorise this". Then "Build it", on the four labels, their order and the half point as proposed by Claude.
+- **Reason:** in the owner's words above. Context: both claims read "Needs proof" beside a sentence that said "Formulated with silica, tapioca starch..." and "Supported by...", so the label and its reason seemed to disagree.
+- **How a claim is sorted, first match wins:** (1) contradicted by the list, or drug-like: Not publicly supported. (2) Tested on the finished product, or settled by the list: Publicly supported. (3) SPF, safety and suitability, a figure or a duration, medical and clinical wording, a strong result ("reduces", "repairs"), "no white cast", "no dryness": Needs proof. "Helps with / supports" before the strong word passes when the formula is sound (the 2026-11-04 rule, which the rating's cautions followed and these labels did not). (4) Evidence at level 2 or 3, a verified list, every ingredient the claim names on it, and at least one ingredient the analysis gives as the reason on it: Ingredient-supported. (5) Anything else, or a reason that doubts the claim (not on the list, below 1%, rinse-off): Needs proof.
+- **What the page says:** "Supported by Silica and Tapioca Starch." for how a product feels, "Niacinamide and Zinc PCA have ingredient-level support." for what it does, each followed by "No test on the finished product was found." This says "was found" and not "not tested" because we know only what is public. The label is blue; the claims summary counts it on its own.
+- **Rating:** it counts half, the same as Needs proof, so it cannot move a rating.
+- **Measured on all 240 stored analyses, before and after:** 204 of 2,192 claims on 94 products move from Needs proof to Ingredient-supported (Needs proof 1,399 to 1,195). Publicly supported (764) and Not publicly supported (29) are unchanged. No colour, rated row or reason changes. Nothing is written to the database and nothing is rerun.
+- **Known limits:** the code checks that the named ingredients are on the list; that they can do what the claim says is the model's reading. The word lists are English patterns and lean towards Needs proof.
+- **What it touched:** new `src/lib/ingredient-support.ts` and its test; `src/lib/claim-verdict.ts`, `src/lib/pills-page.ts`, `src/data/brands/types.ts`; `formulaIsSound` moved from `rules.ts` to `ladder.ts` unchanged; the pages that list claims (`PillsPage.tsx`, `ProductScorecardView.tsx`, `/analyzed`, `/brands`, `llms-full.txt`); `scripts/replay-colours.mts`.
+- **Undo:** in `claim-verdict.ts`, remove the two `fromIngredients` lines: every such claim goes back to Needs proof with the analysis's own note.
 
 ### 2026-12-23: The Smart Shelf Score sits just below the analysed products on the shoppers' home page, and in their menu
 - **Decided by:** the owner, 2026-12-23, in chat: "I don't see the quiz on the consumer page", then "Bring it as a tab on the consumer page and just below the fresh analysed products".
@@ -128,6 +132,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Reason:** none given beyond the request.
 - **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
 - **Undo:** revert the pull request.
+
+### 2026-12-23: On phones, the WhatsApp button shows only at the end of the page
+- **Decided by:** the owner, 2026-12-23, in chat: "ok, go ahead", after being told that the button covers some text on phones. Where it shows instead was chosen by Claude.
+- **Reason:** it covered text.
+- **What it touched:** `WhatsAppBubble.tsx`. On phones it used to show at the top of most pages and when scrolling up; it now sits over the empty space at the bottom of the footer. Wider screens are unchanged. Also, an ingredient name copied with a shop page's "Show more" or "Read more" text is now cleaned before it is added to the directory (`ingredient-directory.ts`), and four old addresses forward to the right page (`next.config.ts`).
+- **Removed from the directory:** four broken entries, approved by the owner the same day ("Yes, go ahead"), to be deleted from the `ingredients` table once this is live: "1,2-Hexanediol Show more Customer", "CI 77492 Show more Customer", "Fragrance Read more Why it’s essential UVA" and one that was a whole list of essential oils. The first three duplicated correct entries. A copy of the rows is in the private `analyser/backups/`. No rating, claim wording or analysis changed.
+- **Undo:** revert the commit, and put the rows back from the backup.
 
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
 - **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.

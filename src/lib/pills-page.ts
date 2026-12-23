@@ -417,9 +417,10 @@ export function claimLine(product: ProductScorecard): string {
 }
 
 /** The claims tally in one line. The Claims evidence row passes every claim's verdict (claimVerdicts), so its line counts what its colour counts. */
-export function tallyLine({ total, supported, needProof, unsupported }: ClaimTally): string {
+export function tallyLine({ total, supported, ingredient, needProof, unsupported }: ClaimTally): string {
   if (!total) return "We found no marketing claims to check.";
   const parts = [`${supported} of ${total} ${total === 1 ? "claim" : "claims"} ${supported === 1 ? "is" : "are"} publicly supported`];
+  if (ingredient) parts.push(`${ingredient} ${ingredient === 1 ? "is" : "are"} ingredient-supported`);
   if (needProof) parts.push(`${needProof} ${needProof === 1 ? "needs" : "need"} proof`);
   if (unsupported) parts.push(`${unsupported} ${unsupported === 1 ? "is" : "are"} not publicly supported`);
   return `${cap(parts.join("; "))}.`;

@@ -32,9 +32,9 @@ const UNRATED_DOT = "#d9d4cc";
 /** The colour of a finding that names an ingredient, as a dot: the same red and yellow the section's rating uses. */
 const CONCERN_DOT: Record<IngredientConcern["tone"], string> = { red: MARKER_COLOURS.red.ring, yellow: MARKER_COLOURS.yellow.ring };
 const DOT_RANK = (colour: string): number => (colour === FLAG_DOT.warn ? 2 : colour === FLAG_DOT.info ? 1 : 0);
-/** How each claim decision shows: one of the three markers (the data-marker values of pills-page.css). */
-const CLAIM_MARKER: Record<string, MarkerName> = { "Publicly supported": "green", "Needs proof": "yellow", "Not publicly supported": "red" };
-const SEGMENT: Record<string, "y" | "n" | "u"> = { "Publicly supported": "y", "Needs proof": "n", "Not publicly supported": "u" };
+/** How each claim decision shows: one of the three markers, or blue for ingredient-supported (the data-marker values of pills-page.css). */
+const CLAIM_MARKER: Record<string, MarkerName | "ingredient"> = { "Publicly supported": "green", "Ingredient-supported": "ingredient", "Needs proof": "yellow", "Not publicly supported": "red" };
+const SEGMENT: Record<string, "y" | "i" | "n" | "u"> = { "Publicly supported": "y", "Ingredient-supported": "i", "Needs proof": "n", "Not publicly supported": "u" };
 
 /** The short name of each authority, for its chip. The panel carries the full name, shown beside its detail. */
 const AUTHORITY_CHIP: Record<Authority, string> = { EU: "EU", IN: "India", US: "US", KR: "South Korea", AU: "Australia", CA: "Canada" };
@@ -78,10 +78,11 @@ function ClaimCheckBody({ product }: { product: ProductScorecard }) {
   if (!claims.length) return <p className="text-sm leading-[1.5] text-[#282828]">We found no marketing claims to check.</p>;
   const count = (decision: string) => claims.filter((c) => c.decision === decision).length;
   const supported = count("Publicly supported");
+  const ingredient = count("Ingredient-supported");
   const unsupported = count("Not publicly supported");
-  const needProof = claims.length - supported - unsupported;
-  const legend: { k: "y" | "n" | "u"; n: number; text: string }[] = [
-    { k: "y", n: supported, text: "publicly supported" }, { k: "n", n: needProof, text: "need proof" }, { k: "u", n: unsupported, text: "not publicly supported" },
+  const needProof = claims.length - supported - ingredient - unsupported;
+  const legend: { k: "y" | "i" | "n" | "u"; n: number; text: string }[] = [
+    { k: "y", n: supported, text: "publicly supported" }, { k: "i", n: ingredient, text: "ingredient-supported" }, { k: "n", n: needProof, text: "need proof" }, { k: "u", n: unsupported, text: "not publicly supported" },
   ];
   return (
     <>
