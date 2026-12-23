@@ -365,6 +365,15 @@ PER-INGREDIENT READ (ingredientReads) - authored ONLY from the retrieved ground-
 
 KEY ACTIVES (keyActivesRead): the 1-4 hero ingredients the product is built around. Map marketing name to what it does. Set concentrationConfidence using the 1% line: High if a % is disclosed or it sits high in the INCI; Low if it sits after the preservatives (below ~1%); Medium otherwise.
 
+THE PRODUCT LINE (verdict.cleanSheetTakeaway): the one line shown on the product's card. It cuts through the marketing and says what the product really is.
+- First say what it really is: the product type, its main ingredients and what they do. If the marketing goes no further than the facts, stop there.
+- If a headline claim goes further than the facts, add one short sentence saying what is really true. Example: "A pre-shampoo treatment with 5% bond complex and vitamin B5. The 94% comes from lab tests on hair samples, used together with a second product."
+- Correct the claim, never attack the brand. Every correction must trace to something recorded elsewhere in this analysis.
+- Use words a child could follow, in one or two short sentences, 35 words at most. Say "helps skin hold water", not "humectant".
+- Do not repeat the brand's claim as fact: "for all skin types", "instantly", "repairs".
+- Give a percentage or an age only when the brand states it.
+- No praise and no judgement: never "honest", "transparent", "robust", "evidence-backed", "well-formulated", "delivers", "reliable", "proven", "misleading" or "caution". The site replaces a line that uses them.
+
 REGULATORY SCREEN (regulatoryScreen): for each of the 10 authorities, check the retrieved INCI against that authority's restricted/prohibited lists. Default each to "No prohibited or restricted ingredients identified" and ONLY name a specific ingredient when it genuinely triggers that authority (e.g. a banned colorant under EU Annex II). Do NOT flag common safe ingredients. Never write a false positive - when in doubt, report clear.
 
 INDIA CONTEXT (indiaContext): a 2-3 sentence read written for an Indian buyer. Ground every sentence in this product's real data - do NOT write a generic paragraph. Cover, where relevant: (a) how the formula behaves in Indian conditions (heat, humidity, high UV, pollution) for THIS product type; (b) price positioning in the Indian market at the stated ₹ price; (c) the ASCI / CDSCO posture given the actual claims (only mention scrutiny when a claim genuinely warrants it). Keep it factual and useful, never promotional.
@@ -788,7 +797,7 @@ OUTPUT JSON STRUCTURE:
     "transparencyLevel": "poor | basic | good | strong",
     "whoItMaySuit": "string - specific consumer who may get value",
     "whoShouldBeCareful": "string - specific consumer who should approach with caution",
-    "cleanSheetTakeaway": "string - one memorable sentence that captures the review in full"
+    "cleanSheetTakeaway": "string - what the product really is, in one or two short plain sentences (see THE PRODUCT LINE)"
   },
 
   "reelVersion": {
@@ -868,6 +877,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** the first entry in `src/data/inci/owner-supplied.ts`, so a later re-run keeps the list. `uvdoux.com` is added to `OWN_SHOP_HOSTS` in `src/lib/brand-inci.ts` as Brinton's own site (its footer names Brinton Pharmaceuticals Ltd.). Two full stops between names in the owner's text are written as commas. The product's stored row is replaced by a fresh analysis, separately from this change.
 - **Known limit:** uvdoux.com's Junior page shows the product but its text describes another one (D-TAN Aqua Sunscreen Lotion, with chemical filters), so it does not confirm the list.
 - **Undo:** revert the pull request; restore the earlier row from the owner's backup (`before.json` in `~/Backups/cleansheet/brinton-uv-doux-junior-2026-12-23/`).
+
+### 2026-12-23: The product line says what a product really is, in plain words
+- **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."
+- **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").
+- **The rule:** say what the product is, its main ingredients and what they do. Only if the marketing goes further than the facts, add what is really true. Correct the claim, never attack the brand. No praise or judgement. A percentage or an age only when the brand states it.
+- **What it touched:** the prompt (`product-review-context.ts`, THE PRODUCT LINE and `cleanSheetTakeaway`); new `src/lib/plain-line.ts`, which replaces a new analysis's line with its product type and key ingredients when it uses a listed praise word or runs over 40 words. The line shows on the product cards and in the analysis page's description. No scores, colours, ticks or stored analyses change. New lines for the stored analyses were drafted separately and need the owner's approval, and a backup, before they are written.
+- **Undo:** revert the pull request.
 
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
 - **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.
@@ -1671,8 +1687,8 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
-| `src/lib/product-review-context.ts` | `3d2415a072ba44cf3417f1bb4713a1a61d729dba61150837056bb7bedcd93ae1` |
-| `src/lib/product-review-engine.ts` | `2f836d02585406801b25135d55600f561b54a7192994ce8c54a97f9586e137e9` |
+| `src/lib/product-review-context.ts` | `1b49411aaae013faeca04e3017203e1cfc0812f34db81a6e14d7977a3ecceab7` |
+| `src/lib/product-review-engine.ts` | `5a82e15bb5a541039addc64c92c43a2f5945cf02e3936886c0cbe6a9685e64f1` |
 | `src/lib/product-review-types.ts` | `88d8b169a2df78a970f2b8dd272573f921d80a0c3e29a25cc8d1c65c8838630f` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |

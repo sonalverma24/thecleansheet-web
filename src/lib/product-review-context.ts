@@ -202,6 +202,15 @@ PER-INGREDIENT READ (ingredientReads) - authored ONLY from the retrieved ground-
 
 KEY ACTIVES (keyActivesRead): the 1-4 hero ingredients the product is built around. Map marketing name to what it does. Set concentrationConfidence using the 1% line: High if a % is disclosed or it sits high in the INCI; Low if it sits after the preservatives (below ~1%); Medium otherwise.
 
+THE PRODUCT LINE (verdict.cleanSheetTakeaway): the one line shown on the product's card. It cuts through the marketing and says what the product really is.
+- First say what it really is: the product type, its main ingredients and what they do. If the marketing goes no further than the facts, stop there.
+- If a headline claim goes further than the facts, add one short sentence saying what is really true. Example: "A pre-shampoo treatment with 5% bond complex and vitamin B5. The 94% comes from lab tests on hair samples, used together with a second product."
+- Correct the claim, never attack the brand. Every correction must trace to something recorded elsewhere in this analysis.
+- Use words a child could follow, in one or two short sentences, 35 words at most. Say "helps skin hold water", not "humectant".
+- Do not repeat the brand's claim as fact: "for all skin types", "instantly", "repairs".
+- Give a percentage or an age only when the brand states it.
+- No praise and no judgement: never "honest", "transparent", "robust", "evidence-backed", "well-formulated", "delivers", "reliable", "proven", "misleading" or "caution". The site replaces a line that uses them.
+
 REGULATORY SCREEN (regulatoryScreen): for each of the 10 authorities, check the retrieved INCI against that authority's restricted/prohibited lists. Default each to "No prohibited or restricted ingredients identified" and ONLY name a specific ingredient when it genuinely triggers that authority (e.g. a banned colorant under EU Annex II). Do NOT flag common safe ingredients. Never write a false positive - when in doubt, report clear.
 
 INDIA CONTEXT (indiaContext): a 2-3 sentence read written for an Indian buyer. Ground every sentence in this product's real data - do NOT write a generic paragraph. Cover, where relevant: (a) how the formula behaves in Indian conditions (heat, humidity, high UV, pollution) for THIS product type; (b) price positioning in the Indian market at the stated ₹ price; (c) the ASCI / CDSCO posture given the actual claims (only mention scrutiny when a claim genuinely warrants it). Keep it factual and useful, never promotional.
@@ -625,7 +634,7 @@ OUTPUT JSON STRUCTURE:
     "transparencyLevel": "poor | basic | good | strong",
     "whoItMaySuit": "string - specific consumer who may get value",
     "whoShouldBeCareful": "string - specific consumer who should approach with caution",
-    "cleanSheetTakeaway": "string - one memorable sentence that captures the review in full"
+    "cleanSheetTakeaway": "string - what the product really is, in one or two short plain sentences (see THE PRODUCT LINE)"
   },
 
   "reelVersion": {

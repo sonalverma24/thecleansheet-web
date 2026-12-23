@@ -8,6 +8,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Known limit:** uvdoux.com's Junior page shows the product but its text describes another one (D-TAN Aqua Sunscreen Lotion, with chemical filters), so it does not confirm the list.
 - **Undo:** revert the pull request; restore the earlier row from the owner's backup (`before.json` in `~/Backups/cleansheet/brinton-uv-doux-junior-2026-12-23/`).
 
+### 2026-12-23: The product line says what a product really is, in plain words
+- **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."
+- **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").
+- **The rule:** say what the product is, its main ingredients and what they do. Only if the marketing goes further than the facts, add what is really true. Correct the claim, never attack the brand. No praise or judgement. A percentage or an age only when the brand states it.
+- **What it touched:** the prompt (`product-review-context.ts`, THE PRODUCT LINE and `cleanSheetTakeaway`); new `src/lib/plain-line.ts`, which replaces a new analysis's line with its product type and key ingredients when it uses a listed praise word or runs over 40 words. The line shows on the product cards and in the analysis page's description. No scores, colours, ticks or stored analyses change. New lines for the stored analyses were drafted separately and need the owner's approval, and a backup, before they are written.
+- **Undo:** revert the pull request.
+
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
 - **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.
 - **Scope:** One duplicate product review was removed from the registry. The redirect mapping and the permanent redirect in next.config.ts target the retained Aqua Gel review. No scoring changes.

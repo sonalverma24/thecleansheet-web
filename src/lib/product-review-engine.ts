@@ -11,6 +11,7 @@ import { unstable_cache } from "next/cache";
 import { PRODUCT_REVIEWS_TAG, CATALOGUE_TTL_S, bustCatalogueCache } from "@/lib/data-cache";
 import { stripCiteTags } from "@/lib/strip-cite-tags";
 import { reconcileMissingIngredients } from "@/lib/review-ingredient-state";
+import { withPlainLine } from "@/lib/plain-line";
 import { unwrapAdRedirect } from "@/lib/retailer-pages";
 import { citesAcceptedSource, withBrandWebsiteClaimsOnly } from "@/lib/claim-source";
 import { brandSaysFree, entriesDisagree, freeFromSubjects, isThirdPartyOrigin, mergeDoubts, withoutDoubted, type ListDoubt } from "@/lib/list-doubts";
@@ -1742,6 +1743,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
     if (listDoubts.length && review.ingredientReads?.length) review.ingredientReads = review.ingredientReads.filter((r) => withoutDoubted([r.name], listDoubts).length > 0);
   }
 
+  review = withPlainLine(review);
   review = reconcileMissingIngredients(review);
 
   // A scan of a bare INCI list (no URL, no product name) has no confirmed product
