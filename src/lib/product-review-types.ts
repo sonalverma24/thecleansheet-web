@@ -199,7 +199,8 @@ export interface InciEvidence {
 
 /** What the model searched and cited while producing a review (Google Search grounding).
     A record of the research behind the review, not evidence that anything it found is
-    true. `grounded: false` means the call that produced the review did no search, so an
+    true. `grounded: false` means neither the call that produced the review nor the research
+    step whose notes it was given (review-research.ts) did a search, so an
     empty list is never "searched and found nothing". `sourceUris` are usually Google
     redirect links; the domain is in `sourceTitles`. */
 export interface ResearchLog {
@@ -212,6 +213,17 @@ export interface ResearchLog {
       Absent on an analysis made before 2026-11-02. */
   claimsKept?: number;
   claimsDropped?: number;
+}
+
+/** A test of the finished product published by someone other than the brand. Written by code from the research step (review-research.ts), never by
+    the analysis, and always shown with its source. It does not affect the outcome. */
+export interface OutsideTest {
+  publisher: string;
+  /** Domain of the page it was found on: one of the search's own sources. */
+  site: string;
+  lab?: string;
+  /** The method and result as that source gives them. */
+  result: string;
 }
 
 /** Which strategy resolved a product image, best-trust first. "manual" = an
@@ -288,6 +300,8 @@ export interface ProductReview {
   /** The searches the model ran and the sources it cited for this review. Set by the
       engine from the grounding metadata, never authored by the model. Absent on older reviews. */
   researchLog?: ResearchLog;
+  /** Absent when none was found, and on analyses made without the research step. */
+  outsideTests?: OutsideTest[];
   /** India-specific read (climate, price positioning, ASCI/CDSCO posture). */
   indiaContext?: string;
   /** Canonical product key for the review repository. */

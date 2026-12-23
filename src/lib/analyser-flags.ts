@@ -42,6 +42,9 @@ export const ANALYSER_FLAGS = {
       resolves to that row instead of "not in our reference database". Applies only to entries the owner has signed off, so with this on and
       nothing signed off, nothing changes. Adds no ingredient and no regulatory fact. */
   ingredientAliases: "ANALYSER_INGREDIENT_ALIASES",
+  /** A new analysis is preceded by a short, separate Google search call for the product's page, prices, claims and tests, and written from its notes
+      (src/lib/review-research.ts). Off, the analysis call is offered the search tool and usually does not use it. Stored analyses are unchanged. */
+  researchStep: "ANALYSER_RESEARCH_STEP",
 } as const;
 
 export type AnalyserFlagName = (typeof ANALYSER_FLAGS)[keyof typeof ANALYSER_FLAGS];
