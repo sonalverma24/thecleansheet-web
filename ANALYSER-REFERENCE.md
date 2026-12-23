@@ -881,6 +881,12 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Known limits:** `grounded: true` then means the analysis was given notes from a real search, not that every line comes from them: in the test runs the model still added a price or two that the notes did not give. The outside-tests search is not consistent: of the last two runs on one product, one showed the test and one showed nothing.
 - **Undo:** leave the flag off or unset it; or revert the pull request.
 
+### 2026-12-23: The For Brands page is rebuilt around "Clean needs a standard"
+- **Decided by:** the owner, 2026-12-23, in chat: "make this completely new", with kindtobiome.com as the reference, then "Open PR" after seeing the sample on localhost.
+- **Reason:** no reason was given beyond the request. The owner also supplied a positioning note ("Clean needs a standard."), to use or not.
+- **What it touched:** all of `/for-brands`: the page, its title and description, and live product and brand counts. The previous page's sections and copy are replaced. The page says no product is certified yet, that the mark shown is a sample, and that ethics and sustainability are an ambition, not part of certification yet. The pilot terms (no certification fee, outside testing costs agreed first) carry over. New wording: every pilot product gets an evidence gap report and a claims summary. `/forbrands` now redirects to `/for-brands`. Not changed: the application form, the standard, and anything the analyser does or says.
+- **Undo:** revert the pull request.
+
 ### 2026-12-23: The product line says what a product really is, in plain words
 - **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."
 - **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").
@@ -1575,7 +1581,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 
 | Source | SHA-256 |
 |---|---|
-| `next.config.ts` | `024cafd6c4d460fcf8eeb5a1644fe41894353bf9e349afd8d163f4f63cabf71f` |
+| `next.config.ts` | `d8c5d71e2062b65a9f54b6b2ccb0e355d17f20bd29b7b8247a3f20f5d9184a11` |
 | `src/app/analysis/[slug]/page.tsx` | `79c314a7fb308d4fa8d3bd32488d1d3bfc2d5f2d182b2d7ad6597683630c8f74` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `21af87b8f3470d9c9fac3fc7add64d4de7cac23269a417f393479b1e850c3b78` |
