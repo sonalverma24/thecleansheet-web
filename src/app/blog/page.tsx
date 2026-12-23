@@ -11,8 +11,9 @@ import { Reveal, Stagger, Item, TitleReveal } from "@/components/motion/Motion";
 
 export const metadata = {
   alternates: { canonical: "https://thecleansheet.in/blog" },
-  title: "Reads",
-  description: "Science, regulation, and transparency in beauty. Insights on skincare ingredients, cosmetic law, and what it really means to be clean.",
+  title: "Reads: Skincare Science, Claims and Rules in India",
+  description:
+    "Independent articles on skincare ingredients, beauty claims and cosmetic rules in India. No press releases and no sponsored posts.",
 };
 
 const INK = "#282828";

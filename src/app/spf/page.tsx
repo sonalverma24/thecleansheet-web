@@ -19,7 +19,7 @@ import OpenFormButton from '@/components/OpenFormButton';
 const TEAL = '#248179';
 const CORAL = '#fd6158';
 const INK = '#282828';
-const WARM = '#b0a8a4';
+const WARM = '#6f6864';
 const HAIR = 'rgba(40,40,40,0.12)';
 
 const PROBLEM = [

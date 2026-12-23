@@ -303,7 +303,7 @@ export default function BrandsMarketplace({ products }: { products: ProductScore
             </div>
           )}
 
-          <p className="text-[12px] text-[#b0a8a4] pt-2">Standings come from the Clean Sheet analyser. They are not certifications.</p>
+          <p className="text-[12px] text-[#6f6864] pt-2">Standings come from the Clean Sheet analyser. They are not certifications.</p>
         </div>
       </div>
 
@@ -350,7 +350,7 @@ export default function BrandsMarketplace({ products }: { products: ProductScore
         />
       )}
       <CompareTray
-        items={comparingProducts.map((p) => ({ id: productId(p), slug: p.slug, name: p.productName, image: seedImageFor(p) ?? p.image ?? null }))}
+        items={comparingProducts.map((p) => ({ id: productId(p), slug: p.slug, brand: p.brand, name: p.productName, image: seedImageFor(p) ?? p.image ?? null }))}
         type={compareType}
         onRemove={toggleCompare}
         onClearAll={() => { setComparingIds([]); setCompareNotice(null); }}

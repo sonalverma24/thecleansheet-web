@@ -35,6 +35,11 @@ export function Navigation() {
 
   return (
     <>
+      {/* First Tab stop: jump past the banner and the menus. SiteChrome puts the id on <main>. */}
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[300] focus:rounded-lg focus:bg-[#248179] focus:px-4 focus:py-3 focus:text-[14px] focus:font-bold focus:text-white">
+        Skip to content
+      </a>
+
       <div className="bg-[#282828] text-white">
         <div className="max-w-[1200px] mx-auto px-3 sm:px-8 xl:px-12 min-h-[44px] flex items-center justify-between gap-3">
           <SideSwitch side={side} />
@@ -49,10 +54,10 @@ export function Navigation() {
 
       {/* Desktop header */}
       <header className="hidden lg:block sticky top-0 z-50 bg-white border-b border-[#e5dfd6]">
-        <div className="max-w-[1200px] mx-auto px-8 xl:px-12 py-4 flex items-center gap-6">
+        <div className="max-w-[1200px] mx-auto px-8 xl:px-12 py-4 flex items-center gap-4 xl:gap-6">
           <Link href={SIDES[side].home} className="flex items-center gap-3 flex-none" aria-label="The Clean Sheet home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="" width={48} height={48} className="w-12 h-12 rounded-full" />
+            <img src="/logo-144.webp" alt="" width={48} height={48} className="w-12 h-12 rounded-full" />
             <span className="flex flex-col gap-0.5">
               <span className="font-display font-light text-[22px] leading-none tracking-[-0.01em] text-[#282828] whitespace-nowrap">
                 The Clean Sheet
@@ -64,7 +69,7 @@ export function Navigation() {
           </Link>
 
           <nav aria-label="Main" className="ml-auto">
-            <ul key={side} className="side-menu flex items-center gap-[clamp(14px,1.9vw,30px)] text-[14px] whitespace-nowrap">
+            <ul key={side} className="side-menu flex items-center gap-[clamp(14px,1.55vw,22px)] text-[14px] whitespace-nowrap">
               {items.map((it) => (
                 <li key={it.href}>
                   <Link

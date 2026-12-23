@@ -157,8 +157,14 @@ body {
   scroll-snap-type: x proximity;
 }
 
-/* ── Headers: Cooper BT / Playfair Display ── */
+/* ── Headers: Cooper BT ── */
 @layer base {
+  /* Keyboard focus is always visible, in the brand colour. In the base layer, so a control with its own focus style keeps it. */
+  :where(a, button, summary, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #248179;
+    outline-offset: 3px;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     line-height: 1.1;
@@ -500,7 +506,7 @@ body {
   --color-coral: #fd6158;
   --color-lime: #d2ff34;
   --color-charcoal: #282828;
-  --color-warm-gray: #b0a8a4;
+  --color-warm-gray: #6f6864;   /* body text on white: 5.4:1. The old #b0a8a4 was 2.3:1 */
   --color-white: #ffffff;
   --color-surface-subtle: #f9f8f7;
 }

@@ -64,7 +64,7 @@ export function LoopVideo({ src, poster, mobileSrc, mobilePoster, label, caption
         <AutoVideo src={src} poster={poster} label={label} className="absolute inset-0 h-full w-full object-cover" />
       </div>
       {caption && (
-        <figcaption className="mt-3 px-4 sm:px-0 text-sm text-ink-400 text-center italic leading-relaxed">{caption}</figcaption>
+        <figcaption className="mt-3 px-4 sm:px-0 text-sm text-ink-600 text-center italic leading-relaxed">{caption}</figcaption>
       )}
     </figure>
   );

@@ -50,7 +50,7 @@ export default function MobileHeader() {
       <div className="flex items-center gap-2.5 h-16 px-4">
         <Link href={SIDES[side].home} onClick={close} aria-label="The Clean Sheet home" className="flex items-center gap-2.5 flex-1 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={38} height={38} className="w-[38px] h-[38px] rounded-full flex-none" />
+          <img src="/logo-144.webp" alt="" width={38} height={38} className="w-[38px] h-[38px] rounded-full flex-none" />
           <span className="flex flex-col gap-0.5 min-w-0">
             <span className="font-display font-light text-[19px] leading-none tracking-[-0.01em] text-[#282828] whitespace-nowrap">The Clean Sheet</span>
             <span className="text-[8px] font-bold uppercase tracking-[0.14em] text-[#248179] whitespace-nowrap">Independent standard &amp; verification</span>

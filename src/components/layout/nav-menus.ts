@@ -9,10 +9,12 @@ export type NavMenuItem = { label: string; href: string };
 export const MENUS: Record<Side, NavMenuItem[]> = {
   consumer: [
     { label: 'Products', href: '/products#registry' },
+    { label: 'Compare', href: '/compare' },
     // Not just "Brands": it would sit under the "For brands" switch and read as the same thing.
     { label: 'Browse brands', href: '/brands' },
     { label: 'Ingredients', href: '/ingredients' },
     { label: 'Education', href: '/education' },
+    { label: 'Shelf Score', href: '/shelf-score' },
     { label: 'Community', href: '/#community' },
   ],
   brand: [

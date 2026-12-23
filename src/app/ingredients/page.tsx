@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import IngredientDirectory from "./IngredientDirectory";
 import { toDetail, toRow } from "@/lib/ingredient-directory-rows";
-import BackButton from "@/components/BackButton";
 import { getDirectoryIngredients, isPlaceholderIngredient } from "@/lib/ingredient-directory";
 import { toSlug } from "@/lib/ingredient-utils";
 import { CrawlableIndex, type IndexGroup } from "@/components/seo/CrawlableIndex";
@@ -90,25 +89,16 @@ export default async function IngredientsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetJsonLd) }}
       />
 
-      {/* Page header */}
-      <div className="bg-ink-950 py-12 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-4">
-            <BackButton />
-          </div>
-          <div className="max-w-2xl">
-            <div className="text-teal-400 text-xs font-normal uppercase tracking-widest mb-3">
-              Ingredient Directory
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-medium text-white tracking-tight mb-4">
-              What&apos;s in your skincare?
-            </h1>
-            <p className="text-teal-200/70 text-base leading-relaxed">
-              {ingredients.length.toLocaleString()} ingredients evaluated against EU, Indian, US and Korean regulations.
-              Search by INCI name, CAS number, or function, then filter by concern level or flag type. Click any ingredient to see the full safety profile.
-            </p>
-          </div>
-        </div>
+      {/* Page header, in the same style as /products and /brands */}
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 pt-8 md:pt-12 pb-5 md:pb-7">
+        <p className="text-[10px] md:text-[12px] font-bold tracking-[0.18em] text-[#248179] uppercase">Ingredient directory</p>
+        <h1 className="mt-3 font-display font-light text-[clamp(38px,4.6vw,60px)] leading-[1.05] tracking-[-0.02em] text-[#282828]">
+          What&apos;s in <span className="text-[#248179]">your skincare?</span>
+        </h1>
+        <p className="mt-4 text-[16px] md:text-[17px] leading-[1.6] text-[#4a4a4a] max-w-[620px]">
+          {ingredients.length.toLocaleString("en-IN")} ingredients, with what each one does, our concern level, and its status in
+          India, the EU, the US and Korea. Search a name from the back of the pack, then open it for the full profile.
+        </p>
       </div>
 
       {/* One compact row per ingredient; the detail panel fetches the full record on open (src/lib/ingredient-directory-rows.ts). */}
@@ -119,6 +109,7 @@ export default async function IngredientsPage() {
         heading="Every ingredient profile, A to Z"
         intro="Open any ingredient for its full safety profile, regulatory status and the analysed products that contain it."
         groups={azGroups}
+        collapsible
       />
     </div>
   );

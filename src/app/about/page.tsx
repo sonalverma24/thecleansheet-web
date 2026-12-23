@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Reveal, Stagger, Item, TitleReveal } from "@/components/motion/Motion";
 import { AccreditationLine } from "@/components/standard/Disclosures";
@@ -17,10 +18,9 @@ export const metadata = {
 };
 
 const TEAL = "#248179";
-const CORAL = "#fd6158";
 const INK = "#282828";
 const CREAM = "#fcf9f8";
-const WARM = "#b0a8a4";
+const WARM = "#6f6864";
 const HAIR = "rgba(40,40,40,0.12)";
 const DISPLAY_LIGHT = { fontWeight: 300 } as const;
 
@@ -75,7 +75,7 @@ export default function AboutPage() {
       {/* Principles */}
       <section className="max-w-[1200px] mx-auto px-4 md:px-16 py-12 md:py-16">
         <Reveal>
-          <p className="text-[12px] uppercase" style={{ letterSpacing: "0.14em", color: CORAL }}><T k="about.our-approach">Our approach</T></p>
+          <p className="text-[12px] uppercase" style={{ letterSpacing: "0.14em", color: "var(--color-coral-700)" }}><T k="about.our-approach">Our approach</T></p>
           <h2 className="font-display mt-6 text-3xl md:text-5xl leading-tight max-w-2xl" style={{ ...DISPLAY_LIGHT, color: INK }}>
             <T k="about.the-principles-we-hold-to">The principles we hold to.</T>
           </h2>
@@ -99,10 +99,12 @@ export default function AboutPage() {
           <Reveal>
             <p className="text-[12px] uppercase" style={{ letterSpacing: "0.14em", color: TEAL }}><T k="about.founder">Founder</T></p>
             <div className="mt-5 flex items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/images/founder-sonal.png"
                 alt="Sonal Verma"
+                width={56}
+                height={56}
+                sizes="112px"
                 className="w-14 h-14 rounded-full object-cover object-top flex-shrink-0"
                 style={{ border: `1px solid ${HAIR}` }}
               />
@@ -139,7 +141,7 @@ export default function AboutPage() {
       <section className="max-w-[1200px] mx-auto px-4 md:px-16 pb-20 md:pb-28">
         <div className="grid lg:grid-cols-2 gap-x-20 gap-y-14 items-start">
           <Reveal>
-            <p className="text-[12px] uppercase" style={{ letterSpacing: "0.14em", color: CORAL }}>
+            <p className="text-[12px] uppercase" style={{ letterSpacing: "0.14em", color: "var(--color-coral-700)" }}>
               <T k="about.credibility">Credibility</T>
             </p>
             <h2 className="font-display mt-6 text-[32px] md:text-[40px] leading-[1.15]" style={{ ...DISPLAY_LIGHT, color: INK }}>

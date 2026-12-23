@@ -29,15 +29,15 @@ export const revalidate = 300;
 
 export const metadata = {
   alternates: { canonical: "https://thecleansheet.in/education" },
-  title: "Education",
+  title: "Skincare Education: How to Read a Label",
   description:
-    "Plain-language education on beauty and personal care: how to read a label, an ingredient directory, what claims must prove, the standards behind testing, skin-type guides and analysis from The Clean Sheet.",
+    "Learn to read a skincare label: what claims must prove, how testing works, free skin-type guides and an ingredient directory, in plain language.",
 };
 
 const TEAL = "#248179";
 const INK = "#262525";
 const MUTED = "#767373";
-const SOFT = "#A7A5A5";
+const SOFT = "#6f6c6c";
 const HAIR = "rgba(40,40,40,0.1)";
 const DISPLAY_LIGHT = { fontWeight: 300 } as const;
 

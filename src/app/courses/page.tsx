@@ -42,33 +42,33 @@ export default function CoursesPage() {
 
             <div className="p-7 pt-14">
               <div className="flex items-center gap-2 mb-4">
-                <span className="inline-flex items-center gap-1.5 bg-ink-100 text-ink-400 text-xs font-normal px-3 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1.5 bg-ink-100 text-ink-700 text-xs font-normal px-3 py-1 rounded-full">
                   Live Online
                 </span>
-                <span className="inline-flex items-center gap-1.5 bg-ink-100 text-ink-400 text-xs font-normal px-3 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1.5 bg-ink-100 text-ink-700 text-xs font-normal px-3 py-1 rounded-full">
                   ₹299
                 </span>
               </div>
 
-              <h2 className="text-2xl font-medium text-ink-400 mb-2" style={{ fontFamily: "var(--font-display)" }}>
+              <h2 className="text-2xl font-medium text-ink-700 mb-2" style={{ fontFamily: "var(--font-display)" }}>
                 Skincare 101
-                <span className="block text-base font-normal text-ink-400 mt-0.5">The Science Session</span>
+                <span className="block text-base font-normal text-ink-700 mt-0.5">The Science Session</span>
               </h2>
 
-              <p className="text-ink-400 text-sm mb-6">
+              <p className="text-ink-700 text-sm mb-6">
                 Stop guessing. Learn the science behind your skin: ingredients, routines, and what actually works.
               </p>
 
               <div className="space-y-2 mb-6">
-                <div className="flex items-center gap-2 text-sm text-ink-400">
+                <div className="flex items-center gap-2 text-sm text-ink-700">
                   <Calendar size={14} className="text-ink-300 shrink-0" />
                   <span>26 April 2026</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-ink-400">
+                <div className="flex items-center gap-2 text-sm text-ink-700">
                   <Clock size={14} className="text-ink-300 shrink-0" />
                   <span>12-2 PM IST (2 hours)</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-ink-400">
+                <div className="flex items-center gap-2 text-sm text-ink-700">
                   <Users size={14} className="text-ink-300 shrink-0" />
                   <span>Session completed</span>
                 </div>
@@ -87,7 +87,7 @@ export default function CoursesPage() {
             <h2 className="text-xl font-medium text-ink-700 mb-2" style={{ fontFamily: "var(--font-display)" }}>
               Coming Soon
             </h2>
-            <p className="text-sm text-ink-400 max-w-xs leading-relaxed">
+            <p className="text-sm text-ink-700 max-w-xs leading-relaxed">
               Something new is in the works. Stay tuned for the next session from The Clean Sheet™.
             </p>
           </div>

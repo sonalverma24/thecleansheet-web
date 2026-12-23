@@ -145,9 +145,9 @@ export default async function LittleLabelsPage() {
             <li key={m.q} className="grid grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[120px_minmax(0,1fr)] gap-4 sm:gap-6 py-5 border-b border-[rgba(40,40,40,0.1)]">
               <Image src={MODULE_PHOTOS[i]} alt="" width={360} height={270} sizes="120px" className="w-full h-auto rounded-xl object-cover" />
               <div>
-                <p className="text-[13px] uppercase tracking-[0.06em] text-[#8E8B8B]"><span className="text-[#248179] tabular-nums">{String(i + 1).padStart(2, "0")}</span> · {m.q}</p>
+                <p className="text-[13px] uppercase tracking-[0.06em] text-[#6f6c6c]"><span className="text-[#248179] tabular-nums">{String(i + 1).padStart(2, "0")}</span> · {m.q}</p>
                 <p className="mt-1.5 text-[17px] sm:text-[18px] leading-[1.5] text-[#262525]">{m.takeaway}</p>
-                <p className="mt-1.5 text-[13px] text-[#8E8B8B]">{m.mins} min read · {m.sheets} worksheets</p>
+                <p className="mt-1.5 text-[13px] text-[#6f6c6c]">{m.mins} min read · {m.sheets} worksheets</p>
               </div>
             </li>
           ))}

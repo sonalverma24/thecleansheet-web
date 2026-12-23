@@ -18,7 +18,7 @@ export default function TermsOfUsePage() {
         <div className="mb-12">
           <p className="text-teal-600 text-xs font-normal uppercase tracking-widest mb-3">Legal</p>
           <h1 className="text-4xl font-medium text-ink-950 tracking-tight mb-4">Terms of Use</h1>
-          <p className="text-ink-400 text-sm">Last updated: December 2026 &nbsp;·&nbsp; Effective: December 2026</p>
+          <p className="text-ink-600 text-sm">Last updated: December 2026 &nbsp;·&nbsp; Effective: December 2026</p>
         </div>
 
         <div className="prose prose-sm max-w-none text-ink-700 leading-relaxed space-y-8">
@@ -168,7 +168,7 @@ export default function TermsOfUsePage() {
 
         </div>
 
-        <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row gap-4 text-sm text-ink-400">
+        <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row gap-4 text-sm text-ink-600">
           <Link href="/privacy-policy" className="hover:text-teal-600 transition-colors">Privacy Policy</Link>
           <Link href="/refund-policy" className="hover:text-teal-600 transition-colors">Refunds and Cancellation</Link>
           <Link href="/delivery-policy" className="hover:text-teal-600 transition-colors">Shipping and Delivery</Link>
