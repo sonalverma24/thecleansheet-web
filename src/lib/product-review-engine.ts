@@ -720,6 +720,8 @@ export type ProductReviewResult =
   | { type: "unidentified" }
   /** A search that is only a brand, or a kind of product ("Cetaphil", "Sunscreen"): the person is asked which product. Nothing is analysed, stored or listed (see specific-product.ts). */
   | NeedsProductResult
+  /** The account has used today's new analyses (see analysis-cap.ts). Nothing was analysed. */
+  | { type: "daily-limit" }
   | { type: "out_of_scope" }
   | { type: "error" };
 
@@ -1350,6 +1352,8 @@ export interface RunOptions {
   fresh?: boolean;
   ownerList?: import("@/lib/inci-from-page").PageINCI;
   save?: boolean;
+  /** Asked before a new analysis is run, and told when one was made. A product we already hold never reaches it. */
+  gate?: import("@/lib/analysis-cap").NewAnalysisGate;
 }
 
 export async function runProductReview(query: string, opts: RunOptions = {}): Promise<ProductReviewResult> {
@@ -1467,6 +1471,9 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
     }
     return retried;
   }
+
+  // Everything below is a new, paid analysis: the account needs a place in today's cap (src/lib/analysis-cap.ts).
+  if (opts.gate && !(await opts.gate.start())) return { type: "daily-limit" };
 
   // Always try a primary ingredient source before asking the model to analyse.
   // Retailer URL slugs often carry a cleaner product identity than marketing-heavy titles.
@@ -1842,6 +1849,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   }
 
   const result: ProductReviewResult = { type: "product-review", review, verdict };
+  await opts.gate?.finish();
   // Persist to the repository (which feeds the /brands directory grid) only for an
   // identified product. An unidentified INCI-only scan is remembered in-process, apart
   // from the saved reviews and under the text that was pasted, so a repeat paste is

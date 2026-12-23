@@ -21,6 +21,7 @@ export const REVIEW_STEPS = [
   "Writing your verdict",
 ];
 
+import { DAILY_NEW_ANALYSES } from "@/lib/analysis-cap";
 import type { UnratedKind } from "@/lib/unrated-kind";
 
 export type ReviewRunError = "scope" | "busy" | "fail" | "unidentified";
@@ -32,6 +33,8 @@ export type ReviewRunOutcome =
   | { kind: "unrated"; unrated: UnratedKind; productName: string; brand: string }
   /** A brand alone, or a kind of product: we ask which product, and offer the brand's analysed products when we hold any. Nothing was analysed. */
   | { kind: "needs-product"; query: string; brand: string | null; suggestions: { name: string; slug: string }[] }
+  /** Today's new analyses are used up. Nothing was analysed. */
+  | { kind: "daily-limit" }
   | { kind: "auth" }
   | { kind: "error"; error: ReviewRunError };
 
@@ -49,6 +52,7 @@ export function interpretReviewResponse(status: number, data: unknown, query: st
     suggestions?: { name?: unknown; slug?: unknown }[];
     review?: { productSlug?: string };
   };
+  if (d.type === "daily-limit") return { kind: "daily-limit" };
   if (status === 503 || d.error === "busy") return { kind: "error", error: "busy" };
   if (d.type === "product-review" && d.review?.productSlug) return { kind: "done", slug: d.review.productSlug };
   if (d.type === "disambiguation" && Array.isArray(d.options) && d.options.length) {
@@ -65,6 +69,14 @@ export function interpretReviewResponse(status: number, data: unknown, query: st
   if (d.type === "unidentified") return { kind: "error", error: "unidentified" };
   return { kind: "error", error: "fail" };
 }
+
+export const DAILY_LIMIT_COPY = {
+  title: `You've used today's ${DAILY_NEW_ANALYSES} new analyses`,
+  body: "You can run more after midnight, India time. Products we've already analysed are always open and don't count.",
+  browse: "Browse analysed products",
+  more: "Need more today? Tell us",
+  thanks: "Thanks, we've noted that you'd like more.",
+} as const;
 
 export const REVIEW_ERROR_MESSAGE: Record<ReviewRunError, string> = {
   busy: "The engine is at capacity. Please try again in a minute.",

@@ -1,6 +1,16 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: Five new analyses a day per account; saved products stay unlimited; nothing is charged
+- **Decided by:** the owner, 2026-12-23, in chat: "Build the cap", after asking whether to allow 2 free analyses a day and charge ₹49 for each one after that.
+- **Reason:** no reason was given beyond the request. Context: the recommendation accepted was a cap of 5 without a charge, because few people pass 2 a day (10 in the last 30 days) and they are the keenest readers, while nothing stopped one account from running dozens in a day (the highest was about 42).
+- **What it touched:** `src/lib/analysis-cap.ts` (new; the number is `DAILY_NEW_ANALYSES`), `/api/review`, a gate in `runProductReview` just before the paid work, the message under the search boxes, the browser extension's message, and a new table `analysis_usage` (migration `20261223090000_analysis_usage.sql`). The day starts at midnight, India time.
+- **What does not count:** a product already analysed, a failed search, a "which product?" reply, and a product we do not rate. Accounts in `ADMIN_EMAILS` are not capped.
+- **"Need more today? Tell us":** the button only sends the analytics event `analysis_limit_want_more`; reaching the limit sends `analysis_limit_reached`. Nothing is sold.
+- **Known limits:** if the table cannot be read the analysis is allowed, so a database fault lifts the cap rather than stopping the site. The table was created in production on 2026-12-23 with the owner's go-ahead ("Yes, do both"), empty, before the code went live. A search that fails is not counted although it may have cost something. `/api/analyze` and `/api/claim-check` are separate endpoints and are not covered.
+- **Not changed:** no rating, prompt or analysis wording.
+- **Undo:** revert the pull request; the table can stay.
+
 ### 2026-12-23: Both scorecards ask for a sign-in before showing the score
 - **Decided by:** the owner, 2026-12-23, in chat: "Publish both, but one thing i think we should get users to sign in please."
 - **Reason:** none given beyond the request. This replaces the skippable email in the two entries below, and is an exception to the 2026-12-14 decision to limit where a sign-in is asked for.

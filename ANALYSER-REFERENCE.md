@@ -872,6 +872,16 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: Five new analyses a day per account; saved products stay unlimited; nothing is charged
+- **Decided by:** the owner, 2026-12-23, in chat: "Build the cap", after asking whether to allow 2 free analyses a day and charge ₹49 for each one after that.
+- **Reason:** no reason was given beyond the request. Context: the recommendation accepted was a cap of 5 without a charge, because few people pass 2 a day (10 in the last 30 days) and they are the keenest readers, while nothing stopped one account from running dozens in a day (the highest was about 42).
+- **What it touched:** `src/lib/analysis-cap.ts` (new; the number is `DAILY_NEW_ANALYSES`), `/api/review`, a gate in `runProductReview` just before the paid work, the message under the search boxes, the browser extension's message, and a new table `analysis_usage` (migration `20261223090000_analysis_usage.sql`). The day starts at midnight, India time.
+- **What does not count:** a product already analysed, a failed search, a "which product?" reply, and a product we do not rate. Accounts in `ADMIN_EMAILS` are not capped.
+- **"Need more today? Tell us":** the button only sends the analytics event `analysis_limit_want_more`; reaching the limit sends `analysis_limit_reached`. Nothing is sold.
+- **Known limits:** if the table cannot be read the analysis is allowed, so a database fault lifts the cap rather than stopping the site. The table was created in production on 2026-12-23 with the owner's go-ahead ("Yes, do both"), empty, before the code went live. A search that fails is not counted although it may have cost something. `/api/analyze` and `/api/claim-check` are separate endpoints and are not covered.
+- **Not changed:** no rating, prompt or analysis wording.
+- **Undo:** revert the pull request; the table can stay.
+
 ### 2026-12-23: Both scorecards ask for a sign-in before showing the score
 - **Decided by:** the owner, 2026-12-23, in chat: "Publish both, but one thing i think we should get users to sign in please."
 - **Reason:** none given beyond the request. This replaces the skippable email in the two entries below, and is an exception to the 2026-12-14 decision to limit where a sign-in is asked for.
@@ -1624,7 +1634,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `next.config.ts` | `d8c5d71e2062b65a9f54b6b2ccb0e355d17f20bd29b7b8247a3f20f5d9184a11` |
 | `src/app/analysis/[slug]/page.tsx` | `79c314a7fb308d4fa8d3bd32488d1d3bfc2d5f2d182b2d7ad6597683630c8f74` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
-| `src/app/api/review/route.ts` | `21af87b8f3470d9c9fac3fc7add64d4de7cac23269a417f393479b1e850c3b78` |
+| `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |
 | `src/components/scorecards/BadgeGroup.tsx` | `cd862de9f3f75787f1d3f2e712d4b919bab723c5efe0a8db5251d6266dbbea9d` |
 | `src/components/scorecards/BrandProductCard.tsx` | `285869cee38fa65fe35206a191e98836056de2d0f0cb406a6abc0aaddd27ed4e` |
@@ -1642,7 +1652,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/ProductScorecardView.tsx` | `519e514e3a34c60fc5b0c5776d6c7e6e02cb95e9bee342f1dc48ef69c6b279ed` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
 | `src/components/scorecards/RatingKey.tsx` | `87649384182c57d6717668098a7b048b271cadd54b4d0cd58db28302c698d747` |
-| `src/components/scorecards/ReviewRunStatus.tsx` | `46b66877e0e849f0a3784c4400cf254e2fc37a48d63ac87bbf541b489a90440d` |
+| `src/components/scorecards/ReviewRunStatus.tsx` | `1fc8e660c28140d99330398c89d8ace150d99bb3bec883cf367585109cc1b0d4` |
 | `src/components/scorecards/ScoreRing.tsx` | `70d2f9e5c4e91493297c33f2f1991e5ea79a8992d4ade6e11d90febc319eefe5` |
 | `src/components/scorecards/ScorecardBadge.tsx` | `ac3beafbed835890200c81e3d33fe0f6acf79436793e57cf774b1478771caade` |
 | `src/components/scorecards/ScorecardTabs.tsx` | `5f642c36c562ec2c69545f91a116ecd5b620f1ffa2e3019048a5e4cb6566c72e` |
@@ -1654,7 +1664,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/pills-badge.css` | `c8efe24353e8c887f36648b8a6e27f882a11968002968b690739f68bd639dee5` |
 | `src/components/scorecards/pills-page.css` | `40fbb23a7b47de1912bab27d442145e598d61ae2d85b8017a4a197e06eaf640c` |
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
-| `src/components/scorecards/useReviewRunner.ts` | `8107f398febc057c60678b9f9c53d7edc9f3a442e81d9223009c2b59ba8730b1` |
+| `src/components/scorecards/useReviewRunner.ts` | `5fc62c0bf590f5b4c80532bf50f4673b601c98c3df4d6c594375607a76c684a1` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
 | `src/data/badges/taxonomy.ts` | `8c5ca46b0eb138650cfbb4dbdc9cb8fc2def5428890c1910087f19efa854d49b` |
 | `src/data/ingredient-aliases.ts` | `d428faa6ba2be4f561581c0348566a158e605efb9476681d975a5c20e4f445b8` |
@@ -1688,6 +1698,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-x/types.ts` | `16753986af9231b18fe0037a18b9444be733149606dbc9e2db3b4aa4e160ab7a` |
 | `src/lib/analyser-x/verifier.ts` | `2aba0b3ec3b2b08f3ca4990e77c895802a63166bd2c8c84251c4ede6cd989c7c` |
 | `src/lib/analyser-x/version.ts` | `f5420b59fae65a7f27e0a4156721f8b60f2b4ef46d3c2fd4ceb478d5a09072d2` |
+| `src/lib/analysis-cap.ts` | `51798c6d9a8c1b5ac1e1f384a1113bdcc15533cf25e2701929ff5bff9bc1d09c` |
 | `src/lib/analysis-engine.ts` | `e424ed7b7ccd7f85afdaeca5be7fa497212524434e8831a8e853f1d5f7e62519` |
 | `src/lib/analysis-types.ts` | `68b9913ed3febf24d683c43b7c1d7ab7c2474ca136edd437cc36171514db2b17` |
 | `src/lib/analysis-wording.ts` | `e0212e3450a750e3be7852c351ca8de2f1ec677dbf9bdac7b477a7803f7d1324` |
@@ -1737,7 +1748,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `1b49411aaae013faeca04e3017203e1cfc0812f34db81a6e14d7977a3ecceab7` |
-| `src/lib/product-review-engine.ts` | `790842222d20b1f70d6077f0dcff3102908b7c98017bffa6dd5bd48214e6b1a8` |
+| `src/lib/product-review-engine.ts` | `f374ae67fe2161e71c0b8a63fb953c9a0963ac5b5c7994873498e42658d0ca59` |
 | `src/lib/product-review-types.ts` | `2fa9195f4c2541519bc8726c9cdc2b91b812b2d8512406604700f17f56dfbe65` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
@@ -1747,7 +1758,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-ingredient-state.ts` | `352d258d2b1c7e82288d8eb82fbd8ecb783d65742031834179ec6706ef0ef471` |
 | `src/lib/review-lookup.ts` | `2a157d991673e77fe94fab60ea37e3c9e7c6bfe56ab3fa40a2ac185f251c3e39` |
 | `src/lib/review-research.ts` | `5dc787fde29720690687b7e4750192e350bafaad39164a070747e4e0fa56d76d` |
-| `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
+| `src/lib/review-run.ts` | `59926c8a31171739f3c3f60f90a4e3199a8d157f7e047fa63f5ec01cbb11a44f` |
 | `src/lib/review-to-scorecard.ts` | `4c009b5338419210853a466217dd73a4f239f4edfae08621c714269338515bb0` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |

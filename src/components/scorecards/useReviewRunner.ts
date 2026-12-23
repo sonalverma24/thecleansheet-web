@@ -27,6 +27,7 @@ export type ReviewRunnerState =
   | { phase: "disambig"; query: string; options: { name: string }[] }
   | { phase: "unrated"; unrated: UnratedKind; productName: string; brand: string }
   | { phase: "needs-product"; query: string; brand: string | null; suggestions: { name: string; slug: string }[] }
+  | { phase: "daily-limit" }
   | { phase: "error"; error: ReviewRunError };
 
 export function useReviewRunner({ autoRun = true }: { autoRun?: boolean } = {}) {
@@ -82,6 +83,9 @@ export function useReviewRunner({ autoRun = true }: { autoRun?: boolean } = {}) 
         } else if (outcome.kind === "needs-product") {
           track("review_needs_product", { brand: outcome.brand });
           setState({ phase: "needs-product", query: outcome.query, brand: outcome.brand, suggestions: outcome.suggestions });
+        } else if (outcome.kind === "daily-limit") {
+          track("analysis_limit_reached");
+          setState({ phase: "daily-limit" });
         } else if (outcome.kind === "unrated") {
           setState({ phase: "unrated", unrated: outcome.unrated, productName: outcome.productName, brand: outcome.brand });
         } else {

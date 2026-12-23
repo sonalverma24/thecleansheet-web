@@ -54,6 +54,40 @@ beforeEach(() => {
 });
 
 describe("runProductReview", () => {
+  describe("the daily cap's gate", () => {
+    const gate = (open: boolean) => ({ start: vi.fn(async () => open), finish: vi.fn(async () => undefined) });
+
+    it("runs nothing paid when today's analyses are used up", async () => {
+      const g = gate(false);
+      expect(await runProductReview("Capped Cleanser", { gate: g })).toEqual({ type: "daily-limit" });
+      expect(h.generate).not.toHaveBeenCalled();
+      expect(h.brandInci).not.toHaveBeenCalled();
+      expect(g.finish).not.toHaveBeenCalled();
+    });
+
+    it("counts a new analysis once, and not a product we do not rate or a search that names no product", async () => {
+      h.generate.mockResolvedValueOnce(model({ productName: "Counted Cleanser" }));
+      const made = gate(true);
+      expect((await runProductReview("Counted Cleanser", { gate: made })).type).toBe("product-review");
+      expect(made.start).toHaveBeenCalledTimes(1);
+      expect(made.finish).toHaveBeenCalledTimes(1);
+
+      // Asked again it is a saved product: the gate is not even asked, so it opens for someone who is out of analyses.
+      const again = gate(false);
+      expect((await runProductReview("Test Brand Counted Cleanser", { gate: again })).type).toBe("product-review");
+      expect(again.start).not.toHaveBeenCalled();
+
+      h.generate.mockResolvedValueOnce(model({ productName: "Gate Drink Mix", category: "Oral Supplement / Beauty Drink Mix" }));
+      const unrated = gate(true);
+      expect((await runProductReview("Gate Drink Mix", { gate: unrated })).type).toBe("unrated");
+      expect(unrated.finish).not.toHaveBeenCalled();
+
+      const vague = gate(true);
+      expect((await runProductReview("Sunscreen", { gate: vague })).type).toBe("needs-product");
+      expect(vague.start).not.toHaveBeenCalled();
+    });
+  });
+
   it("answers 'unrated' for a nutraceutical and stores nothing", async () => {
     h.generate.mockResolvedValueOnce(model({ productName: "H2Glow Beauty Hydration Electrolyte Drink Mix", brand: "H2Glow", category: "Oral Supplement / Beauty Drink Mix" }));
     const out = await runProductReview("H2Glow Beauty Hydration Electrolyte Drink Mix");
