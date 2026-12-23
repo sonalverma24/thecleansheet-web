@@ -59,6 +59,14 @@ describe("a listing card with the pills page on", () => {
     expect(list).toContain("(not known)");
   });
 
+  it("an ingredient the product contains is a caution in words, never a cross beside \"X free\"", () => {
+    const card = draw({ ...PILLED, glance: [{ label: "Fragrance free", text: "Contains fragrance", state: "no", caution: true }] });
+    expect(card).toContain(">Contains fragrance<");
+    expect(card).toContain("(caution)");
+    expect(card).not.toContain("Fragrance free");
+    expect(card).not.toContain("(no)");
+  });
+
   it("shortens only the long pregnancy line, and keeps its full words as the tooltip", () => {
     expect(html).toContain(">Pregnancy caution<");
     expect(html).not.toContain(">Pregnancy caution: Homosalate");

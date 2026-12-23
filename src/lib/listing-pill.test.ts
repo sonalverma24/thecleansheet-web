@@ -19,7 +19,7 @@ describe.each(FIXTURES)("the card's pill and ticks, %s", (_name, review) => {
 
   it("are the page's own: the same pill, the same ticks, in the same order", () => {
     expect(card.pill).toEqual({ key: model.pill.key, marker: model.pill.marker });
-    expect(card.glance).toEqual(model.highlights.map((h) => ({ label: h.label, state: h.state })));
+    expect(card.glance).toEqual(model.highlights.map((h) => ({ label: h.label, state: h.state, ...(h.text ? { text: h.text } : {}), ...(h.caution ? { caution: true } : {}) })));
     // Only checks we can stand behind, at most five; a product whose list is not source-backed has none, and its card shows the pill alone.
     expect(card.glance!.length).toBeLessThanOrEqual(GLANCE_MAX);
     for (const g of card.glance!) expect(g.state, g.label).not.toBe("unknown");
@@ -31,7 +31,7 @@ describe.each(FIXTURES)("the card's pill and ticks, %s", (_name, review) => {
 
   it("never carry an old standing, and carry no explainer line", () => {
     for (const old of ["Good Standing", "Room to Improve", "Not Recommended", "Licensed Drug"]) expect(JSON.stringify(card)).not.toContain(old);
-    for (const g of card.glance!) expect(Object.keys(g).sort()).toEqual(["label", "state"]);
+    for (const g of card.glance!) expect(Object.keys(g).sort()).toEqual(["label", "state", ...("text" in g ? ["text"] : []), ...("caution" in g ? ["caution"] : [])].sort());
   });
 });
 
