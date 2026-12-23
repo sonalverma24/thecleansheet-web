@@ -872,6 +872,16 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: The shoppers' home page shows real products first, remembers what you opened, and is shorter
+- **Decided by:** the owner, 2026-12-23, in chat: "I need the consumers home page to also be designed with" seven named design skills (lean UX, hooked UX, retention, Refactoring UI, Design of Everyday Things, web typography, top design). The changes below were chosen by Claude from those skills.
+- **Reason:** no reason was given beyond the request.
+- **What it does:** the shelf of analysed products now follows the search box. A returning shopper sees "Pick up where you left off" (the last 4 analyses they opened, with Clear and Undo) and how many analyses were added or updated since their last visit. With no product in mind, a link under the search opens a finished analysis. In "Five things a pack says", the phrases are now larger than the heading.
+- **Privacy:** the list and the date of the last visit are kept in the browser's own storage, never on our servers. No rating is kept, because it could be out of date. No reminders, streaks or countdowns.
+- **Removed from the home page:** the large education banner (it stays on `/education`; the latest reads stay) and the four "More from The Clean Sheet" boxes (all four pages are in the footer).
+- **What it touched:** `src/components/home/` (`ConsumerHome.tsx`, `PackDecoder.tsx`, new `PickUp.tsx` and `RememberProduct.tsx`), `src/lib/recent-products.ts`, `src/app/page.tsx`, and the analysis page, which now notes the opened product in the browser and looks the same. Not changed: anything the analyser does or says.
+- **Analytics events:** `home_recent_open`, `home_recent_clear`, `home_new_since_open`.
+- **Undo:** revert the commit. `EducationSection.tsx` and `MoreFromTcs.tsx` are still in `src/components/home/`.
+
 ### 2026-12-23: The site has two sides, "For consumers" and "For brands", with a switch at the top
 - **Decided by:** the owner, 2026-12-23, in chat: "Make it For consumers / For brands. Then inside the for consumers page there should be things only for consumers and one option on the top - switch to 'For Brands' something like that and vice versa."
 - **Reason:** no reason was given beyond the request.
@@ -1646,7 +1656,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | Source | SHA-256 |
 |---|---|
 | `next.config.ts` | `d8c5d71e2062b65a9f54b6b2ccb0e355d17f20bd29b7b8247a3f20f5d9184a11` |
-| `src/app/analysis/[slug]/page.tsx` | `79c314a7fb308d4fa8d3bd32488d1d3bfc2d5f2d182b2d7ad6597683630c8f74` |
+| `src/app/analysis/[slug]/page.tsx` | `7b8c2d877c6f70b74557d8364d4e80237b8eeba22df44e24fac43933b5179e1a` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |

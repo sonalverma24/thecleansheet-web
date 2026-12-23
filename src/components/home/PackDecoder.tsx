@@ -39,11 +39,11 @@ function Phrase({ says, ask }: { says: string; ask: string }) {
   }, []);
 
   return (
-    <li ref={ref} className="grid gap-x-12 gap-y-3 border-b border-ink-300 py-6 md:grid-cols-[2.05fr_1fr] md:items-center md:py-7">
-      <p className="font-display text-[clamp(38px,10.4vw,56px)] font-light leading-[1.02] tracking-[-0.04em] text-ink-950 md:text-[clamp(44px,5.4vw,78px)]">
+    <li ref={ref} className="grid gap-y-3 border-b border-ink-300 py-6 md:py-7">
+      <p className="font-display text-[clamp(38px,10.4vw,56px)] font-light leading-[1.02] tracking-[-0.04em] text-ink-950 md:text-[clamp(52px,5.4vw,76px)]">
         <span className={`${css.mark} ${motionOK && !read ? css.unread : ""}`}>{says}</span>
       </p>
-      <p className="max-w-[380px] text-[17px] leading-[1.5] text-ink-800 md:text-[18px]">{ask}</p>
+      <p className="max-w-[520px] text-[17px] leading-[1.5] text-ink-800 md:text-[18px]">{ask}</p>
     </li>
   );
 }

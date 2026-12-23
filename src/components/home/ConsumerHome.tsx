@@ -4,16 +4,16 @@ import type { ReactNode } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { T } from "@/components/site-copy/SiteCopy";
 import { Reveal } from "@/components/motion/Motion";
+import { BLOG_POSTS } from "@/lib/blog-posts";
 import { WHATSAPP_COMMUNITY_URL } from "@/lib/site-links";
 import type { ShelfCard } from "@/lib/home-shelf";
 import { fmt, type SiteStats } from "@/lib/site-stats";
 import CheckLink, { SEARCH_ID } from "./CheckLink";
 import { ClaimCard } from "./ClaimInteractive";
-import EducationSection from "./EducationSection";
 import HeroMagnifier from "./HeroMagnifier";
 import HeroSearch from "./HeroSearch";
-import MoreFromTcs from "./MoreFromTcs";
 import PackDecoder from "./PackDecoder";
+import PickUp from "./PickUp";
 import Shelf from "./Shelf";
 import ShelfScoreBand from "./ShelfScoreBand";
 import css from "./consumer.module.css";
@@ -39,7 +39,7 @@ function H2({ children, className = "" }: { children: ReactNode; className?: str
 
 const Go = () => <ArrowRight size={17} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" />;
 
-function Hero({ popular, stats }: { popular: { label: string; href: string }[]; stats: SiteStats }) {
+function Hero({ popular, stats, example }: { popular: { label: string; href: string }[]; stats: SiteStats; example?: ShelfCard }) {
   return (
     <section className="overflow-x-clip bg-white">
       <div className={`${WRAP} grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[1.12fr_1fr] lg:gap-12 lg:pb-24 lg:pt-12`}>
@@ -53,6 +53,12 @@ function Hero({ popular, stats }: { popular: { label: string; href: string }[]; 
           </p>
           <div id={SEARCH_ID} className="relative z-20 mt-7 scroll-mt-28">
             <HeroSearch />
+            {/* The smallest first step, for someone with no product in mind: one tap, no typing, no sign-in. */}
+            {popular.length === 0 && example && (
+              <Link href={example.href} className="group mt-3 flex min-h-[44px] max-w-[540px] flex-wrap items-center gap-x-2 py-2 text-[16px] leading-[1.4] text-ink-700">
+                Nothing in mind? <span className="font-bold text-teal-700 underline decoration-1 underline-offset-4 group-hover:decoration-2">See a finished analysis</span> <Go />
+              </Link>
+            )}
             {popular.length > 0 && (
               <p className="mt-4 flex flex-wrap items-center gap-x-5 text-[15px] text-ink-700">
                 {popular.map((p) => <Link key={p.href} href={p.href} className="inline-flex min-h-[44px] items-center font-bold text-teal-700 underline underline-offset-4">{p.label}</Link>)}
@@ -76,10 +82,15 @@ function Pack() {
   return (
     <section className="bg-cream-200">
       <div className={`${WRAP} py-16 md:py-28`}>
-        <H2 className="max-w-[760px]"><T k="consumer.pack.title">Five things a pack says, and what to ask.</T></H2>
-        <p className={`${BODY} mt-6 max-w-[540px]`}><T k="consumer.pack.lead">If you’ve ever stood in a shop unsure what to believe, it isn’t you. These phrases sound like proof, and they rarely say what was tested.</T></p>
-        <div className="mt-10 md:mt-16"><PackDecoder /></div>
-        <Link href="/standard/claims" className={`${LINK} mt-8 text-teal-700`}>What each claim should prove <Go /></Link>
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+          {/* The heading stays put and steps back in size, so the phrases on the pack are the loudest thing here. */}
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 className="font-display text-[34px] font-light leading-[1.08] tracking-[-0.025em] [text-wrap:balance] md:text-[44px]"><T k="consumer.pack.title">Five things a pack says, and what to ask.</T></h2>
+            <p className={`${BODY} mt-5 max-w-[440px]`}><T k="consumer.pack.lead">If you’ve ever stood in a shop unsure what to believe, it isn’t you. These phrases sound like proof, and they rarely say what was tested.</T></p>
+            <Link href="/standard/claims" className={`${LINK} mt-5 text-teal-700`}>What each claim should prove <Go /></Link>
+          </div>
+          <PackDecoder />
+        </div>
       </div>
     </section>
   );
@@ -141,6 +152,38 @@ function Community() {
   );
 }
 
+const READS = BLOG_POSTS.slice(0, 3);
+
+/* One article leads and two follow, so there is an obvious first thing to read. */
+function Reads() {
+  return (
+    <section id="learn" className="scroll-mt-20 bg-cream-200">
+      <div className={`${WRAP} py-16 md:py-28`}>
+        <H2><T k="home.reads.title">Latest reads</T></H2>
+        <ul className="mt-8 grid gap-x-12 gap-y-6 md:mt-12 md:gap-y-8 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-[auto_1fr]">
+          {READS.map((post, i) => (
+            <li key={post.slug} className={i === 0 ? "lg:row-span-2" : ""}>
+              <Link href={`/blog/${post.slug}`} className={`group grid gap-4 ${i === 0 ? "" : "grid-cols-[112px_1fr] items-start sm:grid-cols-[176px_1fr] sm:gap-6"}`}>
+                <span className="relative block aspect-[3/2] overflow-hidden rounded-lg bg-white">
+                  <Image src={post.image} alt="" fill sizes={i === 0 ? "(min-width: 1024px) 620px, 100vw" : "176px"} className={`object-cover transition-transform duration-500 group-hover:scale-[1.03] ${post.imageEffect === "blur-caution" ? "scale-105 blur-[3px]" : ""}`} />
+                </span>
+                <span>
+                  <span className={`block font-display font-light tracking-[-0.02em] text-ink-950 decoration-1 underline-offset-4 group-hover:underline ${i === 0 ? "text-[28px] leading-[1.12] md:text-[38px]" : "text-[20px] leading-[1.2] md:text-[24px]"}`}>{post.title}</span>
+                  <span className="mt-2 block text-[15px] text-ink-700">{post.readTime}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 flex flex-wrap gap-x-8">
+          <Link href="/blog" className={`${LINK} text-teal-700`}><T k="home.reads.all">All articles</T></Link>
+          <Link href="/education" className={`${LINK} text-teal-700`}>Learn to read a label <Go /></Link>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function Questions({ faqs }: { faqs: { q: string; a: string }[] }) {
   return (
     <section className="bg-white">
@@ -181,18 +224,19 @@ function Close() {
   );
 }
 
-export default function ConsumerHome({ popular, stats, cards, faqs }: {
+export default function ConsumerHome({ popular, stats, cards, faqs, times }: {
   popular: { label: string; href: string }[];
   stats: SiteStats;
   cards: ShelfCard[];
   faqs: { q: string; a: string }[];
+  /** When each stored analysis is dated, newest first. */
+  times: number[];
 }) {
   return (
     <div className={`${css.page} font-sans text-ink-950`}>
-      <Hero popular={popular} stats={stats} />
-      <Pack />
-      <OneClaim />
-      <div className="bg-white pt-16 md:pt-28">
+      <Hero popular={popular} stats={stats} example={cards[0]} />
+      <PickUp times={times} />
+      <div className="bg-white pt-10 md:pt-16">
         <Shelf
           cards={cards}
           categories={[]}
@@ -204,11 +248,12 @@ export default function ConsumerHome({ popular, stats, cards, faqs }: {
           }
         />
       </div>
-      <ShelfScoreBand />
+      <Pack />
+      <OneClaim />
+      <div className="bg-white pt-16 md:pt-28"><ShelfScoreBand /></div>
       <Community />
-      <EducationSection />
+      <Reads />
       <Questions faqs={faqs} />
-      <MoreFromTcs />
       <Close />
     </div>
   );
