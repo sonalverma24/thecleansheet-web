@@ -37,7 +37,7 @@ const LINKS: Record<Side, Record<string, FooterLink[]>> = {
       { href: "/standard",        label: "The Standard"   },
       { href: "/standard/claims", label: "Claims Library" },
     ],
-    About: [...ABOUT, { href: "/for-brands", label: "For Brands" }],
+    About: [...ABOUT, { href: "/#join", label: "Join Us" }, { href: "/for-brands", label: "For Brands" }],
   },
   brand: {
     Certification: [
@@ -53,7 +53,7 @@ const LINKS: Record<Side, Record<string, FooterLink[]>> = {
     Sourcing: [
       { href: "/directory", label: "Sourcing Directory" },
     ],
-    About: [...ABOUT, { href: "/", label: "For Consumers" }],
+    About: [...ABOUT, { href: "/for-brands#join", label: "Join Us" }, { href: "/", label: "For Consumers" }],
   },
 };
 

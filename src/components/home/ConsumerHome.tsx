@@ -8,6 +8,7 @@ import { BLOG_POSTS } from "@/lib/blog-posts";
 import { WHATSAPP_COMMUNITY_URL } from "@/lib/site-links";
 import type { ShelfCard } from "@/lib/home-shelf";
 import { fmt, type SiteStats } from "@/lib/site-stats";
+import JoinUs from "@/components/JoinUs";
 import CheckLink, { SEARCH_ID } from "./CheckLink";
 import { ClaimCard } from "./ClaimInteractive";
 import HeroMagnifier from "./HeroMagnifier";
@@ -253,6 +254,7 @@ export default function ConsumerHome({ popular, stats, cards, faqs, times }: {
       <OneClaim />
       <Community />
       <Reads />
+      <JoinUs side="consumer" />
       <Questions faqs={faqs} />
       <Close />
     </div>
