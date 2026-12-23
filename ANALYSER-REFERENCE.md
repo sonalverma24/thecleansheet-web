@@ -880,6 +880,14 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** new `src/components/JoinUs.tsx`; `ConsumerHome.tsx`, `ForBrandsPage.tsx`, `Footer.tsx`, `src/lib/contact-form.ts`, `src/app/contact/`. Not changed: anything the analyser does or says.
 - **Undo:** revert the commit.
 
+### 2026-12-23: /brands is redesigned around one dot per product, a large search and an A to Z
+- **Decided by:** the owner, 2026-12-23, in chat: "Create new https://thecleansheet.in/brands", naming five design skills (top design, microinteractions, web typography, lean UX, motion design). The changes below were chosen by Claude from those skills.
+- **Reason:** no reason was given beyond the request.
+- **What it does:** the headline is unchanged and much larger. Every analysed product is one dot, in rating order; searching, or choosing Green, Yellow, Red or Not rated, lights up the matching dots and lists the matching brands. Brands with a portfolio standing (3+ rated products) are large rows with up to four of their pack shots; all others are in one A to Z with each product's rating. Search now ignores accents and apostrophes ("loreal" finds L'Oréal Paris), Enter opens the first result, and the search is kept in the page address, so Back returns to it. The four ratings are explained in the owner's approved Rating Key titles.
+- **Removed from the page:** the three highlight cards (the leading Mostly Green, Mostly Red and most analysed brand), the filter by portfolio standing (replaced by the filter by product rating), the sort menu ("A to Z" and "Greenest first"), and brand logos in the list (still on each brand's page).
+- **What it touched:** `src/app/brands/page.tsx`, `BrandDirectoryClient.tsx`, `brand-directory-shared.ts`, new `brands.module.css` and `brand-search.test.ts`; `brand-insights.ts` and its test deleted. Not changed: any rating, standing rule or count, the brand pages, and anything the analyser does or says.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: A fourth claim label, "Ingredient-supported", for everyday claims the ingredients fit but no test was found for
 - **Decided by:** the owner, 2026-12-23, in chat, on WishCare's 5% Niacinamide Oil Balance Fluid Sunscreen: "Light & Matte - supported by tapioca starch and silica (not tested) - but no need of saying it nedes proof. Balances oil & Brightens - (not tested) - ingredient level support. How can we channel and categorise this". Then "Build it", on the four labels, their order and the half point as proposed by Claude.
 - **Reason:** in the owner's words above. Context: both claims read "Needs proof" beside a sentence that said "Formulated with silica, tapioca starch..." and "Supported by...", so the label and its reason seemed to disagree.
@@ -1011,6 +1019,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Reason:** none given beyond the request.
 - **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
 - **Undo:** revert the pull request.
+
+### 2026-12-23: On phones, the WhatsApp button shows only at the end of the page
+- **Decided by:** the owner, 2026-12-23, in chat: "ok, go ahead", after being told that the button covers some text on phones. Where it shows instead was chosen by Claude.
+- **Reason:** it covered text.
+- **What it touched:** `WhatsAppBubble.tsx`. On phones it used to show at the top of most pages and when scrolling up; it now sits over the empty space at the bottom of the footer. Wider screens are unchanged. Also, an ingredient name copied with a shop page's "Show more" or "Read more" text is now cleaned before it is added to the directory (`ingredient-directory.ts`), and four old addresses forward to the right page (`next.config.ts`).
+- **Removed from the directory:** four broken entries, approved by the owner the same day ("Yes, go ahead"), to be deleted from the `ingredients` table once this is live: "1,2-Hexanediol Show more Customer", "CI 77492 Show more Customer", "Fragrance Read more Why it’s essential UVA" and one that was a whole list of essential oils. The first three duplicated correct entries. A copy of the rows is in the private `analyser/backups/`. No rating, claim wording or analysis changed.
+- **Undo:** revert the commit, and put the rows back from the backup.
 
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
 - **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.
@@ -1699,7 +1714,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 
 | Source | SHA-256 |
 |---|---|
-| `next.config.ts` | `d8c5d71e2062b65a9f54b6b2ccb0e355d17f20bd29b7b8247a3f20f5d9184a11` |
+| `next.config.ts` | `453f9aa5b7426accb9d3a66a7d030f4dc89c317707430176012a31ed091806b4` |
 | `src/app/analysis/[slug]/page.tsx` | `7b8c2d877c6f70b74557d8364d4e80237b8eeba22df44e24fac43933b5179e1a` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
@@ -1798,7 +1813,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-concerns.ts` | `90e9d1ba0a11ca7f45d323da56d013aae0f5051bf2a0c7aecacc20c9c8eb8986` |
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
 | `src/lib/ingredient-directory-rows.ts` | `4e1ec28b4104dd883d2a26791ae12f8dca483e457cdbb41f99509f1d46002744` |
-| `src/lib/ingredient-directory.ts` | `29af7b43341bb93ea6ce083b7c8a9b226f297e46d28bbd548b1e60ca7e39a172` |
+| `src/lib/ingredient-directory.ts` | `4099901d86ca7ece9a5414aa010056f96b18da1e056de6ddf69fdb5bbd0045a5` |
 | `src/lib/ingredient-intel.ts` | `717a65b33f012c7360c537b035050c1afc51d1a904b966426f4104b837cff78f` |
 | `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
 | `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |

@@ -9,6 +9,14 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** new `src/components/JoinUs.tsx`; `ConsumerHome.tsx`, `ForBrandsPage.tsx`, `Footer.tsx`, `src/lib/contact-form.ts`, `src/app/contact/`. Not changed: anything the analyser does or says.
 - **Undo:** revert the commit.
 
+### 2026-12-23: /brands is redesigned around one dot per product, a large search and an A to Z
+- **Decided by:** the owner, 2026-12-23, in chat: "Create new https://thecleansheet.in/brands", naming five design skills (top design, microinteractions, web typography, lean UX, motion design). The changes below were chosen by Claude from those skills.
+- **Reason:** no reason was given beyond the request.
+- **What it does:** the headline is unchanged and much larger. Every analysed product is one dot, in rating order; searching, or choosing Green, Yellow, Red or Not rated, lights up the matching dots and lists the matching brands. Brands with a portfolio standing (3+ rated products) are large rows with up to four of their pack shots; all others are in one A to Z with each product's rating. Search now ignores accents and apostrophes ("loreal" finds L'Oréal Paris), Enter opens the first result, and the search is kept in the page address, so Back returns to it. The four ratings are explained in the owner's approved Rating Key titles.
+- **Removed from the page:** the three highlight cards (the leading Mostly Green, Mostly Red and most analysed brand), the filter by portfolio standing (replaced by the filter by product rating), the sort menu ("A to Z" and "Greenest first"), and brand logos in the list (still on each brand's page).
+- **What it touched:** `src/app/brands/page.tsx`, `BrandDirectoryClient.tsx`, `brand-directory-shared.ts`, new `brands.module.css` and `brand-search.test.ts`; `brand-insights.ts` and its test deleted. Not changed: any rating, standing rule or count, the brand pages, and anything the analyser does or says.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: A fourth claim label, "Ingredient-supported", for everyday claims the ingredients fit but no test was found for
 - **Decided by:** the owner, 2026-12-23, in chat, on WishCare's 5% Niacinamide Oil Balance Fluid Sunscreen: "Light & Matte - supported by tapioca starch and silica (not tested) - but no need of saying it nedes proof. Balances oil & Brightens - (not tested) - ingredient level support. How can we channel and categorise this". Then "Build it", on the four labels, their order and the half point as proposed by Claude.
 - **Reason:** in the owner's words above. Context: both claims read "Needs proof" beside a sentence that said "Formulated with silica, tapioca starch..." and "Supported by...", so the label and its reason seemed to disagree.
@@ -140,6 +148,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Reason:** none given beyond the request.
 - **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
 - **Undo:** revert the pull request.
+
+### 2026-12-23: On phones, the WhatsApp button shows only at the end of the page
+- **Decided by:** the owner, 2026-12-23, in chat: "ok, go ahead", after being told that the button covers some text on phones. Where it shows instead was chosen by Claude.
+- **Reason:** it covered text.
+- **What it touched:** `WhatsAppBubble.tsx`. On phones it used to show at the top of most pages and when scrolling up; it now sits over the empty space at the bottom of the footer. Wider screens are unchanged. Also, an ingredient name copied with a shop page's "Show more" or "Read more" text is now cleaned before it is added to the directory (`ingredient-directory.ts`), and four old addresses forward to the right page (`next.config.ts`).
+- **Removed from the directory:** four broken entries, approved by the owner the same day ("Yes, go ahead"), to be deleted from the `ingredients` table once this is live: "1,2-Hexanediol Show more Customer", "CI 77492 Show more Customer", "Fragrance Read more Why it’s essential UVA" and one that was a whole list of essential oils. The first three duplicated correct entries. A copy of the rows is in the private `analyser/backups/`. No rating, claim wording or analysis changed.
+- **Undo:** revert the commit, and put the rows back from the backup.
 
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
 - **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.

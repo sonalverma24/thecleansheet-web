@@ -5,6 +5,7 @@
    also sent to the owner by email, like the other lead forms, so a signup is not lost if the table is not there yet. It answers success when either held it.
 ──────────────────────────────────────────────────────────────── */
 
+import { emailOwner } from "@/lib/owner-email";
 import { rateLimit, rateLimited } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -42,33 +43,18 @@ export async function POST(req: Request) {
     console.error("[unrated-notify] could not store the signup", e instanceof Error ? e.message : e);
   }
 
-  let notified = false;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (apiKey) {
-    try {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          from: "The Clean Sheet™ <onboarding@resend.dev>",
-          to: "sonal@thecleansheet.in",
-          subject: `Nutraceutical waitlist: ${email}`,
-          html: `
-            <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px">
-              <p style="font-size:12px;font-weight:700;color:#0d9488;text-transform:uppercase;letter-spacing:.1em;margin:0 0 8px">The Clean Sheet™ · Waitlist</p>
-              <h2 style="font-size:20px;font-weight:800;color:#0a1f16;margin:0 0 16px">Wants to know when we rate nutraceuticals</h2>
-              <p style="font-size:14px;color:#0a1f16;margin:0 0 6px"><strong>Email:</strong> ${escapeHtml(email)}</p>
-              <p style="font-size:14px;color:#0a1f16;margin:0 0 6px"><strong>Came from:</strong> ${escapeHtml([brand, productName].filter(Boolean).join(" ") || "a search")}</p>
-              <p style="font-size:11px;color:#9ca3af;margin:16px 0 0">Submitted at ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>
-            </div>
-          `,
-        }),
-      });
-      notified = res.ok;
-    } catch (e) {
-      console.error("[unrated-notify] could not send the notification", e instanceof Error ? e.message : e);
-    }
-  }
+  const notified = await emailOwner("unrated-notify", {
+    subject: `Nutraceutical waitlist: ${email}`,
+    html: `
+      <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px">
+        <p style="font-size:12px;font-weight:700;color:#0d9488;text-transform:uppercase;letter-spacing:.1em;margin:0 0 8px">The Clean Sheet™ · Waitlist</p>
+        <h2 style="font-size:20px;font-weight:800;color:#0a1f16;margin:0 0 16px">Wants to know when we rate nutraceuticals</h2>
+        <p style="font-size:14px;color:#0a1f16;margin:0 0 6px"><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p style="font-size:14px;color:#0a1f16;margin:0 0 6px"><strong>Came from:</strong> ${escapeHtml([brand, productName].filter(Boolean).join(" ") || "a search")}</p>
+        <p style="font-size:11px;color:#9ca3af;margin:16px 0 0">Submitted at ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>
+      </div>
+    `,
+  });
 
   if (!stored && !notified) return Response.json({ error: "Could not save your email" }, { status: 503 });
   return Response.json({ success: true });
