@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import Link from "next/link";
 import {
-  Package, Star, Users, BarChart3, Plus, Upload,
+  Package, Star, Users, BarChart3, ClipboardList, Plus, Upload,
   Database, Shield, ChevronRight, CheckCircle,
   AlertTriangle, Clock, Eye, EyeOff, Loader2, Edit3,
 } from "lucide-react";
@@ -211,6 +211,7 @@ export default function AdminDashboard() {
               { href: "/admin/products/new", icon: Plus,     label: "Add product",         sub: "Create a new product manually"       },
               { href: "/admin/products",     icon: Package,  label: "Manage products",      sub: "Edit, approve, publish or unpublish" },
               { href: "/admin/reviews",      icon: Star,     label: "Moderate reviews",     sub: "Approve or reject user reviews"      },
+              { href: "/admin/scorecards",   icon: ClipboardList, label: "Scorecard results", sub: "Brand leads and shopper scores"      },
               { href: "/admin/acquisition", icon: BarChart3, label: "User acquisition",     sub: "See signup sources and landing pages" },
               { href: "/admin/brands",       icon: Users,    label: "Manage brands",        sub: "Add or edit brand profiles"          },
               { href: "/admin/articles",     icon: BarChart3, label: "Manage articles",     sub: "Write and publish learn content"     },
