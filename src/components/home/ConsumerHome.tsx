@@ -15,6 +15,7 @@ import HeroSearch from "./HeroSearch";
 import MoreFromTcs from "./MoreFromTcs";
 import PackDecoder from "./PackDecoder";
 import Shelf from "./Shelf";
+import ShelfScoreBand from "./ShelfScoreBand";
 import css from "./consumer.module.css";
 
 /* The home page, for people who buy skincare. One message: before you buy, see the proof.
@@ -207,6 +208,7 @@ export default function ConsumerHome({ popular, stats, cards, faqs }: {
           }
         />
       </div>
+      <ShelfScoreBand />
       <Community />
       <EducationSection />
       <Questions faqs={faqs} />

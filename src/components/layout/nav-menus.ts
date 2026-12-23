@@ -14,6 +14,7 @@ export const CONSUMER_MENU: NavMenuItem[] = [
 
 export const BRAND_MENU: NavMenuItem[] = [
   { label: 'Certification', href: '/for-brands' },
+  { label: 'Readiness score', href: '/for-brands/readiness' },
   { label: 'Community', href: '/for-brands#community' },
   { label: 'Directory', href: '/for-brands#directory' },
   { label: 'Standard', href: '/standard' },

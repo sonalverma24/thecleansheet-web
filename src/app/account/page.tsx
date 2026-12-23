@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { noteAuthIntent } from "@/lib/acquisition";
 import {
-  Heart, GitCompare, Layers, LogOut, Settings,
+  Heart, GitCompare, Gauge, Layers, LogOut, Settings,
   ChevronRight, User, Shield
 } from "lucide-react";
 
@@ -309,6 +309,7 @@ export default function AccountPage() {
           { href: "/account/saved",   icon: Heart,       label: "Saved products"    },
           { href: "/account/compare", icon: GitCompare,  label: "My comparisons"    },
           { href: "/routine",         icon: Layers,      label: "My routine"        },
+          { href: "/shelf-score",     icon: Gauge,       label: "Smart Shelf Score" },
           { href: "/account/settings",icon: Settings,    label: "Settings"          },
         ].map(({ href, icon: Icon, label }) => (
           <Link

@@ -1,0 +1,25 @@
+/* One idea: the number arrives, then what it is made of. Every movement uses the same curve.
+   Only the headline and the bars start hidden; other text is readable even if nothing moves. */
+.page ::selection { background: #d6ff3e; color: #262525; }
+
+.line { display: block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.16em; }
+.line > span { display: inline-block; animation: up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.line:nth-child(2) > span { animation-delay: 0.08s; }
+.line:nth-child(3) > span { animation-delay: 0.16s; }
+.after { animation: settle 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+
+.question { animation: across 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.progress { transform-origin: left; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+
+.tier { animation: settle 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both; }
+.bar { transform-origin: left; animation: fill 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes up { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes settle { from { transform: translateY(16px); } to { transform: none; } }
+@keyframes across { from { transform: translateX(28px); } to { transform: none; } }
+@keyframes fill { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span, .after, .question, .tier, .bar { animation: none; }
+  .progress { transition: none; }
+}
