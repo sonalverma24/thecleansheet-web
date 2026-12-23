@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: "Compare" is in the shoppers' menu, and opens a page to pick products on
+- **Decided by:** the owner, 2026-12-23, in chat: "Create a tab for compare products on the consumer page."
+- **Reason:** none given beyond the request.
+- **What it does:** "Compare" sits after "Products" in the header and the phone menu, on the consumer side only. `/compare` used to say "Pick at least two products" when opened on its own. It now lists the analysed products by type (only types with two or more), rated ones first, and the shopper taps two to four. The Compare buttons on `/products` and brand pages still work as before.
+- **What it touched:** `nav-menus.ts`, `src/app/compare/page.tsx`, `ComparePicker.tsx` and `src/lib/compare-choices.ts` (both new). Not changed: how products are compared, which types can be compared, or how the pick is made.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: A product with no photo shows its brand name everywhere
 - **Decided by:** the owner, 2026-12-23, in chat: "the products that don't have a photo on home page have a very nice written thumbnail, can we scale it to the products section too for thumbnials with no photo?"
 - **Reason:** the owner likes how it looks on the home page.
