@@ -112,6 +112,9 @@ const COSMETIC_RE = /\b(glow|radian\w*|smooth\w*|soft\w*|hydrat\w*|brighten\w*|p
 const HEDGE_RE = /\b(?:helps?|helping|can help|may help|can support|may support|supports?|supporting|aids?|assists?|contributes? to|promotes?)\b/i;
 export const isHedgedClaim = (text: string): boolean => HEDGE_RE.test(text) && !CLINICAL_RE.test(text);
 
+/** Whether the formula supports what the claims say, from the analysis's Formula points. Unknown points do not. */
+export const formulaIsSound = (points: number | null, overreach: boolean): boolean => points !== null && points >= 8 && !(overreach && points < 11);
+
 /** How much proof the wording needs. The strongest tier that matches wins. */
 export function ambitionOf(text: string, primaryType: string): Ambition {
   if (CLINICAL_RE.test(text)) return "clinical";

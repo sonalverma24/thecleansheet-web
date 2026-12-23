@@ -872,6 +872,17 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: A fourth claim label, "Ingredient-supported", for everyday claims the ingredients fit but no test was found for
+- **Decided by:** the owner, 2026-12-23, in chat, on WishCare's 5% Niacinamide Oil Balance Fluid Sunscreen: "Light & Matte - supported by tapioca starch and silica (not tested) - but no need of saying it nedes proof. Balances oil & Brightens - (not tested) - ingredient level support. How can we channel and categorise this". Then "Build it", on the four labels, their order and the half point as proposed by Claude.
+- **Reason:** in the owner's words above. Context: both claims read "Needs proof" beside a sentence that said "Formulated with silica, tapioca starch..." and "Supported by...", so the label and its reason seemed to disagree.
+- **How a claim is sorted, first match wins:** (1) contradicted by the list, or drug-like: Not publicly supported. (2) Tested on the finished product, or settled by the list: Publicly supported. (3) SPF, safety and suitability, a figure or a duration, medical and clinical wording, a strong result ("reduces", "repairs"), "no white cast", "no dryness": Needs proof. "Helps with / supports" before the strong word passes when the formula is sound (the 2026-11-04 rule, which the rating's cautions followed and these labels did not). (4) Evidence at level 2 or 3, a verified list, every ingredient the claim names on it, and at least one ingredient the analysis gives as the reason on it: Ingredient-supported. (5) Anything else, or a reason that doubts the claim (not on the list, below 1%, rinse-off): Needs proof.
+- **What the page says:** "Supported by Silica and Tapioca Starch." for how a product feels, "Niacinamide and Zinc PCA have ingredient-level support." for what it does, each followed by "No test on the finished product was found." This says "was found" and not "not tested" because we know only what is public. The label is blue; the claims summary counts it on its own.
+- **Rating:** it counts half, the same as Needs proof, so it cannot move a rating.
+- **Measured on all 240 stored analyses, before and after:** 204 of 2,192 claims on 94 products move from Needs proof to Ingredient-supported (Needs proof 1,399 to 1,195). Publicly supported (764) and Not publicly supported (29) are unchanged. No colour, rated row or reason changes. Nothing is written to the database and nothing is rerun.
+- **Known limits:** the code checks that the named ingredients are on the list; that they can do what the claim says is the model's reading. The word lists are English patterns and lean towards Needs proof.
+- **What it touched:** new `src/lib/ingredient-support.ts` and its test; `src/lib/claim-verdict.ts`, `src/lib/pills-page.ts`, `src/data/brands/types.ts`; `formulaIsSound` moved from `rules.ts` to `ladder.ts` unchanged; the pages that list claims (`PillsPage.tsx`, `ProductScorecardView.tsx`, `/analyzed`, `/brands`, `llms-full.txt`); `scripts/replay-colours.mts`.
+- **Undo:** in `claim-verdict.ts`, remove the two `fromIngredients` lines: every such claim goes back to Needs proof with the analysis's own note.
+
 ### 2026-12-23: The Smart Shelf Score sits just below the analysed products on the shoppers' home page, and in their menu
 - **Decided by:** the owner, 2026-12-23, in chat: "I don't see the quiz on the consumer page", then "Bring it as a tab on the consumer page and just below the fresh analysed products".
 - **Reason:** the band had ended up about five screens down when the page was rebuilt, and the consumer menu had no link to it.
@@ -1694,11 +1705,11 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
 | `src/components/scorecards/PillsHero.tsx` | `8f6c947b538590ff52d88512fecd4e773ce869e9c49e99255136c3185cf277b5` |
-| `src/components/scorecards/PillsPage.tsx` | `72c11da3a0ecc84357ea7b53fb496f8c6e62517cb3274952690d4aba8ee9baeb` |
+| `src/components/scorecards/PillsPage.tsx` | `96879db3dc37206776184449f5d8364f434a1712c3b1f0d4c8d90875df82ec34` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
 | `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
-| `src/components/scorecards/ProductScorecardView.tsx` | `519e514e3a34c60fc5b0c5776d6c7e6e02cb95e9bee342f1dc48ef69c6b279ed` |
+| `src/components/scorecards/ProductScorecardView.tsx` | `36607a618fd24de99e46a565ab594dde42ef84fc59f33c891a9456b3859bd07a` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
 | `src/components/scorecards/RatingKey.tsx` | `87649384182c57d6717668098a7b048b271cadd54b4d0cd58db28302c698d747` |
 | `src/components/scorecards/ReviewRunStatus.tsx` | `1fc8e660c28140d99330398c89d8ace150d99bb3bec883cf367585109cc1b0d4` |
@@ -1711,7 +1722,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/pill-palette.ts` | `69cf5cbc0ec15e03c47c436dcaae3333d4b06b948af54185536f3a3bf1eaa187` |
 | `src/components/scorecards/pillar-ui.tsx` | `ca2b0e633cdce5ea22eea0978c8508ee68fb267d5b070b84640a67f43507cf62` |
 | `src/components/scorecards/pills-badge.css` | `c8efe24353e8c887f36648b8a6e27f882a11968002968b690739f68bd639dee5` |
-| `src/components/scorecards/pills-page.css` | `40fbb23a7b47de1912bab27d442145e598d61ae2d85b8017a4a197e06eaf640c` |
+| `src/components/scorecards/pills-page.css` | `8b90eecf1837502d5244dc13ce22ea047ed7383c2a79eef19b2f320dd4496e31` |
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
 | `src/components/scorecards/useReviewRunner.ts` | `5fc62c0bf590f5b4c80532bf50f4673b601c98c3df4d6c594375607a76c684a1` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
@@ -1735,11 +1746,11 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-x/index.ts` | `ab086d1edb4166ab59529e260582fd8f6de82dc71e70514e9469b8b2678676e1` |
 | `src/lib/analyser-x/invariants.ts` | `399020aae190fcc34fbda9809355f8d36d84e45763daadb2d6b5f7a5165f591d` |
 | `src/lib/analyser-x/kb.ts` | `159dac1d123878fc0c2a45ab5d82d5413cdb39f9a7237847ece7a8bbb0914ec2` |
-| `src/lib/analyser-x/ladder.ts` | `41c174eb941998dedebaaa5b3f3b6286834f8363a87874d115b0e786e7b54116` |
+| `src/lib/analyser-x/ladder.ts` | `0aaf826476bdc178781613cbda74537d312fe31cc864af49eec654afb3c34e00` |
 | `src/lib/analyser-x/panel.ts` | `aa92c8ddd87c8cd26c65b2253fdcc751c98cd2187284e76494bb579116b6a635` |
 | `src/lib/analyser-x/profile.ts` | `f0c1bcda47f50d751b0c2539b59481d417b831f9ff940e4e244cbfeaf5b6d4b0` |
 | `src/lib/analyser-x/regulatory.ts` | `fb0ac5ba051ea18a81cd9444ffe201c89152d157c8efec1f2d68f8c202a198cf` |
-| `src/lib/analyser-x/rules.ts` | `f1d36fa77bcfae3b772c6d63673302aee89bec8cfc1046f1971234f2e30dfffa` |
+| `src/lib/analyser-x/rules.ts` | `3daeb645c2e1f3a5dd41bd762a580cfac2d60fc6babae15c2b2fdf208921ab6b` |
 | `src/lib/analyser-x/screen.ts` | `f1b38f1fb3471f7f24c9f7b2a2683e84f8f01f25d190b32e1c46b10e25f1b1c0` |
 | `src/lib/analyser-x/sections.ts` | `a2f77911478d4d84f3998f5d455c9a3d7835bbdc727f95862813458c4596e966` |
 | `src/lib/analyser-x/tags.ts` | `5b0e0699e2ff150bca0eeac9644e4e53a1d8905920954c4186c650d2b20edf96` |
@@ -1756,7 +1767,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/claim-evidence-display.ts` | `332e01cbda652ac4f815bdde5d0248a341764a2f25280ceab85578f949d9b900` |
 | `src/lib/claim-ontology.ts` | `3106538b8631e6ce7b26e88a8a6acae539edebb6f9e1b9c705333ed15ed193bd` |
 | `src/lib/claim-source.ts` | `bdc78ae4b380f9095ee0bc6b61ee1b97c180ab34ce28fae7405f2d1572a6cd37` |
-| `src/lib/claim-verdict.ts` | `d2563407f97515a4c8ff019b7469769cc6155b4a0f72c72bbb775e836410bf1b` |
+| `src/lib/claim-verdict.ts` | `73e80737540e756b7804a41f1b05b4f0d4c6cba795a3835c49b3ab6d146985ab` |
 | `src/lib/claims-context.ts` | `9fe1aa10c247220a8fba83c2458f421444b8d233708cc06d4a4ef2696add6b6f` |
 | `src/lib/compliance-pillar.ts` | `c7a2c2a575d1e19548175e53bc716998a1e94135649bce8fd6e008134cc6b8a6` |
 | `src/lib/database-inci.ts` | `ad210f7c1c796367b8a4cda64ff5f04343c7c332e7cba2b7f6a8b2dd052166f8` |
@@ -1783,6 +1794,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-intel.ts` | `717a65b33f012c7360c537b035050c1afc51d1a904b966426f4104b837cff78f` |
 | `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
 | `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |
+| `src/lib/ingredient-support.ts` | `1280286c1c71abbec7a655697e2719c24670ff23bb229b5f5c934e60662d73a0` |
 | `src/lib/ingredient-utils.ts` | `21cbd5b85fbae39279498e9eadc5dbe3d9ba1c9f6d1ac166297d2c7bdb79675d` |
 | `src/lib/listing-pill.ts` | `7de8696921803762eda5e478304afdce6db3d43069663c8bdacbad3107fb7e4c` |
 | `src/lib/nykaa-inci.ts` | `25b27eac885d53df8cce6c5b422d58d6b5883743f0189bf409e4bcf0e40d286a` |
@@ -1791,7 +1803,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `2bc457d1954072de93f224c2fdb557c7945dbbc802c89dd31b90d5f523164026` |
+| `src/lib/pills-page.ts` | `2a18d01fa406fbc200a599e10bcac007a4f3ade701dcfb4d8724d014df925862` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |

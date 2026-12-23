@@ -10,7 +10,7 @@
    Strata run in order: medicinal, block, gap, caution, support, note.
 ──────────────────────────────────────────────────────────────── */
 
-import { ambitionOf, isHedgedClaim, isUserPercentage, residualRisk, type Residual } from "./ladder";
+import { ambitionOf, formulaIsSound, isHedgedClaim, isUserPercentage, residualRisk, type Residual } from "./ladder";
 import { claimFlags, isFairnessName } from "./claimflags";
 import { AUDIENCE_RULES, BLOCKING_AUTHORITIES, CARCINOGEN_IARC_RE, DRUG_ACTIVES, FRAMEWORK_NOTES, HORMONE_DISRUPTORS_RED, MARINE_HARM_RED, MEDICINAL_FAMILIES, REGISTER_NAMES, REGULATOR_HOST, SPF_MINIMUM, STALE_DAYS } from "./kb";
 import { AUTHORITIES, AUTHORITY_SHORT, shortList } from "./regulatory";
@@ -64,10 +64,7 @@ export function needsProof(c: ClaimValue, formulaSupports: boolean = false): boo
 }
 
 /** Whether the formula supports what the claims say: the same test as support.formula_sound. Unknown formula points do not. */
-export const formulaSupportsClaims = (ctx: RuleContext): boolean => {
-  const p = ctx.profile.formulaPoints;
-  return p !== null && p >= 8 && !(ctx.profile.overreach && p < 11);
-};
+export const formulaSupportsClaims = (ctx: RuleContext): boolean => formulaIsSound(ctx.profile.formulaPoints, ctx.profile.overreach);
 
 export const residualOf = (c: ClaimValue): Residual => residualRisk(ambitionOf(c.text, c.primaryType), c.evidenceLevel);
 
