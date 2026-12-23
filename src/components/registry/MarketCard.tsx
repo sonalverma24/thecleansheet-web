@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Minus, X } from "lucide-react";
+import { Check, Minus, TriangleAlert, X } from "lucide-react";
 import type { ProductScorecard } from "@/data/brands/types";
 import { resolveTier } from "@/components/scorecards/pillar-ui";
 import { MARKER_OF_TIER } from "@/components/scorecards/pill-palette";
@@ -26,12 +26,14 @@ export function productHref(p: ProductScorecard): string {
   return p.freshReview ? `/analysis/${p.slug}` : `/brands/${p.brandSlug}/${p.slug}`;
 }
 
-/* The ticks on a card (pills page only). Each is a small chip: a tick, a cross or a dash in a round badge, then the words. The row is one line tall on a
+/* The ticks on a card (pills page only). Each is a small chip: a tick, a cross or a dash in a round badge (or the orange
+   triangle of the product page, for an ingredient the product contains), then the words. The row is one line tall on a
    phone and two on a larger screen, and a chip that does not fit on those lines is not drawn at all (the lines below the box are cut off whole, never
    through the middle of a chip), so the card keeps its size however many ticks the product has. */
 const GLANCE_TONE = {
   yes: { bg: "#f0f6f6", border: "#cae1df", dot: "#1d6761", Icon: Check, sr: " (yes)" },
   no: { bg: "#fcf1ef", border: "#f0cfcb", dot: "#b83f37", Icon: X, sr: " (no)" },
+  caution: { bg: "#fdf4ea", border: "#f2d6b8", dot: "#E08A3C", Icon: TriangleAlert, sr: " (caution)" },
   unknown: { bg: "#f1ece3", border: "#e8e1d6", dot: "#6f6a66", Icon: Minus, sr: " (not known)" },
 } as const;
 
@@ -43,18 +45,21 @@ export function GlanceRow({ items, showAll = false }: { items: NonNullable<Produ
   return (
     <ul aria-label="At a glance" className={`flex flex-wrap content-start gap-x-1 gap-y-1 overflow-hidden h-[22px] ${showAll ? "md:h-auto" : "md:h-[48px]"}`}>
       {items.map((g) => {
-        const t = GLANCE_TONE[g.state];
+        // A cross beside "Contains fragrance" would read as "contains none": what the product contains is a caution, as on its page.
+        const caution = g.state === "no" && !!g.caution;
+        const t = GLANCE_TONE[caution ? "caution" : g.state];
+        const text = g.text ?? g.label;
         return (
           <li
             key={g.label}
-            title={g.label}
+            title={text}
             className="inline-flex items-center gap-1 h-[22px] max-w-full rounded-full border pl-[3px] pr-2 text-[10.5px] md:text-[11px] font-medium leading-none text-[#282828]"
             style={{ background: t.bg, borderColor: t.border }}
           >
-            <span aria-hidden className="flex-none inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-white" style={{ background: t.dot }}>
-              <t.Icon size={9} strokeWidth={3.5} />
+            <span aria-hidden className="flex-none inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-white" style={caution ? { color: t.dot } : { background: t.dot }}>
+              <t.Icon size={caution ? 12 : 9} strokeWidth={caution ? 2.25 : 3.5} />
             </span>
-            <span className="truncate">{cardGlanceText(g.label)}</span>
+            <span className="truncate">{cardGlanceText(text)}</span>
             <span className="sr-only">{t.sr}</span>
           </li>
         );

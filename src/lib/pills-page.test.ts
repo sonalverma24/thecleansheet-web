@@ -10,7 +10,7 @@ import { reviewInciList } from "@/lib/review-inci";
 import { makeInciEvidence } from "@/lib/review-verifier";
 import type { ClaimsCheckItem } from "@/data/brands/types";
 import type { ProductReview } from "@/lib/product-review-types";
-import { GLANCE_MAX, buildPillsPage, buyLinksOf, claimLine, dayText, highlightsOf, shortActives, testLevelOf, verifiedChecks, type PillsPageModel } from "./pills-page";
+import { GLANCE_MAX, buildPillsPage, buyLinksOf, chipText, claimLine, dayText, highlightsOf, shortActives, testLevelOf, verifiedChecks, type PillsPageModel } from "./pills-page";
 
 const NOW = "2026-10-23T00:00:00.000Z";
 const page = (review: ProductReview, now = NOW, over?: Parameters<typeof decideReview>[2]) => {
@@ -140,6 +140,26 @@ describe("at a glance", () => {
     const answer = m.faq.find((f) => f.q === "Can I use it during pregnancy?")?.a;
     expect(answer).toMatch(/^Ingredient-level flags from our reference data: Retinyl Palmitate: .*\(source: .+\)\./);
     expect(answer).toMatch(/This is not a product safety conclusion\. Ask a healthcare professional\.$/);
+  });
+
+  it("a chip never prints \"X free\" for a product that contains X, and the check keeps its name", () => {
+    const chips = (extra: string[]) => page(rv({ productName: "Cream", category: "Moisturizer", inciIngredients: [...BASE, ...extra] })).model.highlights;
+    const text = (extra: string[], label: string) => chipText(chips(extra).find((h) => h.label === label)!);
+    expect(text(["Parfum"], "Fragrance free")).toBe("Contains fragrance");
+    expect(text(["Methylparaben"], "Paraben free")).toBe("Contains parabens");
+    expect(text(["Alcohol Denat."], "Alcohol free")).toBe("Contains drying alcohol");
+    // An essential oil is not a declared fragrance: say what it is, not "Contains fragrance".
+    expect(text(["Lavender Essential Oil"], "Fragrance free")).toBe("Not fragrance free");
+    expect(text(["Lavender Essential Oil"], "Essential oil free")).toBe("Contains essential oil");
+    expect(text([], "Paraben free")).toBe("Paraben free");
+    for (const h of chips(["Parfum", "Methylparaben", "Alcohol Denat.", "Lavender Essential Oil"])) if (h.state === "no") expect(chipText(h)).not.toMatch(/^(?!Not ).* free$/i);
+  });
+
+  it("the Claim check and the Claims evidence row count the same claims, however many there are", () => {
+    const { model: m, product } = page(rv({ productName: "Cream", category: "Moisturizer", claimMap: Array.from({ length: 14 }, (_, i) => claimOf({ text: `Claim number ${i + 1}` })) }));
+    expect(product.claimsCheck).toHaveLength(14);
+    expect(m.claimCheck.oneLiner).toMatch(/of 14 claims/);
+    expect(m.details!.find((d) => d.title === "Claims evidence")!.oneLiner).toBe(m.claimCheck.oneLiner);
   });
 
   it("a fragrance in the list is not fragrance free", () => {

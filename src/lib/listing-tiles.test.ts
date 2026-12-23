@@ -45,7 +45,7 @@ describe("the tiles of the stored reviews", () => {
     on.forEach((tile, i) => {
       const { model } = pillsFor(REVIEWS[i], deriveVerdict(REVIEWS[i]));
       expect(tile.pill, tile.productName).toEqual({ key: model.pill.key, marker: model.pill.marker });
-      expect(tile.glance, tile.productName).toEqual(model.highlights.map((x) => ({ label: x.label, state: x.state })));
+      expect(tile.glance, tile.productName).toEqual(model.highlights.map((x) => ({ label: x.label, state: x.state, ...(x.text ? { text: x.text } : {}), ...(x.caution ? { caution: true } : {}) })));
       const rest = { ...tile };
       delete rest.pill;
       delete rest.glance;

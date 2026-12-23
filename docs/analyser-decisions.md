@@ -1,6 +1,15 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: Both scorecards ask for a sign-in before showing the score
+- **Decided by:** the owner, 2026-12-23, in chat: "Publish both, but one thing i think we should get users to sign in please."
+- **Reason:** none given beyond the request. This replaces the skippable email in the two entries below, and is an exception to the 2026-12-14 decision to limit where a sign-in is asked for.
+- **What it does:** the questions stay open to everyone. The start screen says a sign-in is coming, and after the last question the person signs in (Google or an email link) to see the score. The score is saved to their account and emailed to that address. A shopper who takes it again sees how the score moved, and the start screen reminds them of the habit they were given. The brand form no longer asks for an email.
+- **Answers before sign-in:** kept in the browser for a day and held in `scorecard_leads` without an email, because a sign-in link often opens in another browser. Unclaimed ones are deleted after 7 days. For a brand this includes the name and phone number it typed. Someone who never signs in is therefore not a lead we can contact by email.
+- **Design:** both scorecards were redrawn at the same time (large headline, one question per screen, and a dark screen the score appears on). Still no green, amber or red.
+- **What it touched:** `src/components/scorecard/`, `src/app/shelf-score/`, `src/app/for-brands/readiness/`, `src/app/api/scorecard/`, `src/lib/scorecards/`, the migration, `/privacy-policy`, a link on `/account`. On `/for-brands` the scorecard is now one line under the page's own "What could you send us today?" check, in place of the hero button and band. Not changed: the analyser and every analysis.
+- **Undo:** revert the pull request.
+
 ### 2026-12-23: Shoppers can take a Smart Shelf Score at /shelf-score
 - **Decided by:** the owner, 2026-12-23, in chat: "Now, create the consumer one as well", after the brand scorecard.
 - **Reason:** none given beyond the request.
@@ -15,8 +24,16 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it does:** 12 scored questions in five areas and three unscored ones, about one product. The result shows a score from 0 to 100, a bar per area, the gaps in order, and one next step: the founder community (0 to 39), a 20-minute call (40 to 74) or the founding pilot (75 and over). It scores only what the brand says about itself, says so on the page and in the email, uses no green, amber or red, and never predicts a certification decision. A missing legality check or safety assessment is flagged first without changing the score. The call explains requirements only and does not advise on fixing a file, to keep certification independent.
 - **What it touched:** new `src/lib/scorecards/`, `src/app/for-brands/readiness/`, `src/app/api/scorecard/brand/` and the table `scorecard_leads` (`supabase/migrations/20261223140000_scorecard_leads.sql`). `/for-brands` gets a second hero button and a band after the 20 gates; the brand menu gets "Readiness score"; the sitemap and `/privacy-policy` follow. Not changed: the analyser and every analysis.
 - **Different from the plan:** the result has no private link. It is shown once and emailed in full, because page addresses are sent to the analytics tools.
-- **Before it goes live:** the migration must be applied, and someone who knows the 20 gates should confirm the questions. Follow-up emails are not built; consent for them is recorded.
+- **Still to do:** someone who knows the 20 gates should confirm the questions. Follow-up emails are not built; consent for them is recorded.
 - **Undo:** revert the pull request. The table can stay or be dropped separately.
+
+### 2026-12-23: The page counts every claim in both places, and a chip says "Contains fragrance", not "Fragrance free" with a warning
+- **Decided by:** the owner, 2026-12-23, in chat: "Fix both", after a conversion audit of the analysis page found the two problems.
+- **Reason:** no reason was given beyond the request. Context: the Claim check card counted only the first ten claims while the Claims evidence row counted all of them, so 90 of the 238 stored analyses showed two different totals (Foxtale's sunscreen: "2 of 10" and "3 of 14"). And a product with fragrance showed a caution triangle beside the words "Fragrance free", which reads as the opposite.
+- **What it touched:** (1) `src/lib/review-to-scorecard.ts` no longer cuts `claimsCheck` at ten, so the Claim check card, its list, the FAQ "Does it do what it says?" and the Claims evidence row all cover every claim. (2) `src/lib/pills-page.ts`: a check that finds the ingredient keeps its name (the FAQ, the comparison and the disputed-tick rule use it) and gains the words to print: "Contains fragrance", "Contains parabens", "Contains drying alcohol", "Contains essential oil", and "Not fragrance free" when the only reason is an essential oil. (3) The product cards (`MarketCard.tsx`, also on the home shelf) print the same words with the same orange triangle in place of a red cross, for these and for flagged ingredients.
+- **Measured on all 238 stored analyses, before and after:** pages with two totals 90 to 0; no colour, rated row, gap or fit line changes, and no chip is added or removed. Nothing is written to the database.
+- **Not changed:** a brand claim that is contradicted still shows a red cross ("not supported"). The comparison page still has a "Fragrance free" row with a tick or a cross under each product. A Claim check line edited by hand at /admin keeps the edited words.
+- **Undo:** revert the pull request.
 
 ### 2026-12-23: The home page community conversations are labelled as examples
 - **Decided by:** the owner, 2026-12-23, in chat: "Fix them", when asked whether to fix the home page review's findings, "labelling the community conversations as examples and removing the names, reply counts and badges".
@@ -32,6 +49,12 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** new `src/lib/review-research.ts`; the flag; `runProductReview`; `outsideTests` on the review (`product-review-types.ts`); `outsideTestLines` in `pills-page.ts`; `OutsideTests` in `PillsPage.tsx`; tests. Not changed: the system prompt, the rules, scores, colours, stored analyses.
 - **Known limits:** `grounded: true` then means the analysis was given notes from a real search, not that every line comes from them: in the test runs the model still added a price or two that the notes did not give. The outside-tests search is not consistent: of the last two runs on one product, one showed the test and one showed nothing.
 - **Undo:** leave the flag off or unset it; or revert the pull request.
+
+### 2026-12-23: The For Brands page is rebuilt around "Clean needs a standard"
+- **Decided by:** the owner, 2026-12-23, in chat: "make this completely new", with kindtobiome.com as the reference, then "Open PR" after seeing the sample on localhost.
+- **Reason:** no reason was given beyond the request. The owner also supplied a positioning note ("Clean needs a standard."), to use or not.
+- **What it touched:** all of `/for-brands`: the page, its title and description, and live product and brand counts. The previous page's sections and copy are replaced. The page says no product is certified yet, that the mark shown is a sample, and that ethics and sustainability are an ambition, not part of certification yet. The pilot terms (no certification fee, outside testing costs agreed first) carry over. New wording: every pilot product gets an evidence gap report and a claims summary. `/forbrands` now redirects to `/for-brands`. Not changed: the application form, the standard, and anything the analyser does or says.
+- **Undo:** revert the pull request.
 
 ### 2026-12-23: The product line says what a product really is, in plain words
 - **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."

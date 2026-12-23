@@ -1,21 +1,27 @@
 import { rateLimit, rateLimited } from "@/lib/rate-limit";
-import { parseShopper, sendShelfEmail } from "@/lib/scorecards/shelf-leads";
+import { sendShelfEmail, shopperRow } from "@/lib/scorecards/shelf-leads";
 import { parseShelfAnswers, scoreShelf } from "@/lib/scorecards/shelf-score";
-import { overDailyLimit, parseId, saveCompletion } from "@/lib/scorecards/store";
+import { account, lastResult, loadDraft, overDailyLimit, parseId, saveCompletion } from "@/lib/scorecards/store";
 
-/* The last answer is in: score it here, save it, and email the result. */
+/* Signed in: score the answers here, save the result to the account, and email it.
+   The answers come from this browser, or from the held copy when they signed in from another one. */
 export async function POST(req: Request) {
   if (!rateLimit(req, "shelf-complete", 5)) return rateLimited();
+  const who = await account();
+  if (!who) return Response.json({ error: "Sign in to see your score" }, { status: 401 });
+
   const body = await req.json().catch(() => null);
-  const lead = parseShopper(body?.lead);
-  if ("error" in lead) return Response.json(lead, { status: 400 });
-  const answers = parseShelfAnswers(body?.answers);
-  if (!answers) return Response.json({ error: "Some answers are missing" }, { status: 400 });
+  const heldId = parseId(body?.id);
+  const held = !body?.answers && heldId ? await loadDraft(heldId, "shopper", who) : null;
+  const answers = parseShelfAnswers(held ? held.answers : body?.answers);
+  if (!answers) return Response.json({ error: "Answers not found" }, { status: 404 });
 
   const result = scoreShelf(answers);
-  const { id, outcome } = await saveCompletion(parseId(body?.id), lead.row, answers, result);
-  if (outcome === "repeat") return Response.json({ emailed: true });
+  const last = await lastResult("shopper", who, heldId);
+  const { id, outcome } = await saveCompletion(heldId, who, shopperRow(held ? held.source : body?.lead?.source), answers, result);
+  const reply = { id, answers, to: who.email, previous: last && { overall: last.overall, at: last.at } };
+  if (outcome === "repeat") return Response.json({ ...reply, emailed: true });
 
-  const emailed = !(await overDailyLimit(lead.row.email)) && (await sendShelfEmail(lead.row.email, result, id));
-  return Response.json({ emailed });
+  const emailed = !(await overDailyLimit(who.email)) && (await sendShelfEmail(who.email, result, id));
+  return Response.json({ ...reply, emailed });
 }

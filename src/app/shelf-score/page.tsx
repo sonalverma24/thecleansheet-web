@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getSiteStats } from "@/lib/site-stats";
 import ShelfScorecard from "./ShelfScorecard";
 
-export const revalidate = 300; // the product and ingredient counts
+export const revalidate = 300; // the product and brand counts
 
 const url = "https://thecleansheet.in/shelf-score";
 const title = "Smart Shelf Score: How Well Do You Shop for Skincare?";
@@ -17,6 +17,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const { products, brands, ingredients } = await getSiteStats();
-  return <ShelfScorecard stats={{ products, brands, ingredients }} />;
+  const { products, brands } = await getSiteStats();
+  return <ShelfScorecard stats={{ products, brands }} />;
 }

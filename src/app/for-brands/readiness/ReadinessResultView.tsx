@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type Ref } from "react";
 import { track } from "@/lib/analytics";
 import { READINESS_DISCLAIMER, TIERS, openingFor, type Gap, type ReadinessResult } from "@/lib/scorecards/brand-readiness";
-import ScoreSummary from "@/components/scorecard/ScoreSummary";
+import { ScoreStage } from "@/components/scorecard/ScoreStage";
 import { postJson, type EmailState } from "@/components/scorecard/client";
 import { WHATSAPP_FOUNDER_COMMUNITY_URL } from "@/lib/site-links";
 
@@ -34,11 +34,11 @@ function CallButton({ id }: { id: string | null }) {
 
 function GapItem({ gap, n }: { gap: Gap; n: number }) {
   return (
-    <li className="flex gap-4 py-4">
-      <span className="w-6 shrink-0 text-[20px] leading-tight text-[#248179]" style={DISPLAY}>{n}</span>
+    <li className="flex gap-5 border-b border-ink-300 py-6">
+      <span className="w-10 shrink-0 text-[40px] leading-[0.8] text-[#248179]" style={DISPLAY}>{n}</span>
       <div>
         {gap.priority && <p className="mb-1 text-[14px] font-semibold text-[#1D5550]">Resolve this before anything else</p>}
-        <p className="text-[16px] leading-snug text-[#262525]">{gap.need}</p>
+        <p className="text-[18px] leading-snug text-[#262525] md:text-[20px]">{gap.need}</p>
         <p className="mt-1 text-[14px] leading-snug text-[#5E5B5B]">
           {gap.status === "missing" ? "Missing or not sure" : "Partly in place"}. Relates to: {gap.gates.join(", ")}
         </p>
@@ -61,22 +61,25 @@ export default function ReadinessResultView({ result: r, brand, to, email, id, h
   };
 
   return (
-    <div className="bg-[#F9F8F7] px-5 py-8 md:px-6 md:py-16">
-      <div className="mx-auto max-w-[1000px]">
-        <ScoreSummary title={`Claim Readiness Score for ${brand}`} overall={r.overall} tier={tier.name} opening={openingFor(r)} areas={r.areas} email={email} to={to} headingRef={headingRef} />
-
-        <section className="mt-10 rounded-2xl border border-[#E5DFD6] bg-white p-5 md:mt-14 md:p-8">
-          <h2 className="text-[26px] text-[#262525] md:text-[32px]" style={DISPLAY}>{r.gaps.length ? "What to fix first" : "No gaps in your answers"}</h2>
-          <p className="mt-2 max-w-[680px] text-[16px] leading-relaxed text-black/75">{r.advice}</p>
-          {shown.length > 0 && <ol className="mt-3 divide-y divide-black/10">{shown.map((g, i) => <GapItem key={g.id} gap={g} n={i + 1} />)}</ol>}
+    <div className="bg-white">
+      <ScoreStage title={brand ? `Claim Readiness Score for ${brand}` : "Your Claim Readiness Score"} overall={r.overall} tier={tier.name} opening={openingFor(r)} areas={r.areas} email={email} to={to} headingRef={headingRef} />
+      <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 md:py-24 lg:px-12">
+        <section className="grid gap-x-16 md:grid-cols-[1fr_1.25fr]">
+          <div>
+          <h2 className="font-display font-light text-[42px] leading-[1] tracking-[-0.035em] text-ink-950 [text-wrap:balance] md:text-[clamp(48px,5.4vw,76px)]">{r.gaps.length ? "What to fix first" : "No gaps in your answers"}</h2>
+          <p className="mt-5 max-w-[440px] text-[17px] leading-relaxed text-ink-800">{r.advice}</p>
+          </div>
+          <div>
+          {shown.length > 0 && <ol className="mt-8 border-t border-ink-300 md:mt-0">{shown.map((g, i) => <GapItem key={g.id} gap={g} n={i + 1} />)}</ol>}
           {!showAll && r.gaps.length > FIRST && (
             <button type="button" onClick={() => setAll(true)} className="focus-ring mt-2 min-h-[44px] text-[15px] font-semibold text-[#1D5550] underline underline-offset-4">
               Show the full checklist ({r.gaps.length})
             </button>
           )}
+          </div>
         </section>
 
-        <section className="mt-6 flex flex-col gap-6 rounded-2xl bg-[#1D5550] p-6 md:flex-row md:items-center md:justify-between md:gap-12 md:p-10">
+        <section className="mt-12 flex flex-col gap-6 rounded-2xl bg-[#1D5550] p-6 md:mt-20 md:flex-row md:items-center md:justify-between md:gap-12 md:p-10">
           <div className="max-w-[560px]">
             <h2 className="text-[26px] leading-tight text-white md:text-[32px]" style={{ ...DISPLAY, color: "#fff" }}>
               {tier.action === "community" && "Build the file alongside other founders"}

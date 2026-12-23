@@ -54,7 +54,7 @@ ${middle}
   </table>
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;"><tr><td style="padding:20px 24px;text-align:center;font-family:${SANS};font-size:12px;line-height:1.6;color:${GREY};">
     ${r.disclaimer}<br>
-    You’re getting this because this address was entered in the scorecard on thecleansheet.in. If that wasn’t you, you can ignore it.<br>
+    You’re getting this because you signed in for your score on thecleansheet.in with this address.<br>
     <a href="${SITE}/privacy-policy" style="color:${GREY};">Privacy policy</a> · <a href="mailto:hello@thecleansheet.in" style="color:${GREY};">hello@thecleansheet.in</a> · The Clean Sheet™, Gurugram, India
   </td></tr></table>
 </td></tr>

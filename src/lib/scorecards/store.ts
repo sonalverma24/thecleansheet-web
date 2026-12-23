@@ -2,13 +2,16 @@
    Nothing here throws: a database or mail failure is logged and reported, so nobody loses their result to it. */
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 const FROM = "The Clean Sheet <hello@thecleansheet.in>";
 const REPLY_TO = "hello@thecleansheet.in";
 const MAX_RESULT_EMAILS_A_DAY = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type LeadRow = { audience: "brand" | "shopper"; email: string } & Record<string, unknown>;
+export interface Account { id: string; email: string }
+/** The details that go with the answers. Who the person is comes from their sign-in, never from the browser. */
+export type LeadRow = { audience: "brand" | "shopper"; source: string } & Record<string, unknown>;
 
 export const parseId = (v: unknown): string | null => (typeof v === "string" && UUID.test(v) ? v : null);
 
@@ -17,37 +20,89 @@ export const scorecardTable = () => createAdminClient().from("scorecard_leads");
 /** A campaign label from the page's link: plain characters only. */
 export const cleanCampaign = (v: unknown) => (typeof v === "string" ? v.replace(/[^A-Za-z0-9 _./-]/g, "").trim().slice(0, 80) : "");
 
-/** Keep the details when the scorecard is started. Null when it could not be saved. */
-export async function saveStart(row: LeadRow): Promise<string | null> {
+/** The signed-in person, or null. */
+export async function account(): Promise<Account | null> {
   try {
-    const { data, error } = await scorecardTable().insert(row).select("id").single();
+    const { data: { user } } = await (await createClient()).auth.getUser();
+    return user?.email ? { id: user.id, email: user.email.toLowerCase() } : null;
+  } catch (e) {
+    console.error("[scorecard] sign-in not read", e);
+    return null;
+  }
+}
+
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+const DAY = 86_400_000;
+
+/** Hold finished answers until the person signs in, which may happen in another browser. Null when they could not be saved. */
+export async function saveDraft(row: LeadRow, answers: Record<string, string>): Promise<string | null> {
+  try {
+    const { data, error } = await scorecardTable().insert({ ...row, answers }).select("id").single();
     if (error) throw new Error(error.message);
     return data.id as string;
   } catch (e) {
-    console.error("[scorecard] start not saved", e);
+    console.error("[scorecard] answers not held", e);
+    return null;
+  }
+}
+
+/** Remove answers nobody signed in for within a week. */
+export async function clearOldDrafts(): Promise<void> {
+  try {
+    const { error } = await scorecardTable().delete().is("user_id", null).is("completed_at", null).lt("created_at", ago(7 * DAY));
+    if (error) throw new Error(error.message);
+  } catch (e) {
+    console.error("[scorecard] old answers not cleared", e);
+  }
+}
+
+/** Held answers from the last day that nobody has claimed, or that this person already has. */
+export async function loadDraft(id: string, audience: LeadRow["audience"], who: Account): Promise<Record<string, unknown> | null> {
+  try {
+    const { data, error } = await scorecardTable().select("user_id, answers, name, brand, product_type, phone, marketing_consent_at, source")
+      .eq("id", id).eq("audience", audience).gte("created_at", ago(DAY));
+    if (error) throw new Error(error.message);
+    const row = data[0];
+    return row && (row.user_id === null || row.user_id === who.id) ? row : null;
+  } catch (e) {
+    console.error("[scorecard] held answers not read", e);
+    return null;
+  }
+}
+
+/** This person's latest finished scorecard, leaving out `except`. */
+export async function lastResult(audience: LeadRow["audience"], who: Account, except?: string | null) {
+  try {
+    const { data, error } = await scorecardTable().select("id, overall, answers, completed_at")
+      .eq("user_id", who.id).eq("audience", audience).not("completed_at", "is", null).order("completed_at", { ascending: false }).limit(2);
+    if (error) throw new Error(error.message);
+    const row = data.find((r) => r.id !== except);
+    return row ? { overall: row.overall as number, answers: row.answers as Record<string, string>, at: row.completed_at as string } : null;
+  } catch (e) {
+    console.error("[scorecard] last result not read", e);
     return null;
   }
 }
 
 interface Scored { overall: number; tier: string; areas: { id: string; score: number }[] }
 
-/** Save the result, on the row made at the start when there is one. "repeat" when this scorecard was already completed, so nothing is emailed twice. */
-export async function saveCompletion(id: string | null, row: LeadRow, answers: Record<string, string>, r: Scored): Promise<{ id: string | null; outcome: "saved" | "repeat" | "unsaved" }> {
+/** Save the result to the person's account, on the held row when there is one. "repeat" when they already have this one, so nothing is emailed twice. */
+export async function saveCompletion(id: string | null, who: Account, row: LeadRow, answers: Record<string, string>, r: Scored): Promise<{ id: string | null; outcome: "saved" | "repeat" | "unsaved" }> {
   const done = {
-    answers, overall: r.overall, tier: r.tier, completed_at: new Date().toISOString(),
+    ...row, user_id: who.id, email: who.email, answers, overall: r.overall, tier: r.tier, completed_at: new Date().toISOString(),
     area_scores: Object.fromEntries(r.areas.map((a) => [a.id, a.score])),
   };
   try {
     if (id) {
-      // The email must match too, so an id alone cannot be used to change someone's row.
-      const { data, error } = await scorecardTable().update(done).eq("id", id).eq("email", row.email).is("completed_at", null).select("id");
+      // Only an unclaimed row can be taken, so an id alone never changes someone else's result.
+      const { data, error } = await scorecardTable().update(done).eq("id", id).eq("audience", row.audience).is("user_id", null).select("id");
       if (error) throw new Error(error.message);
       if (data.length > 0) return { id, outcome: "saved" };
-      const { data: existing, error: readError } = await scorecardTable().select("id").eq("id", id).eq("email", row.email);
+      const { data: mine, error: readError } = await scorecardTable().select("id").eq("id", id).eq("user_id", who.id);
       if (readError) throw new Error(readError.message);
-      if (existing.length > 0) return { id, outcome: "repeat" };
+      if (mine.length > 0) return { id, outcome: "repeat" };
     }
-    const { data, error } = await scorecardTable().insert({ ...row, ...done }).select("id").single();
+    const { data, error } = await scorecardTable().insert(done).select("id").single();
     if (error) throw new Error(error.message);
     return { id: data.id as string, outcome: "saved" };
   } catch (e) {
@@ -59,7 +114,7 @@ export async function saveCompletion(id: string | null, row: LeadRow, answers: R
 /** Has this address had its share of result emails today? Stops the form being used to flood someone. */
 export async function overDailyLimit(email: string): Promise<boolean> {
   try {
-    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const since = ago(DAY);
     const { count, error } = await scorecardTable().select("id", { count: "exact", head: true }).eq("email", email).gte("completed_at", since);
     if (error) throw new Error(error.message);
     return (count ?? 0) > MAX_RESULT_EMAILS_A_DAY;

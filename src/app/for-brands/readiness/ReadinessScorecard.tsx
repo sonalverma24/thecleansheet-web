@@ -1,22 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { track } from "@/lib/analytics";
-import { AREAS, PRODUCT_TYPES, QUESTIONS, READINESS_DISCLAIMER, SCORED, scoreReadiness, type Answers, type ReadinessResult } from "@/lib/scorecards/brand-readiness";
+import type { FormEvent, ReactNode } from "react";
+import { AREAS, PRODUCT_TYPES, QUESTIONS, READINESS_DISCLAIMER, READINESS_PATH, SCORED, scoreReadiness } from "@/lib/scorecards/brand-readiness";
 import QuestionScreen from "@/components/scorecard/QuestionScreen";
-import { campaign, postJson, type EmailState } from "@/components/scorecard/client";
+import { GateStage, WorkingStage } from "@/components/scorecard/ScoreStage";
+import { campaign } from "@/components/scorecard/client";
+import { useScorecard } from "@/components/scorecard/useScorecard";
+import css from "@/components/scorecard/scorecard.module.css";
 import ReadinessResultView from "./ReadinessResultView";
 
-/* The Claim Readiness Score: details first, then one question per screen, then the result in place.
-   The result has no address of its own: page addresses reach our analytics, and this one would be private.
-   Analytics gets the question number only, never an answer, a score or an email. */
+/* The Claim Readiness Score: details, one question per screen, a sign-in, then the result in place (useScorecard).
+   The result has no address of its own: page addresses reach our analytics, and this one would be private. */
 
 const FIELD = "w-full rounded-lg border border-[#C9C3BA] bg-white px-3.5 py-3 text-[16px] text-[#262525] outline-none focus:border-[#248179] focus:ring-2 focus:ring-[#248179]/25";
 const DISPLAY = { fontFamily: "var(--font-display)", fontWeight: 300 } as const;
 
-type Lead = { name: string; email: string; brand: string; productType: string; phone: string; marketing: boolean; source: string };
-type Step = "details" | "questions" | "result";
+type Lead = { name: string; brand: string; productType: string; phone: string; marketing: boolean; source: string };
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -27,94 +27,47 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
+const count = () => QUESTIONS.length;
+
 export default function ReadinessScorecard() {
-  const [step, setStep] = useState<Step>("details");
-  const [lead, setLead] = useState<Lead | null>(null);
-  const [id, setId] = useState<string | null>(null);
-  const [answers, setAnswers] = useState<Answers>({});
-  const [index, setIndex] = useState(0);
-  const [result, setResult] = useState<ReadinessResult | null>(null);
-  const [email, setEmail] = useState<EmailState>("sending");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const heading = useRef<HTMLHeadingElement>(null);
+  const s = useScorecard<Lead>({ audience: "brand", path: READINESS_PATH, event: "brand_scorecard", count });
 
-  // Each new screen starts at its heading, for the eye and for a screen reader.
-  useEffect(() => {
-    if (step === "details") return;
-    window.scrollTo({ top: 0 });
-    heading.current?.focus({ preventScroll: true });
-  }, [step, index]);
-
-  async function begin(e: FormEvent<HTMLFormElement>) {
+  function begin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const text = (k: string) => String(f.get(k) ?? "");
-    const details: Lead = {
-      name: text("name"), email: text("email"), brand: text("brand"), productType: text("productType"), phone: text("phone"),
-      marketing: f.get("marketing") === "on", source: campaign(),
-    };
-    setBusy(true);
-    setError("");
-    try {
-      const { ok, status, data } = await postJson("brand/start", details);
-      if (!ok && status < 500) { setError(data.error || "Please check your details and try again."); return; }
-      setId(ok ? data.id : null);
-    } catch {
-      setId(null); // Offline or a server fault: they can still answer, and the details are sent again at the end.
-    } finally {
-      setBusy(false);
-    }
-    setLead(details);
-    setStep("questions");
-    track("brand_scorecard_start");
+    const text = (k: string) => String(f.get(k) ?? "").trim();
+    s.begin({ name: text("name"), brand: text("brand"), productType: text("productType"), phone: text("phone"), marketing: f.get("marketing") === "on", source: campaign() });
   }
 
-  async function finish(all: Answers) {
-    setResult(scoreReadiness(all));
-    setStep("result");
-    track("brand_scorecard_complete");
-    try {
-      const { ok, data } = await postJson("brand/complete", { id, lead, answers: all });
-      if (ok) setId(data.id);
-      setEmail(ok && data.emailed ? "sent" : "failed");
-    } catch {
-      setEmail("failed");
-    }
+  if (s.step === "result" && s.done) {
+    return <ReadinessResultView result={scoreReadiness(s.done.answers)} brand={String(s.done.lead.brand ?? "")} to={s.done.to} email={s.email} id={s.done.id} headingRef={s.heading} />;
   }
+  if (s.step === "gate") return <GateStage areas={AREAS} onSignIn={s.signIn} onRestart={s.restart} headingRef={s.heading} />;
+  if (s.step === "working") return <WorkingStage />;
 
-  function choose(value: string) {
-    const q = QUESTIONS[index];
-    const all = { ...answers, [q.id]: value };
-    setAnswers(all);
-    track("brand_scorecard_question", { number: index + 1 });
-    if (index + 1 < QUESTIONS.length) setIndex(index + 1);
-    else void finish(all);
-  }
-
-  if (step === "result" && result && lead) {
-    return <ReadinessResultView result={result} brand={lead.brand} to={lead.email} email={email} id={id} headingRef={heading} />;
-  }
-
-  if (step === "questions") {
-    const q = QUESTIONS[index];
+  if (s.step === "questions") {
+    const q = QUESTIONS[s.index];
     const area = "area" in q ? AREAS.find((a) => a.id === q.area)?.name : "About your plans (not scored)";
     return (
-      <QuestionScreen id={q.id} text={q.text} section={area ?? ""} options={q.options} chosen={answers[q.id]} index={index} total={QUESTIONS.length}
-        headingRef={heading} onChoose={choose} onBack={() => setIndex(index - 1)} />
+      <QuestionScreen id={q.id} text={q.text} section={area ?? ""} options={q.options} chosen={s.answers[q.id]} index={s.index} total={QUESTIONS.length}
+        headingRef={s.heading} onChoose={(v) => s.choose(q.id, v)} onBack={s.back} />
     );
   }
 
   return (
-    <div className="bg-[#F9F8F7]">
-      <div className="mx-auto grid max-w-[1160px] gap-8 px-5 py-8 md:grid-cols-[1.05fr_1fr] md:gap-16 md:px-6 md:py-16">
+    <div className={`${css.page} overflow-x-clip bg-white`}>
+      <div className="mx-auto grid max-w-[1200px] gap-9 px-5 py-8 sm:px-8 md:grid-cols-[1.35fr_1fr] md:gap-16 md:py-16 lg:px-12">
         <div>
           <p className="mb-3 text-[15px] text-[#1D5550]">The Claim Readiness Score</p>
-          <h1 className="mb-4 text-[36px] leading-[1.05] text-[#262525] [text-wrap:balance] md:mb-6 md:text-[56px]" style={DISPLAY}>Could you back every claim on your pack?</h1>
-          <p className="mb-5 max-w-[520px] text-[16px] leading-relaxed text-black/70 md:text-[18px]">
+          <h1 className="-ml-[0.03em] font-display font-light text-[clamp(50px,14.6vw,96px)] leading-[0.92] tracking-[-0.05em] text-ink-950 md:text-[clamp(60px,7.9vw,112px)]">
+            <span className={css.line}><span>Could you</span></span>{" "}
+            <span className={css.line}><span>back <span className="text-teal-600">every</span></span></span>{" "}
+            <span className={css.line}><span className="text-teal-600">claim?</span></span>
+          </h1>
+          <p className="mb-4 mt-6 max-w-[520px] text-[16px] leading-relaxed text-black/70 md:text-[18px]">
             Answer {QUESTIONS.length} questions about one product. See which evidence you have, what is missing, and what to fix first.
           </p>
-          <p className="text-[15px] text-[#262525]">Free. About 4 minutes. No documents needed.</p>
+          <p className="text-[15px] text-[#262525]">Free, about 4 minutes, no documents needed.{!s.user && " You’ll sign in at the end to see your score."}</p>
 
           <div className="mt-10 hidden max-w-[520px] md:block">
             <h2 className="mb-2 text-[22px] text-[#262525]" style={DISPLAY}>What it looks at</h2>
@@ -129,11 +82,10 @@ export default function ReadinessScorecard() {
           </div>
         </div>
 
-        <form onSubmit={begin} className="self-start rounded-2xl border border-[#E5DFD6] bg-white p-5 md:p-8">
-          <h2 className="mb-5 text-[24px] text-[#262525]" style={DISPLAY}>Where should we send your score?</h2>
+        <form onSubmit={begin} className="self-start rounded-[20px] bg-teal-50 p-5 md:p-8">
+          <h2 className="mb-5 text-[24px] text-[#262525]" style={DISPLAY}>Which product are you checking?</h2>
           <div className="space-y-4">
             <Field label="Your name"><input name="name" required maxLength={80} autoComplete="name" className={FIELD} /></Field>
-            <Field label="Work email"><input name="email" type="email" required maxLength={254} autoComplete="email" className={FIELD} /></Field>
             <Field label="Brand"><input name="brand" required maxLength={80} autoComplete="organization" className={FIELD} /></Field>
             <Field label="Product type">
               <select name="productType" required defaultValue="" className={FIELD}>
@@ -147,12 +99,12 @@ export default function ReadinessScorecard() {
               Also email me occasional advice on evidence and claims. I can stop this at any time.
             </label>
           </div>
-          {error && <p role="alert" className="mt-4 text-[14px] text-[#B3261E]">{error}</p>}
-          <button type="submit" disabled={busy} className="focus-ring mt-6 min-h-[52px] w-full rounded-lg bg-[#248179] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#1D5550] disabled:opacity-60">
-            {busy ? "Starting…" : "Check my readiness"}
+          {s.error && <p role="alert" className="mt-4 text-[14px] text-[#B3261E]">{s.error}</p>}
+          <button type="submit" className="focus-ring mt-6 min-h-[52px] w-full rounded-lg bg-[#248179] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#1D5550] disabled:opacity-60">
+            Start the questions
           </button>
           <p className="mt-4 text-[13px] leading-relaxed text-[#5E5B5B]">
-            We save these details when you start and email you the result. By starting, you confirm that you are 18 or over. See our <Link href="/privacy-policy" className="underline underline-offset-2">privacy policy</Link>.
+            We save these details with your answers after the last question. If you don’t sign in, we delete them after 7 days. See our <Link href="/privacy-policy" className="underline underline-offset-2">privacy policy</Link>.
           </p>
         </form>
 

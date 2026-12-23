@@ -43,14 +43,14 @@ export default function PrivacyPolicyPage() {
             <p>We may collect the following categories of personal data:</p>
             <ul className="list-disc pl-5 mt-3 space-y-1.5">
               <li><strong>Usage Data:</strong> IP address, browser type, pages visited, time spent, referring URLs, and device identifiers, collected automatically via server logs and analytics.</li>
-              <li><strong>Account Data:</strong> Your email address and, if you sign in with Google, your name and profile picture. You need an account to run an analysis, open a product from our product list, or download a free guide. You do not need one to buy from us.</li>
+              <li><strong>Account Data:</strong> Your email address and, if you sign in with Google, your name and profile picture. You need an account to run an analysis, open a product from our product list, see a scorecard result, or download a free guide. You do not need one to buy from us.</li>
               <li><strong>Query Data:</strong> Product names, links, or ingredient lists you submit to the analyser. We save your searches with your account and email address.</li>
               <li><strong>Payment Data:</strong> Your name, email, phone number, what you bought, the amount, and the payment ID. Our payment provider (such as Razorpay) collects your card, UPI, or bank details directly. We do not receive or store full card details.</li>
               <li><strong>Delivery Data:</strong> The postal address you give us if we send you a printed certificate.</li>
               <li><strong>Newsletter Data:</strong> Your email address, if you choose to subscribe.</li>
               <li><strong>Communication Data:</strong> Name, email address, and message content when you contact us via email or forms.</li>
               <li><strong>Brand/Business Data:</strong> Company name, contact details, and product information submitted by brands applying for certification.</li>
-              <li><strong>Scorecard Data:</strong> If you use the Claim Readiness Score, your name, email, brand, product type, phone number (if you give it), your answers, and your score. We save your details when you start, even if you do not finish. If you use the Smart Shelf Score and give your email, we save that email, your answers, and your score. If you skip the email, we do not save your answers or score.</li>
+              <li><strong>Scorecard Data:</strong> If you use the Claim Readiness Score, your name, email, brand, product type, phone number (if you give it), your answers, and your score. If you use the Smart Shelf Score, your email, your answers, and your score. We save your answers when you finish the questions and link them to your account when you sign in. If you do not sign in, we delete them after about 7 days.</li>
             </ul>
             <p className="mt-3">We do not knowingly collect data from children under the age of 18.</p>
           </Section>
