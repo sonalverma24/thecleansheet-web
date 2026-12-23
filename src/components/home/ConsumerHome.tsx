@@ -248,9 +248,9 @@ export default function ConsumerHome({ popular, stats, cards, faqs, times }: {
           }
         />
       </div>
+      <div className="bg-white"><ShelfScoreBand /></div>
       <Pack />
       <OneClaim />
-      <div className="bg-white pt-16 md:pt-28"><ShelfScoreBand /></div>
       <Community />
       <Reads />
       <Questions faqs={faqs} />
