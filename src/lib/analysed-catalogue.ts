@@ -6,6 +6,7 @@
    decided by the engine, which knows those rules; see suggestionsFor. */
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { PRODUCT_REVIEWS_TAG, sharedRead } from "@/lib/data-cache";
 import { ALL_BRANDS } from "@/data/brands";
 import { KNOWN_BRAND_NAMES } from "@/data/brands/known-names";
 import { brandKey } from "@/lib/product-identity";
@@ -40,6 +41,10 @@ export function invalidateBrandCatalogue(): void {
 
 export async function getBrandCatalogue(): Promise<BrandCatalogue> {
   if (cache && Date.now() - cache.at < (cache.failed ? RETRY_AFTER_ERROR_MS : TTL_MS)) return cache.value;
+  return sharedRead("brand-catalogue", PRODUCT_REVIEWS_TAG, readBrandCatalogue); // searches that arrive together share one read
+}
+
+async function readBrandCatalogue(): Promise<BrandCatalogue> {
   try {
     const db = createAdminClient();
     const rows: CatalogueRow[] = [];
