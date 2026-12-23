@@ -7,6 +7,7 @@ import HomeFAQ from "@/components/home/HomeFAQ";
 import HomeHero from "@/components/home/HomeHero";
 import MoreFromTcs from "@/components/home/MoreFromTcs";
 import Shelf from "@/components/home/Shelf";
+import ShelfScoreBand from "@/components/home/ShelfScoreBand";
 import ThreeWays from "@/components/home/ThreeWays";
 import { buildHomeFaqJsonLd, buildHomeFaqs } from "@/components/home/home-faqs";
 import { buildShelf, popularChecks } from "@/lib/home-shelf";
@@ -33,6 +34,7 @@ export default async function HomePage() {
       />
       <HomeHero popular={popularChecks(cards)} stats={stats} />
       <ThreeWays />
+      <ShelfScoreBand />
       {/* Up to five products (the owner's picks, else the newest), so there are no type chips to filter them by. */}
       <Shelf cards={cards} categories={[]} />
       <ClaimSample />
