@@ -19,6 +19,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ACCREDITATION_FULL, FRAMEWORK_DISCLOSURE, PUBLIC_REVIEW_DISCLOSURE } from '@/components/standard/Disclosures';
+import { READINESS_PATH } from '@/lib/scorecards/brand-readiness';
 import { PACKAGING_VENDOR_FORM_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from '@/lib/site-links';
 import {
   AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform,
@@ -348,6 +349,9 @@ function Hero() {
             </p>
             <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
               <PrimaryButton onClick={openForm}>Join the founding pilot</PrimaryButton>
+              <Link href={READINESS_PATH} className="inline-flex items-center justify-center rounded-lg border px-6 py-3 md:py-3.5 text-[14px] font-semibold transition-colors hover:bg-[#EDF8F7]" style={{ borderColor: TEAL, color: TEAL }}>
+                Check my readiness
+              </Link>
             </div>
           </motion.div>
         </div>
@@ -720,6 +724,29 @@ function Gates() {
 }
 
 /* ── 6. WHAT YOU RECEIVE ─────────────────────────────────────── */
+
+/* A smaller step than the pilot, for brands that are not ready to apply. */
+function ReadinessBand() {
+  return (
+    <section className="bg-white">
+      <div className="max-w-[1160px] mx-auto px-5 md:px-6 pt-10 md:pt-16">
+        <Reveal>
+          <div className="rounded-2xl p-6 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-10" style={{ background: MINT }}>
+            <div className="max-w-[620px]">
+              <h2 className="text-[26px] md:text-[36px] leading-[1.12] mb-2 md:mb-3" style={{ fontFamily: SERIF, fontWeight: 300, color: INK }}>See where your product stands.</h2>
+              <p className="text-[14px] md:text-[16px] leading-relaxed text-black/70">
+                Answer 15 questions about one product and get your Claim Readiness Score, with the gaps to close first. Free, about 4 minutes, no documents needed.
+              </p>
+            </div>
+            <Link href={READINESS_PATH} className="shrink-0 inline-flex items-center justify-center gap-2.5 rounded-lg px-6 py-3 md:py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1D5550]" style={{ background: TEAL }}>
+              Check my readiness <Arrow />
+            </Link>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
 
 function MiniGapReport({ active }: { active: boolean }) {
   const bars = [1, 1, 0.6, 1, 0.35, 1, 0.8];
@@ -1094,6 +1121,7 @@ export default function ForBrandsPage() {
       <Certification />
       <Principles />
       <Gates />
+      <ReadinessBand />
       <Receive />
       <HowItWorks />
       <Pilot />

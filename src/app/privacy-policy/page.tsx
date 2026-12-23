@@ -50,6 +50,7 @@ export default function PrivacyPolicyPage() {
               <li><strong>Newsletter Data:</strong> Your email address, if you choose to subscribe.</li>
               <li><strong>Communication Data:</strong> Name, email address, and message content when you contact us via email or forms.</li>
               <li><strong>Brand/Business Data:</strong> Company name, contact details, and product information submitted by brands applying for certification.</li>
+              <li><strong>Scorecard Data:</strong> If you use the Claim Readiness Score, your name, email, brand, product type, phone number (if you give it), your answers, and your score. We save your details when you start, even if you do not finish. If you use the Smart Shelf Score and give your email, we save that email, your answers, and your score. If you skip the email, we do not save your answers or score.</li>
             </ul>
             <p className="mt-3">We do not knowingly collect data from children under the age of 18.</p>
           </Section>
@@ -59,6 +60,7 @@ export default function PrivacyPolicyPage() {
               <li>To operate, maintain, and improve the website and analyser</li>
               <li>To respond to enquiries, support requests, and certification applications</li>
               <li>To analyse usage patterns and improve user experience</li>
+              <li>To work out your scorecard result, email it to you, and follow up on a call you ask for. We send other emails only if you tick the box for them</li>
               <li>To take payments, deliver what you buy, and handle refunds</li>
               <li>To send transactional communications (e.g. sign-in links, receipts, and application confirmations)</li>
               <li>To send our newsletter, if you subscribed. You can unsubscribe at any time</li>
@@ -97,7 +99,7 @@ export default function PrivacyPolicyPage() {
             <p>
               We retain personal data only for as long as necessary for the purpose it was collected, or as
               required by applicable law. Analyser searches are kept with your account until you ask us to
-              delete them. Payment records are kept for as long as tax and accounting law requires. Contact and application data is retained for up to 3 years or as required for
+              delete them. Payment records are kept for as long as tax and accounting law requires. Contact, application, and scorecard data is retained for up to 3 years or as required for
               certification records.
             </p>
           </Section>
