@@ -1,0 +1,16 @@
+/* Motion that must not wait for scripts: the page-load reveal. */
+.page ::selection { background: #d6ff3e; color: #262525; }
+
+.line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.line > span { display: block; animation: lineUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.line:nth-child(2) > span { animation-delay: 0.1s; }
+.photo { animation: open 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.photo img { animation: settle 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes lineUp { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes open { from { clip-path: inset(0 0 0 28% round 28px); } to { clip-path: inset(0 0 0 0 round 28px); } }
+@keyframes settle { from { transform: scale(1.12); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span, .photo, .photo img { animation: none; }
+}
