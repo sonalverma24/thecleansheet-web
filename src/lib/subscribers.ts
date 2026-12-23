@@ -7,6 +7,7 @@
    look like an email, the source is cut down to a short plain label, and everything is escaped
    before it goes into the HTML note. */
 
+import { emailOwner } from "@/lib/owner-email";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const DEFAULT_SOURCE = "Blog page";
@@ -81,22 +82,10 @@ export async function saveSubscriber(sub: Subscriber): Promise<SaveOutcome> {
 }
 
 async function notifyOwner(sub: Subscriber): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return;
-  try {
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        from: "The Clean Sheet™ <onboarding@resend.dev>",
-        to: "sonal@thecleansheet.in",
-        subject: `New Newsletter Subscriber: ${sub.email}`,
-        html: ownerNoteHtml(sub, new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })),
-      }),
-    });
-  } catch (err) {
-    console.error("[subscribe] notify", err);
-  }
+  await emailOwner("subscribe", {
+    subject: `New Newsletter Subscriber: ${sub.email}`,
+    html: ownerNoteHtml(sub, new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })),
+  });
 }
 
 /** Store the sign-up and tell the owner. A repeat sign-up is not announced again, but when the
