@@ -165,7 +165,9 @@ export async function unknownIngredients(names: string[]): Promise<string[]> {
     ...ALL_INGREDIENTS.map((i) => normIngredient(i.INCI_Name)),
     ...discovered.map((d) => normIngredient(d.INCI_Name)),
   ]);
-  for (const name of names) {
+  for (const raw of names) {
+    // A list copied from a shop page can end with the page's own "Show more" or "Read more" button and whatever follows it.
+    const name = raw.replace(/\s*\b(?:show (?:more|less)|read more)\b.*$/i, "");
     const key = normIngredient(name);
     if (!key || key.length < 2 || known.has(key) || seen.has(key)) continue;
     // Also skip if the ingredient DB accessor resolves it to a core row via a variant.
