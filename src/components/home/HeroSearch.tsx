@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ReviewRunStatus from "@/components/scorecards/ReviewRunStatus";
 import { useReviewRunner } from "@/components/scorecards/useReviewRunner";
 import type { TypeaheadSuggestion } from "@/lib/product-suggest";
 import { MIN_TYPEAHEAD_CHARS } from "@/lib/product-suggest";
-import { useMedia, useTypingPlaceholder } from "./HomeMotion";
+import { useTypingPlaceholder } from "./HomeMotion";
 
-const PLACEHOLDER = "What do you plan to buy next? Type it here…";
-// Phones: the full line runs past the box, so the question alone.
-const PLACEHOLDER_SHORT = "What do you plan to buy next?";
+const PLACEHOLDER = "What do you plan to buy next?";
 const TYPEAHEAD_DELAY_MS = 150;
 
 /** Products we have already analysed that match what has been typed (/api/product-suggestions). Empty while nothing useful has been typed. */
@@ -46,14 +44,13 @@ const brandLabel = (s: TypeaheadSuggestion): string | null =>
 export default function HeroSearch({ stacked = false }: { /** Keep the phone layout (input, then a full-width button) at every width, for narrow cards. */ stacked?: boolean }) {
   const router = useRouter();
   const { state, run, reset, busy } = useReviewRunner();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false); // Escape, or a pick: hidden until the text changes
   const [active, setActive] = useState(-1);
-  const wide = useMedia("(min-width: 420px)");
-  const prompt = wide ? PLACEHOLDER : PLACEHOLDER_SHORT;
   // Types the question out once on load, then it stays.
-  const placeholder = useTypingPlaceholder(prompt, !focused && !query && !busy);
+  const placeholder = useTypingPlaceholder(PLACEHOLDER, !focused && !query && !busy);
 
   const suggestions = useTypeahead(query, !busy);
   const open = focused && !dismissed && !busy && suggestions.length > 0;
@@ -72,6 +69,7 @@ export default function HeroSearch({ stacked = false }: { /** Keep the phone lay
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
+          if (!query.trim()) return inputRef.current?.focus(); // nothing typed yet: show where to type
           if (open && active >= 0 && suggestions[active]) return pick(suggestions[active]);
           setDismissed(true);
           void run(query);
@@ -81,8 +79,13 @@ export default function HeroSearch({ stacked = false }: { /** Keep the phone lay
         <div className={`relative flex items-center gap-2.5 h-[52px] px-3.5 border border-[#248179] rounded-[14px] bg-white ${stacked ? "" : "md:flex-1 md:h-auto md:border-0 md:rounded-none md:px-0 md:bg-transparent"}`}>
           <span aria-hidden className={`text-[#248179] text-[18px] transition-transform duration-300 ${focused ? "scale-125 -rotate-12" : ""}`}>⌕</span>
           <input
+            ref={inputRef}
             name="q"
             type="text"
+            enterKeyHint="search"
+            autoCorrect="off" // brand names get "corrected" on phones
+            autoCapitalize="off"
+            spellCheck={false}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -112,14 +115,14 @@ export default function HeroSearch({ stacked = false }: { /** Keep the phone lay
             aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
             autoComplete="off"
             aria-label="Search a product or paste a product link"
-            placeholder={focused ? prompt : placeholder}
-            className="flex-1 min-w-0 border-0 outline-none text-[16px] md:text-[15px] text-[#282828] bg-transparent placeholder:text-[#b0a8a4] disabled:opacity-60"
+            placeholder={focused ? PLACEHOLDER : placeholder}
+            className="flex-1 min-w-0 border-0 outline-none h-full md:h-[44px] text-[17px] md:text-[16px] text-[#282828] bg-transparent placeholder:text-[#6f6965] disabled:opacity-60"
           />
           {open && (
             <div
               className={`absolute z-40 left-0 right-0 top-full mt-1.5 rounded-[14px] border border-[#e4dcd6] bg-white shadow-[0_12px_32px_rgba(40,40,40,0.12)] overflow-hidden text-left ${stacked ? "" : "md:-left-[18px] md:mt-3.5"}`}
             >
-              <p className="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8a817c]">Already analysed</p>
+              <p className="px-4 pt-3 pb-1 text-[13px] font-semibold text-[#6f6965]">Already analysed</p>
               <ul id={listId} role="listbox" aria-label="Products we have already analysed" className="pb-1.5">
                 {suggestions.map((s, i) => {
                   const brand = brandLabel(s);
@@ -132,18 +135,18 @@ export default function HeroSearch({ stacked = false }: { /** Keep the phone lay
                       onMouseDown={(e) => e.preventDefault()} // keep focus in the box so the click lands
                       onMouseEnter={() => setActive(i)}
                       onClick={() => pick(s)}
-                      className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer ${i === active ? "bg-[#eef6f5]" : ""}`}
+                      className={`flex items-center gap-3 min-h-[52px] px-4 py-2 cursor-pointer ${i === active ? "bg-[#eef6f5]" : ""}`}
                     >
                       <span className="flex-1 min-w-0">
-                        {brand && <span className="block text-[12px] text-[#8a817c] truncate">{brand}</span>}
-                        <span className="block text-[14px] text-[#282828] truncate">{s.name}</span>
+                        {brand && <span className="block text-[13px] text-[#6f6965] truncate">{brand}</span>}
+                        <span className="block text-[16px] text-[#282828] truncate">{s.name}</span>
                       </span>
                       <span aria-hidden className="text-[#248179] text-[14px]">→</span>
                     </li>
                   );
                 })}
               </ul>
-              <p className="px-4 py-2 border-t border-[#f0ebe7] text-[12px] text-[#8a817c]">
+              <p className="px-4 py-2 border-t border-[#f0ebe7] text-[13px] text-[#6f6965]">
                 Not listed? Press <span className="font-semibold text-[#248179]">Check the evidence</span> to analyse it.
               </p>
             </div>
@@ -151,8 +154,8 @@ export default function HeroSearch({ stacked = false }: { /** Keep the phone lay
         </div>
         <button
           type="submit"
-          disabled={busy || !query.trim()}
-          className={`h-[52px] w-full rounded-lg bg-[#248179] hover:bg-[#1d6b64] hover:shadow-[0_8px_22px_rgba(36,129,121,0.35)] hover:-translate-y-px active:scale-[0.98] disabled:opacity-60 text-white text-[15px] font-bold whitespace-nowrap transition-[background-color,transform,box-shadow] ${stacked ? "" : "md:text-[14px] md:w-auto md:h-auto md:px-[18px] md:py-3"}`}
+          disabled={busy}
+          className={`h-[52px] w-full rounded-lg bg-[#248179] hover:bg-[#1d6b64] hover:shadow-[0_8px_22px_rgba(36,129,121,0.35)] hover:-translate-y-px active:scale-[0.98] disabled:opacity-60 text-white text-[16px] font-bold whitespace-nowrap transition-[background-color,transform,box-shadow] ${stacked ? "" : "md:w-auto md:h-auto md:px-[18px] md:py-3"}`}
         >
           {busy ? "Analysing…" : "Check the evidence"}
         </button>

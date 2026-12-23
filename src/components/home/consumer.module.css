@@ -1,0 +1,23 @@
+.page ::selection { background: #d6ff3e; color: #262525; }
+.page p, .page li { text-wrap: pretty; }
+.line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.line > span { display: block; animation: up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.line:nth-of-type(2) > span { animation-delay: 0.1s; }
+@keyframes up { from { transform: translateY(105%); } to { transform: none; } }
+
+/* A highlighter drawn across the claim as it is read. Finished state without scripts. */
+.mark {
+  background-image: linear-gradient(#d6ff3e, #d6ff3e);
+  background-repeat: no-repeat;
+  background-position: 0 72%;
+  background-size: 100% 62%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  padding: 0 0.12em; margin: 0 -0.12em;
+  transition: background-size 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.unread { background-size: 0% 62%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span { animation: none; }
+  .mark { transition: none; background-size: 100% 62%; }
+}

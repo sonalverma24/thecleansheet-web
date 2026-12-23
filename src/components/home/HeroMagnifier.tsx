@@ -158,13 +158,13 @@ export default function HeroMagnifier() {
         </div>
 
         {/* Desktop hint: the glass can be moved */}
-        <span aria-hidden className="hidden md:inline-flex absolute bottom-[4%] right-[3%] items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-sm px-3 py-1.5 text-[11px] font-bold text-[#1d6a63] shadow-sm transition-opacity duration-300 group-hover/photo:opacity-0">
+        <span aria-hidden className="hidden md:inline-flex absolute bottom-[4%] right-[3%] items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-sm px-3 py-1.5 text-[12px] font-bold text-[#1d6a63] shadow-sm transition-opacity duration-300 group-hover/photo:opacity-0">
           <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-[#248179] animate-ping opacity-60" /><span className="relative w-2 h-2 rounded-full bg-[#248179]" /></span>
           Move the glass to inspect
         </span>
 
         {/* The checklist laid over the right of the photo */}
-        <div className="absolute top-[4%] right-[3%] w-[44%] lg:w-[40%] overflow-hidden rounded-[10px] border border-white/70 bg-white/25 backdrop-blur-[2px] [text-shadow:0_0_6px_rgba(255,255,255,0.9)] px-2.5 py-2 lg:px-3.5 lg:py-3">
+        <div className="absolute top-[4%] right-[3%] w-[54%] md:w-[44%] lg:w-[43%] overflow-hidden rounded-[10px] border border-white/70 bg-white/25 backdrop-blur-[2px] [text-shadow:0_0_6px_rgba(255,255,255,0.9)] px-2.5 py-2 lg:px-3.5 lg:py-3">
           {/* test-layer marks: faint grid, corner brackets, a slow scan line */}
           <div aria-hidden className="absolute inset-0 pointer-events-none opacity-40 bg-[linear-gradient(rgba(36,129,121,0.18)_1px,transparent_1px),linear-gradient(90deg,rgba(36,129,121,0.18)_1px,transparent_1px)] bg-[size:14px_14px]" />
           <span aria-hidden className="absolute top-1 left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-[#248179]" />
@@ -172,7 +172,7 @@ export default function HeroMagnifier() {
           <span aria-hidden className="absolute bottom-1 left-1 w-2.5 h-2.5 border-b-2 border-l-2 border-[#248179]" />
           <span aria-hidden className="absolute bottom-1 right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-[#248179]" />
           <div aria-hidden className="absolute inset-x-0 h-6 pointer-events-none bg-gradient-to-b from-transparent via-[#248179]/15 to-transparent animate-layer-scan" />
-          <div className="relative text-[8px] lg:text-[10px] font-bold tracking-[0.14em] text-[#1d6a63] pb-1.5 lg:pb-2 border-b border-dashed border-[#248179]/40">
+          <div className="relative text-[11px] font-bold tracking-[-0.02em] lg:tracking-[0.1em] text-[#1d6a63] pb-1.5 lg:pb-2 border-b border-dashed border-[#248179]/40">
             <T k="home.hero.shoppers.title">WHAT SHOPPERS CAN SEE</T>
           </div>
           <ul className="relative">
@@ -188,21 +188,21 @@ export default function HeroMagnifier() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-1.5">
-                      <span className={`text-[10px] lg:text-[12px] font-semibold leading-tight transition-colors duration-300 ${done[i] || active ? "text-[#282828]" : "text-[#282828]/60"}`}>
+                      <span className={`text-[12px] lg:text-[13px] font-semibold leading-tight transition-colors duration-300 ${done[i] || active ? "text-[#282828]" : "text-[#282828]/60"}`}>
                         <T k={`home.hero.shoppers.${i + 1}.label`}>{label}</T>
                       </span>
                       {done[i] && (
-                        <span key="v" className="hidden sm:inline flex-none text-[9px] lg:text-[10px] font-bold text-[#248179] animate-lens-pop">
+                        <span key="v" className="hidden sm:inline flex-none text-[11px] font-bold text-[#1d6a63] animate-lens-pop">
                           <T k={`home.hero.shoppers.${i + 1}.status`}>{value}</T>
                         </span>
                       )}
                     </span>
                     {done[i] ? (
-                      <span key="d" className="hidden sm:block text-[9px] lg:text-[11px] leading-snug text-[#282828] mt-0.5 animate-lens-pop">
+                      <span key="d" className="hidden sm:block text-[11px] lg:text-[12px] leading-snug text-[#282828] mt-0.5 animate-lens-pop">
                         <T k={`home.hero.shoppers.${i + 1}.detail`}>{detail}</T>
                       </span>
                     ) : active ? (
-                      <span key="c" className="hidden sm:block text-[9px] lg:text-[11px] leading-snug text-[#248179] mt-0.5">
+                      <span key="c" className="hidden sm:block text-[11px] lg:text-[12px] leading-snug text-[#248179] mt-0.5">
                         <T k="home.hero.shoppers.checking">Checking…</T>
                       </span>
                     ) : null}
