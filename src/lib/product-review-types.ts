@@ -199,7 +199,8 @@ export interface InciEvidence {
 
 /** What the model searched and cited while producing a review (Google Search grounding).
     A record of the research behind the review, not evidence that anything it found is
-    true. `grounded: false` means the call that produced the review did no search, so an
+    true. `grounded: false` means neither the call that produced the review nor the research
+    step whose notes it was given (review-research.ts) did a search, so an
     empty list is never "searched and found nothing". `sourceUris` are usually Google
     redirect links; the domain is in `sourceTitles`. */
 export interface ResearchLog {

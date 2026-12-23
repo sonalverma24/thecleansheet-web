@@ -35,6 +35,7 @@ Each behaviour that changes what a shopper sees has its own flag, read from the 
 | `ANALYSER_PILLS_PAGE` | Version X1's pills page: the five buying decisions (Good choice, Buy with caution, Look elsewhere, Not enough info, Medicinal product) replace the four standings, and the stored-review product page uses the 13-block layout (src/lib/pills-page.ts). The decision is computed at render time from the stored review; nothing is written. Static catalogue pages have no review and are unchanged. |
 | `ANALYSER_NEW_LAYOUT` | The new product page layout (the 13-block design) for a stored review, with TODAY'S standing in the take card and no confidence. Nothing about what the page decides changes: the standing, the search title and description, the star rating and what is indexed are today's. The pills page above implies this layout and also changes the decision. Static catalogue pages have no stored review and are unchanged. |
 | `ANALYSER_INGREDIENT_ALIASES` | Ingredient alias table (src/data/ingredient-aliases.ts): a label name that is another name for a row we already hold ("Water" for Aqua) resolves to that row instead of "not in our reference database". Applies only to entries the owner has signed off, so with this on and nothing signed off, nothing changes. Adds no ingredient and no regulatory fact. |
+| `ANALYSER_RESEARCH_STEP` | A new analysis is preceded by a short, separate Google search call for the product's page, prices, claims and tests, and written from its notes (src/lib/review-research.ts). Off, the analysis call is offered the search tool and usually does not use it. Stored analyses are unchanged. |
 
 ## 3. The decisions a shopper sees
 
@@ -871,6 +872,14 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: PROPOSED, not yet decided: search the web in a separate step before a new analysis
+- **Decided by:** nobody yet. Built for the owner to review; it is off (`ANALYSER_RESEARCH_STEP`), so nothing the analyser says changes until the owner turns it on.
+- **Reason:** 23 of the 25 newest stored analyses had no web search behind them (read-only check, 2026-12-23). Measured the same day: the calls do not fail. In an unsaved run all three analysis calls had search enabled, returned HTTP 200, finished normally and ran no search; the no-search fallback was never reached. The full analysis prompt (about 11,800 tokens with the product, JSON only) is what the model answers from memory: telling it to search, giving it thinking time, both together, and asking it for plain notes under the same system prompt all still ran no search (one call each). A short prompt asking for plain notes searched in 5 of 5 calls. The page-finder call (`askModelForProductPage`, short but JSON only) ran no search in 2 of 2; it is not changed here.
+- **What it does when on:** one short search call per new analysis, beside the ingredient lookup, for the product's page, prices, claims and the brand's own published tests (`src/lib/review-research.ts`). Its notes go into the analysis prompt and its queries and sources into the research log, so the two repeat analyses are not needed. If that call fails or does not search, its answer is discarded and everything runs as before.
+- **What it touched:** new `src/lib/review-research.ts`; the flag; `runProductReview`; tests in `product-review-engine.research-log.test.ts`. Not changed: the system prompt, the rules, scores, colours, stored analyses.
+- **Known limits:** `grounded: true` then means the analysis was given notes from a real search, not that every line comes from them: in the test runs the model still added a price or two that the notes did not give. Tests published by anyone but the brand are asked to be left out, because one test run put a third-party SPF figure on a named brand's page without naming its source.
+- **Undo:** leave the flag off or unset it; or revert the pull request.
+
 ### 2026-12-23: The product line says what a product really is, in plain words
 - **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."
 - **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").
@@ -1609,7 +1618,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/data/taxonomy/schema.ts` | `fb804439e53cbe98a42070e409a5ea60d6e09f646b111bbe435de8c98c3cfd61` |
 | `src/data/taxonomy/seed.ts` | `40164d44c39883af34ef462f46a0c54ee81e7e946c4747c17d14c2b0be69f3b0` |
 | `src/lib/admin-analysis-edits.ts` | `93549f033715794c628336a4e3739e15f6407661b4835c432327c97f3fde7fa0` |
-| `src/lib/analyser-flags.ts` | `91c8023cbf84911f4dbd79e1d9e40cf66a56fa7b3b094b8e7aca2761b8ffbe98` |
+| `src/lib/analyser-flags.ts` | `639b3d9e1ff049043fecd8f422cf258a194d67dbea6961f1add2c551e060e690` |
 | `src/lib/analyser-reference.ts` | `3ba8343ccb37917a78040e734b206518b07db59671941e30f0ff9fc3c1b29b77` |
 | `src/lib/analyser-x/adapter.ts` | `2c8da80a03e20c769bec150ee7bbf92d31c13245f8dda5933a5334fed9b28da4` |
 | `src/lib/analyser-x/claimflags.ts` | `080d576ad4ebee9f0afaac562d3071518097e3f671a45aa7b079526da08a9d07` |
@@ -1681,8 +1690,8 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `1b49411aaae013faeca04e3017203e1cfc0812f34db81a6e14d7977a3ecceab7` |
-| `src/lib/product-review-engine.ts` | `5a82e15bb5a541039addc64c92c43a2f5945cf02e3936886c0cbe6a9685e64f1` |
-| `src/lib/product-review-types.ts` | `88d8b169a2df78a970f2b8dd272573f921d80a0c3e29a25cc8d1c65c8838630f` |
+| `src/lib/product-review-engine.ts` | `f81f6b8762758400f6c46e3937f369a2ba002ef1be9abc9a3485988ae4ee116a` |
+| `src/lib/product-review-types.ts` | `5a0057e821576d75c77b3a6dca826822003e3ec32766824970796c442a164a9e` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
 | `src/lib/review-checks.ts` | `dc8d50b1e72f9ab98cd7001ca0dfb2f688d8175d4871a902b6cb24b2a265db8a` |
@@ -1690,6 +1699,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
 | `src/lib/review-ingredient-state.ts` | `352d258d2b1c7e82288d8eb82fbd8ecb783d65742031834179ec6706ef0ef471` |
 | `src/lib/review-lookup.ts` | `2a157d991673e77fe94fab60ea37e3c9e7c6bfe56ab3fa40a2ac185f251c3e39` |
+| `src/lib/review-research.ts` | `6adde07b6e6147f66e08b52be3f4ba286e7826820da4f4445b2ab4696bfd409e` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
 | `src/lib/review-to-scorecard.ts` | `c7b682c973ab8beb9ee8756faba6569442c5d2b73b9b36bf32a831db615ab50d` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
