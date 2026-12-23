@@ -1,6 +1,14 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: The page counts every claim in both places, and a chip says "Contains fragrance", not "Fragrance free" with a warning
+- **Decided by:** the owner, 2026-12-23, in chat: "Fix both", after a conversion audit of the analysis page found the two problems.
+- **Reason:** no reason was given beyond the request. Context: the Claim check card counted only the first ten claims while the Claims evidence row counted all of them, so 90 of the 238 stored analyses showed two different totals (Foxtale's sunscreen: "2 of 10" and "3 of 14"). And a product with fragrance showed a caution triangle beside the words "Fragrance free", which reads as the opposite.
+- **What it touched:** (1) `src/lib/review-to-scorecard.ts` no longer cuts `claimsCheck` at ten, so the Claim check card, its list, the FAQ "Does it do what it says?" and the Claims evidence row all cover every claim. (2) `src/lib/pills-page.ts`: a check that finds the ingredient keeps its name (the FAQ, the comparison and the disputed-tick rule use it) and gains the words to print: "Contains fragrance", "Contains parabens", "Contains drying alcohol", "Contains essential oil", and "Not fragrance free" when the only reason is an essential oil. (3) The product cards (`MarketCard.tsx`, also on the home shelf) print the same words with the same orange triangle in place of a red cross, for these and for flagged ingredients.
+- **Measured on all 238 stored analyses, before and after:** pages with two totals 90 to 0; no colour, rated row, gap or fit line changes, and no chip is added or removed. Nothing is written to the database.
+- **Not changed:** a brand claim that is contradicted still shows a red cross ("not supported"). The comparison page still has a "Fragrance free" row with a tick or a cross under each product. A Claim check line edited by hand at /admin keeps the edited words.
+- **Undo:** revert the pull request.
+
 ### 2026-12-23: The product line says what a product really is, in plain words
 - **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."
 - **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").

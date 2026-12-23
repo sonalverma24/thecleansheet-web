@@ -17,7 +17,7 @@ import Link from "next/link";
 import { Check, MapPin, Minus, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import type { Brand, ProductScorecard } from "@/data/brands/types";
 import { hasIngredientPage, toSlug } from "@/lib/ingredient-utils";
-import type { BuyLink, Highlight, PillsPageModel } from "@/lib/pills-page";
+import { chipText, type BuyLink, type Highlight, type PillsPageModel } from "@/lib/pills-page";
 import { generateVerdict } from "./ProductHero";
 import { OpenDetailsLink } from "./OpenDetailsLink";
 import { Band, PillTake } from "./pills-ui";
@@ -43,7 +43,7 @@ function HighlightChip({ h }: { h: Highlight }) {
   return (
     <li className="pp-chip" data-tone={tone}>
       <span aria-hidden className="pp-chip__ic"><Icon size={caution ? 16 : h.state === "no" ? 11 : 12} strokeWidth={caution ? 2.25 : 3} /></span>
-      {h.label}
+      {chipText(h)}
       <span className="sr-only">{h.state === "yes" ? " (yes)" : caution ? " (caution)" : h.state === "no" ? " (no)" : " (not known)"}</span>
     </li>
   );

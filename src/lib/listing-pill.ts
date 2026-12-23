@@ -18,7 +18,7 @@ export function listingPill(review: ProductReview, verdict: DerivedVerdict, now?
     const { model } = pillsFor(review, verdict, now);
     return {
       pill: { key: model.pill.key, marker: model.pill.marker },
-      glance: model.highlights.map((h) => ({ label: h.label, state: h.state })),
+      glance: model.highlights.map((h) => ({ label: h.label, state: h.state, ...(h.text ? { text: h.text } : {}), ...(h.caution ? { caution: true } : {}) })),
     };
   } catch {
     return null;

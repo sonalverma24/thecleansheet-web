@@ -294,7 +294,8 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
     pregnancyScreen,
     veganScreen,
     ...(disputedTicks.length ? { disputedTicks } : {}),
-    claimsCheck: claims.slice(0, 10).map((claim) => claimVerdict(claim, review, inci)),
+    // Every claim, never a first few: the Claim check block counts these, and the Claims evidence row counts every claim (owner decision, 2026-12-23).
+    claimsCheck: claims.map((claim) => claimVerdict(claim, review, inci)),
     missingProof,
     cleanSheetNote: review.cleanSheetNote ? analysisWording(review.cleanSheetNote) : review.cleanSheetNote,
     pass_badges,
