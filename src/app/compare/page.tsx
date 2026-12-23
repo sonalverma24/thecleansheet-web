@@ -7,13 +7,16 @@ import { buildComparison, displayName, type CompareFacts } from "@/lib/compare-p
 import ComparePicker from "@/components/compare/ComparePicker";
 import { compareChoices } from "@/lib/compare-choices";
 import CompareView from "@/components/compare/CompareView";
+import SignInToCompare from "@/components/compare/SignInToCompare";
+import { createClient } from "@/lib/supabase/server";
 import TrackView from "@/components/compare/TrackView";
 
 /* /compare on its own is where the menu's Compare tab lands: the shopper picks a type and the products (ComparePicker).
 
    /compare?items=slug-one,slug-two — two to four stored analyses of the same product type, side by side, with a pick.
    The address is the whole state, so a comparison can be shared. It is checked here, not trusted: an unknown product, a product we have not filed a
-   type for, or a mix of types is turned away with the reason in words. Read-only; nothing is written. */
+   type for, or a mix of types is turned away with the reason in words. Read-only; nothing is written.
+   The result needs a signed-in visitor (owner decision, 2026-12-23). That is decided here, on the server, so a shared link asks too. */
 
 export const metadata: Metadata = {
   title: "Compare products",
@@ -94,6 +97,9 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       </Message>
     );
   }
+
+  const { data } = await (await createClient()).auth.getUser();
+  if (!data.user) return <SignInToCompare type={items[0].type} names={items.map(displayName)} />;
 
   return (
     <>

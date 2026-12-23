@@ -82,7 +82,7 @@ export default function LoginModal({ onClose, returnPath, openReviewOnReturn, ti
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+        className="fixed inset-0 z-[70] bg-black/40 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -92,7 +92,7 @@ export default function LoginModal({ onClose, returnPath, openReviewOnReturn, ti
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-modal-heading"
-        className="fixed z-50 inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none"
+        className="fixed z-[70] inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none"
       >
         <div
           className="pointer-events-auto w-full sm:w-[420px] bg-white sm:rounded-2xl rounded-t-2xl shadow-2xl border border-[#b0a8a4]/20 p-8 pb-10 sm:pb-8"

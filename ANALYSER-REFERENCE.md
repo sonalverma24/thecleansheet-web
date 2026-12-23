@@ -872,6 +872,13 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: Seeing a comparison's result needs a sign-in
+- **Decided by:** the owner, 2026-12-23, in chat: "Need sign in to compare products after selection to show result".
+- **Reason:** none given beyond the request. It is a further exception to the 2026-12-14 decision to limit where a sign-in is asked for.
+- **What it does:** choosing products stays open to everyone, and the page says a sign-in is coming. Pressing Compare signed out opens the sign-in popup (Google or an email link), then goes to the result with the same products. This holds on `/compare`, `/products` and the brand pages. A shared or typed `/compare?items=…` address names the products and asks for the sign-in; the server leaves the result out of the page until then.
+- **What it touched:** `src/app/compare/page.tsx`, new `SignInToCompare.tsx`, `CompareTray.tsx`, `ComparePicker.tsx`, `sign-in-gate.ts`, `useSignInGate.ts` and `LoginModal.tsx` (the popup now sits above the compare bar). Not changed: how products are compared.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: The Smart Shelf Score sits just below the analysed products on the shoppers' home page, and in their menu
 - **Decided by:** the owner, 2026-12-23, in chat: "I don't see the quiz on the consumer page", then "Bring it as a tab on the consumer page and just below the fresh analysed products".
 - **Reason:** the band had ended up about five screens down when the page was rebuilt, and the consumer menu had no link to it.

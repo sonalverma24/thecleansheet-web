@@ -5,6 +5,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Check, Plus } from "lucide-react";
 import { RatingDot } from "@/components/scorecards/RatingDot";
 import { NoPhoto } from "@/components/registry/NoPhoto";
@@ -19,6 +20,7 @@ const MORE = "inline-flex min-h-[44px] items-center px-1 text-[16px] font-bold t
 const plain = (s: string) => s.toLowerCase().replace(/['’]/g, "");
 
 export default function ComparePicker({ groups, start }: { groups: ChoiceGroup[]; start: string | null }) {
+  const { user, loading } = useAuth();
   const first = groups.find((g) => g.items.some((i) => i.slug === start));
   const [type, setType] = useState((first ?? groups[0]).type);
   const [picks, setPicks] = useState<Record<string, string[]>>(first && start ? { [first.type]: [start] } : {});
@@ -61,6 +63,7 @@ export default function ComparePicker({ groups, start }: { groups: ChoiceGroup[]
           <p role="status" className="mt-1.5 text-[16px] text-ink-700">
             {full ? `That’s ${COMPARE_MAX}, the most we can compare. Remove one to swap it.` : picked.length === 0 ? "Tap a product to add it." : picked.length === 1 ? "1 picked. Add at least one more." : `${picked.length} picked. Press Compare, or add another.`}
           </p>
+          {!loading && !user && <p className="mt-1 text-[16px] text-ink-700">You’ll sign in (it’s free) to see the result.</p>}
         </div>
         <input
           type="search"
