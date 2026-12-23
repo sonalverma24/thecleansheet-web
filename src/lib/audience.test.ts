@@ -23,6 +23,7 @@ describe("the two sides of the site", () => {
     expect(at("/standard/register", "brand")).toBe("Standards register");
     expect(at("/standard/claims", "brand")).toBe("Standard");
     expect(at("/products", "consumer")).toBe("Products");
+    expect(at("/compare", "consumer")).toBe("Compare");
     expect(at("/ingredients/niacinamide", "consumer")).toBe("Ingredients");
     expect(at("/", "consumer")).toBeUndefined();
   });

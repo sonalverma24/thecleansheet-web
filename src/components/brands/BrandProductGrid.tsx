@@ -63,7 +63,7 @@ export default function BrandProductGrid({ products }: { products: ProductScorec
         />
       )}
       <CompareTray
-        items={comparing.map((p) => ({ id: productId(p), slug: p.slug, name: p.productName, image: seedImageFor(p) ?? p.image ?? null }))}
+        items={comparing.map((p) => ({ id: productId(p), slug: p.slug, brand: p.brand, name: p.productName, image: seedImageFor(p) ?? p.image ?? null }))}
         type={pickedTypes[0] ?? null}
         onRemove={toggle}
         onClearAll={() => { setComparingIds([]); setNotice(null); }}

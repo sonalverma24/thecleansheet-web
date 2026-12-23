@@ -7,6 +7,19 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
 - **Undo:** revert the pull request.
 
+### 2026-12-23: "Compare" is in the shoppers' menu, and opens a page to pick products on
+- **Decided by:** the owner, 2026-12-23, in chat: "Create a tab for compare products on the consumer page."
+- **Reason:** none given beyond the request.
+- **What it does:** "Compare" sits after "Products" in the header and the phone menu, on the consumer side only. `/compare` used to say "Pick at least two products" when opened on its own. It now lists the analysed products by type (only types with two or more), rated ones first, and the shopper taps two to four. The Compare buttons on `/products` and brand pages still work as before.
+- **What it touched:** `nav-menus.ts`, `src/app/compare/page.tsx`, `ComparePicker.tsx` and `src/lib/compare-choices.ts` (both new). Not changed: how products are compared, which types can be compared, or how the pick is made.
+- **Undo:** revert the commit.
+
+### 2026-12-23: A product with no photo shows its brand name everywhere
+- **Decided by:** the owner, 2026-12-23, in chat: "the products that don't have a photo on home page have a very nice written thumbnail, can we scale it to the products section too for thumbnials with no photo?"
+- **Reason:** the owner likes how it looks on the home page.
+- **What it touched:** one shared thumbnail, `src/components/registry/NoPhoto.tsx`, used on the home page, `/products`, the brand pages' product cards, the compare page and the compare tray (which shows the brand's first letter, in place of a bottle emoji). Not changed: products with a photo, and anything the analyser does or says.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: The shoppers' home page shows real products first, remembers what you opened, and is shorter
 - **Decided by:** the owner, 2026-12-23, in chat: "I need the consumers home page to also be designed with" seven named design skills (lean UX, hooked UX, retention, Refactoring UI, Design of Everyday Things, web typography, top design). The changes below were chosen by Claude from those skills.
 - **Reason:** no reason was given beyond the request.
