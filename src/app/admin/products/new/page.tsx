@@ -63,6 +63,7 @@ export default function NewProduct() {
     if (!form.ingredient_list.trim()) return;
     setScoring(true);
     setScore(null);
+    setError(null);
     try {
       const res = await fetch("/api/analyze", {
         method:  "POST",
@@ -77,6 +78,15 @@ export default function NewProduct() {
         }),
       });
       const data = await res.json();
+      // A refusal or failure is not a score: keep it out of `score`, or saving would write a row of zeros.
+      if (!res.ok) {
+        setError(
+          res.status === 401 ? "Sign in with an admin account to run the scoring."
+          : res.status === 403 ? "This account is not an admin, so it cannot run the scoring."
+          : typeof data.error === "string" ? `Scoring failed: ${data.error}` : "Scoring failed",
+        );
+        return;
+      }
       setScore(data);
       if (data.verdict)        set("verdict", data.verdict);
       if (data.expertSummary)  set("expert_summary", data.expertSummary);

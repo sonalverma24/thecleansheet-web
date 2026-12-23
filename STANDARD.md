@@ -115,6 +115,6 @@ The standard is versioned as `METHODOLOGY_VERSION` in `src/lib/verdict-engine.ts
 Changing any bar, deduction, gate, or pillar weight requires bumping the version
 and updating this document in the same commit.
 
-Legacy endpoints `/api/analyze` (used by admin product intake) and
-`/api/claim-check` are thin wrappers over the same engine — they can never
+The legacy endpoint `/api/analyze` (used by admin product intake, admin
+sign-in required) is a thin wrapper over the same engine — it can never
 disagree with `/api/review`.
