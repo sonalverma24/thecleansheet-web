@@ -9,8 +9,9 @@ export const revalidate = 300;
 
 export const metadata = {
   alternates: { canonical: "https://thecleansheet.in/learn" },
-  title: "Learn",
-  description: "Ingredient education, skin type guides, and courses, everything you need to make smarter decisions about your skincare.",
+  title: "Learn Skincare Ingredients and Skin Type Guides",
+  description:
+    "Plain explanations of skincare ingredients and label terms, free guides for oily, dry, combination and normal skin, and courses.",
 };
 
 const GLOSSARY = [
@@ -271,7 +272,7 @@ export default async function LearnPage() {
                   <div key={label} className="p-4 rounded-2xl border border-slate-100 bg-slate-50">
                     <Icon size={16} className="text-teal-600 mb-2" />
                     <div className="text-xs font-normal text-ink-800 mb-0.5">{label}</div>
-                    <div className="text-[10px] text-ink-400 leading-tight">{sub}</div>
+                    <div className="text-[10px] text-ink-600 leading-tight">{sub}</div>
                   </div>
                 ))}
               </div>
@@ -286,7 +287,7 @@ export default async function LearnPage() {
                 <span className="text-[11px] text-white/30 font-mono flex-1 text-center">Ingredient Directory · Updated daily</span>
               </div>
               <div className="bg-white">
-                <div className="px-5 py-3 border-b border-slate-50 flex items-center gap-3 text-[10px] font-normal text-slate-400 uppercase tracking-widest">
+                <div className="px-5 py-3 border-b border-slate-50 flex items-center gap-3 text-[10px] font-normal text-ink-600 uppercase tracking-widest">
                   <span className="flex-1">INCI Name</span>
                   <span className="w-24 hidden sm:block">Function</span>
                   <span className="w-20">Concern</span>
@@ -306,11 +307,11 @@ export default async function LearnPage() {
                     <div key={name} className="px-5 py-3 border-b border-slate-50 last:border-0 flex items-center gap-3 hover:bg-slate-50 transition-colors cursor-default">
                       <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background:dotColor }} />
                       <span className="text-sm text-slate-800 flex-1 truncate">{name}</span>
-                      <span className="text-xs text-slate-400 w-24 hidden sm:block truncate">{fn}</span>
+                      <span className="text-xs text-ink-600 w-24 hidden sm:block truncate">{fn}</span>
                       <div className="w-20 flex justify-end">
                         {flag
                           ? <span className="text-[10px] px-1.5 py-0.5 rounded" style={{ background:flagBg, color:flagText, border:`1px solid ${flagText}30` }}>{flag}</span>
-                          : <span className="text-[10px] text-slate-300">-</span>
+                          : <span className="text-[10px] text-ink-600">-</span>
                         }
                       </div>
                     </div>
@@ -318,7 +319,7 @@ export default async function LearnPage() {
                 })}
               </div>
               <div className="bg-slate-50 px-5 py-3 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-400 font-mono">Browse the full directory</span>
+                <span className="text-xs text-ink-600 font-mono">Browse the full directory</span>
                 <Link href="/ingredients" className="text-xs text-teal-600 hover:text-teal-800 font-normal flex items-center gap-1 transition-colors">
                   View all <ArrowRight size={11} />
                 </Link>
@@ -369,8 +370,8 @@ export default async function LearnPage() {
               <div className="absolute top-5 left-5 bg-slate-500 text-white text-[10px] font-normal uppercase tracking-widest px-2.5 py-1 rounded-full z-10">Ended</div>
               <div className="p-8 pt-16">
                 <h3 className="text-xl font-normal text-ink-800 mb-1">Skincare 101</h3>
-                <p className="text-ink-400 text-xs mb-4">The Science Session · Rs. 299 · 26 April 2026</p>
-                <p className="text-ink-400 text-sm leading-relaxed">Stop guessing. Learn the science behind your skin: ingredients, routines, and what actually works.</p>
+                <p className="text-ink-600 text-xs mb-4">The Science Session · Rs. 299 · 26 April 2026</p>
+                <p className="text-ink-600 text-sm leading-relaxed">Stop guessing. Learn the science behind your skin: ingredients, routines, and what actually works.</p>
               </div>
             </div>
 
@@ -379,7 +380,7 @@ export default async function LearnPage() {
               style={{ background:"linear-gradient(135deg,#f0fdfa,#e6fffa)", border:"2px dashed #99f6e4" }}>
               <p className="text-xs font-normal text-teal-500 uppercase tracking-widest mb-3">Next Course</p>
               <h3 className="text-xl font-normal text-ink-800 mb-2">Coming Soon</h3>
-              <p className="text-sm text-ink-400 max-w-xs leading-relaxed">Something new is in the works. Stay tuned.</p>
+              <p className="text-sm text-ink-600 max-w-xs leading-relaxed">Something new is in the works. Stay tuned.</p>
             </div>
           </div>
         </div>
@@ -433,7 +434,7 @@ export default async function LearnPage() {
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div>
                     <h3 className="text-xl font-normal text-ink-950 group-hover:text-teal-700 transition-colors">{term}</h3>
-                    <p className="text-ink-400 text-sm mt-0.5">{full}</p>
+                    <p className="text-ink-600 text-sm mt-0.5">{full}</p>
                   </div>
                   <StatusBadge status={status} />
                 </div>

@@ -247,7 +247,7 @@ function renderBlock(block: BlogBlock, i: number) {
             />
           </div>
           {block.caption && (
-            <figcaption className="mt-3 text-sm text-ink-400 text-center italic leading-relaxed">
+            <figcaption className="mt-3 text-sm text-ink-600 text-center italic leading-relaxed">
               {block.caption}
             </figcaption>
           )}
@@ -334,7 +334,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           "@type": "Organization",
           name: "The Clean Sheet",
           url: "https://thecleansheet.in",
-          logo: { "@type": "ImageObject", url: "https://thecleansheet.in/logo.png" },
+          logo: { "@type": "ImageObject", url: "https://thecleansheet.in/logo-512.png" },
         },
         mainEntityOfPage: {
           "@type": "WebPage",
@@ -485,7 +485,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       {related.length > 0 && (
         <section className="border-t border-teal-100 py-16 bg-teal-50/40">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-xs font-normal text-ink-400 uppercase tracking-widest mb-8">
+            <div className="text-xs font-normal text-ink-600 uppercase tracking-widest mb-8">
               More from The Clean Sheet
             </div>
             <div className="grid sm:grid-cols-2 gap-6">
@@ -515,7 +515,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       </div>
                     </div>
                     <div className="p-6 flex flex-col flex-1">
-                      <div className="flex items-center gap-2 text-xs text-ink-400 mb-3">
+                      <div className="flex items-center gap-2 text-xs text-ink-600 mb-3">
                         <Clock size={12} />
                         {p.readTime}
                       </div>
@@ -523,7 +523,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                         {p.title}
                       </h3>
                       <div className="flex items-center justify-between pt-4 border-t border-teal-50 mt-auto">
-                        <span className="text-xs text-ink-400">{p.date}</span>
+                        <span className="text-xs text-ink-600">{p.date}</span>
                         <span className="flex items-center gap-1 text-teal-600 text-xs font-normal group-hover:gap-1.5 transition-all">
                           Read <ArrowRight size={12} />
                         </span>

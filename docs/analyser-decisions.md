@@ -116,6 +116,12 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** the prompt (`product-review-context.ts`, THE PRODUCT LINE and `cleanSheetTakeaway`); new `src/lib/plain-line.ts`, which replaces a new analysis's line with its product type and key ingredients when it uses a listed praise word or runs over 40 words. The line shows on the product cards and in the analysis page's description. No scores, colours, ticks or stored analyses change. New lines for the stored analyses were drafted separately and need the owner's approval, and a backup, before they are written.
 - **Undo:** revert the pull request.
 
+### 2026-12-23: Site-wide improvement pass: lighter pages, readable text, a contact form that sends, a new ingredient directory layout
+- **Decided by:** the owner, 2026-12-23, in chat, about the live site: "Improve this, take it as far as you can go." The individual changes below were chosen from an audit, not named by the owner.
+- **Reason:** none given beyond the request.
+- **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
+- **Undo:** revert the pull request.
+
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
 - **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.
 - **Scope:** One duplicate product review was removed from the registry. The redirect mapping and the permanent redirect in next.config.ts target the retained Aqua Gel review. No scoring changes.

@@ -18,7 +18,7 @@ export default function DisclaimerPage() {
         <div className="mb-12">
           <p className="text-teal-600 text-xs font-normal uppercase tracking-widest mb-3">Legal</p>
           <h1 className="text-4xl font-medium text-ink-950 tracking-tight mb-4">Disclaimer</h1>
-          <p className="text-ink-400 text-sm">Last updated: April 2026 &nbsp;·&nbsp; Effective: April 2026</p>
+          <p className="text-ink-600 text-sm">Last updated: April 2026 &nbsp;·&nbsp; Effective: April 2026</p>
         </div>
 
         <div className="prose prose-sm max-w-none text-ink-700 leading-relaxed space-y-8">
@@ -126,7 +126,7 @@ export default function DisclaimerPage() {
 
         </div>
 
-        <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row gap-4 text-sm text-ink-400">
+        <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row gap-4 text-sm text-ink-600">
           <Link href="/privacy-policy" className="hover:text-teal-600 transition-colors">Privacy Policy</Link>
           <Link href="/terms-of-use" className="hover:text-teal-600 transition-colors">Terms of Use</Link>
           <Link href="/contact" className="hover:text-teal-600 transition-colors">Contact</Link>

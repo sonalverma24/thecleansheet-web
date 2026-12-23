@@ -19,9 +19,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Check, ChevronDown, Minus, X } from 'lucide-react';
 import { ACCREDITATION_FULL, FRAMEWORK_DISCLOSURE, PUBLIC_REVIEW_DISCLOSURE } from '@/components/standard/Disclosures';
+import { useMedia } from '@/components/home/HomeMotion';
 import { PACKAGING_VENDOR_FORM_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from '@/lib/site-links';
 import css from './for-brands.module.css';
 
@@ -29,6 +30,10 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const WRAP = 'mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12';
 const SPACE = 'py-16 md:py-28';
 const BODY = 'text-[16px] md:text-[18px] leading-[1.6] text-ink-700';
+
+/* framer-motion's own hook reads the setting during hydration, so the server and the first client render disagreed (React error 418)
+   for anyone with reduced motion on. This one is false on both, then updates. */
+const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
 
 const openForm = () => window.dispatchEvent(new Event('openCertifyForm'));
 

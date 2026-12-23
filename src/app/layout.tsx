@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import SiteChrome from "@/components/layout/SiteChrome";
@@ -9,22 +9,12 @@ import { Analytics } from "@vercel/analytics/next";
 import { SiteCopyProvider } from "@/components/site-copy/SiteCopy";
 import { getSiteCopy } from "@/lib/site-copy";
 
-/* Playfair Display, fallback for Cooper BT if browser hasn't loaded
-   the self-hosted font yet (flash prevention). Cooper BT woff2 files
-   are in /public/fonts/ and declared via @font-face in globals.css.    */
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "600", "700", "900"],
-  style: ["normal", "italic"],
-});
-
-/* Geist Mono, for INCI lists and technical data */
+/* Geist Mono, for INCI lists and technical data. Few pages use it, so it is not preloaded on all of them. */
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 /* viewport-fit=cover populates the CSS env(safe-area-inset-*) values so the
@@ -95,7 +85,11 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const siteCopy = await getSiteCopy();
   return (
-    <html lang="en-IN" className={`${playfair.variable} ${geistMono.variable} h-full`}>
+    <html lang="en-IN" className={`${geistMono.variable} h-full`}>
+      <head>
+        {/* The headline face (Cooper BT Light): fetched with the page, not after the stylesheet, so headlines do not swap late. */}
+        <link rel="preload" href="/fonts/CooperBTW01-Light.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-screen flex flex-col antialiased">
         {/* Google Analytics */}
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-DXHG8FBXQT" strategy="afterInteractive" />
@@ -139,7 +133,7 @@ export default async function RootLayout({
                   url: "https://thecleansheet.in",
                   logo: {
                     "@type": "ImageObject",
-                    url: "https://thecleansheet.in/logo.png",
+                    url: "https://thecleansheet.in/logo-512.png",
                     width: 512,
                     height: 512,
                   },
@@ -187,7 +181,7 @@ export default async function RootLayout({
                   name: "The Clean Sheet Product Analyser",
                   applicationCategory: "HealthApplication",
                   operatingSystem: "Web",
-                  url: "https://thecleansheet.in/review",
+                  url: "https://thecleansheet.in/products",
                   description:
                     "Paste any product name or URL to check every marketing claim against real evidence and the actual ingredient list, and get one clear Clean Sheet rating.",
                   publisher: { "@id": "https://thecleansheet.in/#organization" },

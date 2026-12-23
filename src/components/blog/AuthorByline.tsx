@@ -51,7 +51,7 @@ export function AuthorCard({ author, role }: { author: BlogAuthor; role?: string
     <aside className="mt-14 pt-8 border-t border-teal-100 flex items-start gap-4">
       <AuthorAvatar author={author} size={44} />
       <div>
-        <div className="text-xs uppercase tracking-widest text-ink-400 mb-1">
+        <div className="text-xs uppercase tracking-widest text-ink-600 mb-1">
           {author.isOrganization ? "About this analysis" : "About the author"}
         </div>
         <div className="flex flex-wrap items-baseline gap-x-2">

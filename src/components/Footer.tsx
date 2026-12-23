@@ -74,7 +74,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link href="/" className="flex items-center gap-3 mb-5 w-fit">
-              <Image src="/logo.png" alt="The Clean Sheet™" width={44} height={44} className="rounded-full" />
+              <Image src="/logo-144.webp" alt="The Clean Sheet™" width={44} height={44} className="rounded-full" />
               <span className="font-display font-light text-[22px] leading-none tracking-[-0.01em] text-[#282828]">
                 The Clean Sheet<sup className="text-[9px] text-[#248179] ml-0.5">™</sup>
               </span>
