@@ -24,6 +24,8 @@ const SUFFIXES = new Set(["", "life", "beauty", "skincare", "skin", "cosmetics",
  *  isBrandIngredientUrl is synchronous and also judges stored analyses (review-checks, the re-run policy), so it cannot ask a database. An entry is added only after
  *  the host is confirmed as the brand's own, and is for that brand alone: a parent company's site also sells other brands. The product page must still name the product. */
 const OWN_SHOP_HOSTS = new Map<string, readonly string[]>([
+  // uvdoux.com is Brinton Pharmaceuticals' own site for its UV Doux sunscreens (checked 2026-12-23: its footer names Brinton Pharmaceuticals Ltd. and it links to brintoncare.com).
+  ["brinton", ["uvdoux.com"]],
   // chemistatplay.in answers 301 to innovist.com (checked 2026-11-03). innovist.com also sells Bare Anatomy, SunScoop and Anecdote, which stay unlisted.
   ["chemistatplay", ["innovist.com"]],
   // The owner's own `brands.website_url` (read 2026-11-03) for the brands whose site is not named with the brand's name alone ("thedeconstruct", "letshyphen",

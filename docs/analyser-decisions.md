@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: Brinton UV Doux Junior Mineral Fluid Sunscreen is analysed from the ingredient list on its pack
+- **Decided by:** the owner, 2026-12-23, in chat: "add these ingredients and analyse this product and add it to the page", with the 30-ingredient list; asked where the list came from and whether to go ahead: "Yes, from the pack".
+- **Reason:** none given beyond the request. Context: the page was Grey with no ingredients, because neither Brinton's sites nor INKEE Decoder print this product's list.
+- **What it touched:** the first entry in `src/data/inci/owner-supplied.ts`, so a later re-run keeps the list. `uvdoux.com` is added to `OWN_SHOP_HOSTS` in `src/lib/brand-inci.ts` as Brinton's own site (its footer names Brinton Pharmaceuticals Ltd.). Two full stops between names in the owner's text are written as commas. The product's stored row is replaced by a fresh analysis, separately from this change.
+- **Known limit:** uvdoux.com's Junior page shows the product but its text describes another one (D-TAN Aqua Sunscreen Lotion, with chemical filters), so it does not confirm the list.
+- **Undo:** revert the pull request; restore the earlier row from the owner's backup (`before.json` in `~/Backups/cleansheet/brinton-uv-doux-junior-2026-12-23/`).
+
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
 - **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.
 - **Scope:** One duplicate product review was removed from the registry. The redirect mapping and the permanent redirect in next.config.ts target the retained Aqua Gel review. No scoring changes.
