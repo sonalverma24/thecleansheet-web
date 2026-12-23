@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { WHATSAPP_COMMUNITY_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from "@/lib/site-links";
 import { useSide } from "@/lib/use-side";
@@ -15,34 +14,21 @@ export default function WhatsAppBubble() {
   const community = COMMUNITY[useSide()];
   const [expanded, setExpanded] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  // On mobile the bubble tucks away while the reader scrolls down through
-  // content and returns when they scroll up or reach the top, so it never
-  // permanently occludes the page. (Desktop keeps it always visible.)
-  const [hidden, setHidden] = useState(false);
-  // On the home page the first screen holds the product search, so on mobile the
-  // bubble waits until the reader has scrolled past it.
-  const [atTop, setAtTop] = useState(true);
-  const waiting = usePathname() === "/" && atTop;
-  const lastY = useRef(0);
+  // On a phone it would sit on top of the text, so it shows only at the very end of the page,
+  // over the empty space the footer keeps for it. Wider screens have room and always show it.
+  const [atEnd, setAtEnd] = useState(false);
   const button = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setAtTop(y < window.innerHeight);
-      const goingDown = y > lastY.current;
-      // Ignore tiny jitters; always show near the very top.
-      if (Math.abs(y - lastY.current) > 6) {
-        setHidden(goingDown && y > 120);
-        lastY.current = y;
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const check = () => setAtEnd(document.documentElement.scrollHeight - window.innerHeight - window.scrollY < 40);
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
     // The browser may have restored a scroll position before this ran.
-    const first = requestAnimationFrame(onScroll);
+    const first = requestAnimationFrame(check);
     return () => {
       cancelAnimationFrame(first);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
     };
   }, []);
 
@@ -51,7 +37,7 @@ export default function WhatsAppBubble() {
   return (
     <div
       className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col-reverse items-end pointer-events-none transition-all duration-300 ${
-        hidden || waiting ? "translate-y-24 opacity-0 invisible sm:translate-y-0 sm:opacity-100 sm:visible" : ""
+        !atEnd ? "translate-y-24 opacity-0 invisible sm:translate-y-0 sm:opacity-100 sm:visible" : ""
       }`}
       style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
       onMouseEnter={() => setExpanded(true)}

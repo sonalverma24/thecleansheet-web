@@ -54,6 +54,11 @@ const nextConfig: NextConfig = {
       { source: "/reviews/conscious-chemist-100-mineral-sunscreen-ultra-light-fluid-spf-50-pa", destination: "/analysis/conscious-chemist-100-mineral-sunscreen-spf-50-pa-ultra-light-fluid", permanent: true },
       { source: "/reviews/conscious-chemist-conscious-chemist-100-mineral-sunscreen-spf-50-pa-ultra-light-", destination: "/analysis/conscious-chemist-100-mineral-sunscreen-spf-50-pa-ultra-light-fluid", permanent: true },
       { source: "/reviews/conscious-chemist-mineral-sunscreen", destination: "/analysis/conscious-chemist-100-mineral-sunscreen-spf-50-pa-ultra-light-fluid", permanent: true },
+      // Ingredient entries that were a shop page's text copied along with the name, and one that was a whole list of oils.
+      { source: "/ingredients/12-hexanediol-show-more-customer", destination: "/ingredients/12-hexanediol", permanent: true },
+      { source: "/ingredients/ci-77492-show-more-customer", destination: "/ingredients/ci-77492", permanent: true },
+      { source: "/ingredients/fragrance-read-more-why-its-essential-uva", destination: "/ingredients/fragrance", permanent: true },
+      { source: "/ingredients/essential-oils-of-lavender-geranium-:rest", destination: "/ingredients", permanent: true },
       // Legacy pages retired into the new information architecture (Standard | Education | Verify | About).
       { source: "/certification", destination: "/standard", permanent: true },
       { source: "/methodology", destination: "/standard", permanent: true },

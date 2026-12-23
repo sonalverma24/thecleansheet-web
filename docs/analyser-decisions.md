@@ -133,6 +133,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
 - **Undo:** revert the pull request.
 
+### 2026-12-23: On phones, the WhatsApp button shows only at the end of the page
+- **Decided by:** the owner, 2026-12-23, in chat: "ok, go ahead", after being told that the button covers some text on phones. Where it shows instead was chosen by Claude.
+- **Reason:** it covered text.
+- **What it touched:** `WhatsAppBubble.tsx`. On phones it used to show at the top of most pages and when scrolling up; it now sits over the empty space at the bottom of the footer. Wider screens are unchanged. Also, an ingredient name copied with a shop page's "Show more" or "Read more" text is now cleaned before it is added to the directory (`ingredient-directory.ts`), and four old addresses forward to the right page (`next.config.ts`).
+- **Removed from the directory:** four broken entries, approved by the owner the same day ("Yes, go ahead"), to be deleted from the `ingredients` table once this is live: "1,2-Hexanediol Show more Customer", "CI 77492 Show more Customer", "Fragrance Read more Why it’s essential UVA" and one that was a whole list of essential oils. The first three duplicated correct entries. A copy of the rows is in the private `analyser/backups/`. No rating, claim wording or analysis changed.
+- **Undo:** revert the commit, and put the rows back from the backup.
+
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing
 - **Decision:** The owner asked to “delete the overlapping derma co reviews.” Keep the review sourced from the brand and redirect the duplicate URL so existing links still reach the product.
 - **Scope:** One duplicate product review was removed from the registry. The redirect mapping and the permanent redirect in next.config.ts target the retained Aqua Gel review. No scoring changes.
