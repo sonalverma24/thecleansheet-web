@@ -16,6 +16,12 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Known limits:** `grounded: true` then means the analysis was given notes from a real search, not that every line comes from them: in the test runs the model still added a price or two that the notes did not give. The outside-tests search is not consistent: of the last two runs on one product, one showed the test and one showed nothing.
 - **Undo:** leave the flag off or unset it; or revert the pull request.
 
+### 2026-12-23: The For Brands page is rebuilt around "Clean needs a standard"
+- **Decided by:** the owner, 2026-12-23, in chat: "make this completely new", with kindtobiome.com as the reference, then "Open PR" after seeing the sample on localhost.
+- **Reason:** no reason was given beyond the request. The owner also supplied a positioning note ("Clean needs a standard."), to use or not.
+- **What it touched:** all of `/for-brands`: the page, its title and description, and live product and brand counts. The previous page's sections and copy are replaced. The page says no product is certified yet, that the mark shown is a sample, and that ethics and sustainability are an ambition, not part of certification yet. The pilot terms (no certification fee, outside testing costs agreed first) carry over. New wording: every pilot product gets an evidence gap report and a claims summary. `/forbrands` now redirects to `/for-brands`. Not changed: the application form, the standard, and anything the analyser does or says.
+- **Undo:** revert the pull request.
+
 ### 2026-12-23: The product line says what a product really is, in plain words
 - **Decided by:** the owner, 2026-12-23, in chat, about the card descriptions on /products: "I don't need this AI lingo. I need facts." and "we are writing the line that will support our stand of - cutting through the marketing language and saying what we mean really."
 - **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").

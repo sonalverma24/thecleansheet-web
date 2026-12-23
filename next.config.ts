@@ -58,6 +58,7 @@ const nextConfig: NextConfig = {
       { source: "/certification", destination: "/standard", permanent: true },
       { source: "/methodology", destination: "/standard", permanent: true },
       { source: "/services", destination: "/for-brands", permanent: true },
+      { source: "/forbrands", destination: "/for-brands", permanent: true },
       { source: "/certified", destination: "/verify", permanent: true },
       { source: "/consumers", destination: "/verify", permanent: true },
       // The analyser lives on /products: searching a product there runs the review in place and
