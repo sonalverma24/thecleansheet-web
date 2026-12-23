@@ -1,6 +1,14 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-23: Both sides of the site invite people to join: as a volunteer, or on the Scientific Committee
+- **Decided by:** the owner, 2026-12-23, in chat: "Want something like this on both consumer and brand side - Build but write better", with the draft "Like what we are building? Come join us", "Join as a volunteer & help change the way the world looks at beauty claims" and "Join the Scientific Committee that helped shape the standard".
+- **Reason:** none given beyond the request. The final wording was written by Claude.
+- **What it does:** a dark band with two large links, after "Latest reads" on the home page and after the community and directory on `/for-brands`. The consumer side leads with volunteering, the brand side with the committee. The brand side adds that joining won’t affect certification. Each link opens the contact form with its topic chosen and a line on what to write; messages arrive by email like any other. "Join Us" is in the footer on both sides.
+- **The claim it makes:** that a Scientific Committee helped shape the standard. This is the owner's statement. `/about` describes "our independent panel"; the page does not say whether the two are the same.
+- **What it touched:** new `src/components/JoinUs.tsx`; `ConsumerHome.tsx`, `ForBrandsPage.tsx`, `Footer.tsx`, `src/lib/contact-form.ts`, `src/app/contact/`. Not changed: anything the analyser does or says.
+- **Undo:** revert the commit.
+
 ### 2026-12-23: A fourth claim label, "Ingredient-supported", for everyday claims the ingredients fit but no test was found for
 - **Decided by:** the owner, 2026-12-23, in chat, on WishCare's 5% Niacinamide Oil Balance Fluid Sunscreen: "Light & Matte - supported by tapioca starch and silica (not tested) - but no need of saying it nedes proof. Balances oil & Brightens - (not tested) - ingredient level support. How can we channel and categorise this". Then "Build it", on the four labels, their order and the half point as proposed by Claude.
 - **Reason:** in the owner's words above. Context: both claims read "Needs proof" beside a sentence that said "Formulated with silica, tapioca starch..." and "Supported by...", so the label and its reason seemed to disagree.

@@ -22,6 +22,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Check, ChevronDown, Minus, X } from 'lucide-react';
 import { ACCREDITATION_FULL, FRAMEWORK_DISCLOSURE, PUBLIC_REVIEW_DISCLOSURE } from '@/components/standard/Disclosures';
+import JoinUs from '@/components/JoinUs';
 import { useMedia } from '@/components/home/HomeMotion';
 import { PACKAGING_VENDOR_FORM_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from '@/lib/site-links';
 import css from './for-brands.module.css';
@@ -579,7 +580,7 @@ const FAQS = [
 
 function Questions() {
   return (
-    <section className={`bg-white ${SPACE} !pt-0`}>
+    <section className={`bg-white ${SPACE}`}>
       <div className={`${WRAP} grid gap-8 md:grid-cols-[1fr_1.7fr] md:gap-16`}>
         <div>
           <H2>Before you apply</H2>
@@ -623,6 +624,7 @@ export default function ForBrandsPage({ counts }: { counts: Counts }) {
       <Compare />
       <Pilot />
       <Together />
+      <JoinUs side="brand" />
       <Questions />
       <Close />
       <p className={`${WRAP} py-8 text-[13px] leading-relaxed text-ink-700`}>{ACCREDITATION_FULL} {FRAMEWORK_DISCLOSURE}</p>

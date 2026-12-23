@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, Phone, Globe, MessageSquare } from "lucide-react";
-import ContactForm from "./ContactForm";
+import { Suspense } from "react";
+import ContactForm, { ContactFormFromLink } from "./ContactForm";
 
 export const metadata = {
   alternates: { canonical: "https://thecleansheet.in/contact" },
@@ -64,9 +65,8 @@ export default function ContactPage() {
         </div>
 
         {/* Contact form */}
-        <div className="mb-14">
-          <h2 className="text-xl font-medium text-ink-950 mb-6">Send us a message</h2>
-          <ContactForm />
+        <div id="message" className="mb-14 scroll-mt-32">
+          <Suspense fallback={<ContactForm />}><ContactFormFromLink /></Suspense>
         </div>
 
         {/* Direct contact */}

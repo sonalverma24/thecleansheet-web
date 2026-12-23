@@ -2,14 +2,26 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
-import { CONTACT_TOPICS, MAX_MESSAGE } from "@/lib/contact-form";
+import { useSearchParams } from "next/navigation";
+import { CONTACT_TOPICS, JOIN_FORM, MAX_MESSAGE, type JoinTopic } from "@/lib/contact-form";
 
 const LABEL = "block text-[14px] font-bold text-[#282828] mb-1.5";
 const FIELD = "w-full border border-ink-500 rounded-lg px-4 py-3 text-[16px] text-[#282828] placeholder:text-ink-600 bg-white focus:outline-none focus:border-[#248179] focus:shadow-[0_0_0_3px_rgba(36,129,121,0.25)] transition-shadow";
 
 type State = { at: "idle" | "sending" | "sent" } | { at: "failed"; reason: string; mailto: string };
 
-export default function ContactForm() {
+const HEADING = "mb-6 text-xl font-medium text-ink-950";
+
+/** The form with the topic named in the address (?topic=volunteer) already chosen. */
+export function ContactFormFromLink() {
+  const asked = useSearchParams().get("topic");
+  const topic = CONTACT_TOPICS.find((t) => t.value === asked)?.value ?? "";
+  return <ContactForm key={topic} initialTopic={topic} />;
+}
+
+export default function ContactForm({ initialTopic = "" }: { initialTopic?: string }) {
+  const [topic, setTopic] = useState(initialTopic);
+  const join = topic in JOIN_FORM ? JOIN_FORM[topic as JoinTopic] : null;
   const [state, setState] = useState<State>({ at: "idle" });
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -38,6 +50,8 @@ export default function ContactForm() {
   }
 
   return (
+    <>
+    <h2 className={HEADING}>{join?.title ?? "Send us a message"}</h2>
     <form onSubmit={submit} className="space-y-5">
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
@@ -55,14 +69,15 @@ export default function ContactForm() {
       </div>
       <div>
         <label htmlFor="contact-topic" className={LABEL}>What is it about?</label>
-        <select id="contact-topic" name="topic" defaultValue="" className={FIELD}>
+        <select id="contact-topic" name="topic" value={topic} onChange={(e) => setTopic(e.target.value)} className={FIELD}>
           <option value="">Select an option</option>
           {CONTACT_TOPICS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
       </div>
       <div>
-        <label htmlFor="contact-message" className={LABEL}>Message</label>
-        <textarea id="contact-message" name="message" rows={5} required maxLength={MAX_MESSAGE} className={`${FIELD} resize-y`} />
+        <label htmlFor="contact-message" className={LABEL}>{join?.ask ?? "Message"}</label>
+        {join && <p id="contact-hint" className="-mt-0.5 mb-2 text-[15px] leading-[1.5] text-ink-700">{join.hint}</p>}
+        <textarea id="contact-message" name="message" aria-describedby={join ? "contact-hint" : undefined} rows={5} required maxLength={MAX_MESSAGE} className={`${FIELD} resize-y`} />
       </div>
       {/* Hidden from people; a bot that fills every field gives itself away. */}
       <div className="hidden" aria-hidden="true">
@@ -81,5 +96,6 @@ export default function ContactForm() {
         {state.at === "sending" ? "Sending…" : <>Send message <ArrowRight size={15} aria-hidden /></>}
       </button>
     </form>
+    </>
   );
 }
