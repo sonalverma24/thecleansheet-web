@@ -872,12 +872,13 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
-### 2026-12-23: PROPOSED, not yet decided: search the web in a separate step before a new analysis
-- **Decided by:** nobody yet. Built for the owner to review; it is off (`ANALYSER_RESEARCH_STEP`), so nothing the analyser says changes until the owner turns it on.
+### 2026-12-23: PROPOSED: search the web in a separate step before a new analysis
+- **Decided by:** the owner has decided how tests published by others are shown (below); turning the step on is not decided. Built for the owner to review; it is off (`ANALYSER_RESEARCH_STEP`), so nothing the analyser says changes until the owner turns it on.
 - **Reason:** 23 of the 25 newest stored analyses had no web search behind them (read-only check, 2026-12-23). Measured the same day: the calls do not fail. In an unsaved run all three analysis calls had search enabled, returned HTTP 200, finished normally and ran no search; the no-search fallback was never reached. The full analysis prompt (about 11,800 tokens with the product, JSON only) is what the model answers from memory: telling it to search, giving it thinking time, both together, and asking it for plain notes under the same system prompt all still ran no search (one call each). A short prompt asking for plain notes searched in 5 of 5 calls. The page-finder call (`askModelForProductPage`, short but JSON only) ran no search in 2 of 2; it is not changed here.
-- **What it does when on:** one short search call per new analysis, beside the ingredient lookup, for the product's page, prices, claims and the brand's own published tests (`src/lib/review-research.ts`). Its notes go into the analysis prompt and its queries and sources into the research log, so the two repeat analyses are not needed. If that call fails or does not search, its answer is discarded and everything runs as before.
-- **What it touched:** new `src/lib/review-research.ts`; the flag; `runProductReview`; tests in `product-review-engine.research-log.test.ts`. Not changed: the system prompt, the rules, scores, colours, stored analyses.
-- **Known limits:** `grounded: true` then means the analysis was given notes from a real search, not that every line comes from them: in the test runs the model still added a price or two that the notes did not give. Tests published by anyone but the brand are asked to be left out, because one test run put a third-party SPF figure on a named brand's page without naming its source.
+- **What it does when on:** short search calls run beside the ingredient lookup (`src/lib/review-research.ts`). One gathers the product's page, prices, claims and the brand's own published tests; its notes go into the analysis prompt and its queries and sources into the research log, so the two repeat analyses are not needed. If it fails or does not search, its answer is discarded and everything runs as before. A second looks for tests published by anyone else (next point).
+- **Decided, 2026-12-23: tests published by others are shown with their source.** The owner answered "Show with source" when asked whether analyses should ever show lab tests published by someone other than the brand. No reason was given. The analysis is not given these tests and is told not to mention them, because when it was told to name the source it mostly did not. Code writes the line in the Claim check card ("Tests published by others"): who published it, the lab, the site, the reported result, and that we have not verified it. A test with no named publisher, no result, or a site Google did not return is not shown. They do not change the rating.
+- **What it touched:** new `src/lib/review-research.ts`; the flag; `runProductReview`; `outsideTests` on the review (`product-review-types.ts`); `outsideTestLines` in `pills-page.ts`; `OutsideTests` in `PillsPage.tsx`; tests. Not changed: the system prompt, the rules, scores, colours, stored analyses.
+- **Known limits:** `grounded: true` then means the analysis was given notes from a real search, not that every line comes from them: in the test runs the model still added a price or two that the notes did not give. The outside-tests search is not consistent: of the last two runs on one product, one showed the test and one showed nothing.
 - **Undo:** leave the flag off or unset it; or revert the pull request.
 
 ### 2026-12-23: The product line says what a product really is, in plain words
@@ -1588,7 +1589,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
 | `src/components/scorecards/PillsHero.tsx` | `bd50fbfc486714daa2281ee4f62f97c8f384e701ac1f61f63c0b86e8b93d8704` |
-| `src/components/scorecards/PillsPage.tsx` | `7b3eab9458f18be9a5a85de735288f2faa36790f841cb2e3f992068ed6e21a12` |
+| `src/components/scorecards/PillsPage.tsx` | `72c11da3a0ecc84357ea7b53fb496f8c6e62517cb3274952690d4aba8ee9baeb` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
 | `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
@@ -1684,14 +1685,14 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `3da70d414a29e872432eaa9ff5099b48bb389fef77e309f2b0a1e025b1f50d2b` |
+| `src/lib/pills-page.ts` | `371406fd3d2e7b5cd3adf5bf8a0168e78d6a4cb28eddeae88d5ffc5ce82a7d39` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `1b49411aaae013faeca04e3017203e1cfc0812f34db81a6e14d7977a3ecceab7` |
-| `src/lib/product-review-engine.ts` | `f81f6b8762758400f6c46e3937f369a2ba002ef1be9abc9a3485988ae4ee116a` |
-| `src/lib/product-review-types.ts` | `5a0057e821576d75c77b3a6dca826822003e3ec32766824970796c442a164a9e` |
+| `src/lib/product-review-engine.ts` | `790842222d20b1f70d6077f0dcff3102908b7c98017bffa6dd5bd48214e6b1a8` |
+| `src/lib/product-review-types.ts` | `2fa9195f4c2541519bc8726c9cdc2b91b812b2d8512406604700f17f56dfbe65` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
 | `src/lib/review-checks.ts` | `dc8d50b1e72f9ab98cd7001ca0dfb2f688d8175d4871a902b6cb24b2a265db8a` |
@@ -1699,7 +1700,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-inci.ts` | `8490c3f2f2bf03dd643dadbe480f2f1fcb525dd96d6244b325225bc806f829a3` |
 | `src/lib/review-ingredient-state.ts` | `352d258d2b1c7e82288d8eb82fbd8ecb783d65742031834179ec6706ef0ef471` |
 | `src/lib/review-lookup.ts` | `2a157d991673e77fe94fab60ea37e3c9e7c6bfe56ab3fa40a2ac185f251c3e39` |
-| `src/lib/review-research.ts` | `6adde07b6e6147f66e08b52be3f4ba286e7826820da4f4445b2ab4696bfd409e` |
+| `src/lib/review-research.ts` | `5dc787fde29720690687b7e4750192e350bafaad39164a070747e4e0fa56d76d` |
 | `src/lib/review-run.ts` | `9c8faab13a03ba941cbbf97a7aba1157b7d95c19b1920e5a99729e2a28c3f13e` |
 | `src/lib/review-to-scorecard.ts` | `c7b682c973ab8beb9ee8756faba6569442c5d2b73b9b36bf32a831db615ab50d` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |

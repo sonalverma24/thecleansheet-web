@@ -119,21 +119,45 @@ describe("runProductReview: researchLog", () => {
   });
 
   describe("with the research step on", () => {
+    let OUTSIDE = { text: "none", groundingMetadata: SEARCHED };
+    beforeEach(() => { OUTSIDE = { text: "none", groundingMetadata: SEARCHED }; });
     beforeEach(() => { vi.stubEnv(ANALYSER_FLAGS.researchStep, "1"); });
     afterEach(() => { vi.unstubAllEnvs(); });
 
     it("searches in a short call first, writes the analysis from its notes, and does not retry", async () => {
       h.brandInci.mockResolvedValue(brandPage("noted-serum"));
-      h.generate.mockImplementation(async (system: string) => system === RESEARCH_SYSTEM_PROMPT
+      h.generate.mockImplementation(async (system: string, prompt: string) => prompt.includes("OUTSIDE TEST") ? OUTSIDE : system === RESEARCH_SYSTEM_PROMPT
         ? { text: "Nykaa: Rs. 499", groundingMetadata: SEARCHED }
         : { text: asModelText("Noted Serum"), groundingMetadata: null });
       const out = await runProductReview("Noted Serum");
       if (out.type !== "product-review") throw new Error("expected a review");
-      expect(h.generate).toHaveBeenCalledTimes(2);
+      expect(h.generate).toHaveBeenCalledTimes(3); // notes, outside tests, analysis
       expect(h.generate.mock.calls[0][1]).toContain("Noted Serum");
-      expect(h.generate.mock.calls[1][0]).toBe(PRODUCT_REVIEW_SYSTEM_PROMPT); // the rules the analysis is written by are the same
-      expect(h.generate.mock.calls[1][1]).toContain("Nykaa: Rs. 499");
+      expect(h.generate.mock.calls[2][0]).toBe(PRODUCT_REVIEW_SYSTEM_PROMPT); // the rules the analysis is written by are the same
+      expect(h.generate.mock.calls[2][1]).toContain("Nykaa: Rs. 499");
       expect(out.review.researchLog).toMatchObject({ grounded: true, ...SEARCHED });
+    });
+
+    it("keeps an outside test from the analysis and stores it with its source, replacing any the model wrote", async () => {
+      h.brandInci.mockResolvedValue(brandPage("tested-serum"));
+      OUTSIDE = { text: "OUTSIDE TEST | Lab One | Consumer Group | v.in | in-vitro, SPF 15", groundingMetadata: SEARCHED };
+      h.generate.mockImplementation(async (system: string, prompt: string) => prompt.includes("OUTSIDE TEST") ? OUTSIDE : system === RESEARCH_SYSTEM_PROMPT
+        ? { text: "2. Nykaa: Rs. 499", groundingMetadata: SEARCHED }
+        : { text: JSON.stringify({ ...JSON.parse(asModelText("Tested Serum")), outsideTests: [{ publisher: "forged", site: "x.in", result: "bad" }] }), groundingMetadata: null });
+      const out = await runProductReview("Tested Serum");
+      if (out.type !== "product-review") throw new Error("expected a review");
+      expect(h.generate.mock.calls[2][1]).not.toContain("SPF 15");
+      expect(out.review.outsideTests).toEqual([{ publisher: "Consumer Group", site: "v.in", lab: "Lab One", result: "in-vitro, SPF 15" }]);
+    });
+
+    it("logs the research step's sources as well when the analysis also searched", async () => {
+      h.brandInci.mockResolvedValue(brandPage("both-serum"));
+      h.generate.mockImplementation(async (system: string, prompt: string) => prompt.includes("OUTSIDE TEST") ? OUTSIDE : system === RESEARCH_SYSTEM_PROMPT
+        ? { text: "notes", groundingMetadata: SEARCHED }
+        : { text: asModelText("Both Serum"), groundingMetadata: { webSearchQueries: ["own query"], sourceUris: ["https://v/2"], sourceTitles: ["v.in"] } });
+      const out = await runProductReview("Both Serum");
+      if (out.type !== "product-review") throw new Error("expected a review");
+      expect(out.review.researchLog).toMatchObject({ webSearchQueries: ["a query", "own query"], sourceUris: ["https://v/1", "https://v/2"], sourceTitles: ["v.in"] });
     });
 
     it.each([
@@ -141,7 +165,7 @@ describe("runProductReview: researchLog", () => {
       ["failed", async () => { throw new Error("upstream 400"); }],
     ])("uses no notes and keeps today's retries when the research call %s", async (_why, research) => {
       h.brandInci.mockResolvedValue(brandPage("unsearched-serum"));
-      h.generate.mockImplementation(async (system: string) => system === RESEARCH_SYSTEM_PROMPT ? research() : { text: asModelText("Unsearched Serum"), groundingMetadata: null });
+      h.generate.mockImplementation(async (system: string, prompt: string) => prompt.includes("OUTSIDE TEST") ? OUTSIDE : system === RESEARCH_SYSTEM_PROMPT ? research() : { text: asModelText("Unsearched Serum"), groundingMetadata: null });
       const out = await runProductReview("Unsearched Serum");
       if (out.type !== "product-review") throw new Error("expected a review");
       const analyses = h.generate.mock.calls.filter(([system]) => system === PRODUCT_REVIEW_SYSTEM_PROMPT);

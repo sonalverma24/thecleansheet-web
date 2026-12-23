@@ -18,7 +18,7 @@ import { brandSaysFree, entriesDisagree, freeFromSubjects, isThirdPartyOrigin, m
 import { evaluateEvidence, validateProposal, type Capture } from "@/lib/neurosymbolic/harness";
 import { PRODUCT_REVIEW_SYSTEM_PROMPT } from "@/lib/product-review-context";
 import { generateResilientWithMeta, researchLogFrom, type GroundingRecord } from "@/lib/gemini";
-import { researchBlock, researchProduct } from "@/lib/review-research";
+import { findOutsideTests, mergeGrounding, researchBlock, researchProduct } from "@/lib/review-research";
 import { findProductReviewImage, isLiveImage } from "@/lib/product-image";
 import { resolveINCI, inciGroundTruthBlock } from "@/lib/inci-fetch";
 import type { INCIResult } from "@/lib/inci-fetch";
@@ -1485,7 +1485,10 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   // (owner decision, 2026-10-30). The Decoder page resolved by name competes as one of them.
   let inciAlternatives: InciAlternative[] | undefined;
   // The web research runs beside the lookup, so it adds little or no time. It never rejects.
-  const researching = isFlagOn(ANALYSER_FLAGS.researchStep) ? researchProduct(inci?.productName ?? ingredientQuery, isURL(q) ? q : undefined) : Promise.resolve(null);
+  const researchName = inci?.productName ?? ingredientQuery;
+  const researching = isFlagOn(ANALYSER_FLAGS.researchStep)
+    ? Promise.all([researchProduct(researchName, isURL(q) ? q : undefined), findOutsideTests(researchName)])
+    : Promise.resolve([null, null] as const);
   // A Nykaa page is rendered in a browser, which takes 15 to 40 s: the whole lookup is bounded so it can never eat the analysis's time (a lookup that overruns finds nothing, as one that fails does).
   pageInci = await withinMs(findBrandInci(ingredientQuery, brandHint, isURL(q) ? q : undefined, firstLookup.deps, inci ? [decoderAsPage(inci, nameStatements)] : []), PEER_LOOKUP_MS);
   if (pageInci && inci && pageInci.source === inci.source) { inciAlternatives = pageInci.alternatives; pageInci = null; } // the Decoder list won: `inci` stays the answer
@@ -1513,7 +1516,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   // them so they count as evidence. It used to run inside the retry loop, after the prompt was built, so the model never received what it read, and every retry
   // appended the same text again to the checks below. It also fills `labelRead` (Drug Facts, Rx), which the non-cosmetic check reads.
   evidenceBlock += await imageEvidenceBlock(q, labelRead);
-  const research = await researching;
+  const [research, outside] = await researching;
   const notesBlock = researchBlock(research);
   const userPrompt = isURL(q)
     ? `Produce a full Clean Sheet Product Review for the product at this URL: ${q}${anchor}\nAlso search Nykaa, Amazon.in, Flipkart and the brand site for its price, claims, and ingredient list.${pageBlock}${evidenceBlock}${notesBlock}${inciBlock}`
@@ -1532,7 +1535,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
     let suffix = primaryBlock;
     let gen = await generateResilientWithMeta(PRODUCT_REVIEW_SYSTEM_PROMPT, `${p}${suffix}`);
     parsed = parseJSON(gen.text);
-    grounding = gen.groundingMetadata ?? research?.grounding ?? null;
+    grounding = mergeGrounding(research?.grounding, gen.groundingMetadata);
     if (parsed?.type === "out_of_scope") return { type: "out_of_scope" };
     // A retailer/name hint may omit a multiword brand. Once the reader identifies
     // it, make one lookup with that identity and reanalyse against the captured INCI.
@@ -1565,7 +1568,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
       suffix = block;
       gen = await generateResilientWithMeta(PRODUCT_REVIEW_SYSTEM_PROMPT, `${p}${suffix}`);
       parsed = parseJSON(gen.text);
-      grounding = gen.groundingMetadata ?? research?.grounding ?? null;
+      grounding = mergeGrounding(research?.grounding, gen.groundingMetadata);
       if (parsed?.type === "out_of_scope") return { type: "out_of_scope" };
     }
     // No grounding means the model wrote this without a web search. Ask again (same prompt), and take the new answer only if it is valid and grounded.
@@ -1583,7 +1586,10 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
   let review = parsed as ProductReview;
   // Model output may not supply a previously approved audit.
   delete review.evidenceAudit;
-  review.researchLog = researchLogFrom(grounding, new Date().toISOString());
+  delete review.outsideTests;
+  if (outside?.tests.length) review.outsideTests = outside.tests;
+  // The outside-tests search adds its sources, but on its own it does not make the analysis grounded.
+  review.researchLog = researchLogFrom(grounding && mergeGrounding(grounding, outside?.grounding), new Date().toISOString());
 
   /* Collapse historical brand names to one canonical identity BEFORE the slug is
      computed, so a rebrand (Minimalist → Be Minimalist) can't store the same
