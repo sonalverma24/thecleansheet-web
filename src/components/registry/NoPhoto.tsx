@@ -10,11 +10,11 @@ export function NoPhoto({ brand, name, size = "card" }: { brand: string; name: s
   const longest = Math.max(...words.split(/[\s-]+/).map((w) => w.length));
   const fit = size === "small" ? { fontSize: Math.min(14, Math.max(9, Math.floor(110 / longest))) } : undefined;
   return (
-    <span aria-hidden className={`absolute inset-0 flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[inherit] bg-[#fbf8f4] text-center ${size === "card" ? "px-4 md:px-5" : "px-1"}`}>
+    <span aria-hidden className={`absolute inset-0 flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[inherit] bg-[#f5f2ed] text-center ${size === "card" ? "px-4 md:px-5" : "px-1"}`}>
       <span style={fit} className={`max-w-full font-display font-light leading-[1.15] text-[#282828] ${NAME[size]} ${size === "mark" ? "" : "line-clamp-3 break-words"}`}>
         {size === "mark" ? [...words][0]?.toUpperCase() : words}
       </span>
-      {size === "card" && <span className="text-[11px] text-[#4a4a4a]">No photo yet</span>}
+      {size === "card" && <span className="text-[14px] text-[#4a4a4a]">No photo yet</span>}
     </span>
   );
 }

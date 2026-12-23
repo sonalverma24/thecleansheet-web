@@ -20,7 +20,7 @@ describe("a brand profile's product list", () => {
     expect(html).toContain('aria-label="Rating: green"');
     expect(html).toContain("Paraben free");
     expect(html).toContain("₹649");
-    expect(html.match(/\+ Compare/g)).toHaveLength(2);
+    expect(html.match(/>Compare</g)).toHaveLength(2);
   });
 
   it("never prints a standing word", () => {
