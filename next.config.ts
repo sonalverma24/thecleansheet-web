@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
   // Some static pages (/brands, /ingredients, /learn, /) read a lot of data at build time and
   // went past Next's 60s default on Vercel, failing whole production deploys. Give them longer.
   staticPageGenerationTimeout: 300,
+  // Build all pages in one worker. Each worker is its own process and makes its own read of every analysis (about 5 MB), and nine
+  // asking at once made Supabase time out, for live visitors too (2026-12-23). In one worker the pages share a single read (sharedRead).
+  experimental: { staticGenerationMinPagesPerWorker: 100_000 },
   // Allows CI/sandbox builds to write outside the project dir (defaults to .next)
   distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {

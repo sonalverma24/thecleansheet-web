@@ -8,7 +8,7 @@
 
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
-import { PRODUCT_REVIEWS_TAG, CATALOGUE_TTL_S, bustCatalogueCache } from "@/lib/data-cache";
+import { PRODUCT_REVIEWS_TAG, CATALOGUE_TTL_S, bustCatalogueCache, sharedRead } from "@/lib/data-cache";
 import { stripCiteTags } from "@/lib/strip-cite-tags";
 import { reconcileMissingIngredients } from "@/lib/review-ingredient-state";
 import { withPlainLine } from "@/lib/plain-line";
@@ -798,6 +798,10 @@ const servedAsStored = (r: ProductReviewResult): ProductReviewResult => (r.type 
 let UNRATED_SLUGS: { at: number; kinds: Map<string, UnratedKind> } | null = null;
 export async function getUnratedSlugs(): Promise<Map<string, UnratedKind>> {
   if (UNRATED_SLUGS && Date.now() - UNRATED_SLUGS.at < REVIEW_CACHE_TTL_MS) return UNRATED_SLUGS.kinds;
+  return sharedRead("unrated-slugs", PRODUCT_REVIEWS_TAG, readUnratedSlugs);
+}
+
+async function readUnratedSlugs(): Promise<Map<string, UnratedKind>> {
   const PAGE = 1000;
   const kinds = new Map<string, UnratedKind>();
   try {
@@ -1062,6 +1066,50 @@ export async function listStoredReviews(limit = 60): Promise<StoredReviewSummary
   }
 }
 
+type FullRow = { product_slug: string; product_name: string | null; brand: string | null; reviewed_at: string | null; result: unknown };
+
+/** Every published analysis in full, newest first: about 5 MB, the heaviest read on the site. The tiles and the review index both need it, so they share one
+    read (sharedRead) instead of each making its own. Pages through the table because PostgREST caps one response at 1,000 rows. Throws on a database error. */
+const readFullReviews = () => sharedRead("full-reviews", PRODUCT_REVIEWS_TAG, async (): Promise<FullRow[]> => {
+  const PAGE = 1000;
+  const db = createAdminClient();
+  const rows: FullRow[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db
+      .from("product_reviews")
+      .select("product_slug, product_name, brand, reviewed_at, result")
+      .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS])
+      .order("reviewed_at", { ascending: false })
+      .order("product_slug", { ascending: true }) // a fixed order for equal dates, so no row is missed or repeated between pages
+      .range(from, from + PAGE - 1);
+    if (error) throw error; // never cache a failed or partial read
+    if (!data) break;
+    rows.push(...(data as FullRow[]));
+    if (data.length < PAGE) break;
+  }
+  return rows;
+});
+
+/** The same rows by slug, without the analyses: a small read, for when the pills page is off. */
+async function readReviewNames(): Promise<Omit<FullRow, "result">[]> {
+  const PAGE = 1000;
+  const db = createAdminClient();
+  const rows: Omit<FullRow, "result">[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db
+      .from("product_reviews")
+      .select("product_slug, product_name, brand, reviewed_at")
+      .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS])
+      .order("product_slug", { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) throw error; // never cache a failed or partial read
+    if (!data) break;
+    rows.push(...data);
+    if (data.length < PAGE) break;
+  }
+  return rows;
+}
+
 /** Every published review's slug, name, brand and reviewed date, for the sitemap
     and the crawlable /brands directory. Pages through
     the table because PostgREST silently caps one response at 1,000 rows, so a
@@ -1085,46 +1133,35 @@ export async function listReviewIndex(): Promise<ReviewIndexEntry[]> {
 }
 
 async function buildReviewIndex(): Promise<ReviewIndexEntry[]> {
-  const PAGE = 1000;
-  const out: ReviewIndexEntry[] = [];
   // With the pills page on, a page we could not rate is kept out of search (noindex), so the sitemap must not list it: a listed URL that says noindex is a
   // contradiction search engines report as an error. Reading each review is only done then.
-  const pills = isFlagOn(ANALYSER_FLAGS.pillsPage);
-  const outOfSearch = pills ? (await import("@/lib/pills-for-review")).keepOutOfSearch : null;
-  const pillsFor = pills ? (await import("@/lib/pills-for-review")).pillsFor : null;
-  {
-    const db = createAdminClient();
-    const unrated = await getUnratedSlugs();
-    for (let from = 0; ; from += PAGE) {
-      const { data, error } = await db
-        .from("product_reviews")
-        .select((pills ? "product_slug, product_name, brand, reviewed_at, result" : "product_slug, product_name, brand, reviewed_at") as "product_slug, product_name, brand, reviewed_at, result")
-        .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS])
-        .order("product_slug", { ascending: true })
-        .range(from, from + PAGE - 1);
-      if (error) throw error; // never cache a failed or partial read
-      if (!data) break;
-      for (const r of data) {
-        // Retracted reviews and nutraceuticals / prescription drugs are never listed; of the rest, a page we could not rate is listed but marked out of search.
-        if (!RETRACTED_SLUGS.has(String(r.product_slug)) && !unrated.has(String(r.product_slug))) {
-          let hidden = false;
-          if (pillsFor && outOfSearch) {
-            const stored = r.result as ProductReviewResult | null | undefined;
-            try {
-              if (stored && stored.type === "product-review") hidden = outOfSearch(pillsFor(stored.review, deriveVerdict(stored.review)).model.pill.key);
-            } catch { /* a review we cannot read stays listed, as before */ }
-          }
-          out.push({
-            slug: String(r.product_slug),
-            productName: String(r.product_name ?? ""),
-            brand: String(r.brand ?? ""),
-            reviewedAt: String(r.reviewed_at ?? ""),
-            ...(hidden ? { outOfSearch: true } : {}),
-          });
-        }
-      }
-      if (data.length < PAGE) break;
+  const pillsOn = isFlagOn(ANALYSER_FLAGS.pillsPage);
+  // Started together, so this joins a full read the tiles have already begun instead of arriving after it has ended.
+  const [unrated, rows, pills] = await Promise.all([
+    getUnratedSlugs(),
+    pillsOn
+      ? readFullReviews().then((full): (Omit<FullRow, "result"> & { result?: unknown })[] => [...full].sort((a, b) => (a.product_slug < b.product_slug ? -1 : a.product_slug > b.product_slug ? 1 : 0)))
+      : readReviewNames().then((names): (Omit<FullRow, "result"> & { result?: unknown })[] => names),
+    pillsOn ? import("@/lib/pills-for-review") : null,
+  ]);
+  const out: ReviewIndexEntry[] = [];
+  for (const r of rows) {
+    // Retracted reviews and nutraceuticals / prescription drugs are never listed; of the rest, a page we could not rate is listed but marked out of search.
+    if (RETRACTED_SLUGS.has(String(r.product_slug)) || unrated.has(String(r.product_slug))) continue;
+    let hidden = false;
+    if (pills) {
+      const stored = r.result as ProductReviewResult | null | undefined;
+      try {
+        if (stored && stored.type === "product-review") hidden = pills.keepOutOfSearch(pills.pillsFor(stored.review, deriveVerdict(stored.review)).model.pill.key);
+      } catch { /* a review we cannot read stays listed, as before */ }
     }
+    out.push({
+      slug: String(r.product_slug),
+      productName: String(r.product_name ?? ""),
+      brand: String(r.brand ?? ""),
+      reviewedAt: String(r.reviewed_at ?? ""),
+      ...(hidden ? { outOfSearch: true } : {}),
+    });
   }
   return out;
 }
@@ -1206,13 +1243,7 @@ export async function listRepositoryCatalogueProducts(limit = 60): Promise<Catal
 
 async function buildRepositoryCatalogueProducts(limit: number): Promise<CatalogueTile[]> {
   {
-    const { data, error } = await createAdminClient()
-      .from("product_reviews")
-      .select("product_slug, result, reviewed_at")
-      .in("rubric_rev", [...ACCEPTED_RUBRIC_REVS])
-      .order("reviewed_at", { ascending: false })
-      .limit(limit);
-    if (error) throw error;
+    const rows = (await readFullReviews()).slice(0, limit);
 
     const tierToLegacy: Record<string, "Excellent" | "Good" | "Fair" | "Concern"> =
       { "approved": "Excellent", "mostly-clean": "Good", "can-do-better": "Fair", "not-recommended": "Concern" };
@@ -1228,7 +1259,7 @@ async function buildRepositoryCatalogueProducts(limit: number): Promise<Catalogu
     // Rows arrive newest-first: only the latest 5 arrivals (still within 30
     // days) wear the NEW badge.
     const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
-    return (data ?? []).flatMap((row, idx) => {
+    return rows.flatMap((row, idx) => {
       if (RETRACTED_SLUGS.has(String(row.product_slug))) return [];
       const res = row.result as { review?: ProductReview; verdict?: DerivedVerdict } | null;
       const rv = res?.review;

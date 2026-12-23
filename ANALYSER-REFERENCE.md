@@ -1714,7 +1714,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 
 | Source | SHA-256 |
 |---|---|
-| `next.config.ts` | `453f9aa5b7426accb9d3a66a7d030f4dc89c317707430176012a31ed091806b4` |
+| `next.config.ts` | `38d69f7a31d39e79d7014e368fed86fe7b5f46455fb09468845c687a9aa46508` |
 | `src/app/analysis/[slug]/page.tsx` | `7b8c2d877c6f70b74557d8364d4e80237b8eeba22df44e24fac43933b5179e1a` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
@@ -1813,7 +1813,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/ingredient-concerns.ts` | `90e9d1ba0a11ca7f45d323da56d013aae0f5051bf2a0c7aecacc20c9c8eb8986` |
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
 | `src/lib/ingredient-directory-rows.ts` | `4e1ec28b4104dd883d2a26791ae12f8dca483e457cdbb41f99509f1d46002744` |
-| `src/lib/ingredient-directory.ts` | `4099901d86ca7ece9a5414aa010056f96b18da1e056de6ddf69fdb5bbd0045a5` |
+| `src/lib/ingredient-directory.ts` | `c8b37d9a1e504efc6cbad052df434b99f566c45254d77e81e5b09f61b1d11e37` |
 | `src/lib/ingredient-intel.ts` | `717a65b33f012c7360c537b035050c1afc51d1a904b966426f4104b837cff78f` |
 | `src/lib/ingredient-product-index.ts` | `677351dd39416611f1bbb49289e61f536c80e909994e66886b1beefcd7ddb720` |
 | `src/lib/ingredient-profile.ts` | `051a705c3f4768d255c4f2f3c70fa486c52c0a7d3e204b0c0dd8edd2b8aa5a93` |
@@ -1832,7 +1832,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `1b49411aaae013faeca04e3017203e1cfc0812f34db81a6e14d7977a3ecceab7` |
-| `src/lib/product-review-engine.ts` | `f374ae67fe2161e71c0b8a63fb953c9a0963ac5b5c7994873498e42658d0ca59` |
+| `src/lib/product-review-engine.ts` | `7c2926f0ca3526223546b6ef9aeaf2fb902410cc992735142eb5edd3b2c1f315` |
 | `src/lib/product-review-types.ts` | `2fa9195f4c2541519bc8726c9cdc2b91b812b2d8512406604700f17f56dfbe65` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
