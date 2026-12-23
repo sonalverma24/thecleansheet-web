@@ -25,6 +25,8 @@ const AI_CRAWLERS = [
   "OAI-SearchBot",   // ChatGPT Search
   "ChatGPT-User",    // ChatGPT live browsing
   "ClaudeBot",       // Anthropic training
+  "Claude-SearchBot", // Claude search indexing
+  "Claude-User",      // Claude user-initiated fetch
   "Claude-Web",      // Claude live browsing
   "anthropic-ai",    // Anthropic (legacy)
   "PerplexityBot",   // Perplexity index

@@ -1,0 +1,31 @@
+name: AI crawl accessibility
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-crawl-production
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check live production analysis accessibility
+        run: node scripts/ai-crawl-audit.mjs --json ai-crawl-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-crawl-report
+          path: ai-crawl-report.json
+          retention-days: 30

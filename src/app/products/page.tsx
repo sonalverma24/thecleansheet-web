@@ -121,6 +121,9 @@ export default async function ProductsPage() {
       </section>
 
       <BrandsMarketplace products={allProducts} />
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-5">
+        <Link href="/products/all" className="text-sm font-medium text-[#248179] underline">View all published product analyses</Link>
+      </div>
 
       {/* Every product is also listed on its brand's page (/brands/<brand>), with plain links search engines can follow; the old
           brand-grouped list of every product here repeated that, without the brand pages' merging of name variants ("Dot and Key"). */}
