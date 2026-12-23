@@ -130,6 +130,20 @@ function ClaimCheckBody({ product }: { product: ProductScorecard }) {
   );
 }
 
+/** Tests published by someone other than the brand. Each line names its source; we have not checked them and they do not move the rating. */
+export function OutsideTests({ lines }: { lines: string[] }) {
+  if (!lines.length) return null;
+  return (
+    <div className="border-t border-[#f1ece3] pt-2.5">
+      <h3 className="pp-eyebrow text-[#55504d] mb-1.5">Tests published by others</h3>
+      <ul className="flex flex-col gap-1.5">
+        {lines.map((l) => <li key={l} className="text-sm leading-[1.5] text-[#282828]">{l}</li>)}
+      </ul>
+      <p className="mt-1.5 text-[13px] leading-[1.5] text-[#55504d]">We have not verified these tests, and they do not change our rating.</p>
+    </div>
+  );
+}
+
 function RegulatoryBody({ product, model }: { product: ProductScorecard; model: PillsPageModel }) {
   const panel = model.regulatoryCheck.panel;
   return (
@@ -270,6 +284,7 @@ export function PillsPage({ product, brand, model }: { product: ProductScorecard
       <Band className="pt-6" innerClassName="grid gap-2 sm:gap-3 sm:grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-start">
         <CheckCard id="claim-check" title="Claim check" oneLiner={model.claimCheck.oneLiner}>
           <ClaimCheckBody product={product} />
+          <OutsideTests lines={model.outsideTests ?? []} />
         </CheckCard>
         <CheckCard id="regulatory-check" title="Regulatory check" oneLiner={model.regulatoryCheck.oneLiner}>
           <RegulatoryBody product={product} model={model} />
