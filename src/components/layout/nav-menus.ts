@@ -14,6 +14,7 @@ export const MENUS: Record<Side, NavMenuItem[]> = {
     { label: 'Browse brands', href: '/brands' },
     { label: 'Ingredients', href: '/ingredients' },
     { label: 'Education', href: '/education' },
+    { label: 'Shelf Score', href: '/shelf-score' },
     { label: 'Community', href: '/#community' },
   ],
   brand: [

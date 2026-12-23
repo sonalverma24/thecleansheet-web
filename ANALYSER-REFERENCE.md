@@ -872,11 +872,11 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
-### 2026-12-23: Site-wide improvement pass: lighter pages, readable text, a contact form that sends, a new ingredient directory layout
-- **Decided by:** the owner, 2026-12-23, in chat, about the live site: "Improve this, take it as far as you can go." The individual changes below were chosen from an audit, not named by the owner.
-- **Reason:** none given beyond the request.
-- **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
-- **Undo:** revert the pull request.
+### 2026-12-23: The Smart Shelf Score sits just below the analysed products on the shoppers' home page, and in their menu
+- **Decided by:** the owner, 2026-12-23, in chat: "I don't see the quiz on the consumer page", then "Bring it as a tab on the consumer page and just below the fresh analysed products".
+- **Reason:** the band had ended up about five screens down when the page was rebuilt, and the consumer menu had no link to it.
+- **What it touched:** the band moved from after "We do the asking for you" to straight after "Fresh from the analyser", without its fade-in (`ConsumerHome.tsx`, `ShelfScoreBand.tsx`), and "Shelf Score" was added to the consumer menu (`nav-menus.ts`; shortened, with slightly tighter menu spacing in `Navigation.tsx`, so seven tabs fit on a small laptop). Its wording is unchanged. Not changed: the quiz itself, and anything the analyser does or says.
+- **Undo:** revert the commit.
 
 ### 2026-12-23: "Compare" is in the shoppers' menu, and opens a page to pick products on
 - **Decided by:** the owner, 2026-12-23, in chat: "Create a tab for compare products on the consumer page."
@@ -985,6 +985,12 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **Reason:** in the owner's words, the old lines were "very subjective" and "over the top", and the new ones must be "simple for consumers to understand". Context: the prompt asked for "one memorable sentence that captures the review in full", which produced slogans ("An honestly marketed, well-engineered moisturizer that delivers precisely what its formulation promises").
 - **The rule:** say what the product is, its main ingredients and what they do. Only if the marketing goes further than the facts, add what is really true. Correct the claim, never attack the brand. No praise or judgement. A percentage or an age only when the brand states it.
 - **What it touched:** the prompt (`product-review-context.ts`, THE PRODUCT LINE and `cleanSheetTakeaway`); new `src/lib/plain-line.ts`, which replaces a new analysis's line with its product type and key ingredients when it uses a listed praise word or runs over 40 words. The line shows on the product cards and in the analysis page's description. No scores, colours, ticks or stored analyses change. New lines for the stored analyses were drafted separately and need the owner's approval, and a backup, before they are written.
+- **Undo:** revert the pull request.
+
+### 2026-12-23: Site-wide improvement pass: lighter pages, readable text, a contact form that sends, a new ingredient directory layout
+- **Decided by:** the owner, 2026-12-23, in chat, about the live site: "Improve this, take it as far as you can go." The individual changes below were chosen from an audit, not named by the owner.
+- **Reason:** none given beyond the request.
+- **What it touched:** no rating, analysis, claim wording or stored data. Header logo served as an 8 KB file (`logo-144.webp`) in place of the 1.2 MB `logo.png`; the unused Playfair font removed; pale grey text (`#b0a8a4` and similar) darkened on light backgrounds; the /contact form now emails the message (`/api/contact`), where before it sent nothing; ingredient pages no longer run off a phone screen; /ingredients restyled to match /products, with its A to Z list folded by letter; branded 404 and error pages; search titles and descriptions of /education, /standard, /learn and /blog.
 - **Undo:** revert the pull request.
 
 ### 2026-12-21: Consolidate the duplicate Derma Co Aqua Gel listing

@@ -25,6 +25,7 @@ describe("the two sides of the site", () => {
     expect(at("/products", "consumer")).toBe("Products");
     expect(at("/compare", "consumer")).toBe("Compare");
     expect(at("/ingredients/niacinamide", "consumer")).toBe("Ingredients");
+    expect(at("/shelf-score", "consumer")).toBe("Shelf Score");
     expect(at("/", "consumer")).toBeUndefined();
   });
 });
