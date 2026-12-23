@@ -11,6 +11,8 @@ import { rateLimit, rateLimited } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logSearch } from "@/lib/search-log";
+import { dailyCap, usageStore } from "@/lib/analysis-cap";
+import { isAdminEmail } from "@/lib/admin-auth";
 
 export const maxDuration = 180;
 export const dynamic = "force-dynamic";
@@ -33,7 +35,14 @@ export async function POST(req: Request) {
       return Response.json({ error: "No query provided" }, { status: 400 });
     }
 
-    const result = await runProductReview(String(query));
+    // Five new analyses a day per account; admins are not capped. A saved product never uses one.
+    const cap = isAdminEmail(user.email) ? undefined : dailyCap(usageStore(createAdminClient()), user.id);
+    let result;
+    try {
+      result = await runProductReview(String(query), { gate: cap });
+    } finally {
+      await cap?.release();
+    }
 
     // Log the search for backend attribution (which user searched which
     // product). Best-effort and non-blocking: a logging failure must never
@@ -51,7 +60,7 @@ export async function POST(req: Request) {
       console.error("[review] search-log insert failed", logErr);
     }
 
-    return Response.json(result);
+    return Response.json(result, { status: result.type === "daily-limit" ? 429 : 200 });
   } catch (err: unknown) {
     console.error("[review]", err instanceof Error ? err.message : err);
     if (err instanceof TransientModelError) return busyResponse();
