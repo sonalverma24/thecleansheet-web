@@ -40,9 +40,10 @@ const GLANCE_TONE = {
 /** On a card, "Flagged ingredients: Homosalate and Benzophenone-3" reads as "Flagged ingredients": the names would be cut off mid-word, and the page lists them. */
 export const cardGlanceText = (label: string): string => label.replace(/^(Flagged ingredients?|Pregnancy (?:caution|ingredient flags?)): .+$/, "$1");
 
-export function GlanceRow({ items }: { items: NonNullable<ProductScorecard["glance"]> }) {
+/** `showAll`: from tablet up, let the row grow so no tick is cut off (the narrow five-across home cards fit one per line, and would hide a "no"). */
+export function GlanceRow({ items, showAll = false }: { items: NonNullable<ProductScorecard["glance"]>; showAll?: boolean }) {
   return (
-    <ul aria-label="At a glance" className="flex flex-wrap content-start gap-x-1 gap-y-1 overflow-hidden h-[22px] md:h-[48px]">
+    <ul aria-label="At a glance" className={`flex flex-wrap content-start gap-x-1 gap-y-1 overflow-hidden h-[22px] ${showAll ? "md:h-auto" : "md:h-[48px]"}`}>
       {items.map((g) => {
         // A cross beside "Contains fragrance" would read as "contains none": what the product contains is a caution, as on its page.
         const caution = g.state === "no" && !!g.caution;

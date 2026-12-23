@@ -101,7 +101,7 @@ export default function Footer() {
           <p className="text-[#4a4a4a] text-xs leading-relaxed max-w-3xl mb-6">
             <T k="footer.disclaimer">Private certification framework. The Clean Sheet is an independent private certification designed in alignment with ISO/IEC 17065 and ISO/IEC 17067. The certification framework is independently validated with industry experts.</T>
           </p>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-[#b0a8a4] tracking-[0.04em]">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-[#4a4a4a] tracking-[0.04em]">
             <p className="text-center sm:text-left">
               © {new Date().getFullYear()} The Clean Sheet™, Gurugram, India. All rights reserved.
             </p>

@@ -101,6 +101,8 @@ export interface PillsPageModel {
   otherLists: string | null;
   /** Block 9 */
   gaps: string[];
+  /** In the Claim check: tests published by someone other than the brand, with their source. Never part of the decision. */
+  outsideTests?: string[];
   /** Block 10 */
   cheatCode: { title: string; text: string } | null;
   /** Block 12: null when the review carries none of it. */
@@ -691,6 +693,12 @@ export function otherListsLine(review: ProductReview): string | null {
   return `${joinAnd(others.map((a) => `${otherName(a.source)} (${a.count} ingredients)`))} ${others.length === 1 ? "lists" : "list"} a different version of this formula. ${why}`;
 }
 
+/** Tests published by someone other than the brand, each as that source's finding (owner decision, 2026-12-23: show them with their source). */
+export function outsideTestLines(review: ProductReview): string[] {
+  return (review.outsideTests ?? []).filter((t) => t.publisher && t.site && t.result)
+    .map((t) => `${t.publisher} published a test${t.lab ? ` run by ${t.lab}` : ""} (found on ${t.site}). Reported result: ${t.result}.`);
+}
+
 /* ── the model ───────────────────────────────────────────────── */
 
 const priceLineOf = (review: ProductReview): string | null => {
@@ -740,6 +748,7 @@ export function buildPillsPage(review: ProductReview, product: ProductScorecard,
     ingredientConcerns: concerns,
     ingredientNameChecks: nameChecksFor(product.ingredients.map((i) => i.name)),
     otherLists: otherListsLine(review),
+    outsideTests: outsideTestLines(review),
     gaps: gapsOf(d, product, review, medicine),
     cheatCode: medicine ? null : (() => { const c = cheatCodeFor(product.productType, inci); return c ? { title: c.title, text: c.text } : null; })(),
     howToUse: medicine ? null : howToUseOf(review),
