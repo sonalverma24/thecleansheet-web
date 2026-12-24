@@ -1,6 +1,15 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-24: The new product page says less about a product we could not read, and both pages count what readers open
+
+- **Decided by:** the owner, "Yes, start", to a proposal to fix the page issues found, check accessibility and speed, and add click tracking while the design stays off.
+- **What was removed (new page only, ANALYSER_REVAMP_PAGE, still off):** on a product whose page we could not read, "How to use it", "Is it for me?" and "How does it work for Indian skin?". They rested on a page we never saw, beside a line saying so. 48 stored products are affected. The current page is unchanged.
+- **What was added (live on merge, both pages):** two events through the existing analytics helper (Google Analytics and the Meta Pixel): `product_page_viewed` and `product_page_action`, with the layout, the colour and what was opened or followed (claims, ingredients, a shop, compare, report and so on), each kind once per visit. No address, product name or detail about the reader is added.
+- **Loading:** the placeholder shown while an analysis loads (both pages) is a full screen tall, so the footer no longer jumps.
+- **What it touched:** `ProductPageRevamp.tsx`, `PillsPage.tsx`, `ProductPageTracking.tsx`, `product-page-actions.ts`, `ReviewLoading.tsx`.
+- **To undo:** drop the `unread` line in `ProductPageRevamp.tsx`; remove `<ProductPageTracking>` from the two pages.
+
 ### 2026-12-24: A brand's "in-vivo tested" counts as supported, with a "Report needed" flag
 - **Decided by:** the owner, 2026-12-24, in chat: "If in-vivo tested is mentioned, it needs proof, but count it as supported. Mention a flag that it needs proof, but count it as a tick mark." This settles the point the entry below left open.
 - **Reason:** in the owner's words above; no further reason was given.

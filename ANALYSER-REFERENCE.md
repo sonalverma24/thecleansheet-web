@@ -873,6 +873,15 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-24: The new product page says less about a product we could not read, and both pages count what readers open
+
+- **Decided by:** the owner, "Yes, start", to a proposal to fix the page issues found, check accessibility and speed, and add click tracking while the design stays off.
+- **What was removed (new page only, ANALYSER_REVAMP_PAGE, still off):** on a product whose page we could not read, "How to use it", "Is it for me?" and "How does it work for Indian skin?". They rested on a page we never saw, beside a line saying so. 48 stored products are affected. The current page is unchanged.
+- **What was added (live on merge, both pages):** two events through the existing analytics helper (Google Analytics and the Meta Pixel): `product_page_viewed` and `product_page_action`, with the layout, the colour and what was opened or followed (claims, ingredients, a shop, compare, report and so on), each kind once per visit. No address, product name or detail about the reader is added.
+- **Loading:** the placeholder shown while an analysis loads (both pages) is a full screen tall, so the footer no longer jumps.
+- **What it touched:** `ProductPageRevamp.tsx`, `PillsPage.tsx`, `ProductPageTracking.tsx`, `product-page-actions.ts`, `ReviewLoading.tsx`.
+- **To undo:** drop the `unread` line in `ProductPageRevamp.tsx`; remove `<ProductPageTracking>` from the two pages.
+
 ### 2026-12-24: A brand's "in-vivo tested" counts as supported, with a "Report needed" flag
 - **Decided by:** the owner, 2026-12-24, in chat: "If in-vivo tested is mentioned, it needs proof, but count it as supported. Mention a flag that it needs proof, but count it as a tick mark." This settles the point the entry below left open.
 - **Reason:** in the owner's words above; no further reason was given.
@@ -1779,9 +1788,10 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
 | `src/components/scorecards/PillsHero.tsx` | `67b099ff68257ccfb81ab2c128828b1706694d171134bc9f38a7584c7fd99b1b` |
-| `src/components/scorecards/PillsPage.tsx` | `9815d7631848053c575d97dcd23a91df3751b197a1f9af7d0ae4531e83f2702b` |
+| `src/components/scorecards/PillsPage.tsx` | `f1753b8f6a1b640f47ddd00770c1fab8cf5851e1cef014b1b19a2eddc45b9311` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
+| `src/components/scorecards/ProductPageTracking.tsx` | `61d8d86530d26ec13d20fcaa030f4d52f198d2a8878d713f2e77f33b97f0ac98` |
 | `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
 | `src/components/scorecards/ProductScorecardView.tsx` | `c07ab6491af058ce5ff788095b982bee06bd81872dff1283820041db8fb2ad99` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
@@ -1798,7 +1808,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/pills-badge.css` | `c8efe24353e8c887f36648b8a6e27f882a11968002968b690739f68bd639dee5` |
 | `src/components/scorecards/pills-page.css` | `8b90eecf1837502d5244dc13ce22ea047ed7383c2a79eef19b2f320dd4496e31` |
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
-| `src/components/scorecards/revamp/ProductPageRevamp.tsx` | `50894baaad2b59e88c02e9982fcb77a109f7d7733e0dfc33e98aa6a743cc719f` |
+| `src/components/scorecards/revamp/ProductPageRevamp.tsx` | `42b723ce003594cded4c5c63b7e54d9925099bc0e0364d24f19cdeeb4c6a312b` |
 | `src/components/scorecards/revamp/alternatives.ts` | `ed7ef276dc05ea07faf585c8b01252139762e079f9a2dc1914c83aef67b17a87` |
 | `src/components/scorecards/revamp/answer-line.ts` | `c3c7460528a72fb16b5dc8cbfc5314df34263eda12739d779d2a0abcb07dd124` |
 | `src/components/scorecards/revamp/indian-skin.ts` | `4c60642abfc979d3bf94063035b33366c6d0bec14e652bfd5a6bff10d0874552` |
