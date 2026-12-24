@@ -7,7 +7,7 @@ import { track } from "@/lib/analytics";
 import { GATE_COPY, decideGate, type GateReason } from "@/lib/sign-in-gate";
 import { useAuth } from "./AuthProvider";
 
-/* The sign-in gate for opening a product from a list (see lib/sign-in-gate.ts for the rules).
+/* The sign-in gate for opening a product from a list, or a comparison (see lib/sign-in-gate.ts for the rules).
 
      const { openLink } = useSignInGate();
      <Link href={href} onClick={(e) => openLink(e, href)} />   // a link that needs a sign-in
@@ -58,12 +58,12 @@ export function useSignInGate() {
 
   const signedIn = !loading && !!user;
 
-  /** For a link into a product: a signed-in visitor gets the ordinary link (new-tab clicks included); anyone else gets the popup, and lands on `href` after signing in. The `href` stays on the link for crawlers. */
+  /** For a link into a product (or, with `reason`, a comparison): a signed-in visitor gets the ordinary link (new-tab clicks included); anyone else gets the popup, and lands on `href` after signing in. The `href` stays on the link for crawlers. */
   const openLink = useCallback(
-    (e: MouseEvent, href: string) => {
+    (e: MouseEvent, href: string, reason: GateReason = "open-product") => {
       if (signedIn) return;
       e.preventDefault();
-      guard("open-product", () => router.push(href), href);
+      guard(reason, () => router.push(href), href);
     },
     [signedIn, guard, router],
   );
