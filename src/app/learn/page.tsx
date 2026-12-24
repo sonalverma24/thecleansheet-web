@@ -320,7 +320,7 @@ export default async function LearnPage() {
               </div>
               <div className="bg-slate-50 px-5 py-3 border-t border-slate-100 flex items-center justify-between">
                 <span className="text-xs text-ink-600 font-mono">Browse the full directory</span>
-                <Link href="/ingredients" className="text-xs text-teal-600 hover:text-teal-800 font-normal flex items-center gap-1 transition-colors">
+                <Link href="/ingredients" className="tap text-xs text-teal-600 hover:text-teal-800 font-normal flex items-center gap-1 transition-colors">
                   View all <ArrowRight size={11} />
                 </Link>
               </div>

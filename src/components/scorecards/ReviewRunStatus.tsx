@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MESSAGES } from "@/lib/analyser-x/copy";
 import { track } from "@/lib/analytics";
@@ -15,6 +15,14 @@ const TONES = {
   light: { text: "#282828", muted: "#4a4a4a", accent: "#248179", track: "rgba(40,40,40,0.15)", option: "border-[#e5dfd6] hover:bg-[#e3f1ef]", err: "#c23d35" },
   dark: { text: "#ffffff", muted: "rgba(255,255,255,0.7)", accent: "#72cec8", track: "rgba(255,255,255,0.2)", option: "border-white/20 hover:bg-white/10", err: "#fec4c0" },
 } as const;
+
+interface Props {
+  state: ReviewRunnerState;
+  onPick: (name: string) => void;
+  /** Called when the popup for a product we do not rate is closed. */
+  onDismiss?: () => void;
+  tone?: keyof typeof TONES;
+}
 
 /** Today's new analyses are used up. The button only counts who wants more; nothing is sold. */
 function DailyLimitNotice({ t }: { t: (typeof TONES)[keyof typeof TONES] }) {
@@ -44,18 +52,28 @@ function DailyLimitNotice({ t }: { t: (typeof TONES)[keyof typeof TONES] }) {
   );
 }
 
-export default function ReviewRunStatus({
+/** Brings each new state into view: on a phone the box that started it is often at the foot of the screen, behind the tab bar or the keyboard. */
+export default function ReviewRunStatus(props: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { phase } = props.state;
+  useEffect(() => {
+    if (phase === "idle" || phase === "unrated") return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ref.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [phase]);
+  return (
+    <div ref={ref} className="scroll-mt-[calc(var(--bar-h)+1rem)] scroll-mb-[calc(var(--tab-h)+1.5rem)] lg:scroll-mt-24">
+      <Status {...props} />
+    </div>
+  );
+}
+
+function Status({
   state,
   onPick,
   onDismiss,
   tone = "light",
-}: {
-  state: ReviewRunnerState;
-  onPick: (name: string) => void;
-  /** Called when the popup for a product we do not rate is closed. */
-  onDismiss?: () => void;
-  tone?: keyof typeof TONES;
-}) {
+}: Props) {
   const t = TONES[tone];
 
   if (state.phase === "running") {
@@ -63,12 +81,12 @@ export default function ReviewRunStatus({
       <div className="mt-4" role="status" aria-live="polite">
         <div className="flex items-center gap-3">
           <span className="w-2 h-2 rounded-full animate-pulse flex-none" style={{ background: t.accent }} />
-          <p className="text-[14px]" style={{ color: t.text }}>{REVIEW_STEPS[state.stepIdx]}…</p>
+          <p className="text-[16px]" style={{ color: t.text }}>{REVIEW_STEPS[state.stepIdx]}…</p>
         </div>
-        <div className="mt-3 h-[2px] w-full overflow-hidden" style={{ background: t.track }}>
+        <div className="mt-3 h-[3px] w-full overflow-hidden rounded-full" style={{ background: t.track }}>
           <div className="h-full transition-all duration-700" style={{ width: `${((state.stepIdx + 1) / REVIEW_STEPS.length) * 100}%`, background: t.accent }} />
         </div>
-        <p className="mt-2 text-[12px]" style={{ color: t.muted }}>
+        <p className="mt-2 text-[14px] leading-[1.5]" style={{ color: t.muted }}>
           A product we haven’t analysed yet takes about a minute. We’ll open its analysis as soon as it’s ready.
         </p>
       </div>

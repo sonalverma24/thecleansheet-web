@@ -24,7 +24,7 @@ export default function ClaimsPage() {
           </h1>
           <p className="mt-6 text-[17px] leading-[1.7] text-[var(--color-warm-gray)] max-w-2xl">
             What counts is what the claim means to a shopper. Having an ingredient in the bottle
-            rarely proves the product actually does the thing. For each of {CLAIMS.length} claims,
+            rarely proves the product actually does the thing. For each of {CLAIMS.length}{" "}claims,
             here&apos;s what it tells a buyer, the evidence we need to see, what doesn&apos;t count,
             the wording that&apos;s allowed, and what we publish once it checks out.
           </p>

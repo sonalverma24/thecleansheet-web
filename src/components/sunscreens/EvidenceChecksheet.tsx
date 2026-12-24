@@ -150,7 +150,7 @@ export function EvidenceChecksheet({ record }: { record: SunscreenEvidenceRecord
             {/* Identity */}
             <div className="min-w-0 md:flex-1 md:order-1">
               <p className="text-teal-600 text-[10px] tracking-[0.2em] uppercase mb-1.5 animate-fade-up font-medium">
-                {record.brand} &middot; TCS Evidence Record
+                {record.brand}{" "}&middot; TCS Evidence Record
               </p>
               <h1
                 className="font-medium text-white leading-[1.05] tracking-tight mb-1 animate-fade-up delay-100"

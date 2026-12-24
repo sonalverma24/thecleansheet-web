@@ -47,7 +47,7 @@ export function SiteCopyProvider({ initial, children }: { initial: SiteCopy; chi
         <button
           type="button"
           onClick={() => setEditing((e) => !e)}
-          className="fixed left-4 bottom-4 z-[60] flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold shadow-[0_6px_20px_rgba(40,40,40,0.18)] print:hidden"
+          className="fixed left-4 bottom-[calc(1rem+var(--tab-h))] z-[60] flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold shadow-[0_6px_20px_rgba(40,40,40,0.18)] print:hidden"
           style={{ background: editing ? "#282828" : "#248179", color: "#fff" }}
           aria-pressed={editing}
         >

@@ -133,7 +133,7 @@ export default function PdfReader({ src, downloadHref, backHref, title }: { src:
 
   return (
     <div className="bg-[#F2F1EE] min-h-screen">
-      <div className="sticky top-16 z-30 bg-white/95 backdrop-blur border-b border-[rgba(40,40,40,0.1)]">
+      <div className="sticky top-[var(--bar-h)] lg:top-16 z-30 bg-white/95 backdrop-blur border-b border-[rgba(40,40,40,0.1)]">
         <div className="max-w-[720px] mx-auto px-4 h-14 flex items-center justify-between gap-4 text-[14px]">
           <Link href={backHref} className="text-[#248179] hover:underline truncate">← {title}</Link>
           {doc && (

@@ -31,7 +31,7 @@ export function RatingFilter({ options, chosen, onToggle }: { options: Facets["s
             title={name === "Grey" ? "Not rated" : name}
             disabled={count === 0 && !on}
             onClick={() => onToggle("standing", name)}
-            className={`inline-flex h-11 min-w-10 items-center justify-center gap-2 rounded-full px-2 sm:px-3 text-[15px] tabular-nums transition-[background-color,scale] duration-100 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-[#248179] disabled:opacity-35 ${
+            className={`inline-flex h-11 min-w-10 max-[359px]:min-w-8 items-center justify-center gap-2 rounded-full px-2 max-[359px]:px-1 sm:px-3 text-[15px] tabular-nums transition-[background-color,scale] duration-100 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-[#248179] disabled:opacity-35 ${
               on ? "bg-[#282828] text-white" : "text-[#282828] hover:bg-[#f1ede7]"
             }`}
           >

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>You're offline | The Clean Sheet</title>
+<style>
+@font-face { font-family: "Cooper BT"; src: url("/fonts/CooperBTW01-Light.woff2") format("woff2"); font-weight: 300; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px; font: 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #4a4a4a; background: #fff; }
+main { width: 100%; max-width: 420px; margin: 0 auto; }
+img { display: block; border-radius: 50%; }
+h1 { margin: 28px 0 12px; font: 300 40px/1.08 "Cooper BT", Georgia, serif; letter-spacing: -0.02em; color: #282828; }
+p { margin: 0 0 28px; }
+button { width: 100%; min-height: 52px; border: 0; border-radius: 8px; background: #248179; color: #fff; font: 700 16px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+button:active { background: #1d6b64; }
+button:focus-visible { outline: 2px solid #248179; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+<img src="/logo-144.webp" alt="The Clean Sheet" width="56" height="56">
+<h1>You're offline.</h1>
+<p>Analyses need a connection, so you always see the current one. This page reopens by itself when you're back online.</p>
+<button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>

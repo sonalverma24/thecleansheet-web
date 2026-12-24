@@ -1,45 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { WHATSAPP_COMMUNITY_URL, WHATSAPP_FOUNDER_COMMUNITY_URL } from "@/lib/site-links";
 import { useSide } from "@/lib/use-side";
 
 /* Each side of the site has its own community. */
-const COMMUNITY = {
+export const COMMUNITY = {
   consumer: { link: WHATSAPP_COMMUNITY_URL, name: "The Clean Sheet WhatsApp Community", title: "Join The Clean Sheet™ community", note: "Science-backed beauty tips, ingredient alerts, and early access. Straight to your WhatsApp." },
   brand: { link: WHATSAPP_FOUNDER_COMMUNITY_URL, name: "The Clean Sheet founder community on WhatsApp", title: "Join the founder community", note: "For founders making evidence-led personal care." },
 };
 
+/* Desktop only: on phones the invitation is a row in the You tab (YouLinks.tsx). */
 export default function WhatsAppBubble() {
   const community = COMMUNITY[useSide()];
   const [expanded, setExpanded] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  // On a phone it would sit on top of the text, so it shows only at the very end of the page,
-  // over the empty space the footer keeps for it. Wider screens have room and always show it.
-  const [atEnd, setAtEnd] = useState(false);
   const button = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    const check = () => setAtEnd(document.documentElement.scrollHeight - window.innerHeight - window.scrollY < 40);
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    // The browser may have restored a scroll position before this ran.
-    const first = requestAnimationFrame(check);
-    return () => {
-      cancelAnimationFrame(first);
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
-  }, []);
 
   if (dismissed) return null;
 
   return (
     <div
-      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col-reverse items-end pointer-events-none transition-all duration-300 ${
-        !atEnd ? "translate-y-24 opacity-0 invisible sm:translate-y-0 sm:opacity-100 sm:visible" : ""
-      }`}
-      style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
+      className="hidden lg:flex fixed bottom-6 right-6 z-50 flex-col-reverse items-end pointer-events-none"
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       onFocus={(e) => {
@@ -119,7 +101,7 @@ export default function WhatsAppBubble() {
   );
 }
 
-function WhatsAppIcon({ size = 24, className = "" }: { size?: number; className?: string }) {
+export function WhatsAppIcon({ size = 24, className = "" }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}

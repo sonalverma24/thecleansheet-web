@@ -63,7 +63,7 @@ function SectionHead({ n, s, intro }: { n: number; s: EducationSection; intro: s
           </p>
           <h2 className="font-display text-[30px] md:text-[40px] leading-[1.08] tracking-[-0.01em] mt-3" style={{ ...DISPLAY_LIGHT, color: INK }}>{s.label}</h2>
           <p className="mt-3 text-[15px] leading-[1.7]" style={{ color: MUTED }}>{intro}</p>
-          <Link href={s.href} className="group mt-4 inline-block text-[14px]" style={{ color: TEAL }}>
+          <Link href={s.href} className="group tap mt-4 inline-block text-[14px]" style={{ color: TEAL }}>
             Open {s.label.toLowerCase()} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
           </Link>
         </div>

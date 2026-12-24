@@ -82,7 +82,7 @@ export default function LoginModal({ onClose, returnPath, openReviewOnReturn, ti
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+        className="fixed inset-0 z-[70] bg-black/40 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -92,19 +92,19 @@ export default function LoginModal({ onClose, returnPath, openReviewOnReturn, ti
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-modal-heading"
-        className="fixed z-50 inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none"
+        className="fixed z-[70] inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none"
       >
         <div
-          className="pointer-events-auto w-full sm:w-[420px] bg-white sm:rounded-2xl rounded-t-2xl shadow-2xl border border-[#b0a8a4]/20 p-8 pb-10 sm:pb-8"
+          className="pointer-events-auto relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain sm:w-[420px] bg-white sm:rounded-2xl rounded-t-2xl shadow-2xl border border-[#b0a8a4]/20 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-8"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Close button */}
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 p-1.5 rounded-full text-[#b0a8a4] hover:text-[#282828] hover:bg-[#faf7f2] transition-colors"
+            className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-full text-[#6f6965] hover:text-[#282828] hover:bg-[#faf7f2] transition-colors"
             aria-label="Close"
           >
-            <X size={18} />
+            <X size={20} aria-hidden />
           </button>
 
           {screen === "email_sent" ? (
@@ -114,13 +114,13 @@ export default function LoginModal({ onClose, returnPath, openReviewOnReturn, ti
               {/* Heading */}
               <h2
                 id="login-modal-heading"
-                className="text-[22px] text-[#282828] leading-tight mb-2"
+                className="text-[22px] text-[#282828] leading-tight mb-2 pr-10"
                 style={{ fontFamily: FONT_DISPLAY }}
               >
                 {title ?? "Sign in to share feedback"}
               </h2>
               <p
-                className="text-sm text-[#b0a8a4] mb-7 leading-snug"
+                className="text-[15px] text-[#6f6965] mb-6 leading-snug"
                 style={{ fontFamily: FONT_SANS }}
               >
                 {subtitle ?? "Your feedback helps other consumers make better product decisions."}
@@ -187,7 +187,7 @@ function OptionsScreen({
   return (
     <div className="flex flex-col gap-3" style={{ fontFamily: "var(--font-sans)" }}>
       {/* Newsletter opt-in (applies to Google sign-in) */}
-      <label className="flex items-start gap-2.5 cursor-pointer mb-1">
+      <label className="flex items-start gap-2.5 cursor-pointer py-2">
         <input
           type="checkbox"
           checked={subscribe}
@@ -196,7 +196,7 @@ function OptionsScreen({
         />
         <span className="text-[13px] leading-snug text-[#282828]">
           I agree to subscribe to The Clean Sheet newsletter.{" "}
-          <span className="text-[#b0a8a4]">Unsubscribe anytime.</span>
+          <span className="text-[#6f6965]">Unsubscribe anytime.</span>
         </span>
       </label>
 
@@ -204,7 +204,7 @@ function OptionsScreen({
       <button
         onClick={onGoogle}
         disabled={loading}
-        className="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-xl border border-[#b0a8a4]/40 bg-white text-[#282828] text-sm font-medium hover:bg-[#faf7f2] transition-colors disabled:opacity-50"
+        className="flex items-center justify-center gap-3 w-full px-4 py-3 rounded-xl border border-[#b0a8a4]/40 bg-white text-[#282828] min-h-12 text-[15px] font-medium hover:bg-[#faf7f2] transition-colors disabled:opacity-50"
       >
         <GoogleIcon />
         Continue with Google
@@ -213,7 +213,7 @@ function OptionsScreen({
       {/* Divider */}
       <div className="flex items-center gap-3 my-1">
         <div className="flex-1 h-px bg-[#b0a8a4]/30" />
-        <span className="text-xs text-[#b0a8a4]">or</span>
+        <span className="text-[13px] text-[#6f6965]">or</span>
         <div className="flex-1 h-px bg-[#b0a8a4]/30" />
       </div>
 
@@ -221,19 +221,19 @@ function OptionsScreen({
       <button
         onClick={onEmailSignup}
         disabled={loading}
-        className="w-full px-4 py-3 rounded-xl bg-[#248179] text-white text-sm font-medium hover:bg-[#1d6e67] transition-colors disabled:opacity-50"
+        className="w-full px-4 py-3 rounded-xl bg-[#248179] text-white min-h-12 text-[15px] font-medium hover:bg-[#1d6e67] transition-colors disabled:opacity-50"
       >
         Sign up with email
       </button>
       <button
         onClick={onEmailLogin}
         disabled={loading}
-        className="w-full px-4 py-3 rounded-xl border border-[#b0a8a4]/40 text-[#282828] text-sm font-medium hover:bg-[#faf7f2] transition-colors disabled:opacity-50"
+        className="w-full px-4 py-3 rounded-xl border border-[#b0a8a4]/40 text-[#282828] min-h-12 text-[15px] font-medium hover:bg-[#faf7f2] transition-colors disabled:opacity-50"
       >
         Log in with email
       </button>
 
-      <p className="text-[11px] text-[#b0a8a4] text-center mt-2 leading-relaxed">
+      <p className="text-[13px] text-[#6f6965] text-center mt-2 leading-relaxed">
         By continuing you agree to our Terms of Service and Privacy Policy.
       </p>
     </div>
@@ -264,7 +264,7 @@ function EmailScreen({
       <div>
         <label
           htmlFor="modal-email"
-          className="block text-xs text-[#282828] font-medium mb-1.5"
+          className="block text-[13px] text-[#282828] font-medium mb-1.5"
         >
           Email address
         </label>
@@ -276,7 +276,7 @@ function EmailScreen({
           value={email}
           onChange={(e) => onEmailChange(e.target.value)}
           placeholder="you@example.com"
-          className="w-full px-4 py-3 rounded-xl border border-[#b0a8a4]/40 text-sm text-[#282828] placeholder-[#b0a8a4] focus:outline-none focus:border-[#248179] focus:ring-1 focus:ring-[#248179] transition-colors"
+          className="w-full px-4 py-3 rounded-xl border border-[#b0a8a4]/40 text-sm text-[#282828] placeholder-[#6f6965] focus:outline-none focus:border-[#248179] focus:ring-1 focus:ring-[#248179] transition-colors"
         />
       </div>
 
@@ -289,14 +289,14 @@ function EmailScreen({
         />
         <span className="text-[13px] leading-snug text-[#282828]">
           I agree to subscribe to The Clean Sheet newsletter.{" "}
-          <span className="text-[#b0a8a4]">Unsubscribe anytime.</span>
+          <span className="text-[#6f6965]">Unsubscribe anytime.</span>
         </span>
       </label>
 
       <button
         type="submit"
         disabled={loading || !email.trim()}
-        className="w-full px-4 py-3 rounded-xl bg-[#248179] text-white text-sm font-medium hover:bg-[#1d6e67] transition-colors disabled:opacity-50"
+        className="w-full px-4 py-3 rounded-xl bg-[#248179] text-white min-h-12 text-[15px] font-medium hover:bg-[#1d6e67] transition-colors disabled:opacity-50"
       >
         {loading
           ? "Sending link..."
@@ -308,12 +308,12 @@ function EmailScreen({
       <button
         type="button"
         onClick={onBack}
-        className="text-sm text-[#b0a8a4] hover:text-[#282828] transition-colors text-center"
+        className="min-h-11 text-sm text-[#6f6965] hover:text-[#282828] transition-colors text-center"
       >
         Back
       </button>
 
-      <p className="text-[11px] text-[#b0a8a4] text-center leading-relaxed">
+      <p className="text-[13px] text-[#6f6965] text-center leading-relaxed">
         We&apos;ll send a magic link to your email. No password needed.
       </p>
     </form>
@@ -335,16 +335,16 @@ function EmailSentScreen({ email, onClose }: { email: string; onClose: () => voi
       >
         Check your email
       </h2>
-      <p className="text-sm text-[#b0a8a4] mb-1">
+      <p className="text-sm text-[#6f6965] mb-1">
         We sent a sign-in link to
       </p>
       <p className="text-sm text-[#282828] font-medium mb-6">{email}</p>
-      <p className="text-xs text-[#b0a8a4] mb-6 leading-relaxed">
+      <p className="text-[13px] text-[#6f6965] mb-6 leading-relaxed">
         Click the link in the email to sign in. You can close this window.
       </p>
       <button
         onClick={onClose}
-        className="w-full px-4 py-3 rounded-xl border border-[#b0a8a4]/40 text-[#282828] text-sm font-medium hover:bg-[#faf7f2] transition-colors"
+        className="w-full px-4 py-3 rounded-xl border border-[#b0a8a4]/40 text-[#282828] min-h-12 text-[15px] font-medium hover:bg-[#faf7f2] transition-colors"
       >
         Close
       </button>

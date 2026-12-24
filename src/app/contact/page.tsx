@@ -52,11 +52,11 @@ export default function ContactPage() {
               </div>
               <h3 className="font-medium text-ink-950 text-sm mb-2">{title}</h3>
               <p className="text-ink-700 text-xs leading-relaxed mb-3">{desc}</p>
-              <a href={`mailto:${email}`} className="text-teal-700 text-xs font-normal hover:underline block mb-2">
+              <a href={`mailto:${email}`} className="tap text-teal-700 text-sm font-normal hover:underline block mb-4">
                 {email}
               </a>
               {cta && (
-                <Link href={cta} className="text-coral-700 text-xs font-normal hover:underline">
+                <Link href={cta} className="tap text-coral-700 text-sm font-normal hover:underline">
                   {ctaLabel}
                 </Link>
               )}
@@ -133,12 +133,12 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-ink-100 flex flex-wrap gap-4 text-sm text-ink-700">
-          <Link href="/privacy-policy" className="hover:text-teal-700 transition-colors">Privacy Policy</Link>
-          <Link href="/terms-of-use" className="hover:text-teal-700 transition-colors">Terms of Use</Link>
-          <Link href="/refund-policy" className="hover:text-teal-700 transition-colors">Refunds and Cancellation</Link>
-          <Link href="/delivery-policy" className="hover:text-teal-700 transition-colors">Shipping and Delivery</Link>
-          <Link href="/disclaimer" className="hover:text-teal-700 transition-colors">Disclaimer</Link>
+        <div className="mt-12 pt-8 border-t border-ink-100 flex flex-wrap gap-x-5 gap-y-6 text-sm text-ink-700">
+          <Link href="/privacy-policy" className="tap hover:text-teal-700 transition-colors">Privacy Policy</Link>
+          <Link href="/terms-of-use" className="tap hover:text-teal-700 transition-colors">Terms of Use</Link>
+          <Link href="/refund-policy" className="tap hover:text-teal-700 transition-colors">Refunds and Cancellation</Link>
+          <Link href="/delivery-policy" className="tap hover:text-teal-700 transition-colors">Shipping and Delivery</Link>
+          <Link href="/disclaimer" className="tap hover:text-teal-700 transition-colors">Disclaimer</Link>
         </div>
 
       </div>

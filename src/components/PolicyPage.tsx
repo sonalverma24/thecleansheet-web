@@ -41,9 +41,9 @@ export default function PolicyPage({ title, updated, current, children }: { titl
           </PolicySection>
         </div>
 
-        <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row sm:flex-wrap gap-4 text-sm text-ink-600">
+        <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row sm:flex-wrap gap-6 sm:gap-4 text-sm text-ink-600">
           {POLICIES.filter((p) => p.href !== current).map((p) => (
-            <Link key={p.href} href={p.href} className="hover:text-teal-600 transition-colors">{p.label}</Link>
+            <Link key={p.href} href={p.href} className="tap hover:text-teal-600 transition-colors">{p.label}</Link>
           ))}
         </div>
       </div>

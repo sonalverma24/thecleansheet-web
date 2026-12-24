@@ -22,7 +22,7 @@ export function CompareNotice({ title, message, actionLabel, onAction, onClose }
   }, [onClose]);
 
   return (
-    <div className="fixed left-1/2 z-[70] w-[min(520px,calc(100vw-24px))] -translate-x-1/2 bottom-[calc(96px+env(safe-area-inset-bottom))]">
+    <div className="fixed left-1/2 z-[70] w-[min(520px,calc(100vw-24px))] -translate-x-1/2 bottom-[calc(96px+max(var(--tab-h),env(safe-area-inset-bottom)))]">
       <div role="alert" className="relative rounded-2xl border border-[#e8c9a0] bg-[#fff8ee] p-4 pr-11 shadow-[0_12px_40px_rgba(40,40,40,0.18)]">
         <button type="button" onClick={onClose} aria-label="Close this message" className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full text-[#4a4a4a] transition-colors hover:bg-[#f3e3cc]">
           <X size={16} aria-hidden />

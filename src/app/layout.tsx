@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import SiteChrome from "@/components/layout/SiteChrome";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import ServiceWorker from "@/components/ServiceWorker";
 import AcquisitionTracker from "@/components/AcquisitionTracker";
 import { Analytics } from "@vercel/analytics/next";
 import { SiteCopyProvider } from "@/components/site-copy/SiteCopy";
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 /* viewport-fit=cover populates the CSS env(safe-area-inset-*) values so the
-   floating bubble and tray clear the iPhone home indicator and
+   tab bar and tray clear the iPhone home indicator and
    notch. maximumScale is left unset so users can still pinch-zoom (a11y). */
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -44,6 +45,8 @@ export const metadata: Metadata = {
     "The Clean Sheet", "skincare certification India", "clean beauty tool",
   ],
   authors: [{ name: "The Clean Sheet", url: "https://thecleansheet.in" }],
+  // Added to an iPhone Home Screen, the site opens full screen under this name (manifest.ts covers Android).
+  appleWebApp: { capable: true, title: "Clean Sheet", statusBarStyle: "default" },
   creator: "The Clean Sheet",
   publisher: "The Clean Sheet",
   openGraph: {
@@ -87,7 +90,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const siteCopy = await getSiteCopy();
   return (
-    <html lang="en-IN" className={`${geistMono.variable} h-full`}>
+    <html data-scroll-behavior="smooth" lang="en-IN" className={`${geistMono.variable} h-full`}>
       <head>
         {/* The headline face (Cooper BT Light): fetched with the page, not after the stylesheet, so headlines do not swap late. */}
         <link rel="preload" href="/fonts/CooperBTW01-Light.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
@@ -200,6 +203,7 @@ export default async function RootLayout({
           }}
         />
         <AcquisitionTracker />
+        <ServiceWorker />
         <AuthProvider>
           <SiteCopyProvider initial={siteCopy}>
             <SiteChrome>{children}</SiteChrome>

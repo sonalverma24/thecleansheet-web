@@ -189,16 +189,16 @@ export default async function IngredientDetailPage({ params }: { params: Promise
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <Link
             href="/ingredients"
-            className="inline-flex items-center gap-2 text-teal-300 hover:text-white text-sm mb-6 transition-colors"
+            className="hidden lg:inline-flex items-center gap-2 text-teal-300 hover:text-white text-sm mb-6 transition-colors"
           >
             <ArrowLeft size={14} /> Ingredient Directory
           </Link>
 
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-teal-400 mb-5">
-            <Link href="/" className="hover:text-teal-200 transition-colors">Home</Link>
+            <Link href="/" className="tap hover:text-teal-200 transition-colors">Home</Link>
             <span>/</span>
-            <Link href="/ingredients" className="hover:text-teal-200 transition-colors">Ingredients</Link>
+            <Link href="/ingredients" className="tap hover:text-teal-200 transition-colors">Ingredients</Link>
             <span>/</span>
             <span className="text-teal-200">{ing.INCI_Name}</span>
           </nav>
