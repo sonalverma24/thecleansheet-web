@@ -6,6 +6,7 @@ import TabBar from '@/components/layout/TabBar';
 import Footer from '@/components/Footer';
 import WhatsAppBubble from '@/components/WhatsAppBubble';
 import FormModal from '@/components/FormModal';
+import InstallPrompt from '@/components/InstallPrompt';
 
 /* Wraps page content with the site's global chrome. Desktop has the header, footer and WhatsApp
    bubble; below 1024px it is an app shell: a slim top bar, the tab bar, and no footer (its links,
@@ -28,6 +29,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       <Footer />
       <WhatsAppBubble />
       <TabBar />
+      <InstallPrompt />
       <FormModal />
     </>
   );
