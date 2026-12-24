@@ -21,6 +21,7 @@ import { isNotHeldNote, type PillsPageModel } from "@/lib/pills-page";
 import { ingredientHref, type IngredientConcern } from "@/lib/ingredient-concerns";
 import type { NameCheck } from "@/lib/inci-name-check";
 import { OpenDetailsLink } from "./OpenDetailsLink";
+import { ProductPageTracking } from "./ProductPageTracking";
 import { PillsHero } from "./PillsHero";
 import { Band, Chev } from "./pills-ui";
 import { RatingKey } from "./RatingKey";
@@ -283,6 +284,7 @@ export function PillsPage({ product, brand, model }: { product: ProductScorecard
 
   return (
     <div className="pp bg-white min-h-screen pb-9">
+      <ProductPageTracking layout="current" rating={model.pill.marker ?? "none"} />
       <PillsHero product={product} brand={brand} model={model} />
 
       {/* Claim check, regulatory check and the ingredients: three cards, each a line that opens to the detail */}
