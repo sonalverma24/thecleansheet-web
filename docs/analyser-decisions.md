@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-25: A shared link says third party certification and trust layer
+- **Decided by:** the owner, 2026-12-25, in chat: the preview should say just "The Clean Sheet | Third party Certification" and "Trust layer for personal care & beauty in India", without "The Clean Sheet™, India's Clean Beauty Standard" above them.
+- **Reason:** none was given.
+- **What it does:** the first line is the link preview's title and the second its description, for the home page and every page without its own share text. The browser tab title, the Google title and description, and pages with their own share text are unchanged.
+- **What it touched:** `SHARE_TITLE` and `SHARE_TEXT` in `src/app/layout.tsx`.
+- **Undo:** revert the commit.
+
 ### 2026-12-24: The new product page says less about a product we could not read, and both pages count what readers open
 
 - **Decided by:** the owner, "Yes, start", to a proposal to fix the page issues found, check accessibility and speed, and add click tracking while the design stays off.
