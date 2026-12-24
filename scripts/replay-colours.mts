@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pillsFor } from "@/lib/pills-for-review";
 import { reviewSections } from "@/lib/analyser-x";
-import { claimEvidencePct } from "@/lib/claim-verdict";
+import { claimEvidencePct, claimsAtShownLevel } from "@/lib/claim-verdict";
 import type { DerivedVerdict, ProductReview } from "@/lib/product-review-types";
 
 const args = process.argv.slice(2);
@@ -39,7 +39,7 @@ for (const r of rows) {
   try {
     const { model, product } = pillsFor(review, r.result!.verdict!, NOW);
     const pct = claimEvidencePct(review);
-    const sec = reviewSections(review, pct);
+    const sec = reviewSections({ ...review, claimMap: claimsAtShownLevel(review) }, pct);
     const cs = product.claimsCheck ?? [];
     const sup = cs.filter((c) => c.decision === "Publicly supported").length;
     const ing = cs.filter((c) => c.decision === "Ingredient-supported").length;

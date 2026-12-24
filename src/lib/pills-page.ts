@@ -27,7 +27,7 @@ import { reviewInciList } from "@/lib/review-inci";
 import { ingredientConcerns, type IngredientConcern } from "@/lib/ingredient-concerns";
 import { nameChecksFor, type NameCheck } from "@/lib/inci-name-check";
 import { withoutUnsupportedFitLines } from "@/lib/fit-claims";
-import { claimEvidencePct, claimVerdicts, tallyOf, type ClaimTally } from "@/lib/claim-verdict";
+import { claimEvidencePct, claimsAtShownLevel, claimVerdicts, tallyOf, type ClaimTally } from "@/lib/claim-verdict";
 
 import { cheatCodeFor } from "@/data/analysis/cheat-codes";
 import { COMEDOGENIC, inciHas } from "@/data/analysis/ingredient-risk";
@@ -324,9 +324,9 @@ function claimEvidenceHighlights(product: ProductScorecard): Highlight[] {
     // A vegan claim is "not supported" under a cross only when our own screen has verified an animal-only ingredient (owner decision, 2026-11-01).
     // A model's reading that the list contradicts it rests on an origin nobody checked, so it is not drawn; the open question is listed under Gaps.
     const unverifiedVegan = contradicted && label === "Vegan claim" && !product.veganScreen?.animalIngredients.length;
-    const claimLabel = reviewed ? `${label}: supported` : contradicted && !unverifiedVegan ? `${label}: not supported` : `${label}: brand claim`;
+    const claimLabel = check.flag ? `${label}: report needed` : reviewed ? `${label}: supported` : contradicted && !unverifiedVegan ? `${label}: not supported` : `${label}: brand claim`;
     const detail = [check.note, check.sourceUrl ? `Source: ${check.sourceUrl}` : ""].filter(Boolean).join(" ");
-    return [{ label: claimLabel, state: reviewed ? "yes" as const : contradicted && !unverifiedVegan ? "no" as const : "unknown" as const, ...(detail ? { detail } : {}) }];
+    return [{ label: claimLabel, state: reviewed || check.flag ? "yes" as const : contradicted && !unverifiedVegan ? "no" as const : "unknown" as const, ...(detail ? { detail } : {}) }];
   });
 }
 
@@ -417,9 +417,9 @@ export function claimLine(product: ProductScorecard): string {
 }
 
 /** The claims tally in one line. The Claims evidence row passes every claim's verdict (claimVerdicts), so its line counts what its colour counts. */
-export function tallyLine({ total, supported, ingredient, needProof, unsupported }: ClaimTally): string {
+export function tallyLine({ total, supported, ingredient, needProof, unsupported, flagged }: ClaimTally): string {
   if (!total) return "We found no marketing claims to check.";
-  const parts = [`${supported} of ${total} ${total === 1 ? "claim" : "claims"} ${supported === 1 ? "is" : "are"} publicly supported`];
+  const parts = [`${supported} of ${total} ${total === 1 ? "claim" : "claims"} ${supported === 1 ? "is" : "are"} publicly supported${flagged ? ` (${flagged} still ${flagged === 1 ? "needs" : "need"} a report)` : ""}`];
   if (ingredient) parts.push(`${ingredient} ${ingredient === 1 ? "is" : "are"} ingredient-supported`);
   if (needProof) parts.push(`${needProof} ${needProof === 1 ? "needs" : "need"} proof`);
   if (unsupported) parts.push(`${unsupported} ${unsupported === 1 ? "is" : "are"} not publicly supported`);
@@ -480,7 +480,7 @@ const LADDER_PLAIN: Record<number, string> = {
 };
 /** The strongest public evidence among the claims that promise a result; failing that, among all claims. */
 export function testLevelOf(review: ProductReview): number {
-  return testLevelOfClaims(review.claimMap ?? []);
+  return testLevelOfClaims(claimsAtShownLevel(review));
 }
 
 /** The generic note an ingredient gets when we hold no row for it, from inci-enrich.ts. Today's page still shows it; the pills page does not. */
@@ -523,7 +523,7 @@ function detailsOf(d: Decision, settled: Set<string>, review: ProductReview, pro
 
   // Formula logic, Claims evidence, Test transparency and Consumer clarity take their colours from the same function the decision reads
   // (analyser-x/sections.ts), so a row on the page and the check the decision makes about it cannot disagree.
-  const sec = reviewSections(review, claimEvidencePct(review));
+  const sec = reviewSections({ ...review, claimMap: claimsAtShownLevel(review) }, claimEvidencePct(review));
   const colour = (m: typeof sec.formula) => markerRow((m ?? "red") as MarkerName);
 
   // 3. Claims evidence: its colour is sec.claims.
@@ -531,7 +531,7 @@ function detailsOf(d: Decision, settled: Set<string>, review: ProductReview, pro
   // 4. Test transparency.
   const level = testLevelOf(review);
   // Only the notes that are about a test or study belong here: the row showed the claim notes about patents and research instead.
-  const evidenceNotes = [...(review.claimMap ?? [])].filter((c) => c.evidenceNote && TEST_NOTE_RE.test(c.evidenceNote)).sort((a, b) => b.evidenceLevel - a.evidenceLevel).slice(0, 3).map((c) => `${c.text}: ${c.evidenceNote}`);
+  const evidenceNotes = [...claimsAtShownLevel(review)].filter((c) => c.evidenceNote && TEST_NOTE_RE.test(c.evidenceNote)).sort((a, b) => b.evidenceLevel - a.evidenceLevel).slice(0, 3).map((c) => `${c.text}: ${c.evidenceNote}`);
 
   // 5. Consumer clarity.
   const it = review.ingredientTransparency;

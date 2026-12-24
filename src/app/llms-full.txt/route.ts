@@ -57,7 +57,7 @@ function productBlock(lines: string[], product: ProductScorecard) {
     lines.push("Claims checked:");
     for (const c of product.claimsCheck) {
       const note = c.note ? ` ${c.note}` : "";
-      lines.push(`- "${c.claim}" — ${c.decision} (${c.evidenceStatus}).${note}`);
+      lines.push(`- "${c.claim}" — ${c.decision}${c.flag ? `, ${c.flag.toLowerCase()}` : ""} (${c.evidenceStatus}).${note}`);
     }
     lines.push("");
   }
