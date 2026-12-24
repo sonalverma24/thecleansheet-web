@@ -11,7 +11,7 @@
    supported counts 1, needs proof ½, not supported 0 (owner decision, 2026-12-02).
 
    "Ingredient-supported" (owner decision, 2026-12-23): an everyday claim with no test found, whose ingredients are on the verified list
-   (ingredient-support.ts). It counts ½, the same as needs proof, so moving between the two never changes a rating.
+   (ingredient-support.ts). SPF, PA, tested, vegan and similar claims are settled by test-evidence.ts (owner decision, 2026-12-24). It counts ½, the same as needs proof, so moving between the two never changes a rating.
 ──────────────────────────────────────────────────────────────── */
 
 import type { ClaimAnalysis, ClaimRiskLevel, ProductReview } from "@/lib/product-review-types";
@@ -20,6 +20,7 @@ import { evidenceForReview } from "@/lib/review-verifier";
 import { isSourceBackedInci } from "@/lib/inci-source-backing";
 import { reviewInciList } from "@/lib/review-inci";
 import { inciContainsConcept, resolveConcepts } from "@/lib/ingredient-intel";
+import { MAX_LEVEL_STATED, dropRepeats, flagStatedTest, specialistItems } from "@/lib/test-evidence";
 import { ingredientSupport } from "@/lib/ingredient-support";
 import { contradictions, excludedConcepts } from "@/lib/analyser-x/claimflags";
 
@@ -33,7 +34,6 @@ export function restsOnFormula(note: string | null | undefined): boolean {
 export const LEVEL_NEEDED: Record<ClaimRiskLevel, number> = { low: 4, medium: 4, high: 4, "very-high": 6, "red-flag": Infinity };
 
 const FRAGRANCE_FREE = /\b(?:fragrance|parfum|perfume|aroma)[\s-]*free\b|\b(?:no|without)\b[^.;]{0,50}\b(?:fragrance|parfum|perfume|aroma)\b|\bfree from\b[^.;]{0,50}\b(?:fragrance|parfum|perfume|aroma)\b/i;
-const NEEDS_PRODUCT_EVIDENCE = /\b(?:spf\s*\d+|pa\+{2,}|broad[- ]spectrum|uva\s*protection|dermatolog(?:ist|ically)[ -]tested|non[- ]?comedogenic|vegan|cruelty[- ]?free|pregnancy[- ]safe|pregnancy tested|safe (?:for|during|in) pregnancy|suitable (?:for|during) pregnancy)\b/i;
 /** "Formulated with X", "infused with X", "contains X": a claim about what is in the formula, which the list settles. */
 const CONTAINS = /\b(?:formulated|infused|enriched|packed|loaded|powered|made|blended|crafted)\s+with\b|\bcontains?\b|\bcontaining\b/i;
 /** A claim that also promises a result is about the result, which the list does not settle. */
@@ -44,8 +44,30 @@ const PROMISES_RESULT = /\b(?:reduc|fad|brighten|repair|heal|control|treat|preve
 const short = (t: string): string => (t.length > 90 ? t.slice(0, 90).replace(/\s+\S*$/, "") + "…" : t);
 const joinAnd = (xs: string[]): string => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
-/** The verdict the page shows for one claim. `ingredients` is the review's list (reviewInciList). */
-export function claimVerdict(c: ClaimAnalysis, review: ProductReview, ingredients: string[]): ClaimsCheckItem {
+/** The lines the page shows for one claim: usually one; two when it gives both an SPF and a PA. `ingredients` is the review's list (reviewInciList). */
+export function claimItems(c: ClaimAnalysis, review: ProductReview, ingredients: string[]): ClaimsCheckItem[] {
+  const special = FRAGRANCE_FREE.test(c.text) ? null : specialistItems(c, review, ingredients, isSourceBackedInci(review, ingredients));
+  // What is left of a claim after its SPF and PA carries the flag only if it still speaks of the test ("5% Niacinamide Gel Sunscreen" does not).
+  const restVerdict = (rest: string): ClaimsCheckItem => {
+    const item = generalVerdict({ ...c, text: rest }, review, ingredients);
+    return /\bin[- ]?vivo\b/i.test(rest) ? flagStatedTest(item, review) : item;
+  };
+  return special ? special.map((s) => ("rest" in s ? restVerdict(s.rest) : s)) : [flagStatedTest(generalVerdict(c, review, ingredients), review)];
+}
+
+/** The half of a claim still without proof, when the page ticks its other half: "the blue light part". Null when the whole claim stands or falls together. */
+export function unprovenPart(claimText: string, review: ProductReview): string | null {
+  const c = (review.claimMap ?? []).find((x) => x.text === claimText);
+  const items = c ? claimItems(c, review, reviewInciList(review)) : [];
+  if (!items.some((i) => i.decision === "Publicly supported")) return null;
+  const parts = items.filter((i) => i.decision === "Needs proof").map((i) => i.claim.match(/\((the [^()]+ part)\)$/)?.[1]);
+  return parts.length === 1 && parts[0] ? parts[0] : null;
+}
+
+/** The first line for a claim. */
+export const claimVerdict = (c: ClaimAnalysis, review: ProductReview, ingredients: string[]): ClaimsCheckItem => claimItems(c, review, ingredients)[0];
+
+function generalVerdict(c: ClaimAnalysis, review: ProductReview, ingredients: string[]): ClaimsCheckItem {
   const fullList = isSourceBackedInci(review, ingredients);
   const sourceUrl = evidenceForReview(review).sourceUrl || undefined;
 
@@ -60,15 +82,6 @@ export function claimVerdict(c: ClaimAnalysis, review: ProductReview, ingredient
     if (explicit || essentialOil) return { claim: c.text, decision: "Not publicly supported", evidenceStatus: "Evidence visible", note: `The complete ingredient list names ${explicit ?? essentialOil}.`, sourceUrl };
     if (aromatic) return { claim: c.text, decision: "Needs proof", evidenceStatus: "Missing", note: `Fragrance status remains unknown because the complete ingredient list includes the aromatic extract ${aromatic}.`, sourceUrl };
     return { claim: c.text, decision: "Publicly supported", evidenceStatus: "Evidence visible", note: "Derived from the complete, source-backed ingredient list; no explicit fragrance declaration or essential oil was found.", sourceUrl };
-  }
-
-  if (NEEDS_PRODUCT_EVIDENCE.test(c.text)) {
-    return {
-      claim: short(c.text),
-      decision: "Needs proof",
-      evidenceStatus: "Brand claim — TCS evidence not reviewed",
-      note: "This is a brand claim. TCS has not reviewed matching product-specific evidence for the claim. Its presence does not change the product rating by itself.",
-    };
   }
 
   const flagged = c.riskLevel === "red-flag" || c.drugBoundaryRisk;
@@ -106,19 +119,33 @@ export function claimVerdict(c: ClaimAnalysis, review: ProductReview, ingredient
   };
 }
 
-export interface ClaimTally { total: number; supported: number; ingredient: number; needProof: number; unsupported: number }
+export interface ClaimTally { total: number; supported: number; ingredient: number; needProof: number; unsupported: number;
+  /** Of the supported ones, how many rest on the brand saying it was tested and still need a report. */
+  flagged?: number }
 
 /** Every claim's verdict, in the stored order. */
 export function claimVerdicts(review: ProductReview): ClaimsCheckItem[] {
   const inci = reviewInciList(review);
-  return (review.claimMap ?? []).map((c) => claimVerdict(c, review, inci));
+  return dropRepeats((review.claimMap ?? []).flatMap((c) => claimItems(c, review, inci)));
+}
+
+/** The claims with the level of evidence the page can show for each, for the Test transparency row (MAX_LEVEL_STATED). */
+export function claimsAtShownLevel(review: ProductReview): ClaimAnalysis[] {
+  const inci = reviewInciList(review);
+  return (review.claimMap ?? []).map((c) => {
+    if (c.evidenceLevel <= MAX_LEVEL_STATED) return c;
+    const items = claimItems(c, review, inci);
+    const onlyStated = items.some((i) => i.flag) && !items.some((i) => i.settled && !i.flag && i.decision === "Publicly supported");
+    return onlyStated ? { ...c, evidenceLevel: MAX_LEVEL_STATED } : c;
+  });
 }
 
 export function tallyOf(items: readonly ClaimsCheckItem[]): ClaimTally {
   const supported = items.filter((i) => i.decision === "Publicly supported").length;
   const unsupported = items.filter((i) => i.decision === "Not publicly supported").length;
   const ingredient = items.filter((i) => i.decision === "Ingredient-supported").length;
-  return { total: items.length, supported, ingredient, needProof: items.length - supported - ingredient - unsupported, unsupported };
+  const flagged = items.filter((i) => i.flag).length;
+  return { ...(flagged ? { flagged } : {}), total: items.length, supported, ingredient, needProof: items.length - supported - ingredient - unsupported, unsupported };
 }
 
 /** The Claims evidence row as a percentage of every claim: supported 1, ingredient-supported and needs proof ½, not supported 0. Null with no claims (nothing to rate). */

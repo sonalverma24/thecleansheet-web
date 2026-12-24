@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ProductScorecard } from "@/data/brands/types";
 import { MARKER_COLOURS, NEUTRAL_COLOURS } from "@/components/scorecards/pill-palette";
 import { track } from "@/lib/analytics";
-import MarketCard, { cardGlanceText } from "./MarketCard";
+import MarketCard, { cardGlanceText, watchFirst } from "./MarketCard";
 
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
@@ -20,7 +20,7 @@ const GLANCE: NonNullable<ProductScorecard["glance"]> = [
 const PILLED: ProductScorecard = { ...BASE, pill: { key: "buy-with-caution", marker: "yellow" }, glance: GLANCE };
 const draw = (p: ProductScorecard) => renderToStaticMarkup(<MarketCard product={p} comparing={false} compareBlock={null} onCompare={() => {}} />);
 /** The classes of the summary paragraph (the product name above it is clamped too, so look at this one only). */
-const summaryClasses = (html: string) => html.match(/<p class="(hidden md:block[^"]*)"/)![1];
+const summaryClasses = (html: string) => html.match(/<div class="hidden md:block"><p class="([^"]*)"/)![1];
 /** The rating circle of a card: its colour name, its background, and nothing else (no text, no label). */
 const dot = (html: string) => {
   const m = html.match(/<span role="img" aria-label="Rating: ([a-z]+)" data-marker="([a-z]+)" class="[^"]*" style="([^"]*)"><\/span>/)!;
@@ -46,10 +46,10 @@ describe("a listing card with the pills page on", () => {
     expect(frame(html)).toEqual(frame(draw(BASE)));
   });
 
-  it("lists the ticks in the page's order, each read out with its answer", () => {
+  it("lists what to watch for first, then the ticks, then what is not known, each read out with its answer", () => {
     const list = html.slice(html.indexOf('aria-label="At a glance"'), html.indexOf("</ul>", html.indexOf('aria-label="At a glance"')));
     let at = -1;
-    for (const label of ["Pregnancy caution", "Paraben free", "Dermatologist tested", "Fragrance free", "Alcohol free"]) {
+    for (const label of ["Pregnancy caution", "Fragrance free", "Paraben free", "Dermatologist tested", "Alcohol free"]) {
       const i = list.indexOf(`>${label}<`, at + 1);
       expect(i, label).toBeGreaterThan(at);
       at = i;
@@ -57,6 +57,12 @@ describe("a listing card with the pills page on", () => {
     expect(list).toContain("(yes)");
     expect(list).toContain("(no)");
     expect(list).toContain("(not known)");
+  });
+
+  it("does not reorder the product's own list", () => {
+    const before = GLANCE.map((g) => g.label);
+    watchFirst(GLANCE);
+    expect(GLANCE.map((g) => g.label)).toEqual(before);
   });
 
   it("an ingredient the product contains is a caution in words, never a cross beside \"X free\"", () => {
@@ -77,25 +83,24 @@ describe("a listing card with the pills page on", () => {
     expect(cardGlanceText("Pregnancy caution: Formaldehyde")).toBe("Pregnancy caution");
   });
 
-  it("holds the ticks to one line on a phone and two on a larger screen, so the card keeps its size however many a product has", () => {
-    expect(html).toMatch(/<ul aria-label="At a glance" class="[^"]*overflow-hidden h-\[22px\] md:h-\[48px\]"/);
-    expect(html).toMatch(/h-\[22px\] max-w-full/); // a chip is one line tall, so a second line is cut off whole
+  it("holds the ticks to one line, so the card keeps its size however many a product has", () => {
+    expect(html).toMatch(/<ul aria-label="At a glance" class="[^"]*overflow-hidden [^"]*h-\[22px\]"/);
+    expect(html).toMatch(/h-\[22px\] max-w-full/); // a tick is one line tall, so one that does not fit is cut off whole
   });
 
-  it("trims the summary to two lines to make room", () => {
-    expect(summaryClasses(html)).toContain("line-clamp-2");
-    expect(summaryClasses(html)).not.toContain("line-clamp-3");
+  it("keeps the line of facts to three lines, with or without ticks", () => {
+    expect(summaryClasses(html)).toContain("line-clamp-3");
+    expect(summaryClasses(draw(BASE))).toContain("line-clamp-3");
   });
 });
 
 describe("a listing card without a pill is exactly today's", () => {
-  it("keeps the standing as a circle, has no ticks row and keeps the three-line summary", () => {
+  it("keeps the standing as a circle and has no ticks row", () => {
     const html = draw(BASE);
     expect(dot(html).name).toBe("green");
     expect(html).not.toContain("Good Standing");
     expect(html).not.toContain('aria-label="At a glance"');
     expect(summaryClasses(html)).toContain("line-clamp-3");
-    expect(summaryClasses(html)).not.toContain("line-clamp-2");
   });
 
   it("a pill with no ticks shows the pill and no empty row", () => {
