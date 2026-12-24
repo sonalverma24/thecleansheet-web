@@ -882,6 +882,13 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** `ProductPageRevamp.tsx`, `PillsPage.tsx`, `ProductPageTracking.tsx`, `product-page-actions.ts`, `ReviewLoading.tsx`.
 - **To undo:** drop the `unread` line in `ProductPageRevamp.tsx`; remove `<ProductPageTracking>` from the two pages.
 
+### 2026-12-24: The dark green share card is replaced with a white one
+- **Decided by:** the owner, 2026-12-24, in chat: "when I share my website link on whatsapp - it shares a very shawdy image with it / small preview of the website, with a dark green stuff. Fix?" The new design and its words were chosen by Claude.
+- **Reason:** in the owner's words above.
+- **What it does:** the picture shown with a shared link is now white, with the logo and the home page headline, "Before you buy, see the proof." It is centred so the small square WhatsApp cuts from it still reads. Pages that set their own share title (products, brands, ingredients and others) sent no `og:image` at all; they now send this one. Pages with their own picture keep it.
+- **What it touched:** `src/app/_og/render.tsx`, `SHARE_IMAGES` in `src/lib/seo.ts`, and the share tags of the pages that use it.
+- **Undo:** revert the commit.
+
 ### 2026-12-24: A brand's "in-vivo tested" counts as supported, with a "Report needed" flag
 - **Decided by:** the owner, 2026-12-24, in chat: "If in-vivo tested is mentioned, it needs proof, but count it as supported. Mention a flag that it needs proof, but count it as a tick mark." This settles the point the entry below left open.
 - **Reason:** in the owner's words above; no further reason was given.
@@ -1775,7 +1782,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | Source | SHA-256 |
 |---|---|
 | `next.config.ts` | `38d69f7a31d39e79d7014e368fed86fe7b5f46455fb09468845c687a9aa46508` |
-| `src/app/analysis/[slug]/page.tsx` | `c4af79f26d848c86c1ea73d2e6764297c67ea3369372a49a06eabd319ff3698c` |
+| `src/app/analysis/[slug]/page.tsx` | `f914140bfb74e415bf98b8133c7905473f0fd6001ff5beccc0d9d2d2dbcaa872` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |

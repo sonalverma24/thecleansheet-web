@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SHARE_IMAGES } from "@/lib/seo";
 import Link from "next/link";
 import {
   Shield, FlaskConical, Eye, Leaf, Scale,
@@ -23,6 +24,7 @@ export const metadata = {
       "Five scoring pillars. Zero brand bias. See exactly how we evaluate every product from ingredient safety to manufacturing standards.",
     url: "https://thecleansheet.in/methodology",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SHARE_IMAGES } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, FlaskConical, HelpCircle, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -53,6 +54,7 @@ export async function generateMetadata({
       description: `${sc.scoreLabel ?? "Fair"} rating. ${(sc.summary ?? "").slice(0, 150)}...`,
       url: `https://thecleansheet.in/analyzed/${slug}`,
       type: "article",
+      images: SHARE_IMAGES,
     },
   };
 }
