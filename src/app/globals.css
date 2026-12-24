@@ -151,6 +151,15 @@ body {
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 .h-safe-bottom { height: env(safe-area-inset-bottom); }
 
+/* The phone shell (below 1024px): the top bar's height, which bars that stick under it use, and the
+   tab bar's, which anything fixed to the bottom of the screen sits above. --tab-h is 0 wherever
+   the tab bar is not drawn. */
+:root { --bar-h: calc(3.5rem + env(safe-area-inset-top, 0px)); --tab-h: 0px; }
+@media screen and (max-width: 1023.98px) {
+  :root:has([data-tab-bar]) { --tab-h: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom: var(--tab-h); }
+}
+
 /* Momentum scrolling inside horizontal rails */
 .snap-x-rail {
   -webkit-overflow-scrolling: touch;
@@ -515,4 +524,32 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .side-menu { animation: side-menu-in 0.32s cubic-bezier(0.25, 1, 0.5, 1); }
   @keyframes side-menu-in { from { opacity: 0; transform: translateY(4px); } }
+}
+
+/* A sideways-scrolling row must also hold its hidden screen-reader labels. Left loose, one past the edge
+   makes the page wider than the phone, and Android then draws the tab bar partly off the screen. In the
+   base layer, so any position class on the row itself still wins. */
+@layer base {
+  @media (max-width: 1023px) {
+    .overflow-x-auto { position: relative; }
+  }
+}
+
+/* iPhones zoom the whole page in when a box with text under 16px is tapped, and leave it zoomed. Written without a layer so
+   it beats the size class on the box; larger boxes (the product search) keep their size. */
+@media (max-width: 1023px) {
+  :is(input, textarea, select):is(.text-xs, .text-sm, [class~="text-[12px]"], [class~="text-[13px]"], [class~="text-[14px]"], [class~="text-[15px]"]) {
+    font-size: 16px;
+  }
+
+  /* A small text link that is easy to hit: it looks the same, and answers to a finger over 44px of height. */
+  .tap { position: relative; }
+  .tap::after { content: ""; position: absolute; inset-inline: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
+}
+
+/* Nothing to read on a phone is smaller than 12px. Only on pages with the tab bar: admin and print pages keep their sizes. */
+@media (max-width: 639px) {
+  :root:has([data-tab-bar]) main :is([class~="text-[9px]"], [class~="text-[10px]"], [class~="text-[10.5px]"], [class~="text-[11px]"], [class~="text-[11.5px]"]) {
+    font-size: 12px;
+  }
 }

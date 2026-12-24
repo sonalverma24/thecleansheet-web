@@ -20,7 +20,7 @@ export default function RegisterTable() {
   return (
     <div>
       {/* Search */}
-      <div className="sticky top-[64px] z-10 bg-white/95 backdrop-blur-sm py-4 -mx-4 px-4 md:mx-0 md:px-0">
+      <div className="sticky top-[var(--bar-h)] lg:top-[64px] z-10 bg-white/95 backdrop-blur-sm py-4 -mx-4 px-4 md:mx-0 md:px-0">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <input
             value={q}
@@ -69,7 +69,7 @@ export default function RegisterTable() {
             <p className="mt-3 text-[13px] leading-[1.6] text-[var(--color-charcoal)]/85"><span className="text-[var(--color-warm-gray)]">Scope:</span> {r.scope}</p>
             <p className="mt-2 text-[13px] leading-[1.6] text-[var(--color-charcoal)]/85"><span className="text-[var(--color-warm-gray)]">TCS use:</span> {r.tcsUse}</p>
             <p className="mt-2 text-[13px] leading-[1.6]" style={{ color: "#b04a44" }}><span className="text-[var(--color-warm-gray)]">Limit:</span> {r.limit}</p>
-            <a href={r.source} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-[13px] text-[var(--color-primary)]">Official source ↗</a>
+            <a href={r.source} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center text-[14px] text-[var(--color-primary)]">Official source ↗</a>
           </div>
         ))}
       </div>

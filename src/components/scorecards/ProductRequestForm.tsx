@@ -41,18 +41,18 @@ export function ProductRequestForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-6">
+      <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-6">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-ink-100 transition-colors"
+          className="absolute top-2.5 right-2.5 flex h-11 w-11 items-center justify-center rounded-full hover:bg-ink-100 transition-colors"
           aria-label="Close"
         >
-          <X size={16} className="text-ink-500" />
+          <X size={20} aria-hidden className="text-ink-700" />
         </button>
 
         {status === "success" ? (
@@ -71,14 +71,14 @@ export function ProductRequestForm({
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
-            <h3 className="font-medium text-ink-900 mb-1.5">Request a scorecard analysis</h3>
-            <p className="text-xs text-ink-500 mb-5">
+            <h3 className="pr-10 text-[18px] font-medium text-ink-900 mb-1.5">Request a scorecard analysis</h3>
+            <p className="text-sm text-ink-700 mb-5">
               We&apos;ll add it to our analysis queue and publish a full evidence-based scorecard.
             </p>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-ink-700 mb-1">
+                <label className="block text-[13px] font-medium text-ink-700 mb-1">
                   Product name <span className="text-coral-500">*</span>
                 </label>
                 <input
@@ -87,12 +87,12 @@ export function ProductRequestForm({
                   onChange={(e) => setProductName(e.target.value)}
                   required
                   placeholder="e.g. Hyaluronic Acid 2% Serum"
-                  className="w-full border border-ink-200 rounded-xl px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-100"
+                  className="w-full border border-ink-200 rounded-xl px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-100"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink-700 mb-1">
+                <label className="block text-[13px] font-medium text-ink-700 mb-1">
                   Brand name <span className="text-coral-500">*</span>
                 </label>
                 <input
@@ -101,33 +101,33 @@ export function ProductRequestForm({
                   onChange={(e) => setBrandName(e.target.value)}
                   required
                   placeholder="e.g. The Ordinary"
-                  className="w-full border border-ink-200 rounded-xl px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-100"
+                  className="w-full border border-ink-200 rounded-xl px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-100"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink-700 mb-1">
-                  Product URL <span className="text-ink-400">(optional)</span>
+                <label className="block text-[13px] font-medium text-ink-700 mb-1">
+                  Product URL <span className="text-ink-600">(optional)</span>
                 </label>
                 <input
                   type="url"
                   value={productUrl}
                   onChange={(e) => setProductUrl(e.target.value)}
                   placeholder="Nykaa, Amazon, or brand website"
-                  className="w-full border border-ink-200 rounded-xl px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-100"
+                  className="w-full border border-ink-200 rounded-xl px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-100"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink-700 mb-1">
-                  Why do you want this analysed? <span className="text-ink-400">(optional)</span>
+                <label className="block text-[13px] font-medium text-ink-700 mb-1">
+                  Why do you want this analysed? <span className="text-ink-600">(optional)</span>
                 </label>
                 <textarea
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   rows={3}
                   placeholder="e.g. I want to know if the fragrance is skin-safe for my daughter"
-                  className="w-full border border-ink-200 rounded-xl px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-100 resize-none"
+                  className="w-full border border-ink-200 rounded-xl px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-600 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-100 resize-none"
                 />
               </div>
             </div>

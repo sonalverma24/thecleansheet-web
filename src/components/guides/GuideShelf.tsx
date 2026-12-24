@@ -56,7 +56,7 @@ export default function GuideShelf({ returnTo, className = "" }: { returnTo: str
         price={<GuidePrice guide={LITTLE_LABELS} />}
       >
         <BuyGuideButton guide={LITTLE_LABELS} available={razorpayKeyId() !== null} />
-        <Link href={LITTLE_LABELS.href} className="text-[14px] text-[#248179] hover:underline underline-offset-[3px]">
+        <Link href={LITTLE_LABELS.href} className="tap text-[14px] text-[#248179] hover:underline underline-offset-[3px]">
           See inside, or open your guide
         </Link>
       </ShelfCard>

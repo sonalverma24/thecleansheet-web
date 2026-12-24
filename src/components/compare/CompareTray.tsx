@@ -8,7 +8,7 @@ import { track } from "@/lib/analytics";
 import { isTileRoute, tileImage } from "@/lib/tile-image";
 import { NoPhoto } from "@/components/registry/NoPhoto";
 
-/* The bar at the foot of /brands while products are picked for a comparison. It names the type being compared (the first product picked sets it) and says
+/* The bar at the foot of /products and the brand pages (above the tab bar on phones) while products are picked for a comparison. It names the type being compared (the first product picked sets it) and says
    what to do next. "Compare" is a link to /compare, so the comparison has its own address. */
 
 export interface TrayItem { id: string; slug: string; brand: string; name: string; image: string | null }
@@ -24,7 +24,7 @@ export function CompareTray({ items, type, onRemove, onClearAll }: {
   const href = `/compare?items=${items.map((i) => encodeURIComponent(i.slug)).join(",")}`;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[60] border-t border-[#e5dfd6] bg-white shadow-[0_-8px_30px_rgba(40,40,40,0.10)] pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed bottom-[var(--tab-h)] left-0 right-0 z-[60] border-t border-[#e5dfd6] bg-white shadow-[0_-8px_30px_rgba(40,40,40,0.10)] lg:pb-[env(safe-area-inset-bottom)]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 sm:gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <ul className="flex flex-none items-center gap-2" aria-label="Products to compare">
@@ -37,7 +37,7 @@ export function CompareTray({ items, type, onRemove, onClearAll }: {
                   type="button"
                   onClick={() => onRemove(p.id)}
                   aria-label={`Remove ${p.name}`}
-                  className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#282828] text-white"
+                  className="absolute -top-1.5 -right-1.5 flex h-5 w-5 before:absolute before:-inset-x-2.5 before:-top-3 before:-bottom-2 before:content-[''] items-center justify-center rounded-full bg-[#282828] text-white"
                 >
                   <X size={10} aria-hidden />
                 </button>
@@ -46,10 +46,11 @@ export function CompareTray({ items, type, onRemove, onClearAll }: {
           </ul>
           <div className="min-w-0">
             <p className="truncate text-[13px] font-bold text-[#282828]">
-              {type ? `Comparing ${type}` : "Comparing"} <span className="font-normal text-[#6f6a66]">· {items.length}/{COMPARE_MAX}</span>
+              {type ? <><span className="max-sm:sr-only">Comparing </span>{type}</> : "Comparing"} <span className="font-normal text-[#6f6a66]">· {items.length}/{COMPARE_MAX}</span>
             </p>
             <p className="text-[12px] leading-[1.35] text-[#4a4a4a] line-clamp-2 sm:line-clamp-none">
-              {ready ? `Only ${type ?? "products of the same type"} can be added.` : `Add another ${type ?? "product of the same type"} to compare.`}
+              <span className="sm:hidden">{ready ? "Ready" : "Add one more"}</span>
+              <span className="max-sm:hidden">{ready ? `Only ${type ?? "products of the same type"} can be added.` : `Add another ${type ?? "product of the same type"} to compare.`}</span>
             </p>
           </div>
         </div>

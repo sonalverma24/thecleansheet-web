@@ -34,8 +34,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip static assets AND crawler-facing files: robots.txt, the sitemaps and
+    // Skip static assets, the installed app's files, AND crawler-facing files: robots.txt, the sitemaps and
     // llms*.txt must never depend on a Supabase auth round trip.
-    "/((?!_next/static|_next/image|favicon.ico|robots\\.txt$|sitemap\\.xml$|sitemaps/|llms(?:-full)?\\.txt$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|offline\\.html$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|sitemaps/|llms(?:-full)?\\.txt$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

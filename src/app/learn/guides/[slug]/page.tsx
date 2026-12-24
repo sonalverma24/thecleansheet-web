@@ -50,7 +50,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20 relative">
           <Link
             href="/learn#skin-type-guides"
-            className="inline-flex items-center gap-1.5 text-sm text-teal-600 hover:text-teal-800 font-medium mb-6 transition-colors"
+            className="hidden lg:inline-flex items-center gap-1.5 text-sm text-teal-600 hover:text-teal-800 font-medium mb-6 transition-colors"
           >
             <ArrowLeft size={14} />
             Back to Learn

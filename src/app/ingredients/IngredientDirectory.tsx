@@ -278,7 +278,7 @@ function rank(row: DirectoryRow, q: string): number {
   return n.includes(q) || c?.includes(q) ? 3 : 4;
 }
 
-const CHIP = "flex-none whitespace-nowrap min-h-[38px] rounded-full border px-4 text-[13px] font-bold transition-colors";
+const CHIP = "flex-none whitespace-nowrap min-h-11 lg:min-h-[38px] rounded-full border px-4 text-[14px] lg:text-[13px] font-bold transition-colors";
 const CHIP_OFF = "bg-white border-[#e5dfd6] text-[#282828] hover:border-[#248179]";
 const CHIP_ON = "bg-[#248179] border-[#248179] text-white";
 const PAGER = "min-h-[44px] rounded-lg border border-[#e5dfd6] px-4 text-[14px] font-bold text-[#282828] transition-colors hover:border-[#248179] disabled:opacity-40 disabled:hover:border-[#e5dfd6]";
@@ -324,7 +324,7 @@ export default function IngredientDirectory({ ingredients }: { ingredients: Dire
   return (
     <div className="bg-white">
       {/* Search: stays in reach while the list scrolls. The filters scroll away, so they never cover a phone screen. */}
-      <div className="sticky top-16 md:top-[81px] z-30 bg-white border-b border-[#e5dfd6]">
+      <div className="sticky top-[var(--bar-h)] lg:top-[81px] z-30 bg-white border-b border-[#e5dfd6]">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-3">
           <div className="relative max-w-[640px]">
             <Search size={18} aria-hidden className="absolute left-4 top-1/2 -translate-y-1/2 text-[#248179]" />
@@ -336,7 +336,7 @@ export default function IngredientDirectory({ ingredients }: { ingredients: Dire
               aria-label="Search ingredients by name, CAS number or function"
               value={query}
               onChange={(e) => { setQuery(e.target.value); setPage(1); }}
-              placeholder="Search an ingredient, e.g. niacinamide"
+              placeholder="Search, e.g. niacinamide"
               className="w-full h-12 pl-11 pr-12 bg-white border border-[#248179] rounded-xl text-[16px] text-[#282828] placeholder:text-ink-600 outline-none focus:shadow-[0_0_0_4px_rgba(36,129,121,0.25)] transition-shadow"
             />
             {query && (
@@ -375,7 +375,7 @@ export default function IngredientDirectory({ ingredients }: { ingredients: Dire
             {hasFilters ? ` of ${ingredients.length.toLocaleString("en-IN")}` : ""} ingredients
           </p>
           {hasFilters && (
-            <button type="button" onClick={resetFilters} className="text-[14px] text-[#248179] underline underline-offset-[3px]">Clear all</button>
+            <button type="button" onClick={resetFilters} className="tap text-[14px] text-[#248179] underline underline-offset-[3px]">Clear all</button>
           )}
         </div>
 
