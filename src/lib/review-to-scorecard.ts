@@ -9,7 +9,7 @@ import { reconcileMissingIngredients } from "@/lib/review-ingredient-state";
 import { withoutUnsupportedFitLines } from "@/lib/fit-claims";
 import type { ProductReview, DerivedVerdict } from "@/lib/product-review-types";
 import type { ProductScorecard, Brand, ScorePillar } from "@/data/brands/types";
-import { claimVerdict } from "@/lib/claim-verdict";
+import { claimVerdicts, claimsAtShownLevel } from "@/lib/claim-verdict";
 import { slugify } from "@/lib/verified-store";
 import { reviewInciList } from "@/lib/review-inci";
 import { evidenceForReview } from "@/lib/review-verifier";
@@ -223,9 +223,11 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
   // The 7 review dimensions as pillars (dots + label only in the view - no numerics shown).
   review = withoutUnsupportedFitLines(reconcileMissingIngredients(review));
   const s = review.scores;
+  const claimLines = claimVerdicts(review);
+  const highest = claims.length ? Math.max(1, ...claimsAtShownLevel(review).map((c) => c.evidenceLevel)) : (review.claimSummary?.highestEvidenceLevel ?? 1);
   const pillars: ScorePillar[] = [
-    { name: "Public Claim Support", score: s.claimEvidence, max: 20, note: `Strongest public evidence: level ${review.claimSummary?.highestEvidenceLevel ?? 1} of 7. ${review.verdict?.bestThing ?? ""}` },
-    { name: "Consumer Clarity", score: s.claimClarity, max: 15, note: `${review.claimSummary?.total ?? claims.length} marketing claims checked. ${review.claimSummary?.asciConcernCount ?? 0} ASCI concern(s), ${review.claimSummary?.drugBoundaryCount ?? 0} drug-boundary flag(s).` },
+    { name: "Public Claim Support", score: s.claimEvidence, max: 20, note: `Strongest public evidence: level ${highest} of 7. ${review.verdict?.bestThing ?? ""}` },
+    { name: "Consumer Clarity", score: s.claimClarity, max: 15, note: `${claimLines.length || (review.claimSummary?.total ?? 0)} marketing claims checked. ${review.claimSummary?.asciConcernCount ?? 0} ASCI concern(s), ${review.claimSummary?.drugBoundaryCount ?? 0} drug-boundary flag(s).` },
     { name: "Public INCI Transparency", score: s.ingredientTransparency, max: 20, note: `${review.ingredientTransparency?.label ?? ""}. ${(review.ingredientTransparency?.issues ?? []).join(" ")}` },
     { name: "Formula Logic", score: s.formulaLogic, max: 15, note: review.formulaLogic?.note ?? "" },
     { name: "Consumer Suitability", score: s.consumerSuitability, max: 10, note: [review.consumerSuitability?.sensitivityRisk, review.consumerSuitability?.routineFit].filter(Boolean).join(" ") },
@@ -295,7 +297,7 @@ export function reviewToScorecard(review: ProductReview, verdict: DerivedVerdict
     veganScreen,
     ...(disputedTicks.length ? { disputedTicks } : {}),
     // Every claim, never a first few: the Claim check block counts these, and the Claims evidence row counts every claim (owner decision, 2026-12-23).
-    claimsCheck: claims.map((claim) => claimVerdict(claim, review, inci)),
+    claimsCheck: claimLines,
     missingProof,
     cleanSheetNote: review.cleanSheetNote ? analysisWording(review.cleanSheetNote) : review.cleanSheetNote,
     pass_badges,

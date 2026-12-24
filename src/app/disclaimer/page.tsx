@@ -126,10 +126,10 @@ export default function DisclaimerPage() {
 
         </div>
 
-        <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row gap-4 text-sm text-ink-600">
-          <Link href="/privacy-policy" className="hover:text-teal-600 transition-colors">Privacy Policy</Link>
-          <Link href="/terms-of-use" className="hover:text-teal-600 transition-colors">Terms of Use</Link>
-          <Link href="/contact" className="hover:text-teal-600 transition-colors">Contact</Link>
+        <div className="mt-16 pt-8 border-t border-ink-100 flex flex-col sm:flex-row gap-6 sm:gap-4 text-sm text-ink-600">
+          <Link href="/privacy-policy" className="tap hover:text-teal-600 transition-colors">Privacy Policy</Link>
+          <Link href="/terms-of-use" className="tap hover:text-teal-600 transition-colors">Terms of Use</Link>
+          <Link href="/contact" className="tap hover:text-teal-600 transition-colors">Contact</Link>
         </div>
 
       </div>

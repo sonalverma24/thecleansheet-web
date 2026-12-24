@@ -7,7 +7,7 @@ import { FAMILY_GROUPS, MATERIAL_LABELS, PACKAGING_FAMILIES, getFamilyById } fro
 import {
   COVERAGE_LABELS, PILOT_TARGETS, familyCoverage, isFamilyIndexable, rowsForFamily, verificationSummary,
 } from "@/lib/packaging-catalogue";
-import { NOINDEX, clipDescription, selfCanonical } from "@/lib/seo";
+import { NOINDEX, clipDescription, selfCanonical, SHARE_IMAGES } from "@/lib/seo";
 import OfferingCard from "@/components/directory/OfferingCard";
 import {
   COMPATIBILITY_NOTE, Callout, CoverageBadge, DISPLAY_FONT, EPR_NOTE, PageHeader, SectionHeading, mailto,
@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ family: s
       description: family.summary,
       url: `https://thecleansheet.in/directory/packaging/${id}`,
       type: "website",
+      images: SHARE_IMAGES,
     },
   };
 }

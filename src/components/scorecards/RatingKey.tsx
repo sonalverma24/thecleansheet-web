@@ -44,7 +44,7 @@ export function RatingKey({ id = "rating-key" }: { id?: string }) {
 
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#e3e7e9] pt-2">
         <p className="text-[11px] leading-snug text-[#5f6870]">{RATING_KEY_FOOTNOTE}</p>
-        <Link href="/standard" className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1d6761] hover:underline">
+        <Link href="/standard" className="tap inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1d6761] hover:underline">
           Want to read about our standard? <ArrowUpRight aria-hidden="true" size={12} />
         </Link>
       </div>

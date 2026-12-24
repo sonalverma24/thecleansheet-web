@@ -1,0 +1,31 @@
+/* /products. The same curve and speeds as /brands: 120ms for a press, 260ms for a change of state, one longer move when the products rearrange (useRearrange.ts). */
+.page { --out: cubic-bezier(0.16, 1, 0.3, 1); }
+.page ::selection { background: #d6ff3e; color: #262525; }
+
+/* ── The headline: two lines, each rising out of its own edge ── */
+.headline { font-size: clamp(34px, 10.6vw, 104px); line-height: 0.98; letter-spacing: -0.04em; }
+.line { display: block; overflow: hidden; padding: 0.06em 0.04em 0.2em 0; margin-bottom: -0.2em; }
+.line > span { display: block; animation: rise 0.9s var(--out) both; }
+.line:nth-of-type(2) > span { animation-delay: 0.08s; }
+@keyframes rise { from { transform: translateY(108%); } }
+
+/* ── Search ── */
+.search { border-bottom: 2px solid #282828; transition: border-color 0.2s var(--out); }
+.search:focus-within { border-color: #248179; }
+.search input::-webkit-search-cancel-button { display: none; }
+
+/* ── What a press or a change looks like ── */
+.settle { animation: settle 0.26s var(--out); }
+@keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+.menu { transform-origin: top left; animation: open 0.2s var(--out); }
+@keyframes open { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+
+/* ── Phone filter sheet ── */
+.sheet { margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; animation: sheet 0.36s var(--out); }
+.sheet::backdrop { background: rgba(38, 37, 37, 0.4); }
+@keyframes sheet { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span, .settle, .menu, .sheet { animation: none; }
+  .search { transition: none; }
+}

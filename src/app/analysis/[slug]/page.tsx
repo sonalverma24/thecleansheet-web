@@ -4,13 +4,15 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getStoredReview } from "@/lib/product-review-engine";
+import { getStoredReview, listRepositoryCatalogueProducts } from "@/lib/product-review-engine";
 import { getBrandBySlug } from "@/data/brands";
 import { cataloguePathFor } from "@/lib/catalogue-dedupe";
 import { reviewToScorecard } from "@/lib/review-to-scorecard";
 import { runAnalysis } from "@/lib/analysis-engine";
 import { ProductScorecardView } from "@/components/scorecards/ProductScorecardView";
 import { PillsPage } from "@/components/scorecards/PillsPage";
+import { ProductPageRevamp } from "@/components/scorecards/revamp/ProductPageRevamp";
+import { alternativesFor } from "@/components/scorecards/revamp/alternatives";
 import { UnratedProductPage } from "@/components/scorecards/UnratedProductPage";
 import { unratedInputOf, unratedKindOf } from "@/lib/unrated-kind";
 import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
@@ -18,7 +20,7 @@ import { keepOutOfSearch, layoutFor, pillsFor } from "@/lib/pills-for-review";
 import { TIER_STYLES, tierToRating } from "@/components/scorecards/pillar-ui";
 import RememberProduct from "@/components/home/RememberProduct";
 import { tileImage } from "@/lib/tile-image";
-import { clipDescription } from "@/lib/seo";
+import { clipDescription, SHARE_IMAGES } from "@/lib/seo";
 import { renderEditorialPage } from "@/components/editorial";
 
 export const revalidate = 300;
@@ -62,7 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       title: pills ? `${review.productName} | The Clean Sheet` : `${review.productName} · ${tierLabel} | The Clean Sheet`,
       description: review.verdict?.cleanSheetTakeaway ?? "",
-      images: review.imageUrl ? [{ url: review.imageUrl }] : undefined,
+      images: review.imageUrl ? [{ url: review.imageUrl }] : SHARE_IMAGES,
     },
   };
 }
@@ -93,6 +95,11 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
 
   // A hand-written analysis (src/components/editorial) replaces the page built from the stored review; the title, description and structured data stay.
   const editorial = renderEditorialPage(slug);
+
+  // ANALYSER_REVAMP_PAGE: the same model drawn as the revamped page. The listing is the cached one /products and /compare read, and its cards carry the rating.
+  const revamp = pillsOn && model && !editorial && isFlagOn(ANALYSER_FLAGS.revampPage)
+    ? { model, alternatives: alternativesFor(slug, model.pill.marker, await listRepositoryCatalogueProducts(1000)) }
+    : null;
 
   const url = `https://thecleansheet.in/analysis/${slug}`;
   const jsonLd = {
@@ -149,6 +156,8 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {editorial ? (
         editorial
+      ) : revamp ? (
+        <ProductPageRevamp product={product} brand={brand} model={revamp.model} slug={slug} alternatives={revamp.alternatives} />
       ) : model ? (
         <PillsPage product={product} brand={brand} model={model} />
       ) : (

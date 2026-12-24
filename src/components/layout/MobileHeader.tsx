@@ -1,110 +1,146 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { ArrowRight, Menu, X } from 'lucide-react';
-import { useAuth } from '@/components/auth/AuthProvider';
-import { SIDES, currentItem, type Side } from '@/lib/audience';
+import { usePathname, useRouter } from 'next/navigation';
+import { Check, ChevronLeft, Share } from 'lucide-react';
+import { track } from '@/lib/analytics';
+import { SIDES } from '@/lib/audience';
+import { isRootScreen, nextTrail, parentOf, placeName, resumeTrail, sectionsOf, type Arrival } from '@/lib/app-shell';
 import { useSide } from '@/lib/use-side';
-import { MENUS, scrollTopIfSamePage } from './nav-menus';
 
-/* Phone and tablet header: a sticky 64px bar (logo, name, one-line tagline, hamburger) and a
-   drawer under it with the pages of the side you are on, one tap to the other side (the strip
-   with the switch has scrolled away by then), and one green Log in button (Sign out once
-   signed in). */
+/* Phone and tablet top bar, one slim row. On a tab's own screen it is the logo and name. On a page
+   opened from there it is Back (named after where it goes), the name in the middle so someone
+   arriving from a search still sees whose site this is, and Share. The pages themselves are in the
+   tab bar (TabBar.tsx). Its height is --bar-h in globals.css; bars that stick under it use that. */
 
 export default function MobileHeader() {
-  const pathname = usePathname();
-  const { user, loading, signOut, openLoginModal } = useAuth();
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const pathname = usePathname() ?? '/';
   const side = useSide();
-  const other: Side = side === 'brand' ? 'consumer' : 'brand';
-  const items = MENUS[side];
-  const current = currentItem(pathname ?? '/', items);
+  const [trail, setTrail] = useState<string[]>([pathname]);
+  const [poppedTo, setPoppedTo] = useState<string | null>(null);
+  const next = nextTrail(trail, pathname, poppedTo === pathname);
+  if (next !== trail) {
+    setTrail(next);
+    setPoppedTo(null);
+  }
 
+  // The browser's back or forward (our Back button included): fires before the page changes.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [open, close]);
+    const onPop = () => setPoppedTo(window.location.pathname);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
-  const login = () => {
-    close();
-    openLoginModal({
-      returnPath: pathname,
-      title: 'Sign in to your account',
-      subtitle: 'Save products, compare formulations, build routines, and share feedback.',
-    });
+  // A reload, or a plain link that loads the whole page, would forget the way back: keep it for this visit.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!resumed.current) {
+      resumed.current = true;
+      const kept = keptTrail(pathname);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after load; the server cannot know it
+      if (kept) setTrail(kept);
+    }
+    try { sessionStorage.setItem(TRAIL_KEY, JSON.stringify(trail.slice(-30))); } catch { /* storage blocked */ }
+  }, [trail, pathname]);
+
+  const root = isRootScreen(pathname, side);
+  const sections = sectionsOf(pathname, side);
+
+  return (
+    <>
+      <div className="lg:hidden print:hidden sticky top-0 z-50 border-b border-[#e5dfd6] bg-white pt-safe">
+        {root ? (
+          <div className="flex h-14 items-center px-4">
+            <Link href={SIDES[side].home} aria-label="The Clean Sheet home" className="flex min-h-[44px] items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-144.webp" alt="" width={34} height={34} className="h-[34px] w-[34px] flex-none rounded-full" />
+              <span className="whitespace-nowrap font-display text-[20px] font-light leading-none tracking-[-0.01em] text-[#282828]">The Clean Sheet</span>
+            </Link>
+            {side === 'brand' && <span className="ml-auto whitespace-nowrap text-[14px] text-[#248179]">For brands</span>}
+          </div>
+        ) : (
+          <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2">
+            <BackButton previous={next.at(-2)} pathname={pathname} />
+            <Link href={SIDES[side].home} aria-label="The Clean Sheet home" className="flex min-h-[44px] items-center whitespace-nowrap font-display text-[17px] font-light text-[#282828]">The Clean Sheet</Link>
+            <ShareButton key={pathname} />
+          </div>
+        )}
+      </div>
+
+      {sections.length > 0 && (
+        <nav aria-label="In this tab" className="lg:hidden print:hidden bg-white px-4 pt-3">
+          <ul className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl bg-[#f1eee9] p-1">
+            {sections.map((s) => (
+              <li key={s.href} className="flex flex-auto">
+                <Link
+                  href={s.href}
+                  aria-current={s.href === pathname ? 'page' : undefined}
+                  className="flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[14px] text-[#4a4a4a] -outline-offset-2 active:bg-white/70 aria-[current=page]:bg-white aria-[current=page]:font-bold aria-[current=page]:text-[#282828] aria-[current=page]:shadow-[0_1px_3px_rgba(40,40,40,0.14)]"
+                >
+                  {s.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </>
+  );
+}
+
+const TRAIL_KEY = 'tcs-trail';
+
+function keptTrail(pathname: string): string[] | null {
+  try {
+    const load = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    const type = load?.type === 'reload' || load?.type === 'back_forward' ? load.type : 'navigate';
+    const arrival: Arrival = { type, from: ref?.origin === window.location.origin ? ref.pathname : null };
+    return resumeTrail(JSON.parse(sessionStorage.getItem(TRAIL_KEY) ?? 'null'), pathname, arrival);
+  } catch { return null; }
+}
+
+const BAR_BUTTON = 'flex min-h-[44px] min-w-[44px] items-center rounded-lg text-[16px] text-[#248179] active:bg-[#e3f1ef]';
+
+/** Back through the pages opened here; for someone who arrived straight on this page, up to the list it belongs to. */
+function BackButton({ previous, pathname }: { previous?: string; pathname: string }) {
+  const router = useRouter();
+  const side = useSide();
+  const parent = parentOf(pathname, side);
+  if (previous === undefined) {
+    return <Link href={parent.href} aria-label={`Back to ${parent.label}`} className={`${BAR_BUTTON} justify-self-start pr-2`}><ChevronLeft size={24} aria-hidden />{parent.label}</Link>;
+  }
+  const name = placeName(previous, side);
+  return (
+    <button type="button" onClick={() => router.back()} aria-label={name === 'Back' ? 'Back' : `Back to ${name}`} className={`${BAR_BUTTON} justify-self-start pr-2`}>
+      <ChevronLeft size={24} aria-hidden />{name}
+    </button>
+  );
+}
+
+/** The phone's own share sheet; where there is none, the link is copied and the button says so. */
+function ShareButton() {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const share = async () => {
+    const url = window.location.origin + window.location.pathname;
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url });
+      else { await navigator.clipboard.writeText(url); setCopied(true); }
+      track('page_shared', { path: window.location.pathname });
+    } catch { /* closed the share sheet, or copying is blocked */ }
   };
 
   return (
-    <div className="lg:hidden sticky top-0 z-50 bg-white border-b border-[#e5dfd6] pt-safe">
-      <div className="flex items-center gap-2.5 h-16 px-4">
-        <Link href={SIDES[side].home} onClick={close} aria-label="The Clean Sheet home" className="flex items-center gap-2.5 flex-1 min-w-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-144.webp" alt="" width={38} height={38} className="w-[38px] h-[38px] rounded-full flex-none" />
-          <span className="flex flex-col gap-0.5 min-w-0">
-            <span className="font-display font-light text-[19px] leading-none tracking-[-0.01em] text-[#282828] whitespace-nowrap">The Clean Sheet</span>
-            <span className="text-[8px] font-bold uppercase tracking-[0.14em] text-[#248179] whitespace-nowrap">Independent standard &amp; verification</span>
-          </span>
-        </Link>
-        <button
-          type="button"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => (open ? close() : setOpen(true))}
-          className="flex-none w-11 h-11 border border-[#e5dfd6] rounded-lg bg-white flex items-center justify-center text-[#282828]"
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </div>
-
-      {open && (
-        <>
-          <div aria-hidden onClick={close} className="absolute left-0 right-0 top-full h-[100dvh] bg-black/30" />
-          <nav
-            aria-label="Menu"
-            className="absolute left-0 right-0 top-full bg-white border-b border-[#e5dfd6] shadow-[0_2px_4px_rgba(40,40,40,0.08),0_18px_40px_rgba(40,40,40,0.10)] px-4 pt-2 pb-5 flex flex-col max-h-[calc(100dvh-4rem)] overflow-y-auto"
-          >
-            <p className="pt-3 text-[14px] text-[#4a4a4a]">{SIDES[side].label}</p>
-            <ul>
-              {items.map((it) => (
-                <li key={it.href} className="border-b border-[#e5dfd6]">
-                  <Link
-                    href={it.href}
-                    aria-current={it === current ? 'page' : undefined}
-                    onClick={() => { scrollTopIfSamePage(it.href); close(); }}
-                    className="flex min-h-[52px] items-center font-display font-light text-[24px] text-[#282828] active:bg-[#e3f1ef] aria-[current=page]:text-[#248179]"
-                  >
-                    {it.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href={SIDES[other].home} onClick={close} className="mt-3 flex min-h-[48px] items-center justify-between text-[16px] font-bold text-[#282828] active:bg-[#e3f1ef]">
-              Switch to {other === 'brand' ? 'brands' : 'consumers'}
-              <ArrowRight size={18} aria-hidden className="text-[#248179]" />
-            </Link>
-            {!loading && (
-              <button
-                type="button"
-                onClick={user ? () => { close(); void signOut(); } : login}
-                className="mt-3 flex-none h-[52px] rounded-lg bg-[#248179] active:scale-[0.98] text-white text-[16px] font-bold transition-transform"
-              >
-                {user ? 'Sign out' : 'Log in'}
-              </button>
-            )}
-          </nav>
-        </>
-      )}
-    </div>
+    <button type="button" onClick={share} aria-label="Share this page" className={`${BAR_BUTTON} justify-self-end justify-center gap-1 text-[14px]`}>
+      {copied ? <Check size={20} aria-hidden /> : <Share size={20} aria-hidden />}
+      <span role="status" className={copied ? '' : 'sr-only'}>{copied ? 'Copied' : ''}</span>
+    </button>
   );
 }

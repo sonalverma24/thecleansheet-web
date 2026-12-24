@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { CONTACT_TOPICS, JOIN_FORM, MAX_MESSAGE, type JoinTopic } from "@/lib/contact-form";
+import { CONTACT_TOPICS, JOIN_FORM, MAX_MESSAGE, reportedProduct } from "@/lib/contact-form";
 
 const LABEL = "block text-[14px] font-bold text-[#282828] mb-1.5";
 const FIELD = "w-full border border-ink-500 rounded-lg px-4 py-3 text-[16px] text-[#282828] placeholder:text-ink-600 bg-white focus:outline-none focus:border-[#248179] focus:shadow-[0_0_0_3px_rgba(36,129,121,0.25)] transition-shadow";
@@ -14,20 +14,24 @@ const HEADING = "mb-6 text-xl font-medium text-ink-950";
 
 /** The form with the topic named in the address (?topic=volunteer) already chosen. */
 export function ContactFormFromLink() {
-  const asked = useSearchParams().get("topic");
+  const params = useSearchParams();
+  const asked = params.get("topic");
+  const about = reportedProduct(params);
   const topic = CONTACT_TOPICS.find((t) => t.value === asked)?.value ?? "";
-  return <ContactForm key={topic} initialTopic={topic} />;
+  return <ContactForm key={`${topic} ${about?.page ?? ""}`} initialTopic={topic} about={about} />;
 }
 
-export default function ContactForm({ initialTopic = "" }: { initialTopic?: string }) {
+export default function ContactForm({ initialTopic = "", about = null }: { initialTopic?: string; about?: { name: string; page: string } | null }) {
   const [topic, setTopic] = useState(initialTopic);
-  const join = topic in JOIN_FORM ? JOIN_FORM[topic as JoinTopic] : null;
+  const join = topic in JOIN_FORM ? JOIN_FORM[topic as keyof typeof JOIN_FORM] : null;
   const [state, setState] = useState<State>({ at: "idle" });
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (state.at === "sending") return;
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    // The product a report is about travels at the top of the message, so the email says it even if the reader does not.
+    if (about && topic === "inaccuracy") data.message = `Product: ${about.name}\nPage: ${about.page}\n\n${data.message ?? ""}`;
     const mailto = `mailto:hello@thecleansheet.in?subject=${encodeURIComponent("Message from the website")}&body=${encodeURIComponent((data.message ?? "").slice(0, 1500))}`;
     setState({ at: "sending" });
     try {
@@ -74,10 +78,13 @@ export default function ContactForm({ initialTopic = "" }: { initialTopic?: stri
           {CONTACT_TOPICS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
       </div>
+      {about && topic === "inaccuracy" && (
+        <p className="rounded-lg bg-[#e3f1ef] px-4 py-3 text-[15px] leading-[1.5] text-[#282828]">About: <strong className="font-bold">{about.name}</strong></p>
+      )}
       <div>
         <label htmlFor="contact-message" className={LABEL}>{join?.ask ?? "Message"}</label>
         {join && <p id="contact-hint" className="-mt-0.5 mb-2 text-[15px] leading-[1.5] text-ink-700">{join.hint}</p>}
-        <textarea id="contact-message" name="message" aria-describedby={join ? "contact-hint" : undefined} rows={5} required maxLength={MAX_MESSAGE} className={`${FIELD} resize-y`} />
+        <textarea id="contact-message" name="message" aria-describedby={join ? "contact-hint" : undefined} rows={5} required maxLength={MAX_MESSAGE - 450} className={`${FIELD} resize-y`} />
       </div>
       {/* Hidden from people; a bot that fills every field gives itself away. */}
       <div className="hidden" aria-hidden="true">

@@ -62,14 +62,14 @@ async function access(): Promise<{ email: string | null; owned: boolean; paidAs:
   }
 }
 
-const LINK_BUTTON = "underline underline-offset-2 text-[#248179] hover:text-[#1d6a63]";
+const LINK_BUTTON = "tap underline underline-offset-2 text-[#248179] hover:text-[#1d6a63]";
 
 export default async function LittleLabelsPage() {
   const { email, owned, paidAs, failed } = await access();
   return (
     <div className="bg-white min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-        <Link href="/learn#little-labels" className="inline-flex items-center gap-1.5 text-sm text-[#248179] hover:underline mb-8">
+        <Link href="/learn#little-labels" className="hidden lg:inline-flex items-center gap-1.5 text-sm text-[#248179] hover:underline mb-8">
           <ArrowLeft size={14} /> Back to Learn
         </Link>
         {/* Text, then the cover, then the buy box on phones; cover beside both on wider screens. */}

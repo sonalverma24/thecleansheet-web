@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/seo";
 import Link from "next/link";
 import BrandDirectoryClient from "@/components/brands/BrandDirectoryClient";
 import { collageImages } from "@/components/brands/BrandCollage";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
     description: "What do we know about the products, company and evidence behind a beauty brand?",
     url: "https://thecleansheet.in/brands",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 

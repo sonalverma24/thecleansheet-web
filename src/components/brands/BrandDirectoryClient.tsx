@@ -230,7 +230,7 @@ export default function BrandDirectoryClient({ brands }: { brands: BrandCardData
 
   return (
     <div ref={top} className="scroll-mt-[64px] lg:scroll-mt-[80px]">
-      <div className="sticky top-[64px] z-30 bg-white lg:top-[80px]">
+      <div className="sticky top-[var(--bar-h)] z-30 bg-white lg:top-[80px]">
         <form role="search" onSubmit={submit} className={`${WRAP} py-2`}>
           <div className={`${css.search} flex items-center gap-3`}>
             <Search aria-hidden size={24} strokeWidth={1.75} className="flex-none text-[#248179]" />

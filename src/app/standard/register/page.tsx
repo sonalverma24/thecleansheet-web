@@ -23,7 +23,7 @@ export default function RegisterPage() {
             The Live Standards Register.
           </h1>
           <p className="mt-6 text-[17px] leading-[1.7] text-[var(--color-warm-gray)] max-w-2xl">
-            Here are the {STANDARDS_REGISTER.length} standards, methods and rules we rely on. For
+            Here are the {STANDARDS_REGISTER.length}{" "}standards, methods and rules we rely on. For
             each one you can see its current edition, what it covers, how we use it, and where it
             stops being enough. It&apos;s a lot more honest than just saying “13 standards referenced.”
           </p>

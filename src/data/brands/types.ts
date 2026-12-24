@@ -23,6 +23,10 @@ export type KeyActive = {
 export type ClaimsCheckItem = {
   claim: string;
   evidenceStatus: "Evidence visible" | "Mentioned only" | "Ingredient-level only" | "Missing" | "Brand claim — TCS evidence not reviewed";
+  /** Set when the evidence for this claim was read (test-evidence.ts): the stock "not reviewed" line is not put over it. */
+  settled?: boolean;
+  /** Shown beside a supported claim that rests on the brand saying it was tested in vivo: it counts as supported, and the report is still needed (owner decision, 2026-12-24). */
+  flag?: "Report needed";
   decision: "Publicly supported" | "Ingredient-supported" | "Needs proof" | "Not publicly supported";
   note: string;
   sourceUrl?: string;

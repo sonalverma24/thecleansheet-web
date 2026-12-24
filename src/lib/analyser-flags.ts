@@ -38,6 +38,9 @@ export const ANALYSER_FLAGS = {
       what the page decides changes: the standing, the search title and description, the star rating and what is indexed are today's. The pills page
       above implies this layout and also changes the decision. Static catalogue pages have no stored review and are unchanged. */
   newLayout: "ANALYSER_NEW_LAYOUT",
+  /** The revamped product page (src/components/scorecards/revamp): the same rating and the same facts as the pills page, in a new order and design. Needs
+      ANALYSER_PILLS_PAGE as well; on its own it does nothing. The title, the description, the structured data and what is indexed do not change. */
+  revampPage: "ANALYSER_REVAMP_PAGE",
   /** Ingredient alias table (src/data/ingredient-aliases.ts): a label name that is another name for a row we already hold ("Water" for Aqua)
       resolves to that row instead of "not in our reference database". Applies only to entries the owner has signed off, so with this on and
       nothing signed off, nothing changes. Adds no ingredient and no regulatory fact. */

@@ -122,7 +122,23 @@ export function useReviewRunner({ autoRun = true }: { autoRun?: boolean } = {}) 
     };
   }, [autoRun, authLoading, run]);
 
+  // A new analysis takes about a minute. If the phone's screen locks meanwhile the request can be cut off, so keep it on until the answer is here.
+  const running = state.phase === "running";
+  useEffect(() => {
+    if (!running || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let over = false;
+    navigator.wakeLock.request("screen").then((l) => {
+      if (over) void l.release();
+      else lock = l;
+    }, () => {}); // refused (low battery): the analysis runs all the same
+    return () => {
+      over = true;
+      void lock?.release();
+    };
+  }, [running]);
+
   const reset = useCallback(() => setState({ phase: "idle" }), []);
 
-  return { state, run, reset, busy: state.phase === "running" };
+  return { state, run, reset, busy: running };
 }

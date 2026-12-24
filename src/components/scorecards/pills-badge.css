@@ -112,3 +112,6 @@
   .cs-shine::after { display: none; }
   .cs-verdict-wrap { animation: none; }
 }
+
+/* Phones: nothing to read is under 12px. */
+@media (max-width: 639px) { .cs-verdict-wrap .cs-verdict__eyebrow { font-size: 12px; } }

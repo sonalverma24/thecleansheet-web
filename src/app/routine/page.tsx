@@ -199,7 +199,7 @@ function Chip({
   return (
     <button
       onClick={onClick}
-      className="text-[13px] px-3.5 py-2 rounded-full border transition-all duration-150 select-none"
+      className="min-h-11 lg:min-h-0 text-[14px] lg:text-[13px] px-4 lg:px-3.5 py-2 rounded-full border transition-all duration-150 select-none"
       style={{
         fontFamily: "Helvetica, Arial, sans-serif",
         minHeight: 36,

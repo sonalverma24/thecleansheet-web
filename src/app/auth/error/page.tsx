@@ -13,7 +13,7 @@ export default function AuthErrorPage() {
         </p>
         <a
           href="/account"
-          className="text-[#248179] underline"
+          className="tap text-[#248179] underline"
           style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
         >
           Back to sign in

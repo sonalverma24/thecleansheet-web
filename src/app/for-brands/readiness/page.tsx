@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/seo";
 import ReadinessScorecard from "./ReadinessScorecard";
 
 const url = "https://thecleansheet.in/for-brands/readiness";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  openGraph: { title, description, url, type: "website" },
+  openGraph: { title, description, url, type: "website", images: SHARE_IMAGES },
 };
 
 export default function Page() {
