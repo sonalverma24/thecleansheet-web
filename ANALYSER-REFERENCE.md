@@ -34,6 +34,7 @@ Each behaviour that changes what a shopper sees has its own flag, read from the 
 | `ANALYSER_PILLAR_STANDING` | Standing from the four pillars (well 70, floor 50) instead of the 7-section total; stamps rows r9. See STAMPS.md. |
 | `ANALYSER_PILLS_PAGE` | Version X1's pills page: the five buying decisions (Good choice, Buy with caution, Look elsewhere, Not enough info, Medicinal product) replace the four standings, and the stored-review product page uses the 13-block layout (src/lib/pills-page.ts). The decision is computed at render time from the stored review; nothing is written. Static catalogue pages have no review and are unchanged. |
 | `ANALYSER_NEW_LAYOUT` | The new product page layout (the 13-block design) for a stored review, with TODAY'S standing in the take card and no confidence. Nothing about what the page decides changes: the standing, the search title and description, the star rating and what is indexed are today's. The pills page above implies this layout and also changes the decision. Static catalogue pages have no stored review and are unchanged. |
+| `ANALYSER_REVAMP_PAGE` | The revamped product page (src/components/scorecards/revamp): the same rating and the same facts as the pills page, in a new order and design. Needs ANALYSER_PILLS_PAGE as well; on its own it does nothing. The title, the description, the structured data and what is indexed do not change. |
 | `ANALYSER_INGREDIENT_ALIASES` | Ingredient alias table (src/data/ingredient-aliases.ts): a label name that is another name for a row we already hold ("Water" for Aqua) resolves to that row instead of "not in our reference database". Applies only to entries the owner has signed off, so with this on and nothing signed off, nothing changes. Adds no ingredient and no regulatory fact. |
 | `ANALYSER_RESEARCH_STEP` | A new analysis is preceded by a short, separate Google search call for the product's page, prices, claims and tests, and written from its notes (src/lib/review-research.ts). Off, the analysis call is offered the search tool and usually does not use it. Stored analyses are unchanged. |
 
@@ -871,6 +872,40 @@ Written by a person, newest first. It records what was decided about the analyse
 
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
+
+### 2026-12-24: A brand's "in-vivo tested" counts as supported, with a "Report needed" flag
+- **Decided by:** the owner, 2026-12-24, in chat: "If in-vivo tested is mentioned, it needs proof, but count it as supported. Mention a flag that it needs proof, but count it as a tick mark." This settles the point the entry below left open.
+- **Reason:** in the owner's words above; no further reason was given.
+- **What it does:** when the brand says a product was tested in vivo and we found no report, lab or result, its SPF, PA, UVA and UVB, and "In-Vivo Tested" claims are Publicly supported, count in the totals and the rating, and carry a yellow "Report needed" flag and a line saying what we did not find. The totals say how many still need a report, and the SPF tick at the top reads "SPF: report needed". Another claim supported only by the same statement ("Helps prevent tanning") gets the flag too. A published result carries no flag.
+- **Still Needs proof:** no in-vivo test mentioned; blue light; a measured SPF below the label; a UVA claim where only the SPF was said to be tested; two different PA grades on one product (Yuderma).
+- **Checked again, same day:** the owner asked "We sure there is no detail we are missing out on? Scan well". A scan of every claim on all 240 stored analyses found, and this change fixes: the Test transparency row said "a clinical study ... is available" on three sunscreens that only say they were tested (Foxtale Daily Glow, Deconstruct Vitamin C and Fluid), and now says "the brand says the finished product was tested; no report is public"; "Protects against UVA & UVB" was supported on filters alone while "Broad-spectrum" was not; "Derma tested", "Allergy tested" and "Ophthalmologist tested" were supported while "Dermatologically tested" was not (all now need a lab or certificate); "safe for ... pregnant and lactating women" was supported on one product (The Solved Skin); a certificate with a "Protocol No." was read as a denial (Aqualogica Glow+); some split claims read badly or got a tick they had not earned (Procuta); an older scorecard view still put the stock sentence over the new labels; Foxtale's headline said its whole "UVA, UVB & blue light" claim had no test, and now names only the blue light part. These wording extensions were chosen by Claude to keep like claims alike; the owner did not decide them one by one.
+- **Measured on all 240 stored analyses, against the live site:** Publicly supported 763 to 834, Ingredient-supported 204 to 231, Needs proof 1,196 to 1,170. 56 claims on 22 products carry the flag. Ratings that move: be-minimalist-minimalist-spf-70-pa-matte-sunscreen-for-oily-skin-with-niacinamid yellow to green; molecular-company-sunscreen-spf50-pa yellow to green. Only Molecular Company's comes from the tick for a brand's own statement.
+- **Known limit:** six products are Yellow because "clinically proven" has no public test, while the claim list marks the same claim Publicly supported (Fae Lip Air, Fixderma Dewrav, L'Oréal Glycolic Bright, Neutrogena Hydro Boost, Pond's Super Light Gel, Simple Facial Wash). The live site already does this; it is not changed here.
+- **What it touched:** `src/lib/test-evidence.ts`, `claim-verdict.ts`, `pills-page.ts`, `analyser-x/adapter.ts`, `src/data/brands/types.ts` (`flag`), and every page that prints a claim's label. Nothing is written to the database.
+- **Undo:** set `STATED_TEST_COUNTS` to false: these claims go back to Needs proof.
+
+### 2026-12-24: SPF and PA are checked separately, and tested, vegan and non-comedogenic claims read the evidence we hold
+- **Decided by:** the owner, 2026-12-24, in chat, on Foxtale's Daily Glow Sunscreen: "here isn't in-vivo testing for SPF 50? For sunscreens always break down SPF 50 and PA claims seperately", and on "Non-Comedogenic": "If there are no comodogenic ingredients - can we say supported here?". The rest below was chosen by Claude to answer those and is **waiting for the owner's approval**.
+- **Reason:** in the owner's words above. Cause: any claim with SPF, broad-spectrum, dermatologically tested, non-comedogenic, vegan, cruelty-free or pregnancy wording was "Needs proof" with one stock sentence, whatever the analysis had found. Dot & Key's Watermelon sunscreen has a CCFT result of SPF 71.38 and read the same as a product with no test.
+- **SPF and PA:** a claim giving both is two lines, each needing its own test (ISO 24444 measures SPF; ISO 24442 and 24443 measure UVA). A result, a named lab or a test report for this product: Publicly supported, with the lab and the measured SPF when we have them. The brand only says "in-vivo tested": see the entry above. "In-Vivo Tested" on its own follows the same rule as the SPF. A measured SPF below the label is Needs proof.
+- **UVA, UVB and blue light in one claim** are two lines: SPF and PA tests do not measure blue light.
+- **Non-comedogenic:** a pore-clogging test: Publicly supported. No test, and none of the ingredients on our pore-clogging list: Ingredient-supported, not Publicly supported, because that list is short (17 names). One of them on the list: Needs proof, naming it. This replaces the 2026-10-30 note that no match is never shown as anything.
+- **Dermatologically tested, vegan, cruelty-free:** a named lab, certificate or scheme in the evidence: Publicly supported. Otherwise Needs proof, saying what we did not find. A claim the analysis found contradicted (Lotus Whiteglow, "vegan" with whey protein on the list) is Not publicly supported. Pregnancy is always Needs proof.
+- **Measured on all 240 stored analyses:** Publicly supported 763 to 808, Ingredient-supported 204 to 231, Not publicly supported 29 to 30, Needs proof 1,196 both times (a few claims are now two lines). Of the 50 SPF lines, 13 have a test we can point to, 15 rest on the brand saying so, and the rest have nothing. Be Minimalist SPF 50 moves from Yellow to Green because its own report now counts (SPF 56.6, Advanced Science Laboratories). These figures are from before the entry above.
+- **Known limits:** the strength is read from the analysis's notes by patterns, not from the reports themselves, and leans towards Needs proof. Other claims at evidence level 4 or more on the strength of user reviews or the formula ("No white cast", "Lightweight") are not changed here.
+- **What it touched:** new `src/lib/test-evidence.ts` and its test; `claim-verdict.ts`, `review-to-scorecard.ts`, `claim-evidence-display.ts`, `src/data/brands/types.ts`. Nothing is written to the database and nothing is rerun.
+- **Undo:** revert the commit.
+
+### 2026-12-24: The product page gets a new order and design, built behind a switch that is off
+- **Decided by:** the owner, 2026-12-24, in chat: "Looks right" to the localhost preview, then "How does it work for Indian skin - is a good value add we should retain in. Let's go ahead with the rest of your plan 1-4". The closing note is the owner's idea ("Automated assessments use public third-party information and may be inaccurate if the source is wrong or we misread it").
+- **Reason:** in the owner's words above for the Indian skin section; no other reason was given. Context from the design review: the reason for a rating was shown on 29 of 173 pages, and most pages had shop names that could not be tapped.
+- **What it does, when the switch is on:** the page opens with the colour, one plain sentence saying why, and a bar with one segment per claim. Then it answers: Is it for me? Why this rating? How does it work for Indian skin? How do I use it, and where can I buy it? Is there a better option? It ends with a note that this is an automated assessment and may be wrong, with "Report an inaccuracy", "Our standard" and "Terms".
+- **Wording:** the sentence rewords the decision's own main reason (`answer-line.ts`); it adds no fact and moves no rating. The Indian skin text is the stored India paragraph without its sentences on price, shops and advertising rules, with lab terms put plainly (`indian-skin.ts`), and says it is not a test on Indian skin.
+- **Better options:** only products rated higher that match on type, form, aim and who they are for (a micellar water is never offered a face wash). Where there is no match the page says so.
+- **Removed from the new page:** the key to the four colours, the independence paragraph, the price and advertising sentences of "In India", and the questions whose answers are already on the page.
+- **Also changed, switch or no switch:** the contact form has a new topic, "Report an inaccuracy", and names the product when opened from its page.
+- **What it touched:** new `src/components/scorecards/revamp/`; `src/app/analysis/[slug]/page.tsx`, `src/lib/analyser-flags.ts` (`ANALYSER_REVAMP_PAGE`, off), `src/lib/contact-form.ts`, `src/app/contact/ContactForm.tsx`. Not changed: any rating, stored analysis, page title, description, structured data or what is indexed.
+- **Undo:** unset `ANALYSER_REVAMP_PAGE` and redeploy, or revert the commit.
 
 ### 2026-12-24: 144 stored product lines are replaced with the plain-words version
 - **Decided by:** the owner, 2026-12-24, in chat: "Publish the 144", after being given the before-and-after list of 171 drafted lines.
@@ -1731,7 +1766,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | Source | SHA-256 |
 |---|---|
 | `next.config.ts` | `38d69f7a31d39e79d7014e368fed86fe7b5f46455fb09468845c687a9aa46508` |
-| `src/app/analysis/[slug]/page.tsx` | `7b8c2d877c6f70b74557d8364d4e80237b8eeba22df44e24fac43933b5179e1a` |
+| `src/app/analysis/[slug]/page.tsx` | `c4af79f26d848c86c1ea73d2e6764297c67ea3369372a49a06eabd319ff3698c` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |
@@ -1743,12 +1778,12 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/HeroActions.tsx` | `a43e86f016df7511e283bb06c3cb83575064208bf66fa65f97154c81ba09b376` |
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
-| `src/components/scorecards/PillsHero.tsx` | `8f6c947b538590ff52d88512fecd4e773ce869e9c49e99255136c3185cf277b5` |
-| `src/components/scorecards/PillsPage.tsx` | `96879db3dc37206776184449f5d8364f434a1712c3b1f0d4c8d90875df82ec34` |
+| `src/components/scorecards/PillsHero.tsx` | `67b099ff68257ccfb81ab2c128828b1706694d171134bc9f38a7584c7fd99b1b` |
+| `src/components/scorecards/PillsPage.tsx` | `9815d7631848053c575d97dcd23a91df3751b197a1f9af7d0ae4531e83f2702b` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
 | `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
-| `src/components/scorecards/ProductScorecardView.tsx` | `36607a618fd24de99e46a565ab594dde42ef84fc59f33c891a9456b3859bd07a` |
+| `src/components/scorecards/ProductScorecardView.tsx` | `c07ab6491af058ce5ff788095b982bee06bd81872dff1283820041db8fb2ad99` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
 | `src/components/scorecards/RatingKey.tsx` | `87649384182c57d6717668098a7b048b271cadd54b4d0cd58db28302c698d747` |
 | `src/components/scorecards/ReviewRunStatus.tsx` | `1fc8e660c28140d99330398c89d8ace150d99bb3bec883cf367585109cc1b0d4` |
@@ -1763,6 +1798,10 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/pills-badge.css` | `c8efe24353e8c887f36648b8a6e27f882a11968002968b690739f68bd639dee5` |
 | `src/components/scorecards/pills-page.css` | `8b90eecf1837502d5244dc13ce22ea047ed7383c2a79eef19b2f320dd4496e31` |
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
+| `src/components/scorecards/revamp/ProductPageRevamp.tsx` | `50894baaad2b59e88c02e9982fcb77a109f7d7733e0dfc33e98aa6a743cc719f` |
+| `src/components/scorecards/revamp/alternatives.ts` | `ed7ef276dc05ea07faf585c8b01252139762e079f9a2dc1914c83aef67b17a87` |
+| `src/components/scorecards/revamp/answer-line.ts` | `c3c7460528a72fb16b5dc8cbfc5314df34263eda12739d779d2a0abcb07dd124` |
+| `src/components/scorecards/revamp/indian-skin.ts` | `4c60642abfc979d3bf94063035b33366c6d0bec14e652bfd5a6bff10d0874552` |
 | `src/components/scorecards/useReviewRunner.ts` | `5fc62c0bf590f5b4c80532bf50f4673b601c98c3df4d6c594375607a76c684a1` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
 | `src/data/badges/taxonomy.ts` | `8c5ca46b0eb138650cfbb4dbdc9cb8fc2def5428890c1910087f19efa854d49b` |
@@ -1774,9 +1813,9 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/data/taxonomy/schema.ts` | `fb804439e53cbe98a42070e409a5ea60d6e09f646b111bbe435de8c98c3cfd61` |
 | `src/data/taxonomy/seed.ts` | `40164d44c39883af34ef462f46a0c54ee81e7e946c4747c17d14c2b0be69f3b0` |
 | `src/lib/admin-analysis-edits.ts` | `93549f033715794c628336a4e3739e15f6407661b4835c432327c97f3fde7fa0` |
-| `src/lib/analyser-flags.ts` | `639b3d9e1ff049043fecd8f422cf258a194d67dbea6961f1add2c551e060e690` |
+| `src/lib/analyser-flags.ts` | `d10327daf7ff1ac183a8402e3195c14f203062543010f2e83e96cbe2e41e904a` |
 | `src/lib/analyser-reference.ts` | `3ba8343ccb37917a78040e734b206518b07db59671941e30f0ff9fc3c1b29b77` |
-| `src/lib/analyser-x/adapter.ts` | `2c8da80a03e20c769bec150ee7bbf92d31c13245f8dda5933a5334fed9b28da4` |
+| `src/lib/analyser-x/adapter.ts` | `8f11d033b772a5262dcbc9bb950623428eedbb5291df28683289adcdb00cad39` |
 | `src/lib/analyser-x/claimflags.ts` | `080d576ad4ebee9f0afaac562d3071518097e3f671a45aa7b079526da08a9d07` |
 | `src/lib/analyser-x/context.ts` | `72274e85c69bacd7b1c4b594de3e78c050c3c04ed2c77fff07ccd396a093e35d` |
 | `src/lib/analyser-x/copy.ts` | `0f83afec7b0ef58e07c3cec6cb0b5b8697cfa3e30a8e31980da792663ec6b4ba` |
@@ -1803,10 +1842,10 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analysis-wording.ts` | `e0212e3450a750e3be7852c351ca8de2f1ec677dbf9bdac7b477a7803f7d1324` |
 | `src/lib/brand-inci.ts` | `fbf773b65b00216e8c053cc8e7907a8eee9b9a6c6a743267711f27701591891c` |
 | `src/lib/capture-evidence.ts` | `8257e6d83e6469a1528151042d196d402cf166713abc827a432d8fa332b949d1` |
-| `src/lib/claim-evidence-display.ts` | `332e01cbda652ac4f815bdde5d0248a341764a2f25280ceab85578f949d9b900` |
+| `src/lib/claim-evidence-display.ts` | `1cb2582c2818f7013d3340891e7a3baf2a1f7a9906147ccae0efb8cd529c5c65` |
 | `src/lib/claim-ontology.ts` | `3106538b8631e6ce7b26e88a8a6acae539edebb6f9e1b9c705333ed15ed193bd` |
 | `src/lib/claim-source.ts` | `bdc78ae4b380f9095ee0bc6b61ee1b97c180ab34ce28fae7405f2d1572a6cd37` |
-| `src/lib/claim-verdict.ts` | `73e80737540e756b7804a41f1b05b4f0d4c6cba795a3835c49b3ab6d146985ab` |
+| `src/lib/claim-verdict.ts` | `ca3917dac96d8cb771eb1466fc881dadf2559e11ba6c7a05d6e220f45cf24233` |
 | `src/lib/claims-context.ts` | `9fe1aa10c247220a8fba83c2458f421444b8d233708cc06d4a4ef2696add6b6f` |
 | `src/lib/compliance-pillar.ts` | `c7a2c2a575d1e19548175e53bc716998a1e94135649bce8fd6e008134cc6b8a6` |
 | `src/lib/database-inci.ts` | `ad210f7c1c796367b8a4cda64ff5f04343c7c332e7cba2b7f6a8b2dd052166f8` |
@@ -1842,7 +1881,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `2a18d01fa406fbc200a599e10bcac007a4f3ade701dcfb4d8724d014df925862` |
+| `src/lib/pills-page.ts` | `2d4d017f058f5744cf4aee2d52f3f4e3411f5b65b81cc93a313db42f017a57af` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
@@ -1859,12 +1898,13 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-lookup.ts` | `2a157d991673e77fe94fab60ea37e3c9e7c6bfe56ab3fa40a2ac185f251c3e39` |
 | `src/lib/review-research.ts` | `5dc787fde29720690687b7e4750192e350bafaad39164a070747e4e0fa56d76d` |
 | `src/lib/review-run.ts` | `59926c8a31171739f3c3f60f90a4e3199a8d157f7e047fa63f5ec01cbb11a44f` |
-| `src/lib/review-to-scorecard.ts` | `4c009b5338419210853a466217dd73a4f239f4edfae08621c714269338515bb0` |
+| `src/lib/review-to-scorecard.ts` | `7f9f8749d08a0aa6021a19ded33c6d27d30daee40a10b9a0cce0d656efe3106e` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |
 | `src/lib/review.fixtures.ts` | `b859d8feed2c4320cd50142a50b2e2d6fb646e8d8c07e1ed2796e830ca78fd12` |
 | `src/lib/reviewer-audit.ts` | `d81b4706bc305e2afa82cb118f2c6df7e596054288ceefbf1e540f28b77a43dd` |
 | `src/lib/scrape.ts` | `ffd1f81c0d2cf8f765b49cc5a5d0b7f662ac7b1bd1608d0514c88b5742f52903` |
+| `src/lib/test-evidence.ts` | `d65a241f7ed58ea051dee7588278ea137bb9994d349790a3a02c2d712a2126d2` |
 | `src/lib/text-negation.ts` | `4bc82eee3cb97ab35a439e588c5e9c05d4d2f59fc46e86490a18104c64cc790d` |
 | `src/lib/unrated-kind.ts` | `2c9eda296422616f443c2c94301a3d632fe4b8fa34d4b910a674bd2ffeb86a95` |
 | `src/lib/verdict-engine.ts` | `a8a3fc56e984540abb6a88fa6d9d95ff28bb32e86e1e4e41d9176e2a4a4074ae` |

@@ -18,7 +18,7 @@ export function applyClaimEvidenceDisplay(item: ClaimsCheckItem, product: Produc
     if (aromatic) return { ...item, decision: "Needs proof", evidenceStatus: "Missing", note: `Fragrance status remains unknown because the complete ingredient list includes the aromatic extract ${aromatic.name}.` };
     return { ...item, decision: "Publicly supported", evidenceStatus: "Evidence visible", note: "Derived from the complete ingredient list; no explicit fragrance declaration or essential oil was found." };
   }
-  if (SPECIALIST_CLAIM.test(item.claim)) {
+  if (SPECIALIST_CLAIM.test(item.claim) && !item.settled) {
     return {
       ...item,
       decision: "Needs proof",

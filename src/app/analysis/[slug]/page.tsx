@@ -4,13 +4,15 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getStoredReview } from "@/lib/product-review-engine";
+import { getStoredReview, listRepositoryCatalogueProducts } from "@/lib/product-review-engine";
 import { getBrandBySlug } from "@/data/brands";
 import { cataloguePathFor } from "@/lib/catalogue-dedupe";
 import { reviewToScorecard } from "@/lib/review-to-scorecard";
 import { runAnalysis } from "@/lib/analysis-engine";
 import { ProductScorecardView } from "@/components/scorecards/ProductScorecardView";
 import { PillsPage } from "@/components/scorecards/PillsPage";
+import { ProductPageRevamp } from "@/components/scorecards/revamp/ProductPageRevamp";
+import { alternativesFor } from "@/components/scorecards/revamp/alternatives";
 import { UnratedProductPage } from "@/components/scorecards/UnratedProductPage";
 import { unratedInputOf, unratedKindOf } from "@/lib/unrated-kind";
 import { ANALYSER_FLAGS, isFlagOn } from "@/lib/analyser-flags";
@@ -94,6 +96,11 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
   // A hand-written analysis (src/components/editorial) replaces the page built from the stored review; the title, description and structured data stay.
   const editorial = renderEditorialPage(slug);
 
+  // ANALYSER_REVAMP_PAGE: the same model drawn as the revamped page. The listing is the cached one /products and /compare read, and its cards carry the rating.
+  const revamp = pillsOn && model && !editorial && isFlagOn(ANALYSER_FLAGS.revampPage)
+    ? { model, alternatives: alternativesFor(slug, model.pill.marker, await listRepositoryCatalogueProducts(1000)) }
+    : null;
+
   const url = `https://thecleansheet.in/analysis/${slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -149,6 +156,8 @@ export default async function StoredReviewPage({ params }: { params: Promise<{ s
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {editorial ? (
         editorial
+      ) : revamp ? (
+        <ProductPageRevamp product={product} brand={brand} model={revamp.model} slug={slug} alternatives={revamp.alternatives} />
       ) : model ? (
         <PillsPage product={product} brand={brand} model={model} />
       ) : (

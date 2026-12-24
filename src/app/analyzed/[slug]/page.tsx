@@ -608,7 +608,7 @@ export default async function AnalyzedProductPage({
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mb-1">
                           <span className="text-xs text-[#282828]">{c.claim}</span>
-                          <span className="text-[10px]" style={{ color: accent }}>{c.decision}</span>
+                          <span className="text-[10px]" style={{ color: accent }}>{c.decision}{c.flag ? ` · ${c.flag}` : ""}</span>
                         </div>
                         <p className="text-xs text-[#282828]/65 leading-relaxed">{c.note}</p>
                         <p className="text-[10px] text-[#b0a8a4] mt-1">{c.evidenceStatus}</p>

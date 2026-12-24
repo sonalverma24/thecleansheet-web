@@ -46,7 +46,7 @@ describe("a Good choice", () => {
   });
 
   it("blocks 6 and 7: one line each", () => {
-    expect(m.claimCheck.oneLiner).toBe("2 of 4 claims are publicly supported; 2 need proof.");
+    expect(m.claimCheck.oneLiner).toBe("2 of 5 claims are publicly supported; 3 need proof.");
     expect(m.regulatoryCheck.oneLiner).toBe("Meets the EU, India and South Korea; none prohibited in the US, Australia and Canada.");
     expect(m.regulatoryCheck.panel?.authorities).toHaveLength(6);
   });
