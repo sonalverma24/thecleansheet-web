@@ -4,6 +4,7 @@ import BrandsMarketplace from "@/components/registry/BrandsMarketplace";
 import Link from "next/link";
 import css from "@/components/registry/products.module.css";
 import { listRepositoryCatalogueProducts } from "@/lib/product-review-engine";
+import { forListing } from "@/lib/listing-product";
 import { getSiteStats } from "@/lib/site-stats";
 
 /* Live repository products are listed here, separately from brand profiles. */
@@ -64,7 +65,7 @@ export default async function ProductsPage() {
       ...p,
       newArrival: idx < 5 && isWithinThirtyDays(p.analyzedAt),
     }));
-  const allProducts = [...freshProducts, ...staticProducts];
+  const allProducts = [...freshProducts, ...staticProducts].map(forListing);
 
   // Live counts come from one shared helper so every page quotes the same numbers.
   const n = (v: number) => v.toLocaleString("en-IN");

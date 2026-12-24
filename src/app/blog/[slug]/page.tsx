@@ -222,7 +222,7 @@ function renderBlock(block: BlogBlock, i: number) {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-800 hover:decoration-teal-500 transition-colors"
+                      className="tap inline-flex items-center gap-1 text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-800 hover:decoration-teal-500 transition-colors"
                     >
                       View source
                       <ArrowUpRight size={13} className="flex-shrink-0" />
@@ -388,7 +388,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="absolute top-6 left-0 right-0 max-w-4xl mx-auto px-4 sm:px-6">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm font-medium transition-colors bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-full"
+            className="hidden lg:inline-flex items-center gap-2 text-sm font-medium transition-colors bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-full"
             style={{ color: '#ffffff' }}
           >
             <ArrowLeft size={14} />

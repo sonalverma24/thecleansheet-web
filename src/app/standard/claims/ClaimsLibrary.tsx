@@ -38,22 +38,22 @@ export default function ClaimsLibrary() {
   return (
     <div>
       {/* Controls */}
-      <div className="sticky top-[64px] z-10 bg-white/95 backdrop-blur-sm py-4 -mx-4 px-4 md:mx-0 md:px-0">
+      <div className="sticky top-[var(--bar-h)] lg:top-[64px] z-10 bg-white/95 backdrop-blur-sm py-4 -mx-4 px-4 md:mx-0 md:px-0">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search claims, like clinically proven, fragrance-free, recyclable…"
+          placeholder="Search claims, e.g. recyclable"
           className="w-full md:max-w-lg rounded-full border px-5 py-3 text-[15px] focus-ring outline-none"
           style={{ borderColor: HAIR, color: INK }}
         />
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:flex-wrap md:px-0 [&>button]:flex-none">
           {["All", ...CLAIM_GROUPS].map((g) => {
             const active = group === g;
             return (
               <button
                 key={g}
                 onClick={() => setGroup(g)}
-                className="text-[12px] px-3.5 py-1.5 rounded-full transition-colors"
+                className="inline-flex min-h-11 items-center px-4 text-[14px] lg:min-h-0 lg:px-3.5 lg:py-1.5 lg:text-[12px] rounded-full transition-colors"
                 style={{
                   background: active ? "var(--color-primary)" : "#f4f3f2",
                   color: active ? "#fff" : "#5f5d5d",

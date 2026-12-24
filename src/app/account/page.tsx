@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import Image from "next/image";
 import Link from "next/link";
+import YouLinks from "@/components/layout/YouLinks";
 import { noteAuthIntent } from "@/lib/acquisition";
 import {
-  Heart, GitCompare, Gauge, Layers, LogOut, Settings,
+  GitCompare, Gauge, Layers, LogOut,
   ChevronRight, User, Shield
 } from "lucide-react";
 
@@ -133,16 +134,20 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="w-5 h-5 rounded-full border-2 border-[#248179]/30 border-t-[#248179] animate-spin" />
-      </div>
+      <>
+        <div className="min-h-[40vh] lg:min-h-screen bg-white flex items-center justify-center">
+          <div role="status" aria-label="Loading your account" className="w-5 h-5 rounded-full border-2 border-[#248179]/30 border-t-[#248179] animate-spin" />
+        </div>
+        <YouLinks />
+      </>
     );
   }
 
   // ── Guest / signed-out ────────────────────────────────────────────────────
   if (!profile) {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center px-6 text-center">
+      <>
+      <div className="lg:min-h-screen bg-white flex flex-col items-center justify-center px-6 pt-10 pb-8 lg:py-0 text-center">
         <div className="w-20 h-20 rounded-full bg-[#f7f6f6] flex items-center justify-center mb-6">
           <User size={28} strokeWidth={1} className="text-[#b0a8a4]" />
         </div>
@@ -153,10 +158,10 @@ export default function AccountPage() {
           Sign in to your account
         </h1>
         <p
-          className="text-[14px] text-[#b0a8a4] mb-8 max-w-xs"
+          className="text-[14px] text-[#6f6a66] mb-8 max-w-xs"
           style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
         >
-          Save products, compare formulations, build routines, and share feedback.
+          Open full analyses, compare products and share feedback.
         </p>
 
         <div className="w-full max-w-xs space-y-3">
@@ -181,7 +186,7 @@ export default function AccountPage() {
 
           <div className="relative flex items-center gap-3">
             <div className="flex-1 h-px bg-[#b0a8a4]/20" />
-            <span className="text-[11px] text-[#b0a8a4]" style={{ fontFamily: "Helvetica, Arial, sans-serif" }}>or</span>
+            <span className="text-[13px] text-[#6f6a66]" style={{ fontFamily: "Helvetica, Arial, sans-serif" }}>or</span>
             <div className="flex-1 h-px bg-[#b0a8a4]/20" />
           </div>
 
@@ -202,7 +207,7 @@ export default function AccountPage() {
                 placeholder="your@email.com"
                 required
                 autoFocus
-                className="w-full px-4 py-3.5 rounded-full border border-[#b0a8a4]/30 text-[14px] text-[#282828] text-center focus:outline-none focus:border-[#248179]/50 placeholder-[#b0a8a4]"
+                className="w-full px-4 py-3.5 rounded-full border border-[#b0a8a4]/30 text-[16px] text-[#282828] text-center focus:outline-none focus:border-[#248179]/50 placeholder-[#b0a8a4]"
                 style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
               />
               {emailError && (
@@ -240,7 +245,7 @@ export default function AccountPage() {
         </div>
 
         <p
-          className="text-[11px] text-[#b0a8a4] mt-8 max-w-xs"
+          className="text-[13px] text-[#6f6a66] mt-8 max-w-xs"
           style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
         >
           By signing in, you agree to our{" "}
@@ -249,6 +254,8 @@ export default function AccountPage() {
           <Link href="/terms-of-use" className="text-[#248179] hover:underline">Terms of Use</Link>.
         </p>
       </div>
+      <YouLinks />
+      </>
     );
   }
 
@@ -256,7 +263,7 @@ export default function AccountPage() {
   const isAdmin = profile.role === "admin";
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="lg:min-h-screen bg-white">
       {/* Profile header */}
       <div className="bg-[#f7f6f6] px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-lg mx-auto flex items-center gap-4">
@@ -281,14 +288,14 @@ export default function AccountPage() {
               {profile.full_name ?? "Welcome back"}
             </p>
             <p
-              className="text-[12px] text-[#b0a8a4] truncate"
+              className="text-[14px] text-[#6f6a66] truncate"
               style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
             >
               {profile.email}
             </p>
             {isAdmin && (
               <span
-                className="inline-block mt-1 text-[10px] tracking-wide px-2 py-0.5 rounded-full"
+                className="inline-block mt-1 text-[12px] tracking-wide px-2 py-0.5 rounded-full"
                 style={{
                   fontFamily: "Helvetica, Arial, sans-serif",
                   background: "rgba(36,129,121,0.08)",
@@ -306,11 +313,9 @@ export default function AccountPage() {
       {/* Actions */}
       <div className="max-w-lg mx-auto px-4 sm:px-6 py-6 space-y-2">
         {[
-          { href: "/account/saved",   icon: Heart,       label: "Saved products"    },
-          { href: "/account/compare", icon: GitCompare,  label: "My comparisons"    },
+          { href: "/compare",         icon: GitCompare,  label: "Compare products"  },
           { href: "/routine",         icon: Layers,      label: "My routine"        },
           { href: "/shelf-score",     icon: Gauge,       label: "Smart Shelf Score" },
-          { href: "/account/settings",icon: Settings,    label: "Settings"          },
         ].map(({ href, icon: Icon, label }) => (
           <Link
             key={href}
@@ -362,7 +367,7 @@ export default function AccountPage() {
                 <Shield size={16} strokeWidth={1.5} className="text-[#b0a8a4]" />
               </div>
               <span
-                className="text-[14px] text-[#b0a8a4]"
+                className="text-[14px] text-[#6f6a66]"
                 style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
               >
                 {bootstrapping ? "Granting access…" : "Bootstrap admin access"}
@@ -384,13 +389,14 @@ export default function AccountPage() {
             <LogOut size={16} strokeWidth={1.5} className="text-[#b0a8a4] group-hover:text-[#fd6158] transition-colors" />
           </div>
           <span
-            className="text-[14px] text-[#b0a8a4] group-hover:text-[#fd6158] transition-colors"
+            className="text-[14px] text-[#6f6a66] group-hover:text-[#fd6158] transition-colors"
             style={{ fontFamily: "Helvetica, Arial, sans-serif" }}
           >
             Sign out
           </span>
         </button>
       </div>
+      <YouLinks />
     </div>
   );
 }

@@ -78,6 +78,8 @@ const nextConfig: NextConfig = {
       { source: "/analyzer", has: [{ type: "query", key: "product", value: "(?<product>.+)" }], destination: "/products?analyse=:product", permanent: true },
       { source: "/analyzer", destination: "/products", permanent: true },
       { source: "/analyser", destination: "/products", permanent: true },
+      // The old phone app demo. The site itself is the app now; temporary, so the address stays free to use.
+      { source: "/app", destination: "/", permanent: false },
       // Retracted duplicate review (doubled brand prefix in the slug) -> the kept review of the same product.
       { source: "/reviews/kay-beauty-kay-beauty-hydra-creme-lipstick", destination: "/analysis/kay-beauty-hydra-creme-lipstick", permanent: true },
       { source: "/reviews/codeskin-ultramatte-mineral-gel-sunscreen-spf-50-pa", destination: "/analysis/codeskin-ultramatte-mineral-gel-sunscreen", permanent: true },

@@ -21,7 +21,7 @@ export function Breadcrumbs({ trail }: { trail: { href?: string; label: string }
         {trail.map((t, i) => (
           <li key={t.label} className="flex items-center gap-1">
             {i > 0 && <ChevronRight size={12} aria-hidden />}
-            {t.href ? <Link href={t.href} className="hover:text-white underline-offset-2 hover:underline">{t.label}</Link> : <span aria-current="page" className="text-white">{t.label}</span>}
+            {t.href ? <Link href={t.href} className="tap hover:text-white underline-offset-2 hover:underline">{t.label}</Link> : <span aria-current="page" className="text-white">{t.label}</span>}
           </li>
         ))}
       </ol>

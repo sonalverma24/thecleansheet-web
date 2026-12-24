@@ -872,6 +872,23 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-24: Every page is easier to use on a phone, the analyser included
+- **Decided by:** the owner, 2026-12-24, in chat: "what about the rest of the pages browsing inside the website, analyser tool, etc. all the pages - the structure etc - user friendly on phone? I need seamless experience". The individual changes below were chosen by Claude after measuring the public pages at 375px.
+- **What it does (below 1024px unless said):** boxes you type in are at least 16px, so iPhones no longer zoom the page; small links and filter chips answer to a 44px touch; nothing on a public page is set below 12px (below 640px); the retailer and ingredient pills on an analysis are larger. The sign-in, request and "we don't rate this" popups have a full-size close button, scroll when they are tall, and sit above the compare tray, which could cover them (all widths). A running analysis is scrolled into view and keeps the phone's screen on until it finishes (all widths).
+- **Also, at every width:** /products sends each product's list fields only, not its full analysis. Search, filters, sorting and cards read the same fields as before (`listing-product.test.ts`).
+- **Not changed:** ratings, analysis wording, what the analyser does, and the order of anything on a page.
+- **What it touched:** new `src/lib/listing-product.ts`; `globals.css`, `pills-page.css`; `LoginModal.tsx`, `ProductRequestForm.tsx`, `UnratedNotice.tsx`, `ReviewRunStatus.tsx`, `useReviewRunner.ts`, `PillsHero.tsx`, `CompareTray.tsx`, and class names on the ingredients, claims, register, education, learn, routine, contact and policy pages.
+- **Undo:** revert the commit.
+
+### 2026-12-24: Phones get an app shell: a tab bar, a slim top bar, and a Home Screen icon
+- **Decided by:** the owner, 2026-12-24, in chat: "The entire website, all tabs, pages, applications, blogs, etc should open like a phone app. There should be absolutely no differnece between app and web for the mobile users", then "Start Phase 1" after being shown a five-phase plan. The plan said the phone tab bar removed on 2026-10-24 would return; this reverses that removal. The layout below was chosen by Claude.
+- **Reason:** in the owner's words above. No reason was recorded for the 2026-10-24 removal.
+- **What it does (below 1024px; desktop is unchanged):** five tabs at the bottom. Shoppers: Home, Products, Compare, Learn, You. Brands: Certification, Readiness, Standard, Directory, You. The top bar is one row: the logo on a tab's own screen; Back, the name and Share on a page opened from it. Products and Brands, and Education, Reads, Ingredients and Standard, are switches at the top of their screens. The site can be added to the Home Screen, opens full screen, and shows its own page when there is no connection. No page or rating is stored on the phone.
+- **Removed on phones:** the hamburger menu, the dark strip with the consumers/brands switch and the free guide link, the footer, and the floating WhatsApp button. The switch, the WhatsApp community and every footer link are now in the You tab; the guides are on /education.
+- **Removed everywhere:** the account page's "Saved products", "My comparisons" and "Settings", which led to pages that do not exist ("Compare products" replaces the second); the sign-in text no longer promises saving products or building routines; `/app`, an old demo with made-up screens, now forwards to the home page.
+- **What it touched:** new `src/lib/app-shell.ts`, `TabBar.tsx`, `YouLinks.tsx`, `footer-links.ts`, `ServiceWorker.tsx`, `src/app/manifest.ts`, `public/sw.js`, `public/offline.html`, `public/icons/`; `src/components/layout/`, `Footer.tsx`, `WhatsAppBubble.tsx`, `src/app/account/page.tsx`, and the bars that stick to the top or bottom of the screen. `no-bottom-nav.test.ts` is replaced by `phone-shell.test.ts`. Not changed: any rating, page address or page content, and anything the analyser does or says.
+- **Undo:** revert the commit, but keep `public/sw.js` as a file that unregisters itself, or phones that already have it will keep the old offline page.
+
 ### 2026-12-24: 144 stored product lines are replaced with the plain-words version
 - **Decided by:** the owner, 2026-12-24, in chat: "Publish the 144", after being given the before-and-after list of 171 drafted lines.
 - **Reason:** no new reason was given; it carries out the 2026-12-23 decision that the line says what a product really is, in plain words.
@@ -1730,7 +1747,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 
 | Source | SHA-256 |
 |---|---|
-| `next.config.ts` | `38d69f7a31d39e79d7014e368fed86fe7b5f46455fb09468845c687a9aa46508` |
+| `next.config.ts` | `4c650e885ec225e596eac2e7bc2bea0fc7d91e6dfceefa0b428f330d7f2d0d6f` |
 | `src/app/analysis/[slug]/page.tsx` | `7b8c2d877c6f70b74557d8364d4e80237b8eeba22df44e24fac43933b5179e1a` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
@@ -1743,27 +1760,27 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/HeroActions.tsx` | `a43e86f016df7511e283bb06c3cb83575064208bf66fa65f97154c81ba09b376` |
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
-| `src/components/scorecards/PillsHero.tsx` | `8f6c947b538590ff52d88512fecd4e773ce869e9c49e99255136c3185cf277b5` |
+| `src/components/scorecards/PillsHero.tsx` | `b081d31ddf329c00e62f0012b6eaed6ebbf6df75737af13db61fdaf19d8de86d` |
 | `src/components/scorecards/PillsPage.tsx` | `96879db3dc37206776184449f5d8364f434a1712c3b1f0d4c8d90875df82ec34` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
-| `src/components/scorecards/ProductRequestForm.tsx` | `076774b2d0c0d11cfd419dc064d49fec96b843cc4317471347891e0b347ce009` |
+| `src/components/scorecards/ProductRequestForm.tsx` | `aee15e6a417502870f4a637f4ae9149cf204f69714b2ad4b5cf9b22222f0cf91` |
 | `src/components/scorecards/ProductScorecardView.tsx` | `36607a618fd24de99e46a565ab594dde42ef84fc59f33c891a9456b3859bd07a` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
-| `src/components/scorecards/RatingKey.tsx` | `87649384182c57d6717668098a7b048b271cadd54b4d0cd58db28302c698d747` |
-| `src/components/scorecards/ReviewRunStatus.tsx` | `1fc8e660c28140d99330398c89d8ace150d99bb3bec883cf367585109cc1b0d4` |
+| `src/components/scorecards/RatingKey.tsx` | `7d66436e6ad65da7d65a1797315b12e76a81aad0b5ae00b138027f5f83d0fbb4` |
+| `src/components/scorecards/ReviewRunStatus.tsx` | `532bc50da4d2e399985bfbd1a4cafdc180006f01fdcda91a40350f3f5b78ec2a` |
 | `src/components/scorecards/ScoreRing.tsx` | `70d2f9e5c4e91493297c33f2f1991e5ea79a8992d4ade6e11d90febc319eefe5` |
 | `src/components/scorecards/ScorecardBadge.tsx` | `ac3beafbed835890200c81e3d33fe0f6acf79436793e57cf774b1478771caade` |
 | `src/components/scorecards/ScorecardTabs.tsx` | `5f642c36c562ec2c69545f91a116ecd5b620f1ffa2e3019048a5e4cb6566c72e` |
 | `src/components/scorecards/TileChip.tsx` | `c02fe5b385ba58945bf45f1c973584b2c2138b132ad2ed53080e98ca1beac821` |
-| `src/components/scorecards/UnratedNotice.tsx` | `816f537890064c9b56dbd4ee0ab966748032b5f4da320600dea59cae2acdee5b` |
+| `src/components/scorecards/UnratedNotice.tsx` | `f2684fea4e56d8277bb4767ae0504acea8eb978615a9c5442a9a2c093a692b18` |
 | `src/components/scorecards/UnratedProductPage.tsx` | `2fb73b2b15ba35be2cdd5129c8d242bf7712fd0962029a724e5f5656265a5a73` |
 | `src/components/scorecards/pill-palette.ts` | `69cf5cbc0ec15e03c47c436dcaae3333d4b06b948af54185536f3a3bf1eaa187` |
 | `src/components/scorecards/pillar-ui.tsx` | `ca2b0e633cdce5ea22eea0978c8508ee68fb267d5b070b84640a67f43507cf62` |
-| `src/components/scorecards/pills-badge.css` | `c8efe24353e8c887f36648b8a6e27f882a11968002968b690739f68bd639dee5` |
-| `src/components/scorecards/pills-page.css` | `8b90eecf1837502d5244dc13ce22ea047ed7383c2a79eef19b2f320dd4496e31` |
+| `src/components/scorecards/pills-badge.css` | `18f034c1f983610c5897df7ae792c41a522b697d524e37f0e1695c05e4919eb4` |
+| `src/components/scorecards/pills-page.css` | `517cc3b8504c2ed82563f95fb83b1a96da3d41a19eb865542fddf1f43e7b4f3f` |
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
-| `src/components/scorecards/useReviewRunner.ts` | `5fc62c0bf590f5b4c80532bf50f4673b601c98c3df4d6c594375607a76c684a1` |
+| `src/components/scorecards/useReviewRunner.ts` | `274e9923533240451c66ed9f3ab1010c396aa8faf649d2c0d4d3ed831c4bb5f2` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
 | `src/data/badges/taxonomy.ts` | `8c5ca46b0eb138650cfbb4dbdc9cb8fc2def5428890c1910087f19efa854d49b` |
 | `src/data/ingredient-aliases.ts` | `d428faa6ba2be4f561581c0348566a158e605efb9476681d975a5c20e4f445b8` |

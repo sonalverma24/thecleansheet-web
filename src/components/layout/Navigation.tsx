@@ -11,7 +11,7 @@ import { useSide } from '@/lib/use-side';
 
 /* Site header: a dark strip with the switch between the two sides (For consumers, For brands),
    then a white sticky bar with only that side's pages and one green Log in button. Below 1024px
-   the bar is a hamburger drawer with the same pages (MobileHeader). The free skin guide link in
+   there is a slim top bar (MobileHeader) and a tab bar (TabBar) instead, and the switch is in the You tab. The free skin guide link in
    the strip is for shoppers, so brands do not see it. The logo goes to the start of the side you
    are on. Verify and About live in the footer. */
 
@@ -20,17 +20,13 @@ export function Navigation() {
   const { user, loading, signOut, openLoginModal } = useAuth();
   const side = useSide();
 
-  if (pathname?.startsWith('/app')) {
-    return null;
-  }
-
   const items = MENUS[side];
   const current = currentItem(pathname ?? '/', items);
   const login = () =>
     openLoginModal({
       returnPath: pathname,
       title: 'Sign in to your account',
-      subtitle: 'Save products, compare formulations, build routines, and share feedback.',
+      subtitle: 'Open full analyses, compare products and share feedback.',
     });
 
   return (
@@ -40,13 +36,12 @@ export function Navigation() {
         Skip to content
       </a>
 
-      <div className="bg-[#282828] text-white">
+      <div className="hidden lg:block bg-[#282828] text-white">
         <div className="max-w-[1200px] mx-auto px-3 sm:px-8 xl:px-12 min-h-[44px] flex items-center justify-between gap-3">
           <SideSwitch side={side} />
           {side === 'consumer' && (
-            <Link href="/education#guides" className="max-[359px]:hidden inline-flex min-h-[44px] items-center text-[14px] text-white whitespace-nowrap underline underline-offset-4 decoration-1 hover:decoration-2">
-              <span className="sm:hidden">Free guide</span>
-              <span className="hidden sm:inline">Free guide for your skin type</span>
+            <Link href="/education#guides" className="inline-flex min-h-[44px] items-center text-[14px] text-white whitespace-nowrap underline underline-offset-4 decoration-1 hover:decoration-2">
+              Free guide for your skin type
             </Link>
           )}
         </div>

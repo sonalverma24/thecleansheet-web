@@ -173,17 +173,17 @@ export default function UnratedNotice({
 
   return (
     <>
-      <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm" onClick={close} aria-hidden="true" />
-      <div className="fixed z-[60] inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none">
+      <div className="fixed inset-0 z-[70] bg-black/40 backdrop-blur-sm" onClick={close} aria-hidden="true" />
+      <div className="fixed z-[70] inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none">
         <div
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby={headingId}
           tabIndex={-1}
-          className="pointer-events-auto relative w-full sm:w-[460px] max-h-[90vh] overflow-y-auto bg-white sm:rounded-2xl rounded-t-2xl shadow-2xl border border-[#b0a8a4]/20 p-7 pb-9 sm:pb-7 focus:outline-none"
+          className="pointer-events-auto relative w-full sm:w-[460px] max-h-[90dvh] overflow-y-auto overscroll-contain bg-white sm:rounded-2xl rounded-t-2xl shadow-2xl border border-[#b0a8a4]/20 p-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] sm:pb-7 focus:outline-none"
         >
-          <button onClick={close} className="absolute top-4 right-4 p-1.5 rounded-full text-[#b0a8a4] hover:text-[#282828] hover:bg-[#faf7f2] transition-colors" aria-label="Close">
+          <button onClick={close} className="absolute top-2.5 right-2.5 flex h-11 w-11 items-center justify-center rounded-full text-[#6f6965] hover:text-[#282828] hover:bg-[#faf7f2] transition-colors" aria-label="Close">
             <X size={18} />
           </button>
           <div className="pr-6">

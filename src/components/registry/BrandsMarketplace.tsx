@@ -221,13 +221,13 @@ export default function BrandsMarketplace({ products, intro = EMPTY_INTRO }: { p
       {search}
 
       {/* The filter bar: stays under the header while the list scrolls. Nothing to filter when the search itself finds nothing. */}
-      <div hidden={emptySearch} className="sticky top-16 lg:top-20 z-40 -mx-5 sm:-mx-8 lg:-mx-12 mt-2 border-b border-[#e5dfd6] bg-white px-5 sm:px-8 lg:px-12">
+      <div hidden={emptySearch} className="sticky top-[var(--bar-h)] lg:top-20 z-40 -mx-5 sm:-mx-8 lg:-mx-12 mt-2 border-b border-[#e5dfd6] bg-white px-5 sm:px-8 lg:px-12">
         <div className="flex h-16 items-center gap-1">
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
             aria-haspopup="dialog"
-            className="mr-1 inline-flex h-11 items-center gap-2 rounded-full border border-[#282828] px-4 text-[15px] font-semibold text-[#282828] transition-[scale] duration-100 active:scale-[0.96] lg:hidden"
+            className="mr-1 inline-flex h-11 items-center gap-2 rounded-full border border-[#282828] px-4 max-[359px]:mr-0 max-[359px]:px-3 text-[15px] font-semibold text-[#282828] transition-[scale] duration-100 active:scale-[0.96] lg:hidden"
           >
             <SlidersHorizontal aria-hidden size={16} />
             Filters

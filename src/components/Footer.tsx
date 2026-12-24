@@ -4,68 +4,16 @@ import Link from "next/link";
 import { Globe } from "lucide-react";
 import Image from "next/image";
 import { T } from "@/components/site-copy/SiteCopy";
-import type { Side } from "@/lib/audience";
+import { FOOTER_LINKS, linkKey, slug } from "@/components/footer-links";
 import { useSide } from "@/lib/use-side";
-
-const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-type FooterLink = { href: string; label: string };
-
-const ABOUT: FooterLink[] = [
-  { href: "/about",          label: "About"          },
-  { href: "/contact",        label: "Contact"        },
-  { href: "/privacy-policy", label: "Privacy Policy" },
-  { href: "/terms-of-use",   label: "Terms of Use"   },
-  { href: "/refund-policy",  label: "Refunds and Cancellation" },
-  { href: "/delivery-policy", label: "Shipping and Delivery" },
-  { href: "/disclaimer",     label: "Disclaimer"     },
-];
-
-/* Each side gets its own links, plus one to the other side. */
-const LINKS: Record<Side, Record<string, FooterLink[]>> = {
-  consumer: {
-    Verify: [
-      { href: "/products", label: "Check a Product"           },
-      { href: "/verify",   label: "Certified Registry (soon)" },
-    ],
-    Education: [
-      { href: "/learn",        label: "Learn"               },
-      { href: "/blog",         label: "Reads"               },
-      { href: "/ingredients",  label: "Ingredient Glossary" },
-    ],
-    Standard: [
-      { href: "/standard",        label: "The Standard"   },
-      { href: "/standard/claims", label: "Claims Library" },
-    ],
-    About: [...ABOUT, { href: "/#join", label: "Join Us" }, { href: "/for-brands", label: "For Brands" }],
-  },
-  brand: {
-    Certification: [
-      { href: "/for-brands",           label: "Get certified"             },
-      { href: "/for-brands/readiness", label: "Readiness Score"           },
-      { href: "/verify",               label: "Certified Registry (soon)" },
-    ],
-    Standard: [
-      { href: "/standard",          label: "The Standard"       },
-      { href: "/standard/claims",   label: "Claims Library"     },
-      { href: "/standard/register", label: "Standards Register" },
-    ],
-    Sourcing: [
-      { href: "/directory", label: "Sourcing Directory" },
-    ],
-    About: [...ABOUT, { href: "/for-brands#join", label: "Join Us" }, { href: "/", label: "For Consumers" }],
-  },
-};
-
-/** The owner can edit each label, so its key must not change: "For Brands" keeps the one it has always had. */
-const linkKey = ({ href, label }: FooterLink) => `footer.link.${label === "Get certified" ? "get-certified" : slug(href) || "for-consumers"}`;
 
 const SOCIAL = "w-9 h-9 rounded-lg border border-[#e5dfd6] hover:bg-[#e3f1ef] hover:border-[#248179] flex items-center justify-center transition-colors text-[#248179]";
 
+/* Desktop only. Below 1024px the same links are in the You tab. */
 export default function Footer() {
   const side = useSide();
   return (
-    <footer className="bg-white border-t border-[#e5dfd6]">
+    <footer className="hidden lg:block bg-white border-t border-[#e5dfd6]">
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 pt-12 pb-28 md:pt-16 md:pb-16">
 
         {/* Top */}
@@ -103,7 +51,7 @@ export default function Footer() {
 
           {/* Nav columns */}
           <div className="md:contents grid grid-cols-2 sm:grid-cols-3 gap-8">
-            {Object.entries(LINKS[side]).map(([category, items]) => (
+            {Object.entries(FOOTER_LINKS[side]).map(([category, items]) => (
               <div key={category}>
                 <h3 className="font-sans font-bold text-[11px] uppercase tracking-[0.18em] mb-4 text-[#282828]">
                   <T k={`footer.heading.${slug(category)}`}>{category}</T>

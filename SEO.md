@@ -50,7 +50,7 @@ Sections revalidate hourly, so new reviews appear without a redeploy.
 
 ## Deliberately noindex
 
-`/admin/*`, `/account`, `/auth/*`, `/app`, `/routine` (unlinked, unfinished), `/courses/skincare-101` (registrations closed), `/analysis-preview`, `/product/[id]` (placeholder), `/analyzed/[slug]` (legacy cached scans), `/learn/guides/[slug]/print`, `/spf/sample`, `/pitch`, `/preview/*`, `/verify/[certificate]` (example proof pages), and ingredient stubs with no profile yet ("Profile being compiled"). A stub becomes indexable and enters the sitemap automatically once it is enriched (`node scripts/enrich-ingredients.mts`, see the script header).
+`/admin/*`, `/account`, `/auth/*`, `/routine` (unlinked, unfinished), `/courses/skincare-101` (registrations closed), `/analysis-preview`, `/product/[id]` (placeholder), `/analyzed/[slug]` (legacy cached scans), `/learn/guides/[slug]/print`, `/spf/sample`, `/pitch`, `/preview/*`, `/verify/[certificate]` (example proof pages), and ingredient stubs with no profile yet ("Profile being compiled"). A stub becomes indexable and enters the sitemap automatically once it is enriched (`node scripts/enrich-ingredients.mts`, see the script header).
 
 ## Health check
 

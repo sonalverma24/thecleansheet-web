@@ -1,6 +1,23 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-24: Every page is easier to use on a phone, the analyser included
+- **Decided by:** the owner, 2026-12-24, in chat: "what about the rest of the pages browsing inside the website, analyser tool, etc. all the pages - the structure etc - user friendly on phone? I need seamless experience". The individual changes below were chosen by Claude after measuring the public pages at 375px.
+- **What it does (below 1024px unless said):** boxes you type in are at least 16px, so iPhones no longer zoom the page; small links and filter chips answer to a 44px touch; nothing on a public page is set below 12px (below 640px); the retailer and ingredient pills on an analysis are larger. The sign-in, request and "we don't rate this" popups have a full-size close button, scroll when they are tall, and sit above the compare tray, which could cover them (all widths). A running analysis is scrolled into view and keeps the phone's screen on until it finishes (all widths).
+- **Also, at every width:** /products sends each product's list fields only, not its full analysis. Search, filters, sorting and cards read the same fields as before (`listing-product.test.ts`).
+- **Not changed:** ratings, analysis wording, what the analyser does, and the order of anything on a page.
+- **What it touched:** new `src/lib/listing-product.ts`; `globals.css`, `pills-page.css`; `LoginModal.tsx`, `ProductRequestForm.tsx`, `UnratedNotice.tsx`, `ReviewRunStatus.tsx`, `useReviewRunner.ts`, `PillsHero.tsx`, `CompareTray.tsx`, and class names on the ingredients, claims, register, education, learn, routine, contact and policy pages.
+- **Undo:** revert the commit.
+
+### 2026-12-24: Phones get an app shell: a tab bar, a slim top bar, and a Home Screen icon
+- **Decided by:** the owner, 2026-12-24, in chat: "The entire website, all tabs, pages, applications, blogs, etc should open like a phone app. There should be absolutely no differnece between app and web for the mobile users", then "Start Phase 1" after being shown a five-phase plan. The plan said the phone tab bar removed on 2026-10-24 would return; this reverses that removal. The layout below was chosen by Claude.
+- **Reason:** in the owner's words above. No reason was recorded for the 2026-10-24 removal.
+- **What it does (below 1024px; desktop is unchanged):** five tabs at the bottom. Shoppers: Home, Products, Compare, Learn, You. Brands: Certification, Readiness, Standard, Directory, You. The top bar is one row: the logo on a tab's own screen; Back, the name and Share on a page opened from it. Products and Brands, and Education, Reads, Ingredients and Standard, are switches at the top of their screens. The site can be added to the Home Screen, opens full screen, and shows its own page when there is no connection. No page or rating is stored on the phone.
+- **Removed on phones:** the hamburger menu, the dark strip with the consumers/brands switch and the free guide link, the footer, and the floating WhatsApp button. The switch, the WhatsApp community and every footer link are now in the You tab; the guides are on /education.
+- **Removed everywhere:** the account page's "Saved products", "My comparisons" and "Settings", which led to pages that do not exist ("Compare products" replaces the second); the sign-in text no longer promises saving products or building routines; `/app`, an old demo with made-up screens, now forwards to the home page.
+- **What it touched:** new `src/lib/app-shell.ts`, `TabBar.tsx`, `YouLinks.tsx`, `footer-links.ts`, `ServiceWorker.tsx`, `src/app/manifest.ts`, `public/sw.js`, `public/offline.html`, `public/icons/`; `src/components/layout/`, `Footer.tsx`, `WhatsAppBubble.tsx`, `src/app/account/page.tsx`, and the bars that stick to the top or bottom of the screen. `no-bottom-nav.test.ts` is replaced by `phone-shell.test.ts`. Not changed: any rating, page address or page content, and anything the analyser does or says.
+- **Undo:** revert the commit, but keep `public/sw.js` as a file that unregisters itself, or phones that already have it will keep the old offline page.
+
 ### 2026-12-24: 144 stored product lines are replaced with the plain-words version
 - **Decided by:** the owner, 2026-12-24, in chat: "Publish the 144", after being given the before-and-after list of 171 drafted lines.
 - **Reason:** no new reason was given; it carries out the 2026-12-23 decision that the line says what a product really is, in plain words.

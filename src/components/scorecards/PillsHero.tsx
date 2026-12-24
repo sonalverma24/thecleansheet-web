@@ -78,9 +78,9 @@ function WhereToBuy({ links }: { links: BuyLink[] }) {
         {links.length > 0 && searches ? <span className="text-[11px] leading-none text-[#55504d]">links search the retailer</span> : null}
       </div>
       {links.length ? (
-        <ul className="flex flex-nowrap items-center gap-1 overflow-x-auto pb-0.5 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
+        <ul className="flex flex-nowrap items-center gap-1 max-lg:gap-2 overflow-x-auto pb-0.5 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
           {links.map((b) => {
-            const chip = "inline-flex items-center whitespace-nowrap rounded-full bg-white px-2 py-[4px] text-[11px] font-semibold leading-none text-[#282828]";
+            const chip = "inline-flex items-center whitespace-nowrap rounded-full bg-white px-2 py-[4px] text-[11px] font-semibold leading-none max-lg:min-h-10 max-lg:px-3.5 max-lg:text-[14px] text-[#282828]";
             const last = b.price ? `, last seen at ${b.price}` : "";
             return (
               <li key={b.name} className="flex-none">
@@ -114,9 +114,9 @@ export function PillsHero({ product, brand, model }: { product: ProductScorecard
       <Band>
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap gap-x-2 pt-3 text-[12.5px] leading-[1.6] text-[#55504d]">
-            <li><Link href="/" className="hover:underline">Home</Link></li>
+            <li><Link href="/" className="tap hover:underline">Home</Link></li>
             <li aria-hidden>/</li>
-            <li><Link href="/brands" className="hover:underline">Brands</Link></li>
+            <li><Link href="/brands" className="tap hover:underline">Brands</Link></li>
             <li aria-hidden>/</li>
             <li>{brand.name}</li>
             <li aria-hidden className="hidden sm:block">/</li>
@@ -197,7 +197,7 @@ export function PillsHero({ product, brand, model }: { product: ProductScorecard
               const slug = toSlug(name.replace(/\s*\([^)]*\)\s*$/, "").trim());
               return hasIngredientPage(slug)
                 ? <Link key={name} href={`/ingredients/${slug}`} className="pp-pill">{name}</Link>
-                : <span key={name} className="pp-pill">{name}</span>;
+                : <span key={name} className="pp-pill" data-row="tap">{name}</span>;
             })}
             {product.ingredients.length ? (
               <OpenDetailsLink targetId="ingredients" className="inline-flex items-center min-h-11 px-1 sm:px-0 sm:ml-0 text-sm font-medium text-[#1d6761] underline underline-offset-4">
