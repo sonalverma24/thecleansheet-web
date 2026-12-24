@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SHARE_IMAGES } from "@/lib/seo";
 import Link from "next/link";
 import { Sparkles, ArrowRight, Star, Award, CheckCircle2 } from "lucide-react";
 import BackButton from "@/components/BackButton";
@@ -18,6 +19,7 @@ export const metadata = {
       "Browse science-certified beauty and skincare products in India. Every product scored for safety, transparency, and regulatory compliance.",
     url: "https://thecleansheet.in/certified",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 

@@ -7,7 +7,7 @@ import {
   ALL_INGREDIENTS, concernColor,
 } from "@/lib/ingredient-utils";
 import { getDirectoryIngredientBySlug, isPlaceholderIngredient } from "@/lib/ingredient-directory";
-import { NOINDEX, clipDescription } from "@/lib/seo";
+import { NOINDEX, clipDescription, SHARE_IMAGES } from "@/lib/seo";
 import { getIngredientProducts } from "@/lib/ingredient-product-index";
 import { buildIngredientProfile, isNothingRecorded, AUTOMATED_NOTE, type Fact } from "@/lib/ingredient-profile";
 import type { ReactNode } from "react";
@@ -64,6 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description,
       url: `https://thecleansheet.in/ingredients/${toSlug(ing.INCI_Name)}`,
       type: "website",
+      images: SHARE_IMAGES,
     },
     twitter: {
       card: "summary",

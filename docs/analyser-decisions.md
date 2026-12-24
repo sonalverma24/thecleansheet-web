@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-24: The dark green share card is replaced with a white one
+- **Decided by:** the owner, 2026-12-24, in chat: "when I share my website link on whatsapp - it shares a very shawdy image with it / small preview of the website, with a dark green stuff. Fix?" The new design and its words were chosen by Claude.
+- **Reason:** in the owner's words above.
+- **What it does:** the picture shown with a shared link is now white, with the logo and the home page headline, "Before you buy, see the proof." It is centred so the small square WhatsApp cuts from it still reads. Pages that set their own share title (products, brands, ingredients and others) sent no `og:image` at all; they now send this one. Pages with their own picture keep it.
+- **What it touched:** `src/app/_og/render.tsx`, `SHARE_IMAGES` in `src/lib/seo.ts`, and the share tags of the pages that use it.
+- **Undo:** revert the commit.
+
 ### 2026-12-24: A brand's "in-vivo tested" counts as supported, with a "Report needed" flag
 - **Decided by:** the owner, 2026-12-24, in chat: "If in-vivo tested is mentioned, it needs proof, but count it as supported. Mention a flag that it needs proof, but count it as a tick mark." This settles the point the entry below left open.
 - **Reason:** in the owner's words above; no further reason was given.

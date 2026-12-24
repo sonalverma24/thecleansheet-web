@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { PACKAGING_CATALOGUE } from "@/data/packaging";
 import { ASSESSMENT_DIMENSIONS } from "@/data/packaging/assessment";
 import { PILOT_TARGETS, pilotProgress } from "@/lib/packaging-catalogue";
-import { selfCanonical } from "@/lib/seo";
+import { selfCanonical, SHARE_IMAGES } from "@/lib/seo";
 import { COMPATIBILITY_NOTE, Callout, DISPLAY_FONT, PageHeader, SectionHeading, mailto } from "@/components/directory/ui";
 
 export const metadata: Metadata = {
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     description: "Find packaging suppliers by what you are making and how many you need.",
     url: "https://thecleansheet.in/directory",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SHARE_IMAGES } from "@/lib/seo";
 import { ArrowRight, CheckCircle2, QrCode, Shield, Star, Leaf, Award } from "lucide-react";
 import BackButton from "@/components/BackButton";
 
@@ -17,6 +18,7 @@ export const metadata = {
       "Free ingredient safety checks for Indian consumers. Scan certified products, verify claims, and discover what's really in your skincare routine.",
     url: "https://thecleansheet.in/consumers",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 
