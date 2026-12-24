@@ -21,6 +21,7 @@ import type { BuyLink, PillsPageModel } from "@/lib/pills-page";
 import { AnalysisProductImage } from "../AnalysisProductImage";
 import { analysedOn, categoryOf, HighlightChip } from "../PillsHero";
 import { ClaimCheckBody, IngredientsBody, OutsideTests, RegulatoryBody } from "../PillsPage";
+import { ProductPageTracking } from "../ProductPageTracking";
 import { RatingDot } from "../RatingDot";
 import { Chev } from "../pills-ui";
 import { MARKER_COLOURS, NEUTRAL_COLOURS, ratingKeyOf } from "../pill-palette";
@@ -165,19 +166,22 @@ export function ProductPageRevamp({ product, brand, model, slug, alternatives, h
   const medicine = model.decision.key === "medicinal-product";
   const rated = model.pill.marker !== null;
   const date = analysedOn(product.analyzedAt);
-  const { suits, careful } = model.fit;
+  // We could not read this product's page, so advice on using it, whom it suits and how the formula works would rest on something we never saw.
+  const unread = model.decision.key === "not-enough-info" && model.decision.gapKind === "acquisition";
+  const { suits, careful } = unread ? { suits: [], careful: [] } : model.fit;
   const faq = model.faq.filter((f) => !ALREADY_SAID.test(f.q));
   const safety = model.details?.find((d) => /safety/i.test(d.title));
-  const how = model.howToUse;
+  const how = unread ? null : model.howToUse;
   const steps = how ? ([["When", how.routine], ["Layering", how.layering], ["What to expect", how.later ?? how.expect]] as const).filter(([, v]) => v) : [];
-  const india = medicine ? null : indianSkin(model.fit.india);
+  const india = medicine || unread ? null : indianSkin(model.fit.india);
   const showSummary = !/couldn't extract the complete details/i.test(product.summary ?? "");
 
   return (
     <div className="pp min-h-screen bg-white">
+      <ProductPageTracking layout="revamp" rating={model.pill.marker ?? "none"} />
       <div className={WRAP}>
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 pt-3 text-[13px] text-[#55504d]">
-          <Link href="/products" className="inline-flex min-h-[44px] items-center hover:underline">Products</Link><span aria-hidden>/</span><span>{brand.name}</span>
+          <Link href="/products" prefetch={false} className="inline-flex min-h-[44px] items-center hover:underline">Products</Link><span aria-hidden>/</span><span>{brand.name}</span>
         </nav>
 
         {/* The answer */}
@@ -250,15 +254,15 @@ export function ProductPageRevamp({ product, brand, model, slug, alternatives, h
         )}
 
         {!medicine && (steps.length > 0 || model.buyLinks.length > 0) && (
-          <Question id="use" title="How do I use it, and where can I buy it?">
+          <Question id="use" title={!steps.length ? "Where can I buy it?" : model.buyLinks.length ? "How do I use it, and where can I buy it?" : "How do I use it?"}>
             <div className="grid gap-9 sm:grid-cols-2 sm:gap-10">
-              <div>
+              {steps.length > 0 && <div>
                 <h3 className="text-[17px] font-sans font-semibold text-[#282828]">How to use it</h3>
                 <dl className="mt-3 flex flex-col gap-3 text-[15px] leading-[1.55]">
                   {steps.map(([k, v]) => <div key={k}><dt className="text-[13px] text-[#55504d]">{k}</dt><dd className="text-[#282828]">{v}</dd></div>)}
                   {model.cheatCode && <div className={`border-t ${LINE} pt-3`}><dt className="text-[13px] text-[#55504d]">Good to know</dt><dd className="text-[#282828]">{model.cheatCode.text}</dd></div>}
                 </dl>
-              </div>
+              </div>}
               <Shops links={model.buyLinks} date={date} />
             </div>
           </Question>
@@ -282,7 +286,7 @@ export function ProductPageRevamp({ product, brand, model, slug, alternatives, h
                   ))}
                 </ul>
               </>
-            ) : <p className="text-[17px] leading-[1.6] text-[#282828]">We haven&apos;t rated a product that does the same job any higher yet. <Link href="/products" className={LINK}>Browse all products</Link></p>}
+            ) : <p className="text-[17px] leading-[1.6] text-[#282828]">We haven&apos;t rated a product that does the same job any higher yet. <Link href="/products" prefetch={false} className={LINK}>Browse all products</Link></p>}
           </Question>
         )}
 

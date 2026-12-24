@@ -8,6 +8,15 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** `SHARE_TITLE` and `SHARE_TEXT` in `src/app/layout.tsx`.
 - **Undo:** revert the commit.
 
+### 2026-12-24: The new product page says less about a product we could not read, and both pages count what readers open
+
+- **Decided by:** the owner, "Yes, start", to a proposal to fix the page issues found, check accessibility and speed, and add click tracking while the design stays off.
+- **What was removed (new page only, ANALYSER_REVAMP_PAGE, still off):** on a product whose page we could not read, "How to use it", "Is it for me?" and "How does it work for Indian skin?". They rested on a page we never saw, beside a line saying so. 48 stored products are affected. The current page is unchanged.
+- **What was added (live on merge, both pages):** two events through the existing analytics helper (Google Analytics and the Meta Pixel): `product_page_viewed` and `product_page_action`, with the layout, the colour and what was opened or followed (claims, ingredients, a shop, compare, report and so on), each kind once per visit. No address, product name or detail about the reader is added.
+- **Loading:** the placeholder shown while an analysis loads (both pages) is a full screen tall, so the footer no longer jumps.
+- **What it touched:** `ProductPageRevamp.tsx`, `PillsPage.tsx`, `ProductPageTracking.tsx`, `product-page-actions.ts`, `ReviewLoading.tsx`.
+- **To undo:** drop the `unread` line in `ProductPageRevamp.tsx`; remove `<ProductPageTracking>` from the two pages.
+
 ### 2026-12-24: Every page is easier to use on a phone, the analyser included
 - **Decided by:** the owner, 2026-12-24, in chat: "what about the rest of the pages browsing inside the website, analyser tool, etc. all the pages - the structure etc - user friendly on phone? I need seamless experience". The individual changes below were chosen by Claude after measuring the public pages at 375px.
 - **What it does (below 1024px unless said):** boxes you type in are at least 16px, so iPhones no longer zoom the page; small links and filter chips answer to a 44px touch; nothing on a public page is set below 12px (below 640px); the retailer and ingredient pills on an analysis are larger. The sign-in, request and "we don't rate this" popups have a full-size close button, scroll when they are tall, and sit above the compare tray, which could cover them (all widths). A running analysis is scrolled into view and keeps the phone's screen on until it finishes (all widths).

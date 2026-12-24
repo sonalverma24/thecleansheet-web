@@ -31,9 +31,10 @@ export function ReviewLoading() {
   }, []);
 
   return (
+    // A full screen tall, so the footer is never on show to be pushed down when the page arrives.
     <div
       className="flex flex-col items-center justify-center text-center px-6"
-      style={{ minHeight: "70vh", background: CREAM }}
+      style={{ minHeight: "100vh", background: CREAM }}
       role="status"
       aria-live="polite"
       aria-label="Loading the product analysis"
