@@ -27,6 +27,13 @@ export const NOINDEX: NonNullable<Metadata["robots"]> = { index: false, follow: 
 /** Keep the page out of search results and do not follow its links. */
 export const NOINDEX_NOFOLLOW: NonNullable<Metadata["robots"]> = { index: false, follow: false };
 
+/** The site-wide share card (src/app/opengraph-image.tsx). A page that sets its own `openGraph`
+    replaces the layout's, image included, so it must list an image or WhatsApp gets none.
+    Raise `v` when the card's design changes: WhatsApp and Meta cache images by URL. */
+export const SHARE_IMAGES = [
+  { url: `${SITE_URL}/opengraph-image?v=2`, width: 1200, height: 630, type: "image/png", alt: "The Clean Sheet: before you buy, see the proof." },
+];
+
 /** Convenience for `alternates` on a self-canonical page. */
 export function selfCanonical(path: string): NonNullable<Metadata["alternates"]> {
   return { canonical: absoluteUrl(path) };

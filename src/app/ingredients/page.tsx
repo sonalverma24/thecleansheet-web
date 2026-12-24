@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/seo";
 import IngredientDirectory from "./IngredientDirectory";
 import { toDetail, toRow } from "@/lib/ingredient-directory-rows";
 import { getDirectoryIngredients, isPlaceholderIngredient } from "@/lib/ingredient-directory";
@@ -28,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: `Check safety, regulatory status, and allergen flags across ${n} cosmetic ingredients.`,
       url: "https://thecleansheet.in/ingredients",
       type: "website",
+      images: SHARE_IMAGES,
     },
   };
 }

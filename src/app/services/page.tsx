@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SHARE_IMAGES } from "@/lib/seo";
 import {
   Shield, FlaskConical, Award, Eye, Leaf, CheckCircle2,
   ArrowRight, Baby, Sun, Globe, Zap,
@@ -20,6 +21,7 @@ export const metadata = {
       "India's science-backed cosmetic certification and claims verification. A rigorous five-pillar evaluation covering ingredients, claims, manufacturing, compliance, and ethics.",
     url: "https://thecleansheet.in/services",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 

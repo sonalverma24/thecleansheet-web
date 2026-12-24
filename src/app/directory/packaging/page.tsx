@@ -4,7 +4,7 @@ import { PACKAGING_CATALOGUE } from "@/data/packaging";
 import { FAMILY_GROUPS, PACKAGING_FAMILIES, getFamilyById } from "@/data/packaging/families";
 import type { FamilyGroup } from "@/data/packaging/types";
 import { PILOT_TARGETS, familyCoverage, pilotProgress } from "@/lib/packaging-catalogue";
-import { selfCanonical } from "@/lib/seo";
+import { selfCanonical, SHARE_IMAGES } from "@/lib/seo";
 import ShortlistBuilder from "@/components/directory/ShortlistBuilder";
 import {
   COMPATIBILITY_NOTE, Callout, CoverageBadge, DISPLAY_FONT, EPR_NOTE, PageHeader, SectionHeading,
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     description: "Find packaging by what you are making and how many you need per SKU.",
     url: "https://thecleansheet.in/directory/packaging",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 

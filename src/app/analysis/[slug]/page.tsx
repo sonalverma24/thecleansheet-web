@@ -20,7 +20,7 @@ import { keepOutOfSearch, layoutFor, pillsFor } from "@/lib/pills-for-review";
 import { TIER_STYLES, tierToRating } from "@/components/scorecards/pillar-ui";
 import RememberProduct from "@/components/home/RememberProduct";
 import { tileImage } from "@/lib/tile-image";
-import { clipDescription } from "@/lib/seo";
+import { clipDescription, SHARE_IMAGES } from "@/lib/seo";
 import { renderEditorialPage } from "@/components/editorial";
 
 export const revalidate = 300;
@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       title: pills ? `${review.productName} | The Clean Sheet` : `${review.productName} · ${tierLabel} | The Clean Sheet`,
       description: review.verdict?.cleanSheetTakeaway ?? "",
-      images: review.imageUrl ? [{ url: review.imageUrl }] : undefined,
+      images: review.imageUrl ? [{ url: review.imageUrl }] : SHARE_IMAGES,
     },
   };
 }
