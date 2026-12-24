@@ -25,7 +25,7 @@ import { educationSections, type EducationSection, type EducationSectionId } fro
 
 /* The ingredient count and search index come from the live directory (curated core +
    discovered ingredients in the database), refreshed on the same 5-minute cycle as /ingredients. */
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 
 export const metadata = {
   alternates: { canonical: "https://thecleansheet.in/education" },

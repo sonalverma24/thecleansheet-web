@@ -6,7 +6,7 @@ import type { BrandCardData } from "@/components/brands/brand-directory-shared";
 import css from "@/components/brands/brands.module.css";
 import { getBrandDirectory } from "@/lib/brand-directory";
 
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 
 export const metadata: Metadata = {
   title: "Beauty Brands in India: Independent Product Analyses",

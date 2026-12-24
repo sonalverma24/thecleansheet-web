@@ -8,7 +8,7 @@ import BrandProductGrid from "@/components/brands/BrandProductGrid";
 import { COLOR } from "@/components/brands/brand-directory-shared";
 import { getBrandDirectoryCached, type StandingColor, type PortfolioStanding } from "@/lib/brand-directory";
 
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 
 // The same rating colours as the /brands directory, so a brand looks the same on both pages; unrated stays a mid grey that reads as a bar fill and a dot.
 const COLORS: Record<StandingColor, string> = { ...COLOR, unrated: "#B0A8A4" };

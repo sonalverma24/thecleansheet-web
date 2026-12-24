@@ -1766,7 +1766,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | Source | SHA-256 |
 |---|---|
 | `next.config.ts` | `38d69f7a31d39e79d7014e368fed86fe7b5f46455fb09468845c687a9aa46508` |
-| `src/app/analysis/[slug]/page.tsx` | `c4af79f26d848c86c1ea73d2e6764297c67ea3369372a49a06eabd319ff3698c` |
+| `src/app/analysis/[slug]/page.tsx` | `ba466b215a63a38204a831b59d4bdd3afaa3ec7c2286db5c5b000bbc575aa35f` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
 | `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |

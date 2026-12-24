@@ -7,7 +7,7 @@ import { CrawlableIndex, type IndexGroup } from "@/components/seo/CrawlableIndex
 
 // The directory merges the curated core with ingredients discovered from every
 // scanned product, so it must render server-side against the live table.
-export const revalidate = 300;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 
 export async function generateMetadata(): Promise<Metadata> {
   // Quote the real directory size (core + discovered), never a fixed marketing figure.

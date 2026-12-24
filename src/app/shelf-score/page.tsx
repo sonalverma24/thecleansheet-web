@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getSiteStats } from "@/lib/site-stats";
 import ShelfScorecard from "./ShelfScorecard";
 
-export const revalidate = 300; // the product and brand counts
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away // the product and brand counts
 
 const url = "https://thecleansheet.in/shelf-score";
 const title = "Smart Shelf Score: How Well Do You Shop for Skincare?";

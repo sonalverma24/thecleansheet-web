@@ -1,6 +1,6 @@
 import { SITEMAP_SECTIONS, getSitemapEntries, renderUrlset, type SitemapSection } from "@/lib/sitemap-data";
 
-export const revalidate = 3600;
+export const revalidate = 43200; // 12 hours: saves and admin edits refresh pages straight away
 export const dynamicParams = false; // anything but the listed sections is a 404
 
 export function generateStaticParams() {
