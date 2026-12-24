@@ -24,18 +24,18 @@ import { Band, PillTake } from "./pills-ui";
 import { MARKER_COLOURS } from "./pill-palette";
 
 /** "23 October 2026", or nothing for a date we cannot read. */
-function analysedOn(iso: string): string | null {
+export function analysedOn(iso: string): string | null {
   const t = Date.parse(iso);
   return Number.isNaN(t) ? null : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 }
 
-function categoryOf(product: ProductScorecard): string {
+export function categoryOf(product: ProductScorecard): string {
   if (product.category) return product.category;
   const byType: Record<string, string> = { sunscreen: "Sunscreen", "leave-on": "Serum", "rinse-off": "Cleanser", toner: "Toner", treatment: "Treatment" };
   return byType[product.productType] ?? product.productType;
 }
 
-function HighlightChip({ h }: { h: Highlight }) {
+export function HighlightChip({ h }: { h: Highlight }) {
   // A flagged ingredient is a caution (orange triangle), not a failure (red cross).
   const caution = h.state === "no" && h.caution;
   const tone = h.state === "yes" ? "ok" : caution ? "caution" : h.state === "no" ? "no" : "na";

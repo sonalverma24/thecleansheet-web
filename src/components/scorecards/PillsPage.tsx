@@ -73,16 +73,17 @@ function CheckCard({ id, title, oneLiner, children }: { id: string; title: strin
   );
 }
 
-function ClaimCheckBody({ product }: { product: ProductScorecard }) {
+export function ClaimCheckBody({ product }: { product: ProductScorecard }) {
   const claims = product.claimsCheck ?? [];
   if (!claims.length) return <p className="text-sm leading-[1.5] text-[#282828]">We found no marketing claims to check.</p>;
   const count = (decision: string) => claims.filter((c) => c.decision === decision).length;
   const supported = count("Publicly supported");
   const ingredient = count("Ingredient-supported");
   const unsupported = count("Not publicly supported");
+  const flagged = claims.filter((c) => c.flag).length;
   const needProof = claims.length - supported - ingredient - unsupported;
   const legend: { k: "y" | "i" | "n" | "u"; n: number; text: string }[] = [
-    { k: "y", n: supported, text: "publicly supported" }, { k: "i", n: ingredient, text: "ingredient-supported" }, { k: "n", n: needProof, text: "need proof" }, { k: "u", n: unsupported, text: "not publicly supported" },
+    { k: "y", n: supported, text: `publicly supported${flagged ? ` (${flagged} still ${flagged === 1 ? "needs" : "need"} a report)` : ""}` }, { k: "i", n: ingredient, text: "ingredient-supported" }, { k: "n", n: needProof, text: "need proof" }, { k: "u", n: unsupported, text: "not publicly supported" },
   ];
   return (
     <>
@@ -120,7 +121,10 @@ function ClaimCheckBody({ product }: { product: ProductScorecard }) {
             <li key={c.claim} className="py-2.5 border-b border-[#f1ece3] last:border-b-0">
               <div className="flex items-start justify-between gap-3">
                 <span className="text-sm leading-[1.5] text-[#282828]">{c.claim}</span>
-                <span className="pp-rate flex-none" data-marker={CLAIM_MARKER[c.decision] ?? "yellow"}>{c.decision}</span>
+                <span className="flex flex-none flex-col items-end gap-1">
+                  <span className="pp-rate" data-marker={CLAIM_MARKER[c.decision] ?? "yellow"}>{c.decision}</span>
+                  {c.flag ? <span className="pp-rate" data-marker="yellow">{c.flag}</span> : null}
+                </span>
               </div>
               {c.note && <p className="mt-1 text-[13px] leading-[1.5] text-[#55504d]">{c.note}</p>}
             </li>
@@ -145,7 +149,7 @@ export function OutsideTests({ lines }: { lines: string[] }) {
   );
 }
 
-function RegulatoryBody({ product, model }: { product: ProductScorecard; model: PillsPageModel }) {
+export function RegulatoryBody({ product, model }: { product: ProductScorecard; model: PillsPageModel }) {
   const panel = model.regulatoryCheck.panel;
   return (
     <>
@@ -196,7 +200,7 @@ function IngredientName({ name }: { name: string }) {
     : <span className="text-sm text-[#282828] break-words">{name}</span>;
 }
 
-function IngredientsBody({ product, keyActives, concerns, nameChecks = [], otherLists = null }: { product: ProductScorecard; keyActives: string[]; concerns: IngredientConcern[]; nameChecks?: NameCheck[]; otherLists?: string | null }) {
+export function IngredientsBody({ product, keyActives, concerns, nameChecks = [], otherLists = null }: { product: ProductScorecard; keyActives: string[]; concerns: IngredientConcern[]; nameChecks?: NameCheck[]; otherLists?: string | null }) {
   if (!product.ingredients.length) return <p className="text-sm leading-[1.5] text-[#282828]">We have no ingredient list for this product yet.</p>;
   const named = new Map(concerns.map((c) => [c.index, c]));
   const checkOf = new Map(nameChecks.map((c) => [c.index, c]));

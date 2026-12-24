@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/seo";
 import { getSiteStats } from "@/lib/site-stats";
 import ShelfScorecard from "./ShelfScorecard";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  openGraph: { title, description, url, type: "website" },
+  openGraph: { title, description, url, type: "website", images: SHARE_IMAGES },
 };
 
 export default async function Page() {

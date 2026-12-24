@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/seo";
 import { ALL_BRANDS } from "@/data/brands";
 import BrandsMarketplace from "@/components/registry/BrandsMarketplace";
 import Link from "next/link";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
     description: "Independent analyses of Indian beauty products. Claims checked against proof, formulas read ingredient by ingredient.",
     url: "https://thecleansheet.in/products",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 

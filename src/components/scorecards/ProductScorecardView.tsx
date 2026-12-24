@@ -248,7 +248,7 @@ function claimsCheckToProofCards(product: ProductScorecard): ProofCard[] {
   return product.claimsCheck.slice(0, 8).map((raw) => {
     const c = applyClaimEvidenceDisplay(raw, product);
     const specialistClaim = /\b(?:spf\s*\d+|pa\+{2,}|broad[- ]spectrum|uva\s*protection|dermatolog(?:ist|ically)[ -]tested|non[- ]?comedogenic|vegan|cruelty[- ]?free|pregnancy[- ]safe|pregnancy tested|safe (?:for|during|in) pregnancy|suitable (?:for|during) pregnancy)\b/i.test(c.claim);
-    if (specialistClaim && c.evidenceStatus !== "Brand claim — TCS evidence not reviewed") {
+    if (specialistClaim && !c.settled && c.evidenceStatus !== "Brand claim — TCS evidence not reviewed") {
       return {
         claim: c.claim,
         status: "needs-context",
@@ -776,7 +776,7 @@ function buildMobileTabs({
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mb-1">
                       <span className="text-xs text-[#282828]">{c.claim}</span>
-                      <span className="text-[10px]" style={{ color: accent }}>{c.decision}</span>
+                      <span className="text-[10px]" style={{ color: accent }}>{c.decision}{c.flag ? ` · ${c.flag}` : ""}</span>
                     </div>
                     <p className="text-xs text-[#282828]/65 leading-relaxed">{c.note}</p>
                     <p className="text-[10px] text-[#b0a8a4] mt-1">{c.evidenceStatus}</p>
@@ -1332,7 +1332,7 @@ export function ProductScorecardView({
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mb-1">
                             <span className="text-xs text-[#282828]">{c.claim}</span>
-                            <span className="text-[10px]" style={{ color: accent }}>{c.decision}</span>
+                            <span className="text-[10px]" style={{ color: accent }}>{c.decision}{c.flag ? ` · ${c.flag}` : ""}</span>
                           </div>
                           <p className="text-xs text-[#282828]/65 leading-relaxed">{c.note}</p>
                           <p className="text-[10px] text-[#b0a8a4] mt-1">{c.evidenceStatus}</p>

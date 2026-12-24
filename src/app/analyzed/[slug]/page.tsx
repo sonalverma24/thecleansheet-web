@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SHARE_IMAGES } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldCheck, ChevronDown, CheckCircle2, AlertCircle, FlaskConical, HelpCircle, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -53,6 +54,7 @@ export async function generateMetadata({
       description: `${sc.scoreLabel ?? "Fair"} rating. ${(sc.summary ?? "").slice(0, 150)}...`,
       url: `https://thecleansheet.in/analyzed/${slug}`,
       type: "article",
+      images: SHARE_IMAGES,
     },
   };
 }
@@ -608,7 +610,7 @@ export default async function AnalyzedProductPage({
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mb-1">
                           <span className="text-xs text-[#282828]">{c.claim}</span>
-                          <span className="text-[10px]" style={{ color: accent }}>{c.decision}</span>
+                          <span className="text-[10px]" style={{ color: accent }}>{c.decision}{c.flag ? ` · ${c.flag}` : ""}</span>
                         </div>
                         <p className="text-xs text-[#282828]/65 leading-relaxed">{c.note}</p>
                         <p className="text-[10px] text-[#b0a8a4] mt-1">{c.evidenceStatus}</p>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "AI Ingredient Analyser",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
       "Instantly check if any skincare product is safe. Paste a URL or ingredient list, our AI scans every ingredient and gives you a Clean Sheet Score.",
     url: "https://thecleansheet.in/analyzer",
     type: "website",
-    // Inherits the generated share image from src/app/opengraph-image.tsx
+    images: SHARE_IMAGES,
   },
   twitter: {
     card: "summary_large_image",

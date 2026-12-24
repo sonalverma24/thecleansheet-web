@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGES } from "@/lib/seo";
 import { SUNSCREEN_EVIDENCE_RECORDS } from "@/data/sunscreens";
 import { SunscreenTile } from "@/components/sunscreens/SunscreenTile";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     description: "Every SPF, PA and broad-spectrum claim checked against public lab documents, batch numbers and formula history.",
     url: "https://thecleansheet.in/sunscreens",
     type: "website",
+    images: SHARE_IMAGES,
   },
 };
 
