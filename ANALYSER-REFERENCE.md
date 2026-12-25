@@ -873,6 +873,13 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-25: Phones are offered the site as an app from the second product someone opens
+- **Decided by:** the owner, 2026-12-25, in chat: "Pop up a button on website if someone is browsing through more than 1 product to download the website as an app on the phone." The wording, timing and limits below were chosen by Claude.
+- **Reason:** none given beyond the request.
+- **What it does (phones only):** on an analysis page, once two different products have been opened in that browser (on this visit or an earlier one), a card appears above the tab bar after 2.5 seconds: "Get The Clean Sheet app". On Android the button opens the browser's own install dialog. iPhones have no such dialog, so the button shows the two steps (Share, then Add to Home Screen). Closing it, or answering the dialog, keeps it away for 30 days. It is not shown in the installed app, on computers, or in browsers that cannot add a site, such as the one inside Instagram.
+- **What it touched:** new `src/lib/install-prompt.ts` and `src/components/InstallPrompt.tsx`; one line in `SiteChrome.tsx`. It needs the Home Screen app of 2026-12-24 (`manifest.ts`). Not changed: any rating, or anything the analyser does or says.
+- **Undo:** remove `<InstallPrompt />` from `SiteChrome.tsx`.
+
 ### 2026-12-25: The new product page is switched on for the live site
 - **Decided by:** the owner, 2026-12-25, in chat: "Switch it on".
 - **Reason:** none was given.
