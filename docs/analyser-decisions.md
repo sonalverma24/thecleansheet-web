@@ -9,12 +9,29 @@ Add an entry whenever the owner decides something about what the analyser says o
 - **What it touched:** `typicalPrice` and `priceFacts` in `src/lib/compare-products.ts`, `src/lib/compare-facts.ts`, one label in `CompareView.tsx`.
 - **Undo:** revert the commit.
 
+### 2026-12-25: The new product page is switched on for the live site
+- **Decided by:** the owner, 2026-12-25, in chat: "Switch it on".
+- **Reason:** none was given.
+- **What it does:** every analysed product page on thecleansheet.in now uses the new order and design described in the 2026-12-24 entries below, and the sections those entries remove for products we could not read are no longer shown. Ratings, claim labels and page addresses do not change. No stored analysis was changed or re-run.
+- **Not yet done when it was switched on:** a try on a real iPhone and Android phone, a screen reader test, and a test with shoppers.
+- **What it touched:** `ANALYSER_REVAMP_PAGE` set to `1` in Vercel (Production only), then a redeploy.
+- **Undo:** remove `ANALYSER_REVAMP_PAGE` in Vercel and redeploy.
+
 ### 2026-12-25: A shared link says third party certification and trust layer
 - **Decided by:** the owner, 2026-12-25, in chat: the preview should say just "The Clean Sheet | Third party Certification" and "Trust layer for personal care & beauty in India", without "The Clean Sheet™, India's Clean Beauty Standard" above them.
 - **Reason:** none was given.
 - **What it does:** the first line is the link preview's title and the second its description, for the home page and every page without its own share text. The browser tab title, the Google title and description, and pages with their own share text are unchanged.
 - **What it touched:** `SHARE_TITLE` and `SHARE_TEXT` in `src/app/layout.tsx`.
 - **Undo:** revert the commit.
+
+### 2026-12-24: The new product page says less about a product we could not read, and both pages count what readers open
+
+- **Decided by:** the owner, "Yes, start", to a proposal to fix the page issues found, check accessibility and speed, and add click tracking while the design stays off.
+- **What was removed (new page only, ANALYSER_REVAMP_PAGE, still off):** on a product whose page we could not read, "How to use it", "Is it for me?" and "How does it work for Indian skin?". They rested on a page we never saw, beside a line saying so. 48 stored products are affected. The current page is unchanged.
+- **What was added (live on merge, both pages):** two events through the existing analytics helper (Google Analytics and the Meta Pixel): `product_page_viewed` and `product_page_action`, with the layout, the colour and what was opened or followed (claims, ingredients, a shop, compare, report and so on), each kind once per visit. No address, product name or detail about the reader is added.
+- **Loading:** the placeholder shown while an analysis loads (both pages) is a full screen tall, so the footer no longer jumps.
+- **What it touched:** `ProductPageRevamp.tsx`, `PillsPage.tsx`, `ProductPageTracking.tsx`, `product-page-actions.ts`, `ReviewLoading.tsx`.
+- **To undo:** drop the `unread` line in `ProductPageRevamp.tsx`; remove `<ProductPageTracking>` from the two pages.
 
 ### 2026-12-24: Every page is easier to use on a phone, the analyser included
 - **Decided by:** the owner, 2026-12-24, in chat: "what about the rest of the pages browsing inside the website, analyser tool, etc. all the pages - the structure etc - user friendly on phone? I need seamless experience". The individual changes below were chosen by Claude after measuring the public pages at 375px.
