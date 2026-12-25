@@ -873,6 +873,15 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-25: A search offers the analyses we already have before it makes a new one
+- **Decided by:** the owner, 2026-12-25, in chat: "Make both fixes", to a proposal for the search button and for the reading of ingredient lists.
+- **Reason (the owner's words):** "why is the green sunscreen whenever put in search bar, it always brings on new product search? why are we not able to pull up old analysed product".
+- **Search:** when a search is not the exact name of a saved product but every word of it is in the brand and name of some, those are offered first, with "None of these" to analyse it as a new product. Nothing is picked for the shopper, so a variant is never swapped for another. "green sunscreen" is still asked about, now with up to six products it fits. A brand typed with other spaces ("Skin Inspired") finds the brand.
+- **Ingredient lists:** a list a store prints once per pack size is read once, not run together. A blend cut at the commas in its brackets has its bracket closed; every part stays its own entry and is screened as before. The duplicate check reads a blend the same way however it was cut.
+- **Not changed:** ratings, claim wording, stored analyses. SkinInspired's green sunscreen is still saved twice; removing one needs the owner's separate approval.
+- **What it touched:** `src/lib/product-suggest.ts`, `product-review-engine.ts` (`offerSaved`), `src/app/api/review/route.ts`, the search boxes, `inci-from-page.ts`, `product-identity.ts`, `analyser-x/copy.ts`.
+- **Undo:** revert the commit.
+
 ### 2026-12-25: The new product page is switched on for the live site
 - **Decided by:** the owner, 2026-12-25, in chat: "Switch it on".
 - **Reason:** none was given.
@@ -1816,7 +1825,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `next.config.ts` | `4c650e885ec225e596eac2e7bc2bea0fc7d91e6dfceefa0b428f330d7f2d0d6f` |
 | `src/app/analysis/[slug]/page.tsx` | `f914140bfb74e415bf98b8133c7905473f0fd6001ff5beccc0d9d2d2dbcaa872` |
 | `src/app/api/analyser-version/route.ts` | `e06baf28af49551cf0311a05a2c6688bc13d174c2eed7f653b4f29b6a20bfa24` |
-| `src/app/api/review/route.ts` | `9dac5f5c014e462577909bf3a41d5098fdbc1b0abef031fd47ace9e37e2e5480` |
+| `src/app/api/review/route.ts` | `8bd6102801e5f61105723c7a5da37a19ce9bbc05e6b2341389f9f82e0a08b8d2` |
 | `src/components/scorecards/AnalysisProductImage.tsx` | `a7e725c25a71ed0d1413ad28a8cdec40ab992e8bd56910bd287933ad7fce415c` |
 | `src/components/scorecards/BadgeGroup.tsx` | `cd862de9f3f75787f1d3f2e712d4b919bab723c5efe0a8db5251d6266dbbea9d` |
 | `src/components/scorecards/BrandProductCard.tsx` | `285869cee38fa65fe35206a191e98836056de2d0f0cb406a6abc0aaddd27ed4e` |
@@ -1824,7 +1833,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/ComparisonTray.tsx` | `ca8914e8e41ba1990f7f84a0d18f84752b20bc34d3d7ebbf4e2333e5ab40ec8f` |
 | `src/components/scorecards/ExpandableSection.tsx` | `dd553925b054f38f0062ee661dd02fb8053ad01d5bb5c9cef690bb23ad19880c` |
 | `src/components/scorecards/HeroActions.tsx` | `a43e86f016df7511e283bb06c3cb83575064208bf66fa65f97154c81ba09b376` |
-| `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
+| `src/components/scorecards/NoResultsCard.tsx` | `2324247eac77e1679058e5c752019af26c0dc7646f123c9c7b547cffbbaa93df` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
 | `src/components/scorecards/PillsHero.tsx` | `b5d1c67c8384ac382d5a34f1c3a91a2abcd93a59a700edf5066b11fc2573790c` |
 | `src/components/scorecards/PillsPage.tsx` | `f1753b8f6a1b640f47ddd00770c1fab8cf5851e1cef014b1b19a2eddc45b9311` |
@@ -1835,7 +1844,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/ProductScorecardView.tsx` | `c07ab6491af058ce5ff788095b982bee06bd81872dff1283820041db8fb2ad99` |
 | `src/components/scorecards/RatingDot.tsx` | `38db0a7ece065f964f9c9919171b5b3ae794e6c58dea91999136191301cd02d1` |
 | `src/components/scorecards/RatingKey.tsx` | `7d66436e6ad65da7d65a1797315b12e76a81aad0b5ae00b138027f5f83d0fbb4` |
-| `src/components/scorecards/ReviewRunStatus.tsx` | `532bc50da4d2e399985bfbd1a4cafdc180006f01fdcda91a40350f3f5b78ec2a` |
+| `src/components/scorecards/ReviewRunStatus.tsx` | `eca17a208591470c01dae56b904aa3fd33cd8f4b7ebfc1619ff14bb3fed55ba5` |
 | `src/components/scorecards/ScoreRing.tsx` | `70d2f9e5c4e91493297c33f2f1991e5ea79a8992d4ade6e11d90febc319eefe5` |
 | `src/components/scorecards/ScorecardBadge.tsx` | `ac3beafbed835890200c81e3d33fe0f6acf79436793e57cf774b1478771caade` |
 | `src/components/scorecards/ScorecardTabs.tsx` | `5f642c36c562ec2c69545f91a116ecd5b620f1ffa2e3019048a5e4cb6566c72e` |
@@ -1851,7 +1860,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/revamp/alternatives.ts` | `ed7ef276dc05ea07faf585c8b01252139762e079f9a2dc1914c83aef67b17a87` |
 | `src/components/scorecards/revamp/answer-line.ts` | `c3c7460528a72fb16b5dc8cbfc5314df34263eda12739d779d2a0abcb07dd124` |
 | `src/components/scorecards/revamp/indian-skin.ts` | `4c60642abfc979d3bf94063035b33366c6d0bec14e652bfd5a6bff10d0874552` |
-| `src/components/scorecards/useReviewRunner.ts` | `274e9923533240451c66ed9f3ab1010c396aa8faf649d2c0d4d3ed831c4bb5f2` |
+| `src/components/scorecards/useReviewRunner.ts` | `41e9f6cabc8927d88c97c0854e76ab4ca70ccb49957b7e72d2d1f429adfbd1b5` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
 | `src/data/badges/taxonomy.ts` | `8c5ca46b0eb138650cfbb4dbdc9cb8fc2def5428890c1910087f19efa854d49b` |
 | `src/data/ingredient-aliases.ts` | `d428faa6ba2be4f561581c0348566a158e605efb9476681d975a5c20e4f445b8` |
@@ -1867,7 +1876,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-x/adapter.ts` | `8f11d033b772a5262dcbc9bb950623428eedbb5291df28683289adcdb00cad39` |
 | `src/lib/analyser-x/claimflags.ts` | `080d576ad4ebee9f0afaac562d3071518097e3f671a45aa7b079526da08a9d07` |
 | `src/lib/analyser-x/context.ts` | `72274e85c69bacd7b1c4b594de3e78c050c3c04ed2c77fff07ccd396a093e35d` |
-| `src/lib/analyser-x/copy.ts` | `0f83afec7b0ef58e07c3cec6cb0b5b8697cfa3e30a8e31980da792663ec6b4ba` |
+| `src/lib/analyser-x/copy.ts` | `dbdab472c2c3ecbd297f2e97bf865568db33531b36b6c1562214215629eacd63` |
 | `src/lib/analyser-x/decision.ts` | `23a031d652e25c9b6a55f7bf500b67e9a43874cd8b6a790eba34e679f072e759` |
 | `src/lib/analyser-x/factstore.ts` | `f67394c833a968e014500056739d04d3b03819d06808270fce2497db5667d1e9` |
 | `src/lib/analyser-x/index.ts` | `ab086d1edb4166ab59529e260582fd8f6de82dc71e70514e9469b8b2678676e1` |
@@ -1906,7 +1915,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/inci-cells.ts` | `8ff68b721a09998826d65a0ff2a0bcddd84f5f5897c7cb85d046ae394f9e4bae` |
 | `src/lib/inci-enrich.ts` | `8c7f92cb0e365ccf12329b017603eee36eb3ddda8128b1fe214a9df37451e37c` |
 | `src/lib/inci-fetch.ts` | `1adbe3427e3bb1b137f00b205cfca3eefaab4835109f4fb5e7e2c6f6d0fb4aa3` |
-| `src/lib/inci-from-page.ts` | `85fb05d160ca3fd76133e6d6cad6caf4811e569eadd3ede5afa3b79add1307dd` |
+| `src/lib/inci-from-page.ts` | `5bee29a3162e0a2fbed20eb94a3d69c3530995110b8ea3f57bc07c3e3e8158c5` |
 | `src/lib/inci-name-check.ts` | `2b690afc7a340315cba84f5a1d2bb6f41809a1eb1761363d9d66fb82d8b993ef` |
 | `src/lib/inci-normalise.ts` | `fedca1cdfd008456cab57d9b0ad63401fe784a75fb98c1ed2f472f1b7f59014b` |
 | `src/lib/inci-paste.ts` | `572f93f5cecdf44110e7ea5c7d925f6ebbcf310140c316025e9c7026274fd3ac` |
@@ -1932,11 +1941,11 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
 | `src/lib/pills-page.ts` | `2d4d017f058f5744cf4aee2d52f3f4e3411f5b65b81cc93a313db42f017a57af` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
-| `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
+| `src/lib/product-identity.ts` | `2aaf593cd86c2c48a2bdae762608528ca6cc56c54e3d6f60d5eb0d8d35246c92` |
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `1b49411aaae013faeca04e3017203e1cfc0812f34db81a6e14d7977a3ecceab7` |
-| `src/lib/product-review-engine.ts` | `7c2926f0ca3526223546b6ef9aeaf2fb902410cc992735142eb5edd3b2c1f315` |
+| `src/lib/product-review-engine.ts` | `bc296e94e7761cc7516273f466b564ec6db25032b847035d98b951fb272b647e` |
 | `src/lib/product-review-types.ts` | `2fa9195f4c2541519bc8726c9cdc2b91b812b2d8512406604700f17f56dfbe65` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
@@ -1946,7 +1955,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/review-ingredient-state.ts` | `352d258d2b1c7e82288d8eb82fbd8ecb783d65742031834179ec6706ef0ef471` |
 | `src/lib/review-lookup.ts` | `2a157d991673e77fe94fab60ea37e3c9e7c6bfe56ab3fa40a2ac185f251c3e39` |
 | `src/lib/review-research.ts` | `5dc787fde29720690687b7e4750192e350bafaad39164a070747e4e0fa56d76d` |
-| `src/lib/review-run.ts` | `59926c8a31171739f3c3f60f90a4e3199a8d157f7e047fa63f5ec01cbb11a44f` |
+| `src/lib/review-run.ts` | `93a48c6373e25800087ed15d12a4539ad04cf956700b700f144ab45702b50509` |
 | `src/lib/review-to-scorecard.ts` | `7f9f8749d08a0aa6021a19ded33c6d27d30daee40a10b9a0cce0d656efe3106e` |
 | `src/lib/review-verifier.fixtures.ts` | `33502127d9928cc7e1d952e6af1c3e66a4e583b34ef68cfd61f9a9a6ca1bf0ba` |
 | `src/lib/review-verifier.ts` | `35fa0b60f42802ffbe0fe300df6c21304a6c7e550bd788006641868cb954720b` |

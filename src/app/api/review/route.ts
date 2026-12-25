@@ -30,7 +30,8 @@ export async function POST(req: Request) {
 
     if (!rateLimit(req, "review", 6)) return rateLimited();
 
-    const { query } = await req.json();
+    // newAnalysis: the person saw the saved analyses that fit and said none is theirs. An exact saved match is still served.
+    const { query, newAnalysis } = await req.json();
     if (!query?.trim()) {
       return Response.json({ error: "No query provided" }, { status: 400 });
     }
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
     const cap = isAdminEmail(user.email) ? undefined : dailyCap(usageStore(createAdminClient()), user.id);
     let result;
     try {
-      result = await runProductReview(String(query), { gate: cap });
+      result = await runProductReview(String(query), { gate: cap, offerSaved: newAnalysis !== true });
     } finally {
       await cap?.release();
     }

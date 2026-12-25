@@ -568,9 +568,24 @@ export function extendFromBlocks(visible: InciExtraction | null, html: string): 
   return refineFrom(visible, extractInciFromBlocks(html));
 }
 
+const wordsIn = (entries: string[]): string[] => entries.join(" ").toLowerCase().split(/\s+/).filter(Boolean);
+
+/** Whether `visible` is nothing but `block` printed more than once. A store prints the same list under every pack size, and read as one text the copies run together,
+    the last entry of one glued to the first of the next: "Phenoxyethanol Aqua" (SkinInspired's green sunscreen, 2026-12-24: 41 entries for 21). Every word must be the
+    block's, in the block's order, so two different lists are never taken for one. The last copy may be cut short; a label may be glued to the first entry. */
+function repeatsBlock(visible: string[], block: string[]): boolean {
+  if (block.length < 5 || visible.length <= block.length) return false;
+  const all = wordsIn(visible), one = wordsIn(block);
+  const label = wordsIn(visible.slice(0, 1)).length - 1;
+  for (let from = 0; from <= label; from++) {
+    if (all.length - from > one.length && all.slice(from).every((w, i) => w === one[i % one.length])) return true;
+  }
+  return false;
+}
+
 function refineFrom(visible: InciExtraction | null, blocks: InciExtraction | null): InciExtraction | null {
   if (!visible) return null;
-  return blocks && (containsRun(blocks.ingredients, visible.ingredients) || trimsEdges(blocks.ingredients, visible.ingredients)) ? blocks : visible;
+  return blocks && (containsRun(blocks.ingredients, visible.ingredients) || trimsEdges(blocks.ingredients, visible.ingredients) || repeatsBlock(visible.ingredients, blocks.ingredients)) ? blocks : visible;
 }
 
 /* A blank line or a heading line: where one paragraph of a reader's markdown ends and the next begins. */
@@ -878,6 +893,29 @@ export function extendThroughPremixes(ex: InciExtraction | null, pageText: strin
   return ex;
 }
 
+/** A blend printed with its parts in brackets, cut at the commas inside them: "Pentavitin (Saccharide Isomerate", "Aqua", "Sodium Citrate)". The bracket is closed on
+    the first part and taken off the last. Every part stays an entry of its own, so each is still screened by name; nothing is added, dropped or reordered. Left as
+    it was printed when the bracket has no name before it, or does not close on a later entry within MAX_BLEND_PARTS. */
+const MAX_BLEND_PARTS = 12;
+export function closeCutBrackets(ingredients: string[]): string[] {
+  const depth = (s: string) => (s.match(/\(/g)?.length ?? 0) - (s.match(/\)/g)?.length ?? 0);
+  const out = [...ingredients];
+  for (let i = 0; i < out.length; i++) {
+    if (depth(out[i]) !== 1 || out[i].startsWith("(")) continue;
+    for (let j = i + 1; j < out.length && j <= i + MAX_BLEND_PARTS; j++) {
+      const d = depth(out[j]);
+      if (d === 0) continue;
+      if (d === -1 && out[j].endsWith(")")) {
+        out[i] = `${out[i]})`;
+        out[j] = out[j].slice(0, -1).trimEnd();
+        i = j;
+      }
+      break;
+    }
+  }
+  return out;
+}
+
 /** Resolve a product page URL to its published INCI. Tries the raw HTML first
     (keeps accordion content the Jina reader collapses), then the keyless Jina
     reader as a fallback for bot-protected storefronts. Null if neither yields a
@@ -896,7 +934,7 @@ export async function fetchInciFromProductPage(url: string): Promise<PageINCI | 
     for (const other of [extractInciFromListItems(html), extractEmbeddedInci(html, url)]) if (other && (!ex || other.ingredients.length > ex.ingredients.length)) ex = other;
     if (ex && ex.ingredients.length >= 5) {
       const meta = extractPageMeta(html);
-      return { ingredients: ex.ingredients, source: url, quote: ex.quote, pageTitles: meta.titles, siteName: meta.siteName };
+      return { ingredients: closeCutBrackets(ex.ingredients), source: url, quote: ex.quote, pageTitles: meta.titles, siteName: meta.siteName };
     }
   }
   // Fallback: the Jina reader (handles pages a plain fetch is blocked from).
@@ -917,7 +955,7 @@ export function readMarkdownList(markdown: string): InciExtraction | null {
   const md = unescapeMarkdown(markdown);
   // The list's own paragraph read whole, then started after a label glued to it, carried through "(and)" blends that cut it short, and to its last entry.
   const ex = completeLastEntry(extendThroughPremixes(startAtListLabel(extendFromParagraphs(extractInciWithQuote(md), md)), md), md);
-  return ex && ex.ingredients.length >= 5 ? ex : null;
+  return ex && ex.ingredients.length >= 5 ? { ...ex, ingredients: closeCutBrackets(ex.ingredients) } : null;
 }
 
 /** Open a page's ingredient panel: every element whose own text is just "Ingredients", "Full Ingredients", "Ingredient List" or "Full Ingredient List" (with or without

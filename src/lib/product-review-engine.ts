@@ -34,8 +34,9 @@ import { upsertVerifiedProduct, slugify, canonicalizeBrand, brandNameVariants } 
 import { isSameProduct, titleIdentifiesProduct, IDENTITY_PLACEHOLDER } from "@/lib/product-identity";
 import { looksLikeInciList } from "@/lib/inci-paste";
 import { savedMatch } from "@/lib/review-lookup";
+import { MAX_TYPEAHEAD, typeaheadMatches } from "@/lib/product-suggest";
 import { getBrandCatalogue, invalidateBrandCatalogue, knownBrandNames, suggestionsFor, type BrandCatalogue } from "@/lib/analysed-catalogue";
-import { brandTyped, namesStoredProduct, queryNamesNoProduct, resultNamesNoProduct, type NeedsProductResult, type NoSpecificProduct } from "@/lib/specific-product";
+import { brandTyped, namesStoredProduct, queryNamesNoProduct, resultNamesNoProduct, type NeedsProductResult, type NoSpecificProduct, type ProductSuggestion } from "@/lib/specific-product";
 import { evidenceForReview, isAnchored, makeInciEvidence } from "@/lib/review-verifier";
 import { buildProductPageChecks } from "@/lib/web-shopper-checks";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -833,18 +834,31 @@ const brandOnlyQuery = (q: string, brand: string): NoSpecificProduct | null => {
   return names?.reason === "brand-only" ? names : null;
 };
 
+/** Saved analyses whose brand and name hold every word typed, as the search box's own list finds them (product-suggest.ts), and that their page would serve.
+    One more than MAX_TYPEAHEAD when there are more than that. An offer for the person to choose from, never an answer: see savedMatch for that. */
+async function savedByWords(q: string, held: BrandCatalogue): Promise<ProductSuggestion[]> {
+  const unrated = await getUnratedSlugs();
+  return typeaheadMatches(
+    held.rows, q,
+    (row) => isAcceptedRubricRev(row.rubricRev) && !RETRACTED_SLUGS.has(row.slug) && !unrated.has(row.slug) && !resultNamesNoProduct(row.name, row.brand),
+    MAX_TYPEAHEAD + 1,
+  ).map(({ name, slug }) => ({ name, slug }));
+}
+
 /* A search that names no specific product (a brand alone, a kind of product: see specific-product.ts) is answered with a question, not an analysis: which product?
    The brand is named in it only when the person typed it, never a brand the model chose. When we hold analyses of that brand they are offered, but only
    those the product page would serve (current rubric, not retracted, a cosmetic). Nothing here writes anything. */
-async function needsProductResult(no: NoSpecificProduct, q: string, catalogue?: BrandCatalogue): Promise<NeedsProductResult> {
+async function needsProductResult(no: NoSpecificProduct, q: string, catalogue?: BrandCatalogue, offerSaved = false): Promise<NeedsProductResult> {
   const held = catalogue ?? (await getBrandCatalogue());
   const brand = brandTyped(no, q);
   const unrated = brand ? await getUnratedSlugs() : null;
+  // No brand was typed, but the words may still pick out a product we hold ("green sunscreen"). One word, or words that fit many products, picks out none.
+  const picked = offerSaved && !brand && q.trim().split(/\s+/).length >= 2 ? await savedByWords(q, held) : [];
   return {
     type: "needs-product",
     query: q,
     brand,
-    suggestions: suggestionsFor(held, brand, (row) => isAcceptedRubricRev(row.rubricRev) && !RETRACTED_SLUGS.has(row.slug) && !unrated?.has(row.slug)),
+    suggestions: picked.length ? (picked.length <= MAX_TYPEAHEAD ? picked : []) : suggestionsFor(held, brand, (row) => isAcceptedRubricRev(row.rubricRev) && !RETRACTED_SLUGS.has(row.slug) && !unrated?.has(row.slug)),
   };
 }
 
@@ -1383,6 +1397,8 @@ export interface RunOptions {
   fresh?: boolean;
   ownerList?: import("@/lib/inci-from-page").PageINCI;
   save?: boolean;
+  /** A shopper's search: before a new analysis, offer the saved ones that hold every word typed. Off once the person has said none of them is theirs, and for scripts. */
+  offerSaved?: boolean;
   /** Asked before a new analysis is run, and told when one was made. A product we already hold never reaches it. */
   gate?: import("@/lib/analysis-cap").NewAnalysisGate;
 }
@@ -1406,7 +1422,10 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
     }
     if (!isURL(q)) {
       const names = queryNamesNoProduct(q, knownBrandNames(held));
-      if (names && !namesStoredProduct(q, held.rows)) return needsProductResult(names, q, held);
+      if (names && !namesStoredProduct(q, held.rows)) return needsProductResult(names, q, held, opts.offerSaved);
+      // "SkinInspired The Green Sunscreen" is not the whole saved name, so savedMatch rightly refuses to pick; the person can (owner, 2026-12-25).
+      const saved = opts.offerSaved ? (await savedByWords(q, held)).slice(0, MAX_TYPEAHEAD) : [];
+      if (saved.length) return { type: "needs-product", query: q, brand: null, suggestions: saved, canAnalyse: true };
     }
   }
 

@@ -44,4 +44,12 @@ describe("typeaheadMatches", () => {
     expect(typeaheadMatches(ROWS, "https://www.nykaa.com/cetaphil", all)).toEqual([]);
     expect(typeaheadMatches(ROWS, "nykaa.com/cetaphil-gentle", all)).toEqual([]);
   });
+
+  it("finds a brand typed with other spaces, also while it is being typed", () => {
+    const rows = [...ROWS, row("green", "SkinInspired", "The Green Sunscreen")];
+    for (const q of ["skin inspired green", "skin insp", "Skin Inspired"]) expect(typeaheadMatches(rows, q, all).map((s) => s.slug), q).toEqual(["green"]);
+    for (const q of ["dotkey water", "dot key water"]) expect(typeaheadMatches(rows, q, all), q).toHaveLength(1);
+    expect(typeaheadMatches(rows, "skin inspire green", all)).toEqual([]); // only spaces may differ, never a letter
+    expect(typeaheadMatches(rows, "skin inspired purple", all)).toEqual([]);
+  });
 });

@@ -1,6 +1,15 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-25: A search offers the analyses we already have before it makes a new one
+- **Decided by:** the owner, 2026-12-25, in chat: "Make both fixes", to a proposal for the search button and for the reading of ingredient lists.
+- **Reason (the owner's words):** "why is the green sunscreen whenever put in search bar, it always brings on new product search? why are we not able to pull up old analysed product".
+- **Search:** when a search is not the exact name of a saved product but every word of it is in the brand and name of some, those are offered first, with "None of these" to analyse it as a new product. Nothing is picked for the shopper, so a variant is never swapped for another. "green sunscreen" is still asked about, now with up to six products it fits. A brand typed with other spaces ("Skin Inspired") finds the brand.
+- **Ingredient lists:** a list a store prints once per pack size is read once, not run together. A blend cut at the commas in its brackets has its bracket closed; every part stays its own entry and is screened as before. The duplicate check reads a blend the same way however it was cut.
+- **Not changed:** ratings, claim wording, stored analyses. SkinInspired's green sunscreen is still saved twice; removing one needs the owner's separate approval.
+- **What it touched:** `src/lib/product-suggest.ts`, `product-review-engine.ts` (`offerSaved`), `src/app/api/review/route.ts`, the search boxes, `inci-from-page.ts`, `product-identity.ts`, `analyser-x/copy.ts`.
+- **Undo:** revert the commit.
+
 ### 2026-12-25: The new product page is switched on for the live site
 - **Decided by:** the owner, 2026-12-25, in chat: "Switch it on".
 - **Reason:** none was given.

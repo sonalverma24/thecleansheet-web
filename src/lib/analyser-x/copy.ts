@@ -148,6 +148,10 @@ export const MESSAGES = {
   needsProduct: (brand: string | null) => (brand ? `Which ${brand} product do you mean?` : "Which product do you mean?"),
   needsProductHint: (brand: string | null) => (brand ? "Paste its name or link." : "Paste its name, with the brand, or its link."),
   needsProductPick: (brand: string | null) => (brand ? `Or open one of the ${brand} products we have already analysed:` : "Or open one we have already analysed:"),
+  /** The search fits products we have already analysed: they are offered before a new analysis is made. */
+  savedMatches: "We may have analysed this already",
+  savedMatchesHint: "Open yours if it is here.",
+  savedMatchesNone: (query: string) => `None of these. Analyse “${query}”`,
 } as const;
 
 /* ── language lint ─────────────────────────────────────────────── */
