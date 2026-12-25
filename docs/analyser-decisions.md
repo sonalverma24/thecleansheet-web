@@ -1,6 +1,14 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-25: The new product page is switched on for the live site
+- **Decided by:** the owner, 2026-12-25, in chat: "Switch it on".
+- **Reason:** none was given.
+- **What it does:** every analysed product page on thecleansheet.in now uses the new order and design described in the 2026-12-24 entries below, and the sections those entries remove for products we could not read are no longer shown. Ratings, claim labels and page addresses do not change. No stored analysis was changed or re-run.
+- **Not yet done when it was switched on:** a try on a real iPhone and Android phone, a screen reader test, and a test with shoppers.
+- **What it touched:** `ANALYSER_REVAMP_PAGE` set to `1` in Vercel (Production only), then a redeploy.
+- **Undo:** remove `ANALYSER_REVAMP_PAGE` in Vercel and redeploy.
+
 ### 2026-12-25: A shared link says third party certification and trust layer
 - **Decided by:** the owner, 2026-12-25, in chat: the preview should say just "The Clean Sheet | Third party Certification" and "Trust layer for personal care & beauty in India", without "The Clean Sheet™, India's Clean Beauty Standard" above them.
 - **Reason:** none was given.
