@@ -1,6 +1,14 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-25: Compare shows a typical price, not the lowest price seen
+- **Decided by:** the owner, 2026-12-25, in chat: "Look into it", about Compare showing ₹295 for Re'equil Oil-Free Aquagel, then "Make the fix" after being shown the cause and this proposal. Leaving out other sizes and rounding to whole rupees were chosen by Claude.
+- **Reason:** one Flipkart price of ₹295 set the figure while the other three shops stored were about ₹490. Of the products with three or more shop prices, 37 had a lowest price at least 30% under the middle one, some because it was for a smaller pack.
+- **What it does:** Compare takes the middle of the stored shop prices, first leaving out any whose own price per ml or g shows it is for another size. The row reads "Typical price" instead of "Lowest price seen". Price per ml or g, the "Lowest" tag, the "Best value" line and the last tie-break in the pick follow from it. With no shop prices stored, the stored lowest price or range is used as before.
+- **Not changed:** stored analyses, ratings, the order of the pick's other rules, and the price on product pages.
+- **What it touched:** `typicalPrice` and `priceFacts` in `src/lib/compare-products.ts`, `src/lib/compare-facts.ts`, one label in `CompareView.tsx`.
+- **Undo:** revert the commit.
+
 ### 2026-12-25: The new product page is switched on for the live site
 - **Decided by:** the owner, 2026-12-25, in chat: "Switch it on".
 - **Reason:** none was given.
