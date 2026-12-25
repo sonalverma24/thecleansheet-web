@@ -165,7 +165,7 @@ export default function HeroSearch({ stacked = false }: { /** Keep the phone lay
         onDismiss={reset}
         onPick={(name) => {
           setQuery(name);
-          void run(name);
+          void run(name, { newAnalysis: true });
         }}
       />
     </div>

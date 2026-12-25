@@ -37,7 +37,7 @@ export default function ProductSearch({
   intro: string;
   state: ReviewRunnerState;
   busy: boolean;
-  onAnalyse: (text: string) => void;
+  onAnalyse: (text: string, opts?: { newAnalysis?: boolean }) => void;
   onDismiss: () => void;
   onGoToResults: () => void;
 }) {
@@ -123,7 +123,7 @@ export default function ProductSearch({
         ) : outcome.kind === "matches" && canAnalyse ? (
           <p className="flex min-h-11 flex-wrap items-center gap-x-2 text-[16px] text-[#4a4a4a]">
             Not the one you have?
-            <button type="button" onClick={() => onAnalyse(text)} className="inline-flex min-h-11 max-w-full items-center text-left font-semibold text-[#1d6b64] underline decoration-1 underline-offset-4 hover:decoration-2">
+            <button type="button" onClick={() => onAnalyse(text, { newAnalysis: true })} className="inline-flex min-h-11 max-w-full items-center text-left font-semibold text-[#1d6b64] underline decoration-1 underline-offset-4 hover:decoration-2">
               <span className="truncate">Analyse &ldquo;{text}&rdquo;</span>
             </button>
           </p>
@@ -137,7 +137,7 @@ export default function ProductSearch({
         onDismiss={onDismiss}
         onPick={(name) => {
           onQuery(name);
-          onAnalyse(name);
+          onAnalyse(name, { newAnalysis: true });
         }}
       />
       {requesting && <ProductRequestForm defaultProductName={outcome.kind === "none" && outcome.link ? "" : text} onClose={() => setRequesting(false)} />}

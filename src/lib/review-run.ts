@@ -32,7 +32,7 @@ export type ReviewRunOutcome =
   /** A nutraceutical or a prescription drug: there is no review, so the UI shows a popup instead of opening a page. */
   | { kind: "unrated"; unrated: UnratedKind; productName: string; brand: string }
   /** A brand alone, or a kind of product: we ask which product, and offer the brand's analysed products when we hold any. Nothing was analysed. */
-  | { kind: "needs-product"; query: string; brand: string | null; suggestions: { name: string; slug: string }[] }
+  | { kind: "needs-product"; query: string; brand: string | null; suggestions: { name: string; slug: string }[]; canAnalyse?: true }
   /** Today's new analyses are used up. Nothing was analysed. */
   | { kind: "daily-limit" }
   | { kind: "auth" }
@@ -50,6 +50,7 @@ export function interpretReviewResponse(status: number, data: unknown, query: st
     query?: string;
     options?: { name: string }[];
     suggestions?: { name?: unknown; slug?: unknown }[];
+    canAnalyse?: unknown;
     review?: { productSlug?: string };
   };
   if (d.type === "daily-limit") return { kind: "daily-limit" };
@@ -60,7 +61,7 @@ export function interpretReviewResponse(status: number, data: unknown, query: st
   }
   if (d.type === "needs-product") {
     const suggestions = (Array.isArray(d.suggestions) ? d.suggestions : []).flatMap((x) => (typeof x?.name === "string" && typeof x?.slug === "string" && x.name && x.slug ? [{ name: x.name, slug: x.slug }] : []));
-    return { kind: "needs-product", query: d.query ?? query, brand: typeof d.brand === "string" && d.brand ? d.brand : null, suggestions };
+    return { kind: "needs-product", query: d.query ?? query, brand: typeof d.brand === "string" && d.brand ? d.brand : null, suggestions, ...(d.canAnalyse === true && suggestions.length ? { canAnalyse: true as const } : {}) };
   }
   if (d.type === "unrated" && (d.kind === "nutraceutical" || d.kind === "prescription-drug" || d.kind === "drug" || d.kind === "tool") && d.productName) {
     return { kind: "unrated", unrated: d.kind, productName: d.productName, brand: d.brand ?? "" };

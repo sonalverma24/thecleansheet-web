@@ -40,7 +40,7 @@ export function NoResultsCard({ query }: NoResultsCardProps) {
           <ArrowRight size={13} />
         </button>
       )}
-      <ReviewRunStatus state={state} onPick={(name) => void run(name)} onDismiss={reset} />
+      <ReviewRunStatus state={state} onPick={(name) => void run(name, { newAnalysis: true })} onDismiss={reset} />
 
       {/* Secondary CTA */}
       <button

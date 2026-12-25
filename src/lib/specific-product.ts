@@ -46,6 +46,9 @@ export interface NeedsProductResult {
   brand: string | null;
   /** Products of that brand we have already analysed (at most MAX_SUGGESTIONS). Empty when the brand has none, or none was named. */
   suggestions: ProductSuggestion[];
+  /** Set when the search does name a product, and the suggestions are saved analyses whose brand and name hold every word of it. The person opens one, or says
+      none of them is theirs and has the search analysed as it stands. Absent when the search named no product, which is never analysed. */
+  canAnalyse?: true;
 }
 
 export const MAX_SUGGESTIONS = 8;
