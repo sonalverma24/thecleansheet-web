@@ -68,7 +68,7 @@ function phraseOf(f: Finding, short: boolean): string | null {
     case "caution.free_from_unverified":
       return `the “${clip(str(p.claim), 32)}” claim beside ${str(p.ingredient)} in the list`;
     case "caution.catch_all":
-      return `an unnamed entry in the list (${str(p.entry)})`;
+      return p.after ? `an ingredient name that may be split in two (${str(p.after)}, ${str(p.entry)})` : `an unnamed entry in the list (${str(p.entry)})`;
     case "caution.spf_low":
       return `SPF ${str(p.spf)}, too low for daily outdoor use in India`;
     case "caution.formula":

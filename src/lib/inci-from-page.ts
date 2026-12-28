@@ -58,7 +58,7 @@ const UA =
 
 /** Fetch a page's raw server-rendered HTML (browser UA). Returns null on any
     failure — the caller then falls back to the keyless Jina reader. */
-async function fetchRawHtml(url: string): Promise<string | null> {
+export async function fetchRawHtml(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": UA, Accept: "text/html" },
@@ -626,6 +626,35 @@ export function extractInciFromListItems(rawHtml: string): InciExtraction | null
   return best;
 }
 
+/* ── A list printed as a table, one ingredient to a row ───────── */
+
+const TABLE_HEADER = /^(?:full\s+|all\s+)?(?:ingredients?|inci)(?:\s+(?:names?|list))?$/i;
+/** A table of hero ingredients is short; a whole formula in a table has at least this many. */
+const TABLE_MIN = 8;
+
+/** Pilgrim's product pages print the formula as a table, "Ingredient | Ingredient Type | Source | Benefit", so read as text every name is glued to its type and its
+    benefit and no list is found (2026-12-28). The first column is read when its own heading says it holds the ingredients. A cell may hold two ("Anhydroxylitol ,
+    Xylitylglucoside"). As with bullets, the rules must accept EVERY entry or the table is refused whole; a table under a "Key ingredients" label is refused; and when a page
+    has tables that differ (a kit), none is guessed at. The same table printed twice, for two screen sizes, is one. */
+export function extractInciFromTables(rawHtml: string): InciExtraction | null {
+  const html = rawHtml.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
+  const found = new Map<string, InciExtraction>();
+  for (const table of html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)) {
+    const firstCells = [...table[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
+      .map((row) => /<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/i.exec(row[1])?.[1])
+      .filter((cell): cell is string => cell !== undefined)
+      .map((cell) => stripTags(cell).trim());
+    if (!TABLE_HEADER.test(firstCells[0] ?? "")) continue;
+    if (/\b(?:key|hero|star|active)\s+ingredients?\W*$/i.test(stripTags(html.slice(Math.max(0, table.index - 600), table.index)).trim())) continue;
+    const text = firstCells.slice(1).filter(Boolean).join(", ");
+    const wanted = splitParts(text).map((p) => cleanTok(p.text)).filter((name, i, all) => i === 0 || name.toLowerCase() !== all[i - 1].toLowerCase());
+    const ex = extractInciWithQuote(text);
+    if (!ex || ex.ingredients.length < TABLE_MIN || ex.ingredients.join("\n") !== wanted.join("\n")) continue; // every entry, whole, as printed
+    found.set(ex.ingredients.join("\n").toLowerCase(), ex);
+  }
+  return found.size === 1 ? [...found.values()][0] : null;
+}
+
 /* ── Lists the page ships in its own data ─────────────────────── */
 
 /* Names storefronts give the full ingredient text in their page data. Only a STRING value counts: the
@@ -891,9 +920,9 @@ export async function fetchInciFromProductPage(url: string): Promise<PageINCI | 
     // Then a last entry that the copy after the list ran on from is put back (completeLastEntry).
     const pageText = stripTags(html);
     const visible = completeLastEntry(extendThroughPremixes(startAtListLabel(extendFromBlocks(extractInciWithQuote(pageText), html)), pageText), pageText);
-    // A list the page labels as its ingredients and prints one to a bullet, and the page's own data, each win only when they hold a longer list than the visible text.
+    // A list the page labels as its ingredients and prints one to a bullet or one to a table row, and the page's own data, each win only when they hold a longer list than the visible text.
     let ex = visible;
-    for (const other of [extractInciFromListItems(html), extractEmbeddedInci(html, url)]) if (other && (!ex || other.ingredients.length > ex.ingredients.length)) ex = other;
+    for (const other of [extractInciFromListItems(html), extractInciFromTables(html), extractEmbeddedInci(html, url)]) if (other && (!ex || other.ingredients.length > ex.ingredients.length)) ex = other;
     if (ex && ex.ingredients.length >= 5) {
       const meta = extractPageMeta(html);
       return { ingredients: ex.ingredients, source: url, quote: ex.quote, pageTitles: meta.titles, siteName: meta.siteName };

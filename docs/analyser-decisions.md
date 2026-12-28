@@ -1,6 +1,16 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-28: One ingredient name that a source split in two is read as one, and the brand is not blamed for the split
+- **Decided by:** the owner, 2026-12-28, in chat: "extract is mentioned but not clubbed right. How can I use the power of AI to be able to sort these things rightly", then "Build it" to the proposal that a model suggests and code checks.
+- **Reason:** Pilgrim's Korean Rice Water Hydra Glow Moisturizer said "The list includes an unnamed entry (Extract), so part of the formula is not disclosed". INKEE Decoder lists "Oryza Sativa (Rice) Water" and "Extract" as two ingredients; the brand's page prints "Oryza Sativa (Rice) Water Extract". The line was untrue.
+- **What it does, on a new analysis:** a leftover word ("Extract", "Fruit Extract" after a plant name) is put to Gemini in one short call: same name, separate, or unsure. The two are joined only when it says "same" and a page for this product, the brand's own or Nykaa's, prints the whole name as one entry, and none prints it split. The model never writes a name. The joined name, its two parts and the page that proves it are stored (`inciEvidence.joinedNames`); the source's quote is kept as printed. A list with no leftover word makes no extra call.
+- **On every page, stored analyses included:** where a lone word follows a plant name and nothing proves the join, the caution says "the source may have split one name in two" and no longer says part of the formula is not disclosed. It stays a caution, so no colour changes. A vague entry ("Soap Base", "Natural Extracts", "Extract" after a chemical) keeps the old line.
+- **Also:** a brand page that prints its formula as a table, one ingredient to a row (Pilgrim), is now read; such a list is the brand's own, so it wins over INKEE Decoder's. A key active that is also flagged has one chip, not two.
+- **Not changed:** no stored analysis was changed or re-run.
+- **What it touched:** new `src/lib/inci-split-names.ts`, `src/lib/split-name-proof.ts` and `scripts/split-names-dry-run.mts` (read-only); `inci-from-page.ts` (`extractInciFromTables`), `gemini.ts` (`askShort`), `product-review-engine.ts`, `product-review-types.ts`, `analyser-x/rules.ts`, `copy.ts`, `tags.ts`, `answer-line.ts`, `yellow-watch-line.ts`, `pills-page.ts`, `PillsPage.tsx`.
+- **Undo:** revert the commit.
+
 ### 2026-12-25: Phones are offered the site as an app from the second product someone opens
 - **Decided by:** the owner, 2026-12-25, in chat: "Pop up a button on website if someone is browsing through more than 1 product to download the website as an app on the phone." The wording, timing and limits below were chosen by Claude.
 - **Reason:** none given beyond the request.
