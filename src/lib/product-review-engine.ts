@@ -17,7 +17,7 @@ import { citesAcceptedSource, withBrandWebsiteClaimsOnly } from "@/lib/claim-sou
 import { brandSaysFree, entriesDisagree, freeFromSubjects, isThirdPartyOrigin, mergeDoubts, withoutDoubted, type ListDoubt } from "@/lib/list-doubts";
 import { evaluateEvidence, validateProposal, type Capture } from "@/lib/neurosymbolic/harness";
 import { PRODUCT_REVIEW_SYSTEM_PROMPT } from "@/lib/product-review-context";
-import { generateResilientWithMeta, researchLogFrom, type GroundingRecord } from "@/lib/gemini";
+import { askShort, generateResilientWithMeta, researchLogFrom, type GroundingRecord } from "@/lib/gemini";
 import { findOutsideTests, mergeGrounding, researchBlock, researchProduct } from "@/lib/review-research";
 import { findProductReviewImage, isLiveImage } from "@/lib/product-image";
 import { resolveINCI, inciGroundTruthBlock } from "@/lib/inci-fetch";
@@ -27,6 +27,8 @@ import { retailerProductSlug } from "@/lib/retailer-pages";
 import { fetchPageMarkdown, titleFromMarkdown, productBodyExcerpt, evidenceLinksFromMarkdown } from "@/lib/scrape";
 import { imageEvidenceBlock } from "@/lib/evidence-images";
 import { brandsOwnName, defaultBrandInciDeps, findBrandInci, recordCandidates, withKnownCandidates } from "@/lib/brand-inci";
+import { joinReads, joinSplitNames, type JoinedName } from "@/lib/inci-split-names";
+import { splitNameProof } from "@/lib/split-name-proof";
 import { findOwnerSupplied } from "@/lib/owner-supplied-inci";
 import type { InciAlternative } from "@/lib/inci-from-page";
 import { reviewInciList } from "@/lib/review-inci";
@@ -1657,6 +1659,20 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
      called what the brand calls it, so its name and its list come from the same page. */
   if (pageInci?.identity === "brand-catalogue") review.productName = brandsOwnName(pageInci.pageTitles, review.brand) ?? review.productName;
 
+  /* One name the source split in two ("Oryza Sativa (Rice) Water", "Extract") is joined when the product's own page prints it whole (src/lib/inci-split-names.ts). */
+  let joinedNames: JoinedName[] = [];
+  const printedList = pageInci ?? inci;
+  if (printedList && pageInci?.origin !== "owner-supplied") {
+    const pages = [...(isURL(q) ? [q] : []), ...firstLookup.seen, ...(pageInci?.alternatives ?? inciAlternatives ?? []).map((a) => a.source)];
+    const settledNames = await joinSplitNames(printedList.ingredients, askShort, () => splitNameProof(pages, review.brand, review.productName));
+    joinedNames = settledNames.joined;
+    if (joinedNames.length) {
+      if (pageInci) pageInci = { ...pageInci, ingredients: settledNames.ingredients };
+      else if (inci) inci = { ...inci, ingredients: settledNames.ingredients };
+      review.ingredientReads = joinReads(review.ingredientReads ?? [], joinedNames);
+    }
+  }
+
   /* A third-party list is not taken as stated where something says it may be another formula (src/lib/list-doubts.ts, 2026-12-01): an ingredient we would flag that
      other INKEE entries for the product do not list, or one the brand says the product is free of (in its name, or in a free-from claim on its own pages). Those are
      held back as "not confirmed": left out of the list the screens read below, and a free-from claim they seemed to break needs proof instead of reading false. */
@@ -1806,6 +1822,7 @@ export async function runProductReview(query: string, opts: RunOptions = {}): Pr
     review.inciEvidence = pageInci
       ? makeInciEvidence(pageInci.source, pageInci.quote, review.reviewedAt ?? new Date().toISOString(), pageInci.pageTitles?.[0] ?? pageName ?? undefined, false, { trust: pageInci.trust, origin: pageInci.origin, alternatives: pageInci.alternatives, identity: pageInci.identity })
       : makeInciEvidence(inci?.source, inci?.sourceQuote, review.reviewedAt ?? new Date().toISOString(), inci?.productName, inci?.sourceQuoteTruncated === true, { origin: "decoder", alternatives: inciAlternatives });
+    if (joinedNames.length && review.inciEvidence) review.inciEvidence = { ...review.inciEvidence, joinedNames };
     if (listDoubts.length && review.inciEvidence) review.inciEvidence = { ...review.inciEvidence, unconfirmed: listDoubts };
     // The model's per-ingredient notes follow the list: a held-back ingredient gets no row of its own.
     if (listDoubts.length && review.ingredientReads?.length) review.ingredientReads = review.ingredientReads.filter((r) => withoutDoubted([r.name], listDoubts).length > 0);

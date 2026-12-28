@@ -107,6 +107,17 @@ export async function generateResilient(systemInstruction: string, prompt: strin
   return (await generateResilientWithMeta(systemInstruction, prompt)).text;
 }
 
+/** One short question with a JSON answer: no web search, one try, bounded in time. For a side check whose failure changes nothing, so the caller handles a throw. */
+export async function askShort(systemInstruction: string, prompt: string, timeoutMs = 10_000): Promise<string> {
+  const key = process.env.GOOGLE_AI_API_KEY;
+  if (!key) throw new TransientModelError("GOOGLE_AI_API_KEY not set");
+  const model = new GoogleGenerativeAI(key).getGenerativeModel(
+    { model: "gemini-2.5-flash", systemInstruction, generationConfig: { temperature: 0, responseMimeType: "application/json" } },
+    { timeout: timeoutMs },
+  );
+  return (await model.generateContent(prompt)).response.text().trim();
+}
+
 export const busyResponse = () =>
   Response.json(
     { error: "busy", message: "The engine is at capacity right now. Please try again in a minute." },

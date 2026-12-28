@@ -195,6 +195,9 @@ export interface InciEvidence {
   /** Ingredients the source lists that were held back as not confirmed, and why (src/lib/list-doubts.ts): left out of `inciIngredients`, so no screen flags them.
       Absent when nothing was held back, and on analyses made before 2026-12-01. */
   unconfirmed?: { ingredient: string; reason: "entries-disagree" | "brand-says-free"; detail: string }[];
+  /** Names the source printed as two entries that a page for the product prints as one (src/lib/inci-split-names.ts). `quote` keeps the source's own printing;
+      `source` is the page that shows the whole name. Absent when nothing was joined. */
+  joinedNames?: { name: string; parts: [string, string]; source: string }[];
 }
 
 /** What the model searched and cited while producing a review (Google Search grounding).

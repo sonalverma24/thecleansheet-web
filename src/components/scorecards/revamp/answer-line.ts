@@ -90,6 +90,8 @@ export function answerLine(model: Model, product: Pick<ProductScorecard, "claims
       if (/is added fragrance, a common contact allergen/i.test(reason)) return as("Contains added fragrance, a common allergen for sensitive skin.");
       break;
     case "caution.catch_all": {
+      const split = reason.match(/^The list shows (“.+?”) on its own after (“.+?”), so the source may have split/);
+      if (split) return as("One ingredient name may be split in two in the list we read.", `It shows ${split[1]} on its own after ${split[2]}.`);
       const entry = reason.match(/unnamed entry \((.+?)\)/)?.[1];
       return as("Part of the formula isn’t disclosed.", entry ? `The ingredient list has an unnamed entry: “${entry}”.` : null);
     }
