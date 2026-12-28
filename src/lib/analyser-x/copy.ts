@@ -82,7 +82,9 @@ const T: Record<string, (p: P) => string> = {
 
   "caution.soft_adverse": (p) => `${s(p.label)}: ${s(p.detail)}`,
   "caution.audience": (p) => `${s(p.ingredient)} is ${s(p.note)}. This matters most for ${s(p.audience)} use.`,
-  "caution.catch_all": (p) => `The list includes an unnamed entry (${s(p.entry)}), so part of the formula is not disclosed.`,
+  "caution.catch_all": (p) => p.after
+    ? `The list shows “${s(p.entry)}” on its own after “${s(p.after)}”, so the source may have split one name in two.`
+    : `The list includes an unnamed entry (${s(p.entry)}), so part of the formula is not disclosed.`,
   // The claim named is the one with the widest gap, not necessarily the product's main promise, so the wording must not say "main".
   "caution.claim_gap": (p) => Number(p.count) > 1
     ? `${s(p.count)} claims are not backed by a test on this product that we could find publicly, for example “${s(p.claim)}”.`

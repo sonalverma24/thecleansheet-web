@@ -119,7 +119,7 @@ gap.possible_medicinal: () => "This may be a medicine rather than a cosmetic. We
 gap.support_insufficient: () => "Nothing we checked is a problem, but there is not enough verified evidence to recommend it."
 caution.soft_adverse: (p) => `${s(p.label)}: ${s(p.detail)}`
 caution.audience: (p) => `${s(p.ingredient)} is ${s(p.note)}. This matters most for ${s(p.audience)} use.`
-caution.catch_all: (p) => `The list includes an unnamed entry (${s(p.entry)}), so part of the formula is not disclosed.`
+caution.catch_all: (p) => p.after
 caution.claim_gap: (p) => Number(p.count) > 1
 caution.free_from_unverified: (p) => Number(p.count) > 1
 caution.boundary: () => "Some wording goes further than a cosmetic can say in India. Treat it as a cosmetic benefit, not a treatment."
@@ -872,6 +872,16 @@ Written by a person, newest first. It records what was decided about the analyse
 
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
+
+### 2026-12-28: One ingredient name that a source split in two is read as one, and the brand is not blamed for the split
+- **Decided by:** the owner, 2026-12-28, in chat: "extract is mentioned but not clubbed right. How can I use the power of AI to be able to sort these things rightly", then "Build it" to the proposal that a model suggests and code checks.
+- **Reason:** Pilgrim's Korean Rice Water Hydra Glow Moisturizer said "The list includes an unnamed entry (Extract), so part of the formula is not disclosed". INKEE Decoder lists "Oryza Sativa (Rice) Water" and "Extract" as two ingredients; the brand's page prints "Oryza Sativa (Rice) Water Extract". The line was untrue.
+- **What it does, on a new analysis:** a leftover word ("Extract", "Fruit Extract" after a plant name) is put to Gemini in one short call: same name, separate, or unsure. The two are joined only when it says "same" and a page for this product, the brand's own or Nykaa's, prints the whole name as one entry, and none prints it split. The model never writes a name. The joined name, its two parts and the page that proves it are stored (`inciEvidence.joinedNames`); the source's quote is kept as printed. A list with no leftover word makes no extra call.
+- **On every page, stored analyses included:** where a lone word follows a plant name and nothing proves the join, the caution says "the source may have split one name in two" and no longer says part of the formula is not disclosed. It stays a caution, so no colour changes. A vague entry ("Soap Base", "Natural Extracts", "Extract" after a chemical) keeps the old line.
+- **Also:** a brand page that prints its formula as a table, one ingredient to a row (Pilgrim), is now read; such a list is the brand's own, so it wins over INKEE Decoder's. A key active that is also flagged has one chip, not two.
+- **Not changed:** no stored analysis was changed or re-run.
+- **What it touched:** new `src/lib/inci-split-names.ts`, `src/lib/split-name-proof.ts` and `scripts/split-names-dry-run.mts` (read-only); `inci-from-page.ts` (`extractInciFromTables`), `gemini.ts` (`askShort`), `product-review-engine.ts`, `product-review-types.ts`, `analyser-x/rules.ts`, `copy.ts`, `tags.ts`, `answer-line.ts`, `yellow-watch-line.ts`, `pills-page.ts`, `PillsPage.tsx`.
+- **Undo:** revert the commit.
 
 ### 2026-12-25: Compare shows a typical price, not the lowest price seen
 - **Decided by:** the owner, 2026-12-25, in chat: "Look into it", about Compare showing ₹295 for Re'equil Oil-Free Aquagel, then "Make the fix" after being shown the cause and this proposal. Leaving out other sizes and rounding to whole rupees were chosen by Claude.
@@ -1835,7 +1845,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/NoResultsCard.tsx` | `77ee1bd923ed3c7be68e21a9e6642d0e098d0141a7a2ae3a80881079dff11602` |
 | `src/components/scorecards/OpenDetailsLink.tsx` | `f9dac41601b9eaba78453a49899d66581e2cc0ef8b823cafd75773aca0925b74` |
 | `src/components/scorecards/PillsHero.tsx` | `b5d1c67c8384ac382d5a34f1c3a91a2abcd93a59a700edf5066b11fc2573790c` |
-| `src/components/scorecards/PillsPage.tsx` | `f1753b8f6a1b640f47ddd00770c1fab8cf5851e1cef014b1b19a2eddc45b9311` |
+| `src/components/scorecards/PillsPage.tsx` | `93a0ce7e269bfa0bb236eeebb8ff6b9e5a4b53ea5a88460b1334930cd090cdb8` |
 | `src/components/scorecards/ProductComparisonTable.tsx` | `9d6c78f2ac60d01947e389af98bab286348c54b47d0a4e6ac536268c0c1f3744` |
 | `src/components/scorecards/ProductHero.tsx` | `0fefde9a63d845e2cb708deadaf458c86a2dc61e25949f58467b25f288ed7c58` |
 | `src/components/scorecards/ProductPageTracking.tsx` | `61d8d86530d26ec13d20fcaa030f4d52f198d2a8878d713f2e77f33b97f0ac98` |
@@ -1857,7 +1867,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
 | `src/components/scorecards/revamp/ProductPageRevamp.tsx` | `42b723ce003594cded4c5c63b7e54d9925099bc0e0364d24f19cdeeb4c6a312b` |
 | `src/components/scorecards/revamp/alternatives.ts` | `ed7ef276dc05ea07faf585c8b01252139762e079f9a2dc1914c83aef67b17a87` |
-| `src/components/scorecards/revamp/answer-line.ts` | `c3c7460528a72fb16b5dc8cbfc5314df34263eda12739d779d2a0abcb07dd124` |
+| `src/components/scorecards/revamp/answer-line.ts` | `799e038eb498025ac9dbae16c9411dbf172289b7f5482745b16b1099401e7a3c` |
 | `src/components/scorecards/revamp/indian-skin.ts` | `4c60642abfc979d3bf94063035b33366c6d0bec14e652bfd5a6bff10d0874552` |
 | `src/components/scorecards/useReviewRunner.ts` | `274e9923533240451c66ed9f3ab1010c396aa8faf649d2c0d4d3ed831c4bb5f2` |
 | `src/data/analysis/ingredient-risk.ts` | `165ef393f41952f539d1bac7f850007a94244650363989eed92720202753b43d` |
@@ -1875,7 +1885,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-x/adapter.ts` | `8f11d033b772a5262dcbc9bb950623428eedbb5291df28683289adcdb00cad39` |
 | `src/lib/analyser-x/claimflags.ts` | `080d576ad4ebee9f0afaac562d3071518097e3f671a45aa7b079526da08a9d07` |
 | `src/lib/analyser-x/context.ts` | `72274e85c69bacd7b1c4b594de3e78c050c3c04ed2c77fff07ccd396a093e35d` |
-| `src/lib/analyser-x/copy.ts` | `0f83afec7b0ef58e07c3cec6cb0b5b8697cfa3e30a8e31980da792663ec6b4ba` |
+| `src/lib/analyser-x/copy.ts` | `7419c7662bff08a2b181b0d073e9a7364ffb71ac3ff7bd013718a4713b87b08a` |
 | `src/lib/analyser-x/decision.ts` | `23a031d652e25c9b6a55f7bf500b67e9a43874cd8b6a790eba34e679f072e759` |
 | `src/lib/analyser-x/factstore.ts` | `f67394c833a968e014500056739d04d3b03819d06808270fce2497db5667d1e9` |
 | `src/lib/analyser-x/index.ts` | `ab086d1edb4166ab59529e260582fd8f6de82dc71e70514e9469b8b2678676e1` |
@@ -1885,10 +1895,10 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/analyser-x/panel.ts` | `aa92c8ddd87c8cd26c65b2253fdcc751c98cd2187284e76494bb579116b6a635` |
 | `src/lib/analyser-x/profile.ts` | `f0c1bcda47f50d751b0c2539b59481d417b831f9ff940e4e244cbfeaf5b6d4b0` |
 | `src/lib/analyser-x/regulatory.ts` | `fb0ac5ba051ea18a81cd9444ffe201c89152d157c8efec1f2d68f8c202a198cf` |
-| `src/lib/analyser-x/rules.ts` | `3daeb645c2e1f3a5dd41bd762a580cfac2d60fc6babae15c2b2fdf208921ab6b` |
+| `src/lib/analyser-x/rules.ts` | `cf0bb2f89ee75a36ae25100ddbcba86e830f62fa3349c7b6c702d417ac2bc695` |
 | `src/lib/analyser-x/screen.ts` | `f1b38f1fb3471f7f24c9f7b2a2683e84f8f01f25d190b32e1c46b10e25f1b1c0` |
 | `src/lib/analyser-x/sections.ts` | `a2f77911478d4d84f3998f5d455c9a3d7835bbdc727f95862813458c4596e966` |
-| `src/lib/analyser-x/tags.ts` | `5b0e0699e2ff150bca0eeac9644e4e53a1d8905920954c4186c650d2b20edf96` |
+| `src/lib/analyser-x/tags.ts` | `6b5739f6f854abbfbef42664d3f8e8862ded15d4d0fb165559fe246bc9ff3870` |
 | `src/lib/analyser-x/test-helpers.ts` | `65d7fe7fbf1425e5db6802bef226dfd9a330b1edfcf4c7998081d6ad3e348b7c` |
 | `src/lib/analyser-x/types.ts` | `16753986af9231b18fe0037a18b9444be733149606dbc9e2db3b4aa4e160ab7a` |
 | `src/lib/analyser-x/verifier.ts` | `2aba0b3ec3b2b08f3ca4990e77c895802a63166bd2c8c84251c4ede6cd989c7c` |
@@ -1909,18 +1919,19 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/drug-signals.ts` | `e4eba39275c9b08603e036d14fcf0d659ad4a7e75c342d9263b52863c76a63a0` |
 | `src/lib/evidence-images.ts` | `3997d516c3a0f9d5d048edc929a1241d9aefb805ed9ad082449ae23896cbdbed` |
 | `src/lib/fit-claims.ts` | `9757dde7e85691d1bf03570ada39c430e064de46b9c0907c958364760b316be4` |
-| `src/lib/gemini.ts` | `800010027e49b589ca6e5813790bbc2e4c8919518c34ddcd8f2c4ecbb6815964` |
+| `src/lib/gemini.ts` | `468d3f54097356eaf936a9bfe233ff9c918c88c374601ebaae4842f2f62abefd` |
 | `src/lib/inci-catchall.ts` | `c83855004cb4603bb90c1ba15e195352ff073742968998d444802778fb8e7254` |
 | `src/lib/inci-cells.ts` | `8ff68b721a09998826d65a0ff2a0bcddd84f5f5897c7cb85d046ae394f9e4bae` |
 | `src/lib/inci-enrich.ts` | `8c7f92cb0e365ccf12329b017603eee36eb3ddda8128b1fe214a9df37451e37c` |
 | `src/lib/inci-fetch.ts` | `1adbe3427e3bb1b137f00b205cfca3eefaab4835109f4fb5e7e2c6f6d0fb4aa3` |
-| `src/lib/inci-from-page.ts` | `85fb05d160ca3fd76133e6d6cad6caf4811e569eadd3ede5afa3b79add1307dd` |
+| `src/lib/inci-from-page.ts` | `648e226794d54d6f9bb1a163dcf5c981202b545416184666c1514e3a9112a4a7` |
 | `src/lib/inci-name-check.ts` | `2b690afc7a340315cba84f5a1d2bb6f41809a1eb1761363d9d66fb82d8b993ef` |
 | `src/lib/inci-normalise.ts` | `fedca1cdfd008456cab57d9b0ad63401fe784a75fb98c1ed2f472f1b7f59014b` |
 | `src/lib/inci-paste.ts` | `572f93f5cecdf44110e7ea5c7d925f6ebbcf310140c316025e9c7026274fd3ac` |
 | `src/lib/inci-plausibility.ts` | `7f9962f2f2e1bc1d7e467bed5d8ac51f2f91e809c29f968059d2af8d4918e95e` |
 | `src/lib/inci-reanchor.ts` | `7759104be520335e9c78dc8d3a4d7295e2e30283d8e81a7d03cc13346334d13a` |
 | `src/lib/inci-source-backing.ts` | `e0bc705232b25ed24714d6f0012e7271dc2c0d8fc2cefed707602d4b3d8d8814` |
+| `src/lib/inci-split-names.ts` | `f460ea87fead33542b5e054459a09d5d1fa18a20f22151daafd1d3e3400e9733` |
 | `src/lib/ingredient-canonical.ts` | `41ebe06c48c4c7e6c141019247acf2f45abd4060d4ea8c3fd030f9824b8404e9` |
 | `src/lib/ingredient-concerns.ts` | `90e9d1ba0a11ca7f45d323da56d013aae0f5051bf2a0c7aecacc20c9c8eb8986` |
 | `src/lib/ingredient-db.ts` | `1172509d23c12e59df5b3792e4520bb0669bc4807e45bdef5e1c117c4eb4fe7e` |
@@ -1938,14 +1949,14 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/lib/pillar-grade.ts` | `f2c9800b6a463f45d86bc2e0be35f3ad0e9c43cfb140733bc599e369d44ad425` |
 | `src/lib/pillar-standing.ts` | `4e0f84fc9b634df4b844c334360ef5924bd91b01cdb48d439e6c82ae8906845d` |
 | `src/lib/pills-for-review.ts` | `dd87802f4da85b7a4660575250530a4107b378ea8c8ba03448cfef0ba28e9861` |
-| `src/lib/pills-page.ts` | `2d4d017f058f5744cf4aee2d52f3f4e3411f5b65b81cc93a313db42f017a57af` |
+| `src/lib/pills-page.ts` | `e5aba0894287f454a6e2920cd6ca3b112f2d1152972b7aabf4a628d03f143210` |
 | `src/lib/pregnancy-screen.ts` | `2396f68741d3cefeba45646cf2a17ff2f848b50b6b1b07ce95ef3ce485542aed` |
 | `src/lib/product-identity.ts` | `a2b270b1249a38c93b6c491cd272e3016c70b8ced38dc493850714b2dd604375` |
 | `src/lib/product-image.ts` | `9990e2701ca36b66074d04726c54eb69824faeef897d37601f7414611d891b98` |
 | `src/lib/product-photo.ts` | `56129b74c9830a88a46e516e974a8935a64e0b26a23173b184636a06982cacfc` |
 | `src/lib/product-review-context.ts` | `1b49411aaae013faeca04e3017203e1cfc0812f34db81a6e14d7977a3ecceab7` |
-| `src/lib/product-review-engine.ts` | `7c2926f0ca3526223546b6ef9aeaf2fb902410cc992735142eb5edd3b2c1f315` |
-| `src/lib/product-review-types.ts` | `2fa9195f4c2541519bc8726c9cdc2b91b812b2d8512406604700f17f56dfbe65` |
+| `src/lib/product-review-engine.ts` | `c955e8e9bd8c4a025d64b2c08e6cf1b8c03ab25754acd877b06ed21a22014741` |
+| `src/lib/product-review-types.ts` | `9ddf47ed4fcf84f3e745cde24da4107621780df03b73323edda1ab5ff9ccd366` |
 | `src/lib/product-scope.ts` | `d5353ee2537c002562baf814972e1805d047dfdd4df45884d2ad6a047aee7290` |
 | `src/lib/retailer-inci.ts` | `41d773c2582c0a58c9b41d73642c71a324ff38f1bc617838ab7620945b121e87` |
 | `src/lib/review-checks.ts` | `dc8d50b1e72f9ab98cd7001ca0dfb2f688d8175d4871a902b6cb24b2a265db8a` |
