@@ -208,6 +208,10 @@ export function IngredientsBody({ product, keyActives, concerns, nameChecks = []
   // The ones to look at first: what the Ingredient safety line names (red or yellow, as that line has it), the key actives, then any other ingredient with a
   // flag on it. Each jumps to its row. Then the whole list, in label order.
   const flagged = product.ingredients.map((i, index) => ({ i, index })).filter(({ i, index }) => i.flag !== "ok" && !named.has(index));
+  // One chip to an ingredient: a key active that is also flagged keeps its flagged chip, so its colour is never lost.
+  const chipKey = (name: string) => name.toLowerCase().replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+  const shown = new Set([...concerns.map((c) => c.name), ...flagged.map(({ i }) => i.name)].map(chipKey));
+  const actives = keyActives.filter((n) => !shown.has(chipKey(n)));
   return (
     <>
       <ul className="flex flex-wrap gap-1.5" aria-label="Key and flagged ingredients">
@@ -216,7 +220,7 @@ export function IngredientsBody({ product, keyActives, concerns, nameChecks = []
             <a href={`#ing-${c.index}`} className="pp-pill" title={c.tags.join(" · ")} data-tone={c.tone === "red" ? "red" : "amber"}>{c.name}</a>
           </li>
         ))}
-        {keyActives.map((n) => {
+        {actives.map((n) => {
           const href = ingredientHref(n);
           return <li key={`key-${n}`} className={href ? undefined : "pp-pill"}>{href ? <Link href={href} className="pp-pill">{n}</Link> : n}</li>;
         })}

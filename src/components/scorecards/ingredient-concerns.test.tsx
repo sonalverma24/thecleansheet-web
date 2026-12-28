@@ -8,7 +8,7 @@ import { TAGGED_RULES, tagOf } from "@/lib/analyser-x/tags";
 import type { DecisionReason, Finding } from "@/lib/analyser-x/types";
 import { pillsFor } from "@/lib/pills-for-review";
 import { ingredientConcerns, ingredientHref } from "@/lib/ingredient-concerns";
-import { PillsPage } from "@/components/scorecards/PillsPage";
+import { IngredientsBody, PillsPage } from "@/components/scorecards/PillsPage";
 import { MARKER_COLOURS } from "@/components/scorecards/pill-palette";
 import type { ProductReview } from "@/lib/product-review-types";
 
@@ -156,6 +156,16 @@ describe("a yellow Ingredient safety line points at the rows it is about", () =>
   it("the pills above the list jump to the same rows", () => {
     const pills = between(html, 'aria-label="Key and flagged ingredients"', "</ul>");
     for (const c of model.ingredientConcerns) expect(pills).toContain(`href="#ing-${c.index}"`);
+  });
+
+  it("an ingredient has one chip: a key active that is also flagged is not shown twice", () => {
+    const { product } = pillsFor(review, deriveVerdict(review));
+    const at = product.ingredients.findIndex((i) => i.name === "Niacinamide");
+    const flagged = { ...product, ingredients: product.ingredients.map((i, n) => (n === at ? { ...i, flag: "info" as const } : i)) };
+    const chips = between(renderToStaticMarkup(<IngredientsBody product={flagged} keyActives={["Niacinamide", "Ceramides"]} concerns={model.ingredientConcerns} />), 'aria-label="Key and flagged ingredients"', "</ul>");
+    expect(chips.match(/>Niacinamide</g)).toHaveLength(1);
+    expect(chips).toContain(`href="#ing-${at}"`);
+    expect(chips).toContain(">Ceramides<");
   });
 
   it("a held ingredient's name is a link to its page; one we hold no row for is plain text", () => {
