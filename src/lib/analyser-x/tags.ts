@@ -24,7 +24,7 @@ const TAG: Record<string, (p: P) => string> = {
   "block.over_limit": (p) => `Over the ${word(p.authority, "regulator's")} limit`,
   "caution.soft_adverse": (p) => word(p.label, "Flagged by our screen"),
   "caution.audience": (p) => `Caution for ${word(p.audience, "some")} use`,
-  "caution.catch_all": () => "Unnamed entry",
+  "caution.catch_all": (p) => (p.after ? "Possibly a split name" : "Unnamed entry"),
   "caution.benchmark_gap": (p) => (p.kind === "exceeded" ? `Over the ${word(p.authority, "regulator's")} limit` : `Not permitted in ${word(p.authority, "another market")}`),
 };
 

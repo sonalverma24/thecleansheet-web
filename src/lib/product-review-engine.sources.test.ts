@@ -13,11 +13,11 @@ const h = vi.hoisted(() => {
     },
     apply: () => chain,
   });
-  return { upserts, chain, generate: vi.fn(), fetchPage: vi.fn(), brandInci: vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => null), resolve: vi.fn() };
+  return { upserts, chain, generate: vi.fn(), ask: vi.fn(), fetchPage: vi.fn(), brandInci: vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => null), resolve: vi.fn() };
 });
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => h.chain }));
-vi.mock("@/lib/gemini", async (orig) => ({ ...(await orig<typeof import("@/lib/gemini")>()), generateResilientWithMeta: h.generate }));
+vi.mock("@/lib/gemini", async (orig) => ({ ...(await orig<typeof import("@/lib/gemini")>()), generateResilientWithMeta: h.generate, askShort: h.ask }));
 vi.mock("@/lib/inci-fetch", async (orig) => ({ ...(await orig<typeof import("@/lib/inci-fetch")>()), resolveINCI: (...a: unknown[]) => h.resolve(...a) }));
 vi.mock("@/lib/inci-from-page", async (orig) => ({ ...(await orig<typeof import("@/lib/inci-from-page")>()), fetchInciFromProductPage: async () => null }));
 vi.mock("@/lib/brand-inci", async (orig) => ({ ...(await orig<typeof import("@/lib/brand-inci")>()), findBrandInci: (...args: unknown[]) => h.brandInci(...args) }));
@@ -43,6 +43,7 @@ beforeEach(() => {
   invalidateReviewCache("lotus-lotus-peach-gel-creme"); // the slug the model's answer is kept under (brand + product name)
   h.upserts.length = 0;
   h.generate.mockReset();
+  h.ask.mockReset();
   h.fetchPage.mockReset();
   h.brandInci.mockReset();
   h.resolve.mockReset();
@@ -87,6 +88,32 @@ describe("runProductReview: sources searched together", () => {
     const out = await runProductReview(NYKAA);
     expect(out.type).toBe("product-review");
     expect(stored()).toMatchObject({ inciIngredients: older, inciSourceUrl: DECODER });
+  });
+});
+
+describe("runProductReview: one name the source split in two (Pilgrim's rice moisturizer, 2026-12-28)", () => {
+  const split = ["Aqua", "Glycerin", "Cocos Nucifera Milk", "Extract", "Stearic Acid", "Phenoxyethanol"];
+  const html = `<html><head><title>Lotus Peach Gel Creme</title></head><body><p>Aqua, Glycerin, Cocos Nucifera (Coconut) Milk Extract, Stearic Acid, Phenoxyethanol</p></body></html>`;
+  beforeEach(() => {
+    h.resolve.mockResolvedValue({ chosen: { ...decoderResult, ingredients: split, sourceQuote: split.join(", ") }, distinct: [], ambiguous: false });
+    h.brandInci.mockResolvedValue(null);
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => { if (String(url) === NYKAA) return new Response(html); throw new Error("no network in this test"); }));
+  });
+
+  it("is stored as one, with the page that proves it, and the source's quote kept as printed", async () => {
+    h.ask.mockResolvedValue('{"answers":[{"pair":1,"verdict":"same"}]}');
+    await runProductReview(NYKAA);
+    expect(stored()).toMatchObject({
+      inciIngredients: ["Aqua", "Glycerin", "Cocos Nucifera Milk Extract", "Stearic Acid", "Phenoxyethanol"],
+      inciEvidence: { quote: split.join(", "), joinedNames: [{ name: "Cocos Nucifera Milk Extract", parts: ["Cocos Nucifera Milk", "Extract"], source: NYKAA }] },
+    });
+  });
+
+  it("stays as printed, and the analysis still finishes, when the short question fails", async () => {
+    h.ask.mockRejectedValue(new Error("503"));
+    expect((await runProductReview(NYKAA)).type).toBe("product-review");
+    expect(stored()).toMatchObject({ inciIngredients: split });
+    expect(stored()!.inciEvidence.joinedNames).toBeUndefined();
   });
 });
 

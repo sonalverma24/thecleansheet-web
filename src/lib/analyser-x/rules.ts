@@ -16,6 +16,7 @@ import { AUDIENCE_RULES, BLOCKING_AUTHORITIES, CARCINOGEN_IARC_RE, DRUG_ACTIVES,
 import { AUTHORITIES, AUTHORITY_SHORT, shortList } from "./regulatory";
 import { drugNoticeOf } from "@/lib/drug-signals";
 import { lookupIngredient, rowLooksValid } from "@/lib/ingredient-db";
+import { mayFinishEntryBefore } from "@/lib/inci-split-names";
 import { UV_FILTERS, inciHas } from "@/data/analysis/ingredient-risk";
 import { weakRows } from "./sections";
 import { NAME_SEP } from "./tags";
@@ -294,7 +295,13 @@ const cautions: Rule[] = [
   }),
   rule({
     id: "caution.catch_all", severity: "caution", origin: "code", stratum: 40,
-    evaluate: (ctx, self) => (ctx.screen?.catchAll.length ? [mk(self, { entry: ctx.screen.catchAll[0], count: ctx.screen.catchAll.length }, fact(ctx))] : []),
+    evaluate: (ctx, self) => {
+      const entries = (ctx.screen?.catchAll ?? []).map((entry) => ({ entry, after: mayFinishEntryBefore(ctx.list.ingredients, entry) }));
+      if (!entries.length) return [];
+      // An entry that hides something leads. One that may only be the end of the name before it says so (`after`), and never that the brand left something out.
+      const lead = entries.find((e) => !e.after) ?? entries[0];
+      return [mk(self, { entry: lead.entry, count: entries.length, ...(lead.after ? { after: lead.after } : {}) }, fact(ctx))];
+    },
   }),
   rule({
     id: "caution.claim_gap", severity: "caution", origin: "model", stratum: 40,
