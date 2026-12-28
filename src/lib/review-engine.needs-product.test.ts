@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrandCatalogue } from "@/lib/analysed-catalogue";
 
-/* runDeepScan (the engine behind /api/analyze, which needs no sign-in) when the search names no specific product (src/lib/specific-product.ts).
+/* runDeepScan (the engine behind /api/analyze, which is admin only) when the search names no specific product (src/lib/specific-product.ts).
 
    Owner rule, 2026-11-02: a search for just a brand, or a generic term, must ask which product, or show nothing, and never becomes a product. Here the model is
    asked nothing for a brand alone or a kind of product, nothing is registered when the model answers with the brand again, and a typed product name is still

@@ -1,11 +1,14 @@
 /* ────────────────────────────────────────────────────────────────
    /api/analyze — legacy wrapper kept for the admin product flow.
+   Admin only: it runs paid model calls, so the caller is checked
+   before the body is read or anything else happens.
    All logic lives in src/lib/review-engine.ts. The review tool
    itself uses /api/review. Output contract: STANDARD.md.
 ──────────────────────────────────────────────────────────────── */
 
 import { runDeepScan, compactClaimFindings } from "@/lib/review-engine";
 import { TransientModelError, busyResponse } from "@/lib/gemini";
+import { requireAdmin } from "@/lib/admin-auth";
 import { rateLimit, rateLimited } from "@/lib/rate-limit";
 import { MESSAGES } from "@/lib/analyser-x/copy";
 
@@ -15,6 +18,11 @@ export const dynamic = "force-dynamic";
 const outOfScope = () => Response.json({ type: "out_of_scope" });
 
 export async function POST(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.ok) {
+    return Response.json({ error: auth.status === 401 ? "Unauthorized" : "Forbidden" }, { status: auth.status });
+  }
+
   try {
     if (!rateLimit(req, "analyze", 8)) return rateLimited();
 

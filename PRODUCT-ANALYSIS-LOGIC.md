@@ -5,7 +5,7 @@
 
 This document traces exactly what happens from the moment a user types a product name or pastes a link into the review box, through research, claim extraction, scoring, verdict, storage, and display. It is written from the actual code, not the marketing description.
 
-The live tool lives at `/review`. There is an older, parallel engine (`/api/analyze`, `/api/claim-check`) kept only for the admin flow. This document covers the **real user path first**, then notes the legacy engine at the end so the two are not confused.
+The live tool lives at `/review`. There is an older, parallel engine (`/api/analyze`, admin sign-in required) kept only for the admin flow. This document covers the **real user path first**, then notes the legacy engine at the end so the two are not confused.
 
 ---
 
@@ -14,7 +14,7 @@ The live tool lives at `/review`. There is an older, parallel engine (`/api/anal
 | Path | Endpoint | Engine file | Status |
 |---|---|---|---|
 | **User-facing review tool** (`/review`, `/brands` hero, deep links) | `POST /api/review` | `src/lib/product-review-engine.ts` → `PRODUCT_REVIEW_SYSTEM_PROMPT` | **Live. This is the one that matters.** |
-| Legacy admin scorecard | `POST /api/analyze`, `POST /api/claim-check` | `src/lib/review-engine.ts` → `scoring-context.ts` / `claims-context.ts` | Legacy wrapper, admin product flow only |
+| Legacy admin scorecard | `POST /api/analyze` (admin sign-in required) | `src/lib/review-engine.ts` → `scoring-context.ts` / `claims-context.ts` | Legacy wrapper, admin product flow only |
 
 Everything in sections 1-11 below is the **live** path. Section 12 covers the legacy engine.
 
@@ -375,7 +375,7 @@ Source: `src/lib/gemini.ts`
 
 Source: `src/lib/review-engine.ts`, `src/lib/verdict-engine.ts`, `scoring-context.ts`, `claims-context.ts`
 
-Powers `POST /api/analyze` and `POST /api/claim-check` (kept for the admin product flow). Different design - a **two-layer pipeline**:
+Powers `POST /api/analyze` (kept for the admin product flow; admin sign-in required). The old `POST /api/claim-check` had no caller and was removed on 2026-12-23. Different design - a **two-layer pipeline**:
 
 1. **Classification** (`classifyQuery`) decides once, on the server: `url` / `comparison` / `question` / `product`. Comparisons are detected by "vs / versus / compare / better than"; expert questions by question-starters ("is/are/does...") *unless* the text looks like a specific product (a `%`, ≥2 capitalised words, a product-type word, or a known brand from a hard-coded list).
 2. **Layer 1 - Claim Check** (`runClaimCheck`, `CLAIM_CHECK_SYSTEM_PROMPT`): extracts and grades each claim into `verified / qualified / unverified / not_permitted` with an evidence level A-D.

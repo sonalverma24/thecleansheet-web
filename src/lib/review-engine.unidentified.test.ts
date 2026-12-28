@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/* runDeepScan (the engine behind /api/analyze, which needs no sign-in) when the input does not establish which product it is about.
+/* runDeepScan (the engine behind /api/analyze, which is admin only) when the input does not establish which product it is about.
 
    It must register a verified product only when the input names one: a pasted ingredient list identifies no product, in
    whatever format it arrives, and a scorecard the model could only title with a placeholder identifies none either.
