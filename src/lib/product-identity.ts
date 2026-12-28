@@ -29,10 +29,14 @@ export function brandKey(brand: string): string {
 
 const normInci = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, "");
 
+/** The entries of a list, however its blends were cut. "Pentavitin (Saccharide Isomerate, Aqua, Citric Acid)" is one entry on INKEE Decoder and three on a page read
+    at its commas; both become Pentavitin, Aqua, Citric Acid here, so the same formula is not taken for another. */
+const evenBlends = (list: string[]): string[] => list.join(", ").replace(/\([^(),]*,([^()]*)\)/g, (_, rest: string) => `, ${rest.replace(/,\s*/g, ", ")}`).split(/,\s+/);
+
 /** Share of ingredients in common (Jaccard) between two INCI lists, 0 to 1. */
 export function inciSimilarity(a: string[], b: string[]): number {
-  const A = new Set(a.map(normInci).filter(Boolean));
-  const B = new Set(b.map(normInci).filter(Boolean));
+  const A = new Set(evenBlends(a).map(normInci).filter(Boolean));
+  const B = new Set(evenBlends(b).map(normInci).filter(Boolean));
   if (!A.size || !B.size) return 0;
   let shared = 0;
   for (const x of A) if (B.has(x)) shared++;

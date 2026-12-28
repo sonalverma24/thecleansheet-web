@@ -129,9 +129,9 @@ export default function BrandsMarketplace({ products, intro = EMPTY_INTRO }: { p
     return () => window.clearTimeout(t);
   }, [nothingFound, deferredQuery]);
 
-  const analyse = (text: string) => {
+  const analyse = (text: string, opts?: { newAnalysis?: boolean }) => {
     track("product_search_analyse", { matches: searchCount, link });
-    void run(text);
+    void run(text, opts);
   };
   const goToResults = () => resultsRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 

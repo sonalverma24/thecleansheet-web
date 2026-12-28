@@ -66,6 +66,9 @@ describe("interpretReviewResponse", () => {
   });
 
   it("keeps only the suggestions it can open: a name and a slug, both text", () => {
+    const offer = { type: "needs-product", query: "q", suggestions: [{ name: "A", slug: "a" }], canAnalyse: true };
+    expect(interpretReviewResponse(200, offer, "q")).toMatchObject({ kind: "needs-product", canAnalyse: true });
+    expect(interpretReviewResponse(200, { ...offer, suggestions: [] }, "q")).not.toHaveProperty("canAnalyse");
     const out = interpretReviewResponse(200, { type: "needs-product", brand: "Plum", suggestions: [{ name: "A", slug: "a" }, { name: "no slug" }, { slug: "no-name" }, { name: 3, slug: "x" }, null, { name: "", slug: "empty" }] }, "plum");
     expect(out).toEqual({ kind: "needs-product", query: "plum", brand: "Plum", suggestions: [{ name: "A", slug: "a" }] });
   });

@@ -20,13 +20,32 @@ const words = (s: string): string[] =>
   s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/['’`´]/g, "")
     .split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+/** The typed words with a brand spelt with other spaces put the brand's way: "skin inspired green" for SkinInspired is "skininspired green". Only the spaces may
+    differ, never a letter. The last words typed may be the start of the brand ("skin insp"), so the list does not vanish while it is being typed. */
+function withBrandSpacing(typed: string[], brandWords: string[]): string[] {
+  for (const brand of [brandWords, brandWords.filter((w) => w !== "and")]) {
+    const joined = brand.join("");
+    if (joined.length < 4) continue;
+    for (let from = 0; from < typed.length; from++) {
+      let run = "";
+      for (let to = from; to < typed.length; to++) {
+        run += typed[to];
+        if (run === joined) return [...typed.slice(0, from), ...brand, ...typed.slice(to + 1)];
+        if (!joined.startsWith(run)) break;
+        if (to > from && to === typed.length - 1 && run.length >= 4) return [...typed.slice(0, from), ...brand];
+      }
+    }
+  }
+  return typed;
+}
+
 const looksLikeLink = (q: string): boolean => /^\s*(https?:\/\/|www\.)/i.test(q) || /\.(com|in|co|net|org)\b\/?/i.test(q);
 
 /** The analysed products whose brand and name hold every typed word as the start of one of their words, best first. */
 export function typeaheadMatches(rows: CatalogueRow[], query: string, servable: (row: CatalogueRow) => boolean, limit = MAX_TYPEAHEAD): TypeaheadSuggestion[] {
   if (looksLikeLink(query)) return [];
-  const typed = words(query);
-  if (typed.join("").length < MIN_TYPEAHEAD_CHARS) return [];
+  const asTyped = words(query);
+  if (asTyped.join("").length < MIN_TYPEAHEAD_CHARS) return [];
 
   const seen = new Set<string>();
   const scored: { row: CatalogueRow; score: number }[] = [];
@@ -35,6 +54,7 @@ export function typeaheadMatches(rows: CatalogueRow[], query: string, servable: 
     const nameWords = words(row.name);
     const brandWords = words(row.brand);
     const all = [...brandWords, ...nameWords];
+    const typed = withBrandSpacing(asTyped, brandWords);
     if (!typed.every((t) => all.some((w) => w.startsWith(t)))) continue;
     if (!servable(row)) continue;
     seen.add(row.slug);

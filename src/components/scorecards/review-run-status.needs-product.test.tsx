@@ -51,8 +51,19 @@ describe("the question for a kind of product, or a brand with nothing analysed",
   });
 });
 
+describe("a search that fits products we hold", () => {
+  const html = draw({ phase: "needs-product", query: "skin inspired green sunscreen", brand: null, suggestions: SUGGESTIONS, canAnalyse: true });
+
+  it("offers them first, and a new analysis as a separate choice", () => {
+    expect(html).toContain(MESSAGES.savedMatches);
+    expect(html).toContain(`href="/analysis/${SUGGESTIONS[0].slug}"`);
+    expect(html).toContain("None of these. Analyse “skin inspired green sunscreen”");
+    expect(html).not.toContain("Which product do you mean?");
+  });
+});
+
 describe("the words", () => {
-  const spoken = [MESSAGES.needsProduct("Cetaphil"), MESSAGES.needsProduct(null), MESSAGES.needsProductHint("Cetaphil"), MESSAGES.needsProductHint(null), MESSAGES.needsProductPick("Cetaphil"), MESSAGES.needsProductPick(null)];
+  const spoken = [MESSAGES.needsProduct("Cetaphil"), MESSAGES.needsProduct(null), MESSAGES.needsProductHint("Cetaphil"), MESSAGES.needsProductHint(null), MESSAGES.needsProductPick("Cetaphil"), MESSAGES.needsProductPick(null), MESSAGES.savedMatches, MESSAGES.savedMatchesHint, MESSAGES.savedMatchesNone("Plum serum")];
 
   it("pass the shopper-copy lint", () => {
     for (const text of spoken) expect(lint(text), text).toEqual({ ok: true, problems: [] });

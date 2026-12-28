@@ -26,7 +26,7 @@ export type ReviewRunnerState =
   | { phase: "running"; query: string; stepIdx: number }
   | { phase: "disambig"; query: string; options: { name: string }[] }
   | { phase: "unrated"; unrated: UnratedKind; productName: string; brand: string }
-  | { phase: "needs-product"; query: string; brand: string | null; suggestions: { name: string; slug: string }[] }
+  | { phase: "needs-product"; query: string; brand: string | null; suggestions: { name: string; slug: string }[]; canAnalyse?: true }
   | { phase: "daily-limit" }
   | { phase: "error"; error: ReviewRunError };
 
@@ -50,7 +50,8 @@ export function useReviewRunner({ autoRun = true }: { autoRun?: boolean } = {}) 
   );
 
   const run = useCallback(
-    async (raw: string) => {
+    /** `newAnalysis`: the person has said which product they mean, so saved ones that only resemble it are not offered again. */
+    async (raw: string, { newAnalysis = false }: { newAnalysis?: boolean } = {}) => {
       const text = raw.trim();
       if (!text || inFlight.current) return;
       if (!user) {
@@ -68,7 +69,7 @@ export function useReviewRunner({ autoRun = true }: { autoRun?: boolean } = {}) 
         const res = await fetch("/api/review", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: text }),
+          body: JSON.stringify({ query: text, newAnalysis }),
         });
         const data = await res.json().catch(() => null);
         const outcome = interpretReviewResponse(res.status, data, text);
@@ -82,7 +83,7 @@ export function useReviewRunner({ autoRun = true }: { autoRun?: boolean } = {}) 
           setState({ phase: "disambig", query: outcome.query, options: outcome.options });
         } else if (outcome.kind === "needs-product") {
           track("review_needs_product", { brand: outcome.brand });
-          setState({ phase: "needs-product", query: outcome.query, brand: outcome.brand, suggestions: outcome.suggestions });
+          setState({ phase: "needs-product", query: outcome.query, brand: outcome.brand, suggestions: outcome.suggestions, canAnalyse: outcome.canAnalyse });
         } else if (outcome.kind === "daily-limit") {
           track("analysis_limit_reached");
           setState({ phase: "daily-limit" });
