@@ -4,12 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { GitCompare, X } from "lucide-react";
 import { COMPARE_MAX } from "@/lib/compare-group";
+import { useSignInGate } from "@/components/auth/useSignInGate";
 import { track } from "@/lib/analytics";
 import { isTileRoute, tileImage } from "@/lib/tile-image";
 import { NoPhoto } from "@/components/registry/NoPhoto";
 
-/* The bar at the foot of /products and the brand pages (above the tab bar on phones) while products are picked for a comparison. It names the type being compared (the first product picked sets it) and says
-   what to do next. "Compare" is a link to /compare, so the comparison has its own address. */
+/* The bar at the foot of /products, /compare and the brand pages (above the tab bar on phones) while products are picked for a comparison. It names the
+   type being compared (the first product picked sets it) and says what to do next. "Compare" is a link to /compare, so the comparison has its own
+   address. A signed-out visitor gets the sign-in popup first and lands on the comparison afterwards (/compare checks again). */
 
 export interface TrayItem { id: string; slug: string; brand: string; name: string; image: string | null }
 
@@ -19,6 +21,7 @@ export function CompareTray({ items, type, onRemove, onClearAll }: {
   onRemove: (id: string) => void;
   onClearAll: () => void;
 }) {
+  const { openLink } = useSignInGate();
   if (items.length === 0) return null;
   const ready = items.length >= 2;
   const href = `/compare?items=${items.map((i) => encodeURIComponent(i.slug)).join(",")}`;
@@ -60,7 +63,7 @@ export function CompareTray({ items, type, onRemove, onClearAll }: {
           {ready ? (
             <Link
               href={href}
-              onClick={() => track("compare_started", { slugs: items.map((i) => i.slug), type })}
+              onClick={(e) => { track("compare_started", { slugs: items.map((i) => i.slug), type }); openLink(e, href, "compare"); }}
               className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#248179] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#1d6b64]"
             >
               <GitCompare size={15} aria-hidden /> Compare

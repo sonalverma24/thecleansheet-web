@@ -20,7 +20,7 @@ describe("the popup words", () => {
   const reasons = Object.keys(GATE_COPY) as GateReason[];
 
   it("cover every reason the list can ask for", () => {
-    expect(reasons.sort()).toEqual(["open-product"]);
+    expect(reasons.sort()).toEqual(["compare", "open-product"]);
   });
 
   it("name what the visitor tried, say browsing stays open, and never call our work a review", () => {

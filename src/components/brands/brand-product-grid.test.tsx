@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ProductScorecard } from "@/data/brands/types";
 import BrandProductGrid from "./BrandProductGrid";
+
+// The compare bar reads the sign-in state, which needs a provider the markup test does not have.
+vi.mock("@/components/auth/useSignInGate", () => ({ useSignInGate: () => ({ signedIn: false, guard: () => false, openLink: () => {} }) }));
 
 const product = (over: Partial<ProductScorecard>): ProductScorecard => ({
   productName: "Barrier Cream", slug: "barrier-cream", brand: "Example Co", brandSlug: "example-co", priceRange: "", concern: "", summary: "A one-line takeaway from the analysis.",
