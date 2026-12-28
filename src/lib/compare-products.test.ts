@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildComparison, canonicalCheck, displayName, parsePack, parseRupees, pickFor, priceFacts, sunFactsOf, tidyLine,
+  buildComparison, canonicalCheck, displayName, parsePack, parseRupees, pickFor, priceFacts, sunFactsOf, tidyLine, typicalPrice,
   type CompareFacts, type CompareRow, type Marker, type RowId,
 } from "./compare-products";
 
@@ -203,7 +203,30 @@ describe("price and pack", () => {
     expect(parseRupees("50 ml")).toBeNull();
   });
 
-  it("works out the price per ml from the lowest price and the pack, not from the page's own free text", () => {
+  it("uses the middle of the shop prices, so one odd listing cannot set the price", () => {
+    const aquagel = [
+      { price: "Rs.490.50", pricePerMl: "Rs.9.81/ml" }, { price: "Rs.491", pricePerMl: "Rs.9.82/ml" },
+      { price: "Rs.295", pricePerMl: "Rs.5.90/ml" }, { price: "Rs.490", pricePerMl: "Rs.9.80/ml" },
+    ];
+    expect(priceFacts({ shops: aquagel, lowestPrice: "Rs.295 on Flipkart", priceRange: "Rs.295–545", quantity: "50ml" })).toMatchObject({ total: 490, perUnit: 9.8, unit: "ml" });
+    expect(typicalPrice([{ price: "Rs.1424" }, { price: "Rs.1499" }], 50)).toBe(1462);
+    expect(typicalPrice([{ price: "Rs.300" }, { price: null }, { price: "" }], 50)).toBe(300);
+  });
+
+  it("leaves out a shop price that is for another size, unless that would leave none", () => {
+    const mini = { price: "Rs.229", pricePerMl: "Rs.7.63/ml" }; // a 30 ml tube of a 60 ml product
+    expect(typicalPrice([{ price: "Rs.399", pricePerMl: "Rs.6.65/ml" }, mini, mini], 60)).toBe(399);
+    expect(typicalPrice([mini, mini], 60)).toBe(229);
+    expect(typicalPrice([{ price: "Rs.399", pricePerMl: "Rs.6.65/ml" }, mini, mini], null)).toBe(229);
+  });
+
+  it("falls back to the stored lowest price, then the range, when no shop price is stored", () => {
+    expect(typicalPrice([], 50)).toBeNull();
+    expect(typicalPrice(undefined, 50)).toBeNull();
+    expect(priceFacts({ shops: [{ price: null }], lowestPrice: "Rs.429", quantity: "20ml" })).toMatchObject({ total: 429, perUnit: 21.45 });
+  });
+
+  it("works out the price per ml from the price and the pack, not from the page's own free text", () => {
     expect(priceFacts({ lowestPrice: "Rs.429 on Nykaa, Amazon India", quantity: "20ml" })).toMatchObject({ total: 429, perUnit: 21.45, unit: "ml" });
     expect(priceFacts({ lowestPrice: "Rs.298 on Zepto", quantity: "120 g" })).toMatchObject({ perUnit: 2.48, unit: "g" });
     expect(priceFacts({ lowestPrice: "Rs.298", quantity: "2 x 60 g" }).perUnit).toBeNull();

@@ -267,7 +267,7 @@ function Table({ items, c }: { items: CompareFacts[]; c: Comparison }) {
         <tbody>
           <Group title="Price" cols={cols} />
           <Row label="Pack" items={items} win={win}>{(f) => f.price.pack ?? <span className="text-[#b0a8a4]">Not stated</span>}</Row>
-          <Row label="Lowest price seen" items={items} win={win}>
+          <Row label="Typical price" items={items} win={win}>
             {(f) => (f.price.total !== null ? <span className={`font-bold ${INK}`}>{moneyText(f.price.total)}</span> : (f.price.line ?? <span className="text-[#b0a8a4]">Not found</span>))}
           </Row>
           <Row label={items.every((f) => f.price.unit === "g") ? "Per gram" : items.every((f) => f.price.unit === "ml") ? "Per ml" : "Per ml or g"} items={items} win={win}>

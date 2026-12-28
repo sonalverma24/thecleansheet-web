@@ -51,7 +51,7 @@ export function compareFactsOf(slug: string, result: ProductReviewResult | null)
       : null,
     checks,
     keyActives: model.keyActives,
-    price: priceFacts({ lowestPrice: review.lowestPrice, priceRange: review.priceRange, quantity: review.quantity, line: model.fit.price }),
+    price: priceFacts({ shops: review.priceAcrossPlatforms, lowestPrice: review.lowestPrice, priceRange: review.priceRange, quantity: review.quantity, line: model.fit.price }),
     suits: model.fit.suits.slice(0, 4),
     careful: model.fit.careful.slice(0, 3),
     gaps: model.gaps.slice(0, 3),

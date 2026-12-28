@@ -13,7 +13,7 @@ import type { MarkerName, PillToneName } from "@/components/scorecards/pill-pale
      3. the five rows       green 2, yellow 1, red or not rated 0
      4. the checks          ticks minus crosses
      5. confidence          high, medium, low
-     6. price               the lower price per ml or g, when every product has one in the same unit
+     6. price               the lower typical price per ml or g, when every product has one in the same unit
    A product with Not enough info or a Medicinal product pill is never picked and never ranked: there is nothing fair to rank it on.
    Pure.
 ──────────────────────────────────────────────────────────────── */
@@ -27,11 +27,11 @@ export interface CompareRow { id: RowId; title: string; marker: Marker; word: st
 /** One At a glance check by its canonical name: a tick (yes) or a cross (no). A check we could not make is left out, not carried as a third state. */
 export interface CompareCheck { label: string; state: "yes" | "no"; detail?: string }
 export interface ComparePrice {
-  /** The lowest price seen, in rupees. */
+  /** The typical price, in rupees: the middle of the shop prices we found (see typicalPrice), so one odd listing cannot set it. */
   total: number | null;
   /** The pack size as the analysis states it ("50 ml"). */
   pack: string | null;
-  /** Rupees per ml or per g, worked out here from the lowest price and the pack size; null when either is missing or the pack is not a single size. */
+  /** Rupees per ml or per g, worked out here from the typical price and the pack size; null when either is missing or the pack is not a single size. */
   perUnit: number | null;
   unit: "ml" | "g" | null;
   /** The page's own price line, used when the figures above cannot be worked out. */
@@ -83,7 +83,7 @@ export interface Comparison {
   pick: ComparePick;
   /** For each rated row, the slugs that lead it (empty when everyone is level). Used to mark the best cell. */
   leaders: Record<RowId, string[]>;
-  /** The slug with the lowest price per unit, when every product has one in the same unit. */
+  /** The slug with the lowest typical price per unit, when every product has one in the same unit. */
   cheapest: string | null;
 }
 
@@ -149,9 +149,26 @@ export function parseRupees(text: string | undefined | null): number | null {
   return m ? parseFloat(m[1]) : null;
 }
 
-export function priceFacts(input: { lowestPrice?: string; priceRange?: string; quantity?: string; line?: string | null }): ComparePrice {
-  const total = parseRupees(input.lowestPrice) ?? parseRupees(input.priceRange);
+export interface ShopPrice { price?: string | null; pricePerMl?: string | null }
+
+/** The middle of the shop prices, so a single sale, old listing or mini cannot stand for the product. With an even number it is halfway between the middle two. Whole rupees.
+    A shop price whose own price per ml or g shows it is for another size (a 15 ml mini of a 50 ml cream) is left out first, unless that would leave none. */
+export function typicalPrice(shops: readonly ShopPrice[] | null | undefined, packSize: number | null): number | null {
+  const seen = (shops ?? []).flatMap((s) => {
+    const price = parseRupees(s?.price);
+    return price ? [{ price, per: parseRupees(s.pricePerMl) }] : [];
+  });
+  const samePack = packSize ? seen.filter((s) => !s.per || Math.abs(s.per * packSize - s.price) <= s.price * 0.15) : seen;
+  const prices = (samePack.length ? samePack : seen).map((s) => s.price).sort((a, b) => a - b);
+  if (prices.length === 0) return null;
+  const mid = Math.floor(prices.length / 2);
+  return Math.round(prices.length % 2 ? prices[mid] : (prices[mid - 1] + prices[mid]) / 2);
+}
+
+/** With no shop prices stored, the analysis's own lowest price or range is all there is. */
+export function priceFacts(input: { shops?: readonly ShopPrice[] | null; lowestPrice?: string; priceRange?: string; quantity?: string; line?: string | null }): ComparePrice {
   const pack = parsePack(input.quantity);
+  const total = typicalPrice(input.shops, pack?.size ?? null) ?? parseRupees(input.lowestPrice) ?? parseRupees(input.priceRange);
   return {
     total,
     pack: pack?.label ?? ((input.quantity ?? "").trim() || null),
