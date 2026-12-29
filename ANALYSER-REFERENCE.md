@@ -873,6 +873,13 @@ Written by a person, newest first. It records what was decided about the analyse
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-30: The product page no longer says "Brands don't pay for ratings"
+- **Decided by:** the owner, 2026-12-30, in chat: "ok" to removing the line from the live product pages, after asking for the same statement to be left out of a film.
+- **What it does:** the small line under the rating now reads "Automated analysis" and the date. Ratings, claim labels and everything else on the page are unchanged. No stored analysis was changed or re-run.
+- **Not changed:** the independence statements on the disclaimer, consumers, certified and blog pages and in `llms.txt`.
+- **What it touched:** `ProductPageRevamp.tsx`.
+- **Undo:** revert the commit.
+
 ### 2026-12-28: One ingredient name that a source split in two is read as one, and the brand is not blamed for the split
 - **Decided by:** the owner, 2026-12-28, in chat: "extract is mentioned but not clubbed right. How can I use the power of AI to be able to sort these things rightly", then "Build it" to the proposal that a model suggests and code checks.
 - **Reason:** Pilgrim's Korean Rice Water Hydra Glow Moisturizer said "The list includes an unnamed entry (Extract), so part of the formula is not disclosed". INKEE Decoder lists "Oryza Sativa (Rice) Water" and "Extract" as two ingredients; the brand's page prints "Oryza Sativa (Rice) Water Extract". The line was untrue.
@@ -1857,7 +1864,7 @@ CI compares these SHA-256 fingerprints with the source. Any change in these file
 | `src/components/scorecards/pills-badge.css` | `18f034c1f983610c5897df7ae792c41a522b697d524e37f0e1695c05e4919eb4` |
 | `src/components/scorecards/pills-page.css` | `517cc3b8504c2ed82563f95fb83b1a96da3d41a19eb865542fddf1f43e7b4f3f` |
 | `src/components/scorecards/pills-ui.tsx` | `4b7c29f32ea719f1f3ede6d7842565a406aca8accb738fa0f865a252106f4c48` |
-| `src/components/scorecards/revamp/ProductPageRevamp.tsx` | `42b723ce003594cded4c5c63b7e54d9925099bc0e0364d24f19cdeeb4c6a312b` |
+| `src/components/scorecards/revamp/ProductPageRevamp.tsx` | `436f4f3a3db6086592096f9c23d667f84c0151616f0bc007daa8b3ecd051a5b7` |
 | `src/components/scorecards/revamp/alternatives.ts` | `ed7ef276dc05ea07faf585c8b01252139762e079f9a2dc1914c83aef67b17a87` |
 | `src/components/scorecards/revamp/answer-line.ts` | `799e038eb498025ac9dbae16c9411dbf172289b7f5482745b16b1099401e7a3c` |
 | `src/components/scorecards/revamp/indian-skin.ts` | `4c60642abfc979d3bf94063035b33366c6d0bec14e652bfd5a6bff10d0874552` |

@@ -1,6 +1,13 @@
 Entry format: **date, what was decided.** Reason (in the owner's words where we have them). What it touched. How to undo it.
 Add an entry whenever the owner decides something about what the analyser says or what the site shows, or when content is removed. Newest first.
 
+### 2026-12-30: The product page no longer says "Brands don't pay for ratings"
+- **Decided by:** the owner, 2026-12-30, in chat: "ok" to removing the line from the live product pages, after asking for the same statement to be left out of a film.
+- **What it does:** the small line under the rating now reads "Automated analysis" and the date. Ratings, claim labels and everything else on the page are unchanged. No stored analysis was changed or re-run.
+- **Not changed:** the independence statements on the disclaimer, consumers, certified and blog pages and in `llms.txt`.
+- **What it touched:** `ProductPageRevamp.tsx`.
+- **Undo:** revert the commit.
+
 ### 2026-12-28: One ingredient name that a source split in two is read as one, and the brand is not blamed for the split
 - **Decided by:** the owner, 2026-12-28, in chat: "extract is mentioned but not clubbed right. How can I use the power of AI to be able to sort these things rightly", then "Build it" to the proposal that a model suggests and code checks.
 - **Reason:** Pilgrim's Korean Rice Water Hydra Glow Moisturizer said "The list includes an unnamed entry (Extract), so part of the formula is not disclosed". INKEE Decoder lists "Oryza Sativa (Rice) Water" and "Extract" as two ingredients; the brand's page prints "Oryza Sativa (Rice) Water Extract". The line was untrue.

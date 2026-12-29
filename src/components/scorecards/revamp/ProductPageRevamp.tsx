@@ -101,7 +101,7 @@ function AnswerCard({ product, model }: { product: ProductScorecard; model: Pill
       </div>
       {marker && <ClaimBar product={product} />}
       <p className="border-t pt-4 text-[13px] leading-[1.5] text-[#55504d]" style={{ borderColor: c.line }}>
-        {["Automated analysis", date, "Brands don\u2019t pay for ratings"].filter(Boolean).join(" · ")}
+        {["Automated analysis", date].filter(Boolean).join(" · ")}
       </p>
     </aside>
   );
